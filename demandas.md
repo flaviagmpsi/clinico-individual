@@ -727,3 +727,91 @@ Não decida sozinho — são do Paulo. Estão em [perguntas.md](perguntas.md).
 6. **`documentos`** — independente; pode ir em paralelo a partir do passo 3.
 7. **`indicadores`** — por último, porque só lê.
 8. **`assinaturas`** — necessário para vender, não para validar.
+
+---
+
+## 🗺️ Roadmap pós-WhatsApp (épicos) — aberto 2026-11-20
+
+> Levantado com a Flávia em 2026-11-20. **Sem prazo** (evolução com calma). Ataque **do mais simples ao mais
+> complexo**. Cada épico só vira User Stories quando chegar a sua vez de ser grelhado; as decisões abertas de cada um
+> vão para [perguntas.md](perguntas.md) conforme surgirem. Pré-lançamento (trava vender): **E7 assinatura** e **E5
+> landing**; o resto é melhoria de um produto que já roda.
+
+Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
+
+| # | Épico | Natureza | Observações de arquitetura / risco |
+|---|---|---|---|
+| E1 | Transição e carregamento de tela | UX | Hoje MPA (recarga inteira) + painel lateral que já troca `main` no lugar. Sem SPA. Candidato: View Transitions API cross-document (CSS, sem build) + indicador de carregamento. Dói no cold start do Render (~30s) e na síntese de IA (até 120s). |
+| E2 | Lembretes no quiz de cadastro | Onboarding | Opt-in dos lembretes WhatsApp já no quiz. Reaproveita toggles da ADR-144. Depende do fluxo `contas/quiz.html`. |
+| E3 | Versão celular | UX | Design system já exige celular (<768px, ADR-140). É auditar+corrigir telas, não refazer. |
+| E4 | Tutorial/quiz com telas reais | Onboarding | Screenshots reais do Polaris com dados fictícios (app + Playwright + semente). Nada de desenho inventado. |
+| E5 | Landing page | Lançamento | Pública, de marketing. Conteúdo depende do posicionamento/preço (vem de E7). |
+| E6 | Relatórios mensal/anual | Indicadores | Cresce sobre `indicadores` (só leitura). Precisa: agregações, export, geração fim de mês/ano. ⚠️ parte qualitativa (idade/gênero/localização) depende de o cadastro ter esses campos — a conferir. |
+| E7 | Assinatura da plataforma | Monetização | Modelo de cobrança (Asaas já parcial no app `assinaturas`). Muitas decisões de negócio. Pré-lançamento. |
+| E8 | Google Agenda | Integração | ADR-051 adiou. OAuth de escrita, sync, casos de borda. |
+| E9 | Financeiro para CNPJ/PJ | Financeiro | Mudança grande: hoje tudo PF (recibo PF, Carnê-Leão — ADR-013/030). PJ traz NF-e, impostos PJ, Simples/pró-labore. Exige pesquisa + ADRs novas. |
+| E10 | IA de conhecimento (psicologia/CRP/contábil/rede CAPS-RAPS-jurídico) | IA | Maior e mais arriscado: responsabilidade legal ao orientar. Escopo a decidir: apontar fontes vs. aconselhar; de onde vêm as fontes; disclaimers; custo. |
+
+### ✅ E1 — decidido (grill 2026-11-20)
+- **Transição entre telas:** View Transitions API cross-document (CSS, sem build/SPA); respeita `prefers-reduced-motion` (vira troca imediata).
+- **Indicador de carregamento:** barra fina de progresso no topo ao navegar + estado "trabalhando…" explícito nas ações longas (prioridade: **síntese de IA do prontuário, até 120s**).
+- **Tela de abertura (loader da marca):** a **estrela do Polaris** aparece **ao entrar/logar**, com **brilho pulsante lento** (sem piscar, sem girar); estática + "Carregando…" sob movimento reduzido. **Não** aparece em navegação rápida.
+- **Cold start:** **keep-warm** com ping a cada ~14 min em `/saude/` (cabe nas 750h/mês do workspace free); migrar pro Render **Starter (~US$7/mês) quando a assinatura (E7) der receita**. Vira ADR na implementação.
+
+### ✅ E2 — decidido (grill 2026-11-20)
+- **Opt-in no passo 2** do quiz (junto de despesas/IA, mesmo padrão ADR-127), **nasce desmarcado** ("perguntar não é inscrever", ADR-111).
+- Marcar liga `whatsapp_ligado` **+ os lembretes do próprio psicólogo** com os padrões do modelo: **resumo da agenda** (7h) e **pendências da semana** (segunda, 8h). Ajustável em Configurações.
+- **Lembrete ao paciente permanece desligado** — ligado depois, por paciente, com consentimento (ADR-144). No quiz ele ainda não tem pacientes.
+- A microcópia do quiz **explica como o lembrete funciona** (os dois níveis: seus resumos agora; paciente com consentimento depois), no mesmo nível de detalhe da explicação da IA.
+
+### ✅ E3 — decidido (grill 2026-11-20)
+- **Polir, não redesenhar:** o design system já pede o celular (ADR-140); E3 é fechar os buracos onde as telas não cumprem.
+- **Escopo: todas as telas** (prioridade de execução: painel, agenda do dia, registrar sessão, ficha; depois o resto). Auditar a **~390px** (iPhone) e **~360px** (Android estreito).
+- **Método:** rodar o app + Playwright (channel chrome) com a semente, fotografar cada tela no celular, trazer **lista priorizada com prints**; corrijo os **óbvios** na hora e trago os **ambíguos** (gosto/escolha) pra decisão.
+
+### ✅ E4 — decidido (grill 2026-11-20)
+- Manter os 13 passos do tour (ADR-138); trocar os mocks desenhados por **screenshots reais** nos ~11 passos de recurso; "bem_vindo" e "comecar" seguem texto.
+- **Dados fictícios curados** (personas fake realistas) + **script Playwright versionado** que regenera todos os prints num comando (screenshot é estático; regenerar quando a UI mudar).
+- Captura no **tema Claro**; **legenda/seta como overlay HTML** (texto editável, não gravado na imagem); **dois conjuntos — desktop e celular** — servidos conforme a largura.
+- Reaproveita a infra de screenshot do E3. Imagens em `img/tour/<chave>.png` (o modelo já reserva o caminho). Os mocks atuais ainda estão na paleta antiga (marrom) — mais um motivo pra aposentar.
+
+### 🟡 E5 — parcial (grill 2026-11-20)
+- **Decidido:** landing como **site estático separado** (ex.: Render static site, grátis, sem cold start), reaproveitando os tokens de design do Polaris; CTA → cadastro do app.
+- **Decidido:** estrutura v1 — hero + CTA · o problema (tempo em admin/prontuário) · features core (prontuário IA, financeiro/fiscal, agenda, lembretes WhatsApp) · pra quem é · FAQ · rodapé; ilustrada com **screenshots reais** (infra do E4).
+- **Adiado:** posicionamento/mensagem central (Q3) e a **seção de preço** — preço depende do E7; posicionamento a decidir depois.
+
+### ✅ E6 — decidido (grill 2026-11-28)
+- **Formato:** página viva (escolhe mês/ano, vê na hora, exporta PDF) + nudge mensal/anual; sem job que arquiva PDF. Cresce sobre `indicadores` (só leitura).
+- **Conteúdo v1:** Atendimento & tempo (horas atendidas, nº de sessões por tipo, médias por dia/semana); Movimento de pacientes (entradas, saídas/desfechos com motivo, meses de pico); Financeiro (bruto/líquido).
+- **Demográfico:** idade (data de nascimento) e localização (cidade/UF), com **"% não informado"**. **Gênero entra, mas é o PSICÓLOGO quem preenche** na ficha — **não** volta ao link de cadastro do paciente. **Raça/cor fica fora** (segue não coletado; Rodada 87 removeu).
+- **Consequência de implementação:** re-expor `genero` no formulário do paciente do psicólogo (removido na Rodada 87 do cadastro e do link); definir se vira lista de opções (melhor pra agregar no relatório) ou texto livre. ADR-027 permite (dado administrativo, não prontuário).
+
+### ✅ E8 — decidido (grill 2026-11-28)
+- **Escopo v1: só ESCRITA** — as consultas do Polaris viram eventos num calendário dedicado "Polaris — Atendimentos" na conta Google do psicólogo (ganha alarme no celular + resumo diário de graça; ADR-018/020). A **leitura** da agenda pessoal (detecção de conflito) fica pra v2.
+- **Verificação Google:** começar em modo "usuários de teste" (base pequena) e **iniciar a verificação do app em paralelo** (escopo de calendário é sensível; revisão leva semanas) — pré-requisito pra abrir a todos.
+- **Ativação/falha:** OAuth de escrita pedido **só na ativação** (não no cadastro); falha/revogação **degrada com honestidade** (segue sem o Google, avisa que parou de sincronizar; ADR-012).
+
+### ✅ E9 — decidido (grill 2026-11-28)
+- **Fronteira com o contador:** Polaris = ferramenta de **receita + inteligência** (faturamento, pró-labore/Fator R, lembrete de nota); **não** vira sistema contábil nem substitui o contador.
+- **Coração do financeiro PJ: calculadora de Fator R / pró-labore** — usa o faturamento que o Polaris já tem pra dizer, por mês, o pró-labore mínimo pra ficar no **Anexo III (6%)** e não no **V (15,5%)**.
+- **NFS-e:** MVP = **lembrar de emitir + registrar** a nota emitida por fora; **desenhar já pensando na emissão automática** pela API do **Emissor Nacional** (padrão nacional único, obrigatório p/ Simples desde 01/11/2026) como próxima fatia. Emissão automática exige **certificado digital (e-CNPJ)** — dado sensível. **Revê em parte a ADR-013** (NFS-e por API estava fora) → vira ADR nova.
+- Hoje o financeiro é 100% PF (carnê-leão); PJ é tudo novo. O regime PF/PJ já é captado no quiz (passo 2).
+
+### ✅ E10 — decidido (grill 2026-11-28)
+- **Responsabilidade:** assistente que **informa e aponta a fonte** (CRP/contador/manual), com disclaimers "confirme na fonte"; **nunca** veredito/aconselhamento oficial.
+- **Fundamentação: RAG sobre acervo curado** (resoluções CFP/CRP, manuais, listas de leitura, dados de rede) **com citação da fonte** em cada resposta — não é "só o ChatGPT".
+- **Escopo v1:** CRP/ética + contrato terapêutico + indicações de leitura + teoria. **Fase 2:** contábil/fiscal (muda muito; já tem a inteligência do E9) e rede de saúde (CAPS/RAPS) + jurídico (variam por cidade, mais arriscados).
+- **A Flávia alimenta o acervo:** o RAG **não** é só docs oficiais pré-carregados — ela (e o time) **vão curando e acrescentando material ao longo do tempo**. Logo, o E10 precisa de um **meio de ingestão/curadoria** (adicionar documentos/fontes ao acervo) desde a v1.
+- **Não toca paciente nem prontuário** (IA separada da do prontuário; mantém ADR-111). Fica atrás de adaptador, como `ia.py`.
+
+### ⏸️ E7 — adiado (2026-11-28)
+Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:
+- **App hoje:** teste grátis 7 dias sem cartão ou assinar; meios cartão/PIX Automático (sem boleto, ADR-036); `ASSINATURA_VALOR_MENSAL` **vazio** (tela "não inventa preço"); **Asaas NÃO integrado** (S-01 pendente: checkout hospedado + webhook de confirmação); pagamento simulado fora de produção.
+- **Referência de mercado (BR, nov/2026):** GestorPsi ~R$ 34,50/mês · PsiNota AI ~R$ 49/mês · iClinic R$ 99–299 **por profissional**. Faixa p/ autônomo ~R$ 35–100.
+- **Pré-requisitos da integração Asaas (S-01):** quem é o **emissor legal** da cobrança ao psicólogo; se sai **nota fiscal** da mensalidade.
+- **Piso de custo:** o prontuário por IA (OpenAI) gasta por conta (teto `IA_SINTESES_POR_MES=40`) — o preço tem que cobrir com folga.
+- **Dependência:** trava a **seção de preço do E5** (landing).
+
+### 🔧 Melhorias pontuais (do uso real — 2026-11-25)
+- **Clareza dos toggles de WhatsApp do paciente** (pedido da Flávia): na tela de WhatsApp da ficha do paciente, deixar **explícito que são chaves independentes** — consentimento ≠ lembrete de sessão ≠ aviso de pagamento. No uso real a Flávia ligou consentimento + aviso de pagamento e achou que o lembrete de sessão também estava ligado; ele tem toggle próprio (`whatsapp_lembrete_sessao`) e ficou desligado, então nenhum lembrete de confirmação saiu. Perto do E2/E3.
+- **(Candidato, não confirmado)** Avisar o psicólogo quando um convite de cadastro é **respondido** (painel já tem a contagem `esperando_revisao()`; falta deixar visível e/ou um toque por WhatsApp). Surgiu do episódio em que a tela de "Links de cadastro" não atualiza sozinha e parece presa em "Aguardando o paciente".
