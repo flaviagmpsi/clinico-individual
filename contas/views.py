@@ -50,6 +50,7 @@ class Entrar(LoginView):
 
     def form_valid(self, form):
         freio.limpar(self.request, self._email())
+        self.request.session["mostrar_abertura"] = True   # E1: a estrela de abertura aparece uma vez, no painel
         return super().form_valid(form)
 
     def form_invalid(self, form):

@@ -243,6 +243,28 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     .poeira .estrela.so-largo { display: none; }
   }
 
+  /* ---------- E1: transição entre telas + tela de abertura (ADR nova) ---------- */
+  /* View Transitions API (cross-document): a troca de página inteira ganha um fade suave; sem suporte, troca
+     instantânea; prefers-reduced-motion desliga (regra de movimento do design system, ADR-140). */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 200ms; animation-timing-function: var(--curva); }
+  /* Loader da marca: a estrela do Polaris ao entrar/logar (nunca em navegação rápida — só quando o painel marca
+     `mostrar_abertura`). Brilho que respira, não pisca. Some sozinha por CSS, então funciona mesmo sem JavaScript. */
+  .abertura { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    background: var(--ceu); background-color: var(--fundo); animation: abertura-fim 1.9s var(--curva) forwards; }
+  .abertura .marca-loader { width: 92px; height: 92px; color: var(--tinta);
+    animation: abertura-brilho 1.6s var(--curva) infinite; }
+  :root[data-bs-theme="dark"] .abertura .marca-loader { color: #E8EBF2; }
+  @keyframes abertura-fim { 0%, 65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  @keyframes abertura-brilho { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.02); } }
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    .abertura { animation: abertura-fim-rm 1s step-end forwards; }
+    .abertura .marca-loader { animation: none; opacity: 1; }
+  }
+  @keyframes abertura-fim-rm { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
   a { color: var(--link); transition: color var(--rapido), background-color var(--rapido); }
   a:hover { color: var(--link-hover); }
   .mono, .hora, .valor { font-family: var(--f-num); font-variant-numeric: tabular-nums; }

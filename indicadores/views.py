@@ -27,6 +27,8 @@ class Painel(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
+        # E1: a estrela de abertura aparece uma vez, logo depois de entrar. Lida aqui e consumida (pop) para não repetir.
+        contexto["mostrar_abertura"] = self.request.session.pop("mostrar_abertura", False)
         painel = montar_painel()
         pendencias = painel.pendencias
         agora = timezone.now()
