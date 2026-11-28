@@ -264,6 +264,13 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     .abertura .marca-loader { animation: none; opacity: 1; }
   }
   @keyframes abertura-fim-rm { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  /* Barra fina de progresso no topo, durante navegações que demoram (cold start, telas lentas). */
+  .barra-progresso { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 2000;
+    background: var(--tinta); box-shadow: 0 0 8px var(--tinta-brilho); transition: width 1.4s var(--curva); }
+  @media (prefers-reduced-motion: reduce) { .barra-progresso { transition: width .3s linear; } }
+  /* Estrela pulsante de "trabalhando", nas ações longas (síntese de IA). Reaproveita o brilho da abertura. */
+  .estrela-trabalho { display: inline-block; color: var(--tinta); animation: abertura-brilho 1.3s var(--curva) infinite; }
+  @media (prefers-reduced-motion: reduce) { .estrela-trabalho { animation: none; } }
 
   a { color: var(--link); transition: color var(--rapido), background-color var(--rapido); }
   a:hover { color: var(--link-hover); }

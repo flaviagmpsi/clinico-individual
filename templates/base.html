@@ -385,5 +385,30 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
   });
 })();
 </script>
+<script>
+// E1: barra fina de progresso no topo durante navegações que demoram (cold start, telas lentas). Só aparece se a
+// navegação passar de ~180ms, para não piscar em troca rápida. Sem JS, o indicador nativo do navegador basta.
+(function () {
+  var barra = null, timer = null;
+  function mostrar() {
+    if (barra) return;
+    barra = document.createElement("div");
+    barra.className = "barra-progresso";
+    document.body.appendChild(barra);
+    requestAnimationFrame(function () { barra.style.width = "82%"; });
+  }
+  function agendar() { clearTimeout(timer); timer = setTimeout(mostrar, 180); }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("data-painel")) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) === "#" || href.indexOf("javascript:") === 0) return;
+    try { if (new URL(a.href, location.href).origin === location.origin) agendar(); } catch (err) {}
+  });
+  document.addEventListener("submit", function (e) { if (!e.defaultPrevented) agendar(); });
+  window.addEventListener("pageshow", function () { clearTimeout(timer); if (barra) { barra.remove(); barra = null; } });
+})();
+</script>
 </body>
 </html>

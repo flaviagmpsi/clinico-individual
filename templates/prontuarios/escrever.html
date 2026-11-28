@@ -35,6 +35,7 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
     <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
       <button type="button" class="btn btn-sm btn-outline-primary" data-gravar>
         <i class="bi bi-mic-fill"></i> <span data-rotulo-gravar>Gravar relato</span></button>
+      <i class="bi bi-stars estrela-trabalho d-none" data-trabalhando aria-hidden="true"></i>
       <span class="small text-muted" data-estado></span>
     </div>
     <label class="form-label small mb-1" for="relato">Relato da sessão</label>
@@ -145,6 +146,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
   const erro = bloco.querySelector('[data-erro]');
   const relato = bloco.querySelector('#relato');
   const botaoRedigir = bloco.querySelector('[data-redigir]');
+  const trabalhando = bloco.querySelector('[data-trabalhando]');
   const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
   const MAXIMO_EM_MINUTOS = {{ ia_minutos_maximos|default:20 }};
 
@@ -157,6 +159,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
   const ocupado = (ligado, texto) => {
     botaoGravar.disabled = ligado;
     botaoRedigir.disabled = ligado;
+    trabalhando.classList.toggle('d-none', !ligado);
     estado.textContent = texto || '';
   };
 
@@ -209,7 +212,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
   botaoRedigir.addEventListener('click', async () => {
     if (!relato.value.trim()) { avisar('Grave ou escreva o relato antes de gerar.'); return; }
     avisar('');
-    ocupado(true, 'Escrevendo o registro…');
+    ocupado(true, 'Escrevendo o registro… pode levar até um ou dois minutos.');
     const dados = new FormData();
     dados.append('relato', relato.value);
     try {
@@ -228,6 +231,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     } finally {
       botaoGravar.disabled = false;
       botaoRedigir.disabled = false;
+      trabalhando.classList.add('d-none');
     }
   });
 })();
