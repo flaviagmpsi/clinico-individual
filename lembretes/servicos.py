@@ -97,7 +97,7 @@ def _agenda_da_manha(psicologo, agora) -> bool:
     horarios = sorted(timezone.localtime(item.inicio).strftime("%H:%M") for item in painel.hoje_itens)
     n = len(painel.hoje_itens)
     contagem = "1 sessão" if n == 1 else f"{n} sessões"
-    envio = meta.enviar_modelo(psicologo.telefone, "agenda_do_dia",
+    envio = meta.enviar_modelo(psicologo.telefone, "resumo_da_agenda",
                                [_primeiro_nome(psicologo), contagem, _horarios_em_texto(horarios)])
     if envio.ok:
         _registrar(assunto, envio)
