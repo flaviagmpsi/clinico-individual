@@ -595,7 +595,7 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
 
   /* ---------- celular: dock embaixo, conteúdo em coluna (≤767px) ---------- */
   @media (max-width: 767.98px) {
-    body { padding-top: 60px; padding-bottom: 96px; }
+    body { padding-top: 60px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
     .topo { height: 60px; left: 0; }
     .conteudo, .conteudo.sem-barra { margin-left: 0; padding: 16px 16px 24px; max-width: 100%; }
     .dock { top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: auto; justify-content: stretch;

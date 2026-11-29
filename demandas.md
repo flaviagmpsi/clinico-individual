@@ -743,7 +743,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 |---|---|---|---|
 | E1 | Transição e carregamento de tela | UX | Hoje MPA (recarga inteira) + painel lateral que já troca `main` no lugar. Sem SPA. Candidato: View Transitions API cross-document (CSS, sem build) + indicador de carregamento. Dói no cold start do Render (~30s) e na síntese de IA (até 120s). |
 | E2 | Lembretes no quiz de cadastro | Onboarding | Opt-in dos lembretes WhatsApp já no quiz. Reaproveita toggles da ADR-144. Depende do fluxo `contas/quiz.html`. |
-| E3 | Versão celular | UX | Design system já exige celular (<768px, ADR-140). É auditar+corrigir telas, não refazer. |
+| E3 | Versão celular | UX | ✅ **Feito (2026-11-29).** Auditoria de 17 telas a 390px/360px: zero overflow; design já cumpria o celular. 1 fix: safe-area no `padding-bottom` da `body` (iPhone com entalhe). |
 | E4 | Tutorial/quiz com telas reais | Onboarding | Screenshots reais do Polaris com dados fictícios (app + Playwright + semente). Nada de desenho inventado. |
 | E5 | Landing page | Lançamento | Pública, de marketing. Conteúdo depende do posicionamento/preço (vem de E7). |
 | E6 | Relatórios mensal/anual | Indicadores | Cresce sobre `indicadores` (só leitura). Precisa: agregações, export, geração fim de mês/ano. ⚠️ parte qualitativa (idade/gênero/localização) depende de o cadastro ter esses campos — a conferir. |
@@ -768,6 +768,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 - **Polir, não redesenhar:** o design system já pede o celular (ADR-140); E3 é fechar os buracos onde as telas não cumprem.
 - **Escopo: todas as telas** (prioridade de execução: painel, agenda do dia, registrar sessão, ficha; depois o resto). Auditar a **~390px** (iPhone) e **~360px** (Android estreito).
 - **Método:** rodar o app + Playwright (channel chrome) com a semente, fotografar cada tela no celular, trazer **lista priorizada com prints**; corrijo os **óbvios** na hora e trago os **ambíguos** (gosto/escolha) pra decisão.
+- **✅ Auditoria feita (2026-11-29):** 17 telas fotografadas a 390px e re-medidas a 360px. **Zero overflow horizontal** em qualquer tela nas duas larguras — a disciplina "um template, duas faixas" (ADR-140) está sólida: tabelas viram cartões (`.tabela-cartoes`), grade de horários vira lista por dia, formulários em coluna com campo 16px e alvos ≥44px. **Um defeito real encontrado e corrigido:** no celular a `body` reservava `padding-bottom: 96px` fixo, mas o dock cresce com `env(safe-area-inset-bottom)` (indicador de home do iPhone ≈34px → dock ~112px) — os últimos ~16px de toda página ficavam atrás do dock em iPhones com entalhe. Fix: `padding-bottom: calc(96px + env(safe-area-inset-bottom))` no bloco ≤767px do `_tema.html`, alinhado a como `.dock` e `.aviso-flutuante` já tratam o inset. Nenhum ambíguo de gosto sobrou. **E3 concluído.**
 
 ### ✅ E4 — decidido (grill 2026-11-20)
 - Manter os 13 passos do tour (ADR-138); trocar os mocks desenhados por **screenshots reais** nos ~11 passos de recurso; "bem_vindo" e "comecar" seguem texto.
