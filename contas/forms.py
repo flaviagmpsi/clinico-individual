@@ -229,9 +229,16 @@ class IdentificacaoForm(_QuemEVoce, LimpaMascara, forms.ModelForm):
 
 
 class RegimeForm(LimpaMascara, forms.ModelForm):
-    """Passo 2: o lado fiscal — regime (ADR-067) e se o sistema controla as despesas (ADR-100)."""
+    """Passo 2: o lado fiscal — regime (ADR-067), controle de despesas (ADR-100) — e o opt-in dos lembretes por
+    WhatsApp do próprio psicólogo (ADR-144). Nasce desmarcado; marcar liga o interruptor-mestre e os resumos dele
+    (agenda e pendências) nos horários padrão. Lembrete ao paciente continua desligado: depende de consentimento
+    por paciente, que só existe depois."""
 
     CAMPOS_NUMERICOS = ("cnpj",)
+
+    ligar_lembretes = forms.BooleanField(
+        required=False, label="Quero receber meus lembretes por WhatsApp",
+        widget=forms.CheckboxInput(attrs=_MARCA))
 
     class Meta:
         model = Psicologo
@@ -253,6 +260,24 @@ class RegimeForm(LimpaMascara, forms.ModelForm):
         if dados.get("regime") == Psicologo.Regime.PF and dados.get("cnpj"):
             self.add_error("cnpj", "Regime pessoa física não tem CNPJ. Troque o regime ou limpe o campo.")
         return dados
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Reflete o estado atual ao revisitar o passo; na primeira vez nasce desmarcado (o interruptor vem desligado).
+        self.fields["ligar_lembretes"].initial = self.instance.whatsapp_ligado
+
+    def save(self, commit=True):
+        psicologo = super().save(commit=False)
+        ligar = self.cleaned_data.get("ligar_lembretes")
+        psicologo.whatsapp_ligado = bool(ligar)
+        if ligar:
+            # Liga os lembretes do próprio psicólogo nos padrões do modelo (agenda 7h, pendências segunda 8h). O
+            # lembrete ao paciente NÃO é tocado aqui — ele depende do consentimento por paciente.
+            psicologo.whatsapp_agenda_manha = True
+            psicologo.whatsapp_pendencias_semana = True
+        if commit:
+            psicologo.save()
+        return psicologo
 
 
 class ComoAtendeForm(EscolhasComOutra, forms.ModelForm):
