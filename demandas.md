@@ -746,7 +746,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 | E3 | Versão celular | UX | ✅ **Feito (2026-11-29).** Auditoria de 17 telas a 390px/360px: zero overflow; design já cumpria o celular. 1 fix: safe-area no `padding-bottom` da `body` (iPhone com entalhe). |
 | E4 | Tutorial/quiz com telas reais | Onboarding | ✅ **Feito (2026-11-30).** 11 passos de recurso com screenshot real do Polaris (conta fictícia saudável `semear_tour` — Marina Alves). Overlay índigo (balão + seta, texto editável fora da imagem); recorte focado no computador, tela inteira no celular. Comando `gerar_prints_tour` regenera os 22 prints. |
 | E5 | Landing page | Lançamento | Pública, de marketing. Conteúdo depende do posicionamento/preço (vem de E7). |
-| E6 | Relatórios mensal/anual | Indicadores | Cresce sobre `indicadores` (só leitura). Precisa: agregações, export, geração fim de mês/ano. ⚠️ parte qualitativa (idade/gênero/localização) depende de o cadastro ter esses campos — a conferir. |
+| E6 | Relatórios mensal/anual | Indicadores | ✅ **Feito (2026-11-30).** Tela `/relatorio/` (mês/ano, ao vivo) + export **PDF/Word** assinados, sobre `indicadores` (só leitura). Seções: Atendimentos & presença · Agenda & horas · Movimento de pacientes (entradas/saídas com motivo/pico) · Financeiro (mês + tabela anual) · Perfil (idade/gênero/localização, degradando com honestidade). Gênero reaberto **só no cadastro do paciente** (não no link público). |
 | E7 | Assinatura da plataforma | Monetização | Modelo de cobrança (Asaas já parcial no app `assinaturas`). Muitas decisões de negócio. Pré-lançamento. |
 | E8 | Google Agenda | Integração | ADR-051 adiou. OAuth de escrita, sync, casos de borda. |
 | E9 | Financeiro para CNPJ/PJ | Financeiro | Mudança grande: hoje tudo PF (recibo PF, Carnê-Leão — ADR-013/030). PJ traz NF-e, impostos PJ, Simples/pró-labore. Exige pesquisa + ADRs novas. |
@@ -782,11 +782,17 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 - **Decidido:** estrutura v1 — hero + CTA · o problema (tempo em admin/prontuário) · features core (prontuário IA, financeiro/fiscal, agenda, lembretes WhatsApp) · pra quem é · FAQ · rodapé; ilustrada com **screenshots reais** (infra do E4).
 - **Adiado:** posicionamento/mensagem central (Q3) e a **seção de preço** — preço depende do E7; posicionamento a decidir depois.
 
-### ✅ E6 — decidido (grill 2026-11-28)
+### ✅ E6 — decidido (grill 2026-11-28) · entregue (2026-11-30)
 - **Formato:** página viva (escolhe mês/ano, vê na hora, exporta PDF) + nudge mensal/anual; sem job que arquiva PDF. Cresce sobre `indicadores` (só leitura).
 - **Conteúdo v1:** Atendimento & tempo (horas atendidas, nº de sessões por tipo, médias por dia/semana); Movimento de pacientes (entradas, saídas/desfechos com motivo, meses de pico); Financeiro (bruto/líquido).
 - **Demográfico:** idade (data de nascimento) e localização (cidade/UF), com **"% não informado"**. **Gênero entra, mas é o PSICÓLOGO quem preenche** na ficha — **não** volta ao link de cadastro do paciente. **Raça/cor fica fora** (segue não coletado; Rodada 87 removeu).
 - **Consequência de implementação:** re-expor `genero` no formulário do paciente do psicólogo (removido na Rodada 87 do cadastro e do link); definir se vira lista de opções (melhor pra agregar no relatório) ou texto livre. ADR-027 permite (dado administrativo, não prontuário).
+- **✅ Entregue (2026-11-30):**
+  - **Domínio:** `indicadores/relatorios.py` monta um `Relatorio` reaproveitando os blocos da ADR-103 (`retrato_da_clinica`, `retrato_da_agenda`, `resultado_previsto`) + `movimento_no_periodo` (entradas por `data_primeira_sessao`, saídas por `Desfecho` com tipo+motivo, meses de pico no anual) + `perfil_dos_pacientes` (idade/gênero/localização, com "não informado"). Tudo só-leitura e só dado administrativo.
+  - **Telas/export:** view `Relatorios` + `exportar_relatorio` (PDF/DOCX via `core.exportacao`, folha assinada pelo psicólogo); template `indicadores/relatorios.html` (um template, duas larguras); ponto de entrada no bloco "Como a clínica funcionou" do painel. Filtro `reais` em `core/templatetags/formatos.py`.
+  - **Gênero:** reaberto **só** no `PacienteForm` (cadastro do paciente, não a conta do psi) como **texto com sugestões** (`datalist` de `GENEROS_SUGERIDOS`) — respeita a identidade digitada e ainda ajuda a agregar; **não** foi para o `forms_convite` (link público). Sem migração (a coluna sempre existiu). Raça/cor segue fora.
+  - **Adiado (não bloqueia):** "nº de sessões por tipo" e "médias por dia/semana" no bloco de atendimento — baratos, entram numa próxima rodada se fizerem falta.
+  - Testes: `indicadores/tests/test_relatorios.py` (13, lógica pura). Verificado contra a semente (computador e celular) e export conferido.
 
 ### ✅ E8 — decidido (grill 2026-11-28)
 - **Escopo v1: só ESCRITA** — as consultas do Polaris viram eventos num calendário dedicado "Polaris — Atendimentos" na conta Google do psicólogo (ganha alarme no celular + resumo diário de graça; ADR-018/020). A **leitura** da agenda pessoal (detecção de conflito) fica pra v2.

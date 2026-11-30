@@ -220,10 +220,11 @@ class PacienteForm(LimpaMascara, forms.ModelForm):
 
     class Meta:
         model = Paciente
-        # Gênero e raça/cor saíram do cadastro a pedido do usuário (rodada 87). As colunas ficam no banco, mas
-        # não são mais coletadas nem exibidas.
+        # Raça/cor segue fora do cadastro (rodada 87) — a coluna existe no banco, mas não é coletada. **Gênero
+        # voltou** (E6): preenchido **pelo psicólogo** nesta tela, para o perfil do relatório — e de propósito
+        # **não** entra no link público de cadastro (`forms_convite`), que o paciente preenche sozinho (ADR-081).
         fields = ["nome", "nome_social", "cpf", "documento_estrangeiro", "data_nascimento", "telefone", "email",
-                  "estado_civil", "profissao",
+                  "estado_civil", "profissao", "genero",
                   "pais", "cep", "logradouro", "numero", "complemento", "bairro", "cidade", "uf", "estado_exterior",
                   "medicamento", "modalidade", "data_primeira_sessao", "observacoes"]
         widgets = {
@@ -232,6 +233,9 @@ class PacienteForm(LimpaMascara, forms.ModelForm):
             "documento_estrangeiro": forms.TextInput(attrs=_TEXTO),
             "estado_civil": forms.Select(attrs=_SELECT),
             "profissao": forms.TextInput(attrs=_TEXTO),
+            # Texto com sugestões (datalist no template): nudge de consistência para o relatório agregar, sem
+            # forçar a identidade numa lista fechada.
+            "genero": forms.TextInput(attrs={**_TEXTO, "list": "generos-sugeridos", "autocomplete": "off"}),
             "pais": forms.TextInput(attrs=_TEXTO),
             "estado_exterior": forms.TextInput(attrs=_TEXTO),
             "cpf": forms.TextInput(attrs=_CPF),
@@ -254,6 +258,7 @@ class PacienteForm(LimpaMascara, forms.ModelForm):
         help_texts = {
             "cpf": "Opcional. Quem nasceu antes de 2018 pode não ter.",
             "nome_social": "Opcional. Como a pessoa prefere ser chamada.",
+            "genero": "Opcional. Como a pessoa se identifica — usado no perfil do relatório.",
             "medicamento": "Registro do relato do paciente — o psicólogo não prescreve.",
             "modalidade": "Proposta a cada sessão deste paciente, e ajustável sessão a sessão (ADR-065).",
         }

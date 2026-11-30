@@ -4,7 +4,7 @@ from django.views.generic import RedirectView
 
 from contas.views import Sair
 from core.saude import saude
-from indicadores.views import Painel, Vitrine
+from indicadores.views import Painel, Relatorios, Vitrine, exportar_relatorio
 from lembretes.views import disparar as disparar_lembretes
 from lembretes.views import webhook as webhook_whatsapp
 from pacientes.views_convite import CadastroPeloPaciente
@@ -13,6 +13,9 @@ urlpatterns = [
     path("", Painel.as_view(), name="painel"),
     # ADR-140: a vitrine de componentes do redesign. Só para conta logada; é a referência visual depois da migração.
     path("vitrine/", Vitrine.as_view(), name="vitrine"),
+    # E6: o relatório mensal/anual da clínica — a versão completa e exportável do "retrato" do painel (ADR-103).
+    path("relatorio/", Relatorios.as_view(), name="relatorio"),
+    path("relatorio/exportar/<str:formato>/", exportar_relatorio, name="relatorio_exportar"),
     # ADR-114: a verificação de saúde do Render. Não toca o banco, de propósito.
     path("saude/", saude, name="saude"),
     # ADR-144: o cron externo bate aqui (protegida por segredo) para disparar os lembretes por WhatsApp.

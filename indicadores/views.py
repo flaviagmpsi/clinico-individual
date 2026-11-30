@@ -5,12 +5,14 @@ Mora em `indicadores`, que depende de todos os apps e de quem ninguém depende (
 """
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404, HttpResponse
 from django.views.generic import TemplateView
 
 from django.utils import timezone
 
 from contas.boas_vindas import PASSOS as PASSOS_BOAS_VINDAS
-from indicadores import estatisticas, periodo
+from core import exportacao
+from indicadores import estatisticas, periodo, relatorios
 from indicadores.servicos import montar_painel
 
 
@@ -61,3 +63,35 @@ class Painel(LoginRequiredMixin, TemplateView):
             "composicao": [retrato.composicao.semanais, retrato.composicao.quinzenais, retrato.composicao.avulsos],
         })
         return contexto
+
+
+class Relatorios(LoginRequiredMixin, TemplateView):
+    """O relatório mensal/anual da clínica (E6): o "retrato" do painel, completo e exportável.
+
+    Ao vivo, sob demanda — o período vem da URL, igual às outras telas da ADR-103 ("fim de mês/ano" é só o período
+    padrão, não um job que grava). Só-leitura; nada de conteúdo de prontuário.
+    """
+
+    template_name = "indicadores/relatorios.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(periodo.contexto_do_seletor(self.request))
+        contexto["relatorio"] = relatorios.montar(contexto["periodo"])
+        return contexto
+
+
+def exportar_relatorio(request, formato):
+    """O mesmo relatório em PDF ou DOCX, assinado pelo psicólogo (`core.exportacao`)."""
+    if not request.user.is_authenticated:
+        raise Http404
+    gerador = exportacao.GERADORES.get(formato)
+    if gerador is None:
+        raise Http404(f"Formato desconhecido: {formato}")
+    periodo_pedido = periodo.do_pedido(request)
+    relatorio = relatorios.montar(periodo_pedido)
+    funcao, tipo = gerador
+    bytes_ = funcao(relatorios.folha_de(relatorio, request.user))
+    resposta = HttpResponse(bytes_, content_type=tipo)
+    resposta["Content-Disposition"] = f'attachment; filename="{relatorios.nome_do_arquivo(periodo_pedido, formato)}"'
+    return resposta

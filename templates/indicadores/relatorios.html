@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load formatos %}
+{% comment %}
+E6: o relatório mensal/anual da clínica — a versão completa e exportável do "retrato" do painel (ADR-103). Ao vivo,
+sob demanda: o período vem da URL, pelo mesmo seletor das outras telas. Só-leitura, só dado administrativo. A parte
+de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recolhe o que não tem.
+{% endcomment %}
+{% block titulo %}Relatório{% endblock %}
+{% block secao %}Relatório{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex align-items-end flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="mb-0">Relatório</h1>
+    <div class="text-muted">A atividade da clínica em {{ relatorio.periodo.rotulo }}.</div>
+  </div>
+  <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
+    {% include "indicadores/_periodo.html" %}
+    <div class="btn-group btn-group-sm" role="group" aria-label="Baixar">
+      <a href="{% url 'relatorio_exportar' 'pdf' %}?{{ relatorio.periodo.na_url }}" class="btn btn-outline-secondary">
+        <i class="bi bi-file-earmark-pdf"></i> PDF</a>
+      <a href="{% url 'relatorio_exportar' 'docx' %}?{{ relatorio.periodo.na_url }}" class="btn btn-outline-secondary">
+        <i class="bi bi-file-earmark-word"></i> Word</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% comment %}Atendimentos e presença{% endcomment %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Atendimentos e presença</div>
+      <div class="card-body small">
+        <div class="h4 mb-1">{% if relatorio.retrato.presenca.percentual is not None %}{{ relatorio.retrato.presenca.percentual }}%{% else %}—{% endif %}
+          <span class="fs-6 fw-normal">de presença</span></div>
+        <div><span class="fw-semibold">{{ relatorio.retrato.presenca.presentes }}</span> de {{ relatorio.retrato.presenca.esperadas }} sess{{ relatorio.retrato.presenca.esperadas|pluralize:"ão,ões" }} esperada{{ relatorio.retrato.presenca.esperadas|pluralize }}</div>
+        <div><span class="fw-semibold">{{ relatorio.retrato.presenca.faltas }}</span> falta{{ relatorio.retrato.presenca.faltas|pluralize }} sem avisar · <span class="fw-semibold">{{ relatorio.retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ relatorio.retrato.presenca.canceladas_pelo_cliente|pluralize }} pelo paciente</div>
+        <div class="text-muted mt-2">Fora da conta de frequência: {{ relatorio.retrato.presenca.canceladas_pelo_profissional }} cancelada{{ relatorio.retrato.presenca.canceladas_pelo_profissional|pluralize }} por você, {{ relatorio.retrato.presenca.remarcadas }} remarcada{{ relatorio.retrato.presenca.remarcadas|pluralize }}.</div>
+        <hr class="my-2">
+        <div><span class="fw-semibold">{{ relatorio.retrato.pacientes_ativos }}</span> paciente{{ relatorio.retrato.pacientes_ativos|pluralize }} em atendimento —
+          {{ relatorio.retrato.composicao.semanais }} semana{{ relatorio.retrato.composicao.semanais|pluralize:"l,is" }},
+          {{ relatorio.retrato.composicao.quinzenais }} quinzena{{ relatorio.retrato.composicao.quinzenais|pluralize:"l,is" }},
+          {{ relatorio.retrato.composicao.avulsos }} avulso{{ relatorio.retrato.composicao.avulsos|pluralize }}.</div>
+      </div>
+    </div>
+  </div>
+
+  {% comment %}Agenda e horas trabalhadas{% endcomment %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Agenda e horas trabalhadas</div>
+      <div class="card-body small">
+        <div class="h4 mb-1">{{ relatorio.agenda.horas_trabalhadas }}
+          <span class="fs-6 fw-normal">trabalhadas</span></div>
+        {% if relatorio.agenda.tem_trabalho_fora %}
+          <div class="text-muted">sendo {{ relatorio.agenda.horas_fora_da_clinica }} fora da clínica</div>
+        {% endif %}
+        <hr class="my-2">
+        {% if relatorio.agenda.dia_mais_cheio %}
+          <div>Dia que mais atende: <span class="fw-semibold">{{ relatorio.agenda.dia_mais_cheio.0 }}</span></div>
+        {% endif %}
+        {% if relatorio.agenda.horario_mais_usado %}
+          <div>Horário mais usado: <span class="fw-semibold">{{ relatorio.agenda.horario_mais_usado.0 }}</span></div>
+        {% endif %}
+        {% if not relatorio.agenda.dia_mais_cheio and not relatorio.agenda.horario_mais_usado %}
+          <div class="text-muted">Sem frequência fixa registrada no período.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% comment %}Movimento de pacientes — entradas e saídas do período.{% endcomment %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-white py-2 fw-semibold">Movimento de pacientes</div>
+      <div class="card-body small">
+        {% if relatorio.movimento.tem_movimento %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="rotulo mb-1">Entradas</div>
+              <div class="h5 mb-0">{{ relatorio.movimento.entradas }} <span class="fs-6 fw-normal">novo{{ relatorio.movimento.entradas|pluralize }} paciente{{ relatorio.movimento.entradas|pluralize }}</span></div>
+              {% if relatorio.movimento.pico_entradas %}<div class="text-muted mt-1">Pico: {{ relatorio.movimento.pico_entradas.0 }} ({{ relatorio.movimento.pico_entradas.1 }})</div>{% endif %}
+            </div>
+            <div class="col-md-8">
+              <div class="rotulo mb-1">Saídas</div>
+              <div class="h5 mb-1">{{ relatorio.movimento.total_saidas }} <span class="fs-6 fw-normal">encerramento{{ relatorio.movimento.total_saidas|pluralize }}</span>
+                {% for tipo, n in relatorio.movimento.saidas_por_tipo %}<span class="badge text-bg-light fw-normal">{{ tipo }}: {{ n }}</span>{% endfor %}</div>
+              {% if relatorio.movimento.pico_saidas %}<div class="text-muted mb-1">Pico: {{ relatorio.movimento.pico_saidas.0 }} ({{ relatorio.movimento.pico_saidas.1 }})</div>{% endif %}
+              {% for saida in relatorio.movimento.saidas %}
+                <div class="mt-1"><span class="fw-semibold">{{ saida.caso }}</span> — {{ saida.tipo }} <span class="text-muted">({{ saida.iniciativa|lower }})</span>{% if saida.motivo %}: {{ saida.motivo }}{% endif %}</div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="text-muted">Nenhuma entrada ou saída registrada no período.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% comment %}Financeiro{% endcomment %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-white py-2 fw-semibold">Financeiro</div>
+      <div class="card-body">
+        <div class="row g-3 small">
+          <div class="col-sm-4">
+            <div class="rotulo mb-1">Receitas</div>
+            <div class="h5 mb-0">{{ relatorio.financeiro.receitas|reais }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="rotulo mb-1">Despesas</div>
+            <div class="h5 mb-0">{{ relatorio.financeiro.despesas|reais }}</div>
+          </div>
+          <div class="col-sm-4">
+            <div class="rotulo mb-1">Resultado</div>
+            <div class="h5 mb-0">{{ relatorio.financeiro.resultado|reais }}</div>
+          </div>
+        </div>
+        {% if not relatorio.periodo.por_mes %}
+          <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle mb-0" style="font-variant-numeric: tabular-nums">
+              <thead><tr><th>Mês</th><th class="text-end">Receitas</th><th class="text-end">Despesas</th><th class="text-end">Resultado</th></tr></thead>
+              <tbody>
+                {% for mes, receitas, despesas, resultado in relatorio.meses_financeiros %}
+                  <tr>
+                    <td>{{ mes }}</td>
+                    <td class="text-end">{{ receitas|reais }}</td>
+                    <td class="text-end">{{ despesas|reais }}</td>
+                    <td class="text-end">{{ resultado|reais }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% comment %}Perfil dos pacientes — só aparece com dado; degrada com honestidade (ADR-012).{% endcomment %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-white py-2 fw-semibold">Perfil dos pacientes
+        <span class="text-muted fw-normal small">· {{ relatorio.perfil.total }} em atendimento</span></div>
+      <div class="card-body small">
+        {% if relatorio.perfil.tem_algum_dado %}
+          <div class="row g-3">
+            {% if relatorio.perfil.idade.tem_itens %}
+              <div class="col-md-4">
+                <div class="rotulo mb-1">Faixa etária</div>
+                {% for rotulo, n in relatorio.perfil.idade.itens %}<div>{{ rotulo }}: <span class="fw-semibold">{{ n }}</span></div>{% endfor %}
+                {% if relatorio.perfil.idade.sem_dado %}<div class="text-muted">não informado: {{ relatorio.perfil.idade.sem_dado }}</div>{% endif %}
+              </div>
+            {% endif %}
+            {% if relatorio.perfil.genero.tem_itens %}
+              <div class="col-md-4">
+                <div class="rotulo mb-1">Gênero</div>
+                {% for rotulo, n in relatorio.perfil.genero.itens %}<div>{{ rotulo }}: <span class="fw-semibold">{{ n }}</span></div>{% endfor %}
+                {% if relatorio.perfil.genero.sem_dado %}<div class="text-muted">não informado: {{ relatorio.perfil.genero.sem_dado }}</div>{% endif %}
+              </div>
+            {% endif %}
+            {% if relatorio.perfil.local.tem_itens %}
+              <div class="col-md-4">
+                <div class="rotulo mb-1">Localização</div>
+                {% for rotulo, n in relatorio.perfil.local.itens %}<div>{{ rotulo }}: <span class="fw-semibold">{{ n }}</span></div>{% endfor %}
+                {% if relatorio.perfil.local.sem_dado %}<div class="text-muted">não informado: {{ relatorio.perfil.local.sem_dado }}</div>{% endif %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="text-muted mt-3">Conta só quem tem o dado preenchido no cadastro. Os campos são opcionais.</div>
+        {% else %}
+          <div class="text-muted">Os campos de nascimento, gênero e localização ainda não estão preenchidos nos cadastros — por isso não há perfil para mostrar. Preencha-os na ficha do paciente e ele aparece aqui.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

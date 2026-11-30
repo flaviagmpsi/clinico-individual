@@ -70,7 +70,12 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-4">{% include "components/_campo.html" with campo=form.profissao %}</div>
+        {% comment %}E6: gênero preenchido pelo psicólogo (não vai ao link público). Texto com sugestões.{% endcomment %}
+        <div class="col-md-4">{% include "components/_campo.html" with campo=form.genero %}</div>
       </div>
+      <datalist id="generos-sugeridos">
+        {% for sugestao in generos %}<option value="{{ sugestao }}"></option>{% endfor %}
+      </datalist>
     </div>
   </div>
 

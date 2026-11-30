@@ -20,3 +20,16 @@ def cpf(valor: str) -> str:
 def cnpj(valor: str) -> str:
     v = (valor or "").strip()
     return f"{v[:2]}.{v[2:5]}.{v[5:8]}/{v[8:12]}-{v[12:]}" if len(v) == 14 and v.isdigit() else v
+
+
+@register.filter
+def reais(valor) -> str:
+    """"R$ 4.700,00" — ponto de milhar e vírgula decimal, sem depender de locale no servidor (E6)."""
+    try:
+        centavos_total = int(round(float(valor) * 100))
+    except (TypeError, ValueError):
+        return valor
+    inteiro, centavos = divmod(abs(centavos_total), 100)
+    milhar = f"{inteiro:,}".replace(",", ".")
+    sinal = "-" if centavos_total < 0 else ""
+    return f"{sinal}R$ {milhar},{centavos:02d}"
