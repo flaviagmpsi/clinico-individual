@@ -4,6 +4,7 @@ Mora em `indicadores`, que depende de todos os apps e de quem ninguém depende (
 `core`, importando domínio — exceção que a regra 1 não permite e que sai com este app.
 """
 
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404, HttpResponse
 from django.views.generic import TemplateView
@@ -81,10 +82,9 @@ class Relatorios(LoginRequiredMixin, TemplateView):
         return contexto
 
 
+@login_required
 def exportar_relatorio(request, formato):
     """O mesmo relatório em PDF ou DOCX, assinado pelo psicólogo (`core.exportacao`)."""
-    if not request.user.is_authenticated:
-        raise Http404
     gerador = exportacao.GERADORES.get(formato)
     if gerador is None:
         raise Http404(f"Formato desconhecido: {formato}")
