@@ -3606,7 +3606,9 @@ atualizando o sistema de acordo com o feedback".
   A ADR-094 continua inteira por baixo; o que muda é que, com a chave ligada, nada daquilo roda.
 - **A faixa de "rodada aberta" não fecha.** Quem está testando precisa saber que está testando — e que o que
   escreve ali é guardado de verdade e é sigiloso como qualquer prontuário. Um aviso que se fecha é um aviso que
-  não existe depois do primeiro clique.
+  não existe depois do primeiro clique. *Emenda (2026-12-01, pedido da Flávia):* a faixa continua em toda tela e
+  continua sem fechar, mas mora no **pé da página** — no alto ela era a primeira coisa vista e, no celular, ocupava
+  meia tela antes do trabalho.
 - **Recuperação de senha, que não existia.** Sem ela, quem esquecia a senha ficava trancado para sempre e só saía
   com alguém mexendo no banco à mão — numa rodada em que cada pessoa cria a própria conta, isso basta para
   desistir. As quatro telas rodam sob `hamilton_web`, sem escopo, como o login (ADR-046). **A resposta é a mesma

@@ -199,9 +199,11 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
           {% comment %}Rodada 80: dois blocos, porque são duas coisas, e com as palavras do usuário (ADR-121).
           **Pendente** é o pagamento que o mês abriu e que ainda tem prazo — entra no dia 1º. **Vencido** é o que
           passou da data sem entrar, e esse é alerta. Num balaio só, o psicólogo cobraria quem está em dia.
+          Os dois nascem **fechados**, como os demais (2026-12-01): abertos, empurravam o resto do painel para fora
+          da tela. O vencido já se destaca fechado — fundo de alerta, ícone e a palavra.
           {% endcomment %}
           {% if pagamentos_vencidos %}
-            <details class="pendencia vencido" open>
+            <details class="pendencia vencido">
               <summary>
                 <span class="quantas">{{ total_pagamentos_vencidos }}</span>
                 <span class="rotulo-alerta"><i class="bi bi-exclamation-triangle-fill"></i>
@@ -220,7 +222,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
           {% endif %}
 
           {% if pagamentos_pendentes %}
-            <details class="pendencia a-receber" open>
+            <details class="pendencia a-receber">
               <summary>
                 <span class="quantas">{{ total_pagamentos_pendentes }}</span>
                 pagamento{{ total_pagamentos_pendentes|pluralize }} pendente{{ total_pagamentos_pendentes|pluralize }}

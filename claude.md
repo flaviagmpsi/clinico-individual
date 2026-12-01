@@ -111,7 +111,7 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   topo com o caminho (ADR-088) e a conta, e o **CRP sempre vem da conta**, nunca fixo; faixa da rodada de testes
-  (ADR-114). No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
+  (ADR-114) **no pé da página**, não no alto. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
 - **Ícones:** os do dock e a estrela são SVG em `_barra.html`; Bootstrap Icons para ícone solto dentro de tela.

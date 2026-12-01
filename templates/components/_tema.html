@@ -457,6 +457,9 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     color: var(--texto); background-color: var(--superficie); min-height: 44px; box-shadow: var(--sombra-campo);
     transition: border-color var(--rapido), box-shadow var(--rapido); }
   .form-control-sm, .form-select-sm { font-size: .9rem; padding: .3rem .55rem; min-height: 36px; }
+  /* O `padding` acima zera o espaço que o Bootstrap reserva à direita para a setinha do seleto: o texto corria por
+     baixo dela ("situações⌄"). Devolve o espaço. */
+  .form-select { padding-right: 2.25rem; } .form-select-sm { padding-right: 2rem; }
   .form-control:hover, .form-select:hover { border-color: var(--linha-forte); }
   .form-control:focus, .form-select:focus { border-color: var(--tinta); box-shadow: var(--anel-foco); }
   .form-control::placeholder { color: var(--placeholder); }
