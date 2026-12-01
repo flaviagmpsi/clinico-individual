@@ -126,6 +126,10 @@ def motivo_para_nao_excluir(paciente: Paciente) -> str | None:
     if hasattr(paciente, "anamnese"):
         return ("Este paciente tem anamnese escrita, que é registro clínico de guarda obrigatória. Arquive o paciente "
                 "para manter os dados.")
+    # As notas de estudo de caso (ADR-148) são registro documental: mesma guarda. Nome reverso, como acima.
+    if paciente.notas_de_estudo.exists():
+        return ("Este paciente tem notas de estudo de caso, que são registro documental de guarda obrigatória. "
+                "Arquive o paciente para manter os dados.")
     return None
 
 

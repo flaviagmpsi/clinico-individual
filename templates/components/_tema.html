@@ -583,6 +583,43 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   hr { border-color: var(--linha); opacity: 1; }
   .modal-content { border-radius: var(--raio-grande); border-color: var(--linha); background: var(--painel); box-shadow: var(--sombra-flutuante); }
 
+  /* ---------- caderno de estudo de caso (E11, ADR-148) ---------- */
+  /* A folha da nota é o que a psicóloga escreve: serifada, como o prontuário (exceção de propósito da §3.2b). */
+  .folha-estudo { font-family: var(--f-clinico); font-size: 1.06rem; line-height: 1.65; color: var(--texto-corrido); overflow-wrap: anywhere; }
+  .folha-estudo h3, .folha-estudo h4, .folha-estudo h5 { font-family: var(--f-titulo); color: var(--texto); margin: 1.2em 0 .4em; }
+  .folha-estudo h3 { font-size: 1.3rem; } .folha-estudo h4 { font-size: 1.15rem; } .folha-estudo h5 { font-size: 1.05rem; }
+  .folha-estudo blockquote { border-left: 3px solid var(--linha-forte); padding-left: .9rem; color: var(--suave); margin: 0 0 1rem; }
+  .folha-estudo pre { background: var(--superficie-2); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: .7rem .9rem; font-size: .9rem; white-space: pre-wrap; }
+  .folha-estudo code { background: var(--superficie-2); border-radius: var(--raio-pequeno); padding: 0 .3em; font-size: .9em; color: var(--texto); }
+  .campo-nota { font-family: var(--f-clinico); font-size: 1.06rem; line-height: 1.6; min-height: 18rem; }
+  /* Ligação `[[ ]]`: o estado aparece na cor E num sinal escrito (nunca só cor): "+" por criar, "?" ambígua. */
+  .ligacao { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .ligacao:hover { color: var(--link-hover); }
+  .ligacao-sessao { color: var(--prevista-texto); }
+  .ligacao-sessao::before { content: "◷ "; }
+  .ligacao-por-criar { color: var(--suave); text-decoration-style: dashed; }
+  .ligacao-por-criar::after { content: " +"; }
+  .ligacao-arquivada { color: var(--cancelada); text-decoration-style: dotted; }
+  .ligacao-arquivada::after { content: " · arquivada"; font-family: var(--f-texto); font-size: .78em; }
+  .ligacao-ambigua { color: var(--atencao); text-decoration: underline dotted; cursor: help; }
+  .ligacao-ambigua::after { content: " ?"; }
+  .etiqueta-nota { display: inline-block; font-family: var(--f-texto); font-size: .82em; font-weight: 600; color: var(--tinta-escura);
+    background: var(--tinta-fundo); border-radius: var(--raio-pilula); padding: 0 .5em; text-decoration: none; }
+  .etiqueta-nota:hover, .etiqueta-nota.ativa { background: var(--tinta); color: var(--sobre-tinta); }
+  /* A lista que abre ao digitar `[[` — flutua como menu. */
+  .sugestoes-ligacao { position: absolute; z-index: 1080; min-width: 260px; max-width: min(420px, 92vw); max-height: 17rem; overflow-y: auto;
+    list-style: none; margin: 4px 0 0; padding: 6px; background: var(--superficie); border: 1px solid var(--linha);
+    border-radius: var(--raio-medio); box-shadow: var(--sombra-flutuante); font-size: .92rem; }
+  .sugestoes-ligacao li { display: flex; gap: .5rem; align-items: baseline; padding: .45rem .7rem; border-radius: var(--raio-pequeno); cursor: pointer; color: var(--texto); }
+  .sugestoes-ligacao li small { color: var(--suave); margin-left: auto; white-space: nowrap; }
+  .sugestoes-ligacao li[aria-selected="true"], .sugestoes-ligacao li:hover { background: var(--tinta-fundo); color: var(--tinta-escura); }
+  /* Linha do tempo da etiqueta: a data em número tabular, um ponto por ocorrência. */
+  .linha-do-tempo { list-style: none; margin: 0; padding: 0 0 0 .2rem; border-left: 2px solid var(--linha); }
+  .linha-do-tempo li { position: relative; padding: .3rem 0 .3rem 1.1rem; }
+  .linha-do-tempo li::before { content: ""; position: absolute; left: -6px; top: .78rem; width: 10px; height: 10px; border-radius: 50%; background: var(--tinta); }
+  .linha-do-tempo .data { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--suave); margin-right: .5rem; }
+  @media (max-width: 767px) { .sugestoes-ligacao li { min-height: 44px; align-items: center; } }
+
   /* ---------- entrada da página ---------- */
   @keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .conteudo > * { animation: entrar var(--t-entrada) backwards; }

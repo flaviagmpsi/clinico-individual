@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block titulo %}Estudo de caso · {{ paciente.nome }}{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · Estudo de caso{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+E11 / ADR-148: o caderno de estudo de caso. Notas da psicóloga, ligadas entre si e às sessões, por paciente.
+Não é prontuário, o paciente não vê, e nada se apaga — arquiva. Os "padrões" são contagem, nunca interpretação.
+{% endcomment %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
+    <div class="text-muted small">Estudo de caso · {{ notas|length }} nota{{ notas|length|pluralize }}</div>
+  </div>
+  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar à ficha</a>
+</div>
+
+{% include "pacientes/_abas.html" with aba="estudo" %}
+<div class="card border-top-0 rounded-top-0">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <span class="badge text-bg-light"><i class="bi bi-lock"></i> Só você vê · não entra no prontuário</span>
+      <a data-painel="largo" href="{% url 'estudos:nova' paciente.pk %}?origem={{ aqui|urlencode }}" class="btn btn-sm btn-primary ms-auto">
+        <i class="bi bi-plus-lg"></i> Nova nota</a>
+      {% if notas or arquivadas %}
+        <a href="{% url 'estudos:exportar' paciente.pk %}" class="btn btn-sm btn-outline-secondary" download>
+          <i class="bi bi-download"></i> Baixar (abre no Obsidian)</a>
+      {% endif %}
+    </div>
+
+    <form method="get" class="d-flex gap-2 mb-3" style="max-width:520px" role="search">
+      {% if etiqueta %}<input type="hidden" name="etiqueta" value="{{ etiqueta }}">{% endif %}
+      <input type="search" name="q" value="{{ termo }}" class="form-control" placeholder="Buscar nas notas" aria-label="Buscar nas notas deste paciente">
+      <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+    </form>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        {% if resultados is not None %}
+          <h2 class="h6">Busca por “{{ termo }}” <a href="?{% if etiqueta %}etiqueta={{ etiqueta|urlencode }}{% endif %}" class="small fw-normal ms-1">limpar</a></h2>
+          {% for r in resultados %}
+            <div class="py-2 border-bottom">
+              <a href="{% url 'estudos:nota' r.nota.pk %}" class="fw-semibold">{{ r.nota.titulo }}</a>
+              {% if r.trecho %}<div class="small text-muted">{{ r.trecho }}</div>{% endif %}
+            </div>
+          {% empty %}
+            <p class="text-muted small">Nenhuma nota com essa palavra.</p>
+          {% endfor %}
+        {% elif etiqueta %}
+          <h2 class="h6">Linha do tempo de <span class="etiqueta-nota ativa">#{{ etiqueta_escrita }}</span>
+            <a href="{% url 'estudos:caderno' paciente.pk %}" class="small fw-normal ms-1">ver todas as notas</a></h2>
+          <p class="small text-muted">Quando a etiqueta aparece: pela data das sessões citadas na nota, ou pela data da nota
+            quando ela não cita sessão.</p>
+          {% if linha_do_tempo %}
+            <ul class="linha-do-tempo">
+              {% for m in linha_do_tempo %}
+                <li><span class="data">{{ m.data|date:"d/m/Y" }}</span>
+                  <a href="{% url 'estudos:nota' m.nota.pk %}">{{ m.nota.titulo }}</a>
+                  <span class="small text-muted">· {% if m.pela_sessao %}<i class="bi bi-calendar-event"></i> pela sessão{% else %}<i class="bi bi-file-text"></i> pela data da nota{% endif %}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted small">Nenhuma nota ativa com esta etiqueta.</p>
+          {% endif %}
+        {% else %}
+          {% for nota in notas %}
+            <div class="py-2 border-bottom">
+              <a href="{% url 'estudos:nota' nota.pk %}" class="fw-semibold">{{ nota.titulo }}</a>
+              <div class="small text-muted">atualizada em {{ nota.atualizado_em|date:"d/m/Y H:i" }}</div>
+            </div>
+          {% empty %}
+            <div class="text-muted small" style="max-width:620px">
+              <p class="mb-2">Nenhuma nota ainda. O caderno é o lugar do seu raciocínio sobre o caso: hipóteses, temas
+                que se repetem, ligações entre uma sessão e outra.</p>
+              <p class="mb-0">No texto, digite <code>[[</code> para ligar a outra nota ou a uma sessão, e use
+                <code>#etiqueta</code> para marcar temas. Não é prontuário: fica só com você, guardado com o mesmo sigilo.</p>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="d-flex align-items-baseline mb-2">
+          <h2 class="h6 mb-0">Etiquetas</h2>
+          {% if etiquetas %}
+            <span class="small ms-auto">
+              {% if ordem == "frequencia" %}<a href="?{% if etiqueta %}etiqueta={{ etiqueta|urlencode }}{% endif %}">por nome</a> · <strong>por frequência</strong>
+              {% else %}<strong>por nome</strong> · <a href="?ordem=frequencia{% if etiqueta %}&etiqueta={{ etiqueta|urlencode }}{% endif %}">por frequência</a>{% endif %}
+            </span>
+          {% endif %}
+        </div>
+        {% for e in etiquetas %}
+          <div class="d-flex align-items-center py-1">
+            <a href="?etiqueta={{ e.chave|urlencode }}{% if ordem == 'frequencia' %}&ordem=frequencia{% endif %}" class="etiqueta-nota{% if e.chave == etiqueta %} ativa{% endif %}">#{{ e.como_escrita }}</a>
+            <span class="small text-muted ms-auto">{{ e.quantidade }} nota{{ e.quantidade|pluralize }}</span>
+          </div>
+        {% empty %}
+          <p class="small text-muted">Escreva <code>#etiqueta</code> numa nota para marcar um tema. Aqui aparece quantas notas
+            têm cada uma, e a linha do tempo de quando ela surge.</p>
+        {% endfor %}
+
+        {% if arquivadas %}
+          <details class="mt-4">
+            <summary class="small fw-semibold">Arquivadas ({{ arquivadas|length }})</summary>
+            {% for nota in arquivadas %}
+              <div class="d-flex align-items-center gap-2 py-1 small">
+                <a href="{% url 'estudos:nota' nota.pk %}">{{ nota.titulo }}</a>
+                <form method="post" action="{% url 'estudos:restaurar' nota.pk %}" class="ms-auto">{% csrf_token %}
+                  <button class="btn btn-sm btn-link py-0">restaurar</button></form>
+              </div>
+            {% endfor %}
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

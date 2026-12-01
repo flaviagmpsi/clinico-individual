@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block titulo %}{% if nota %}Editar nota{% else %}Nova nota{% endif %} · Estudo de caso{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · {% if nota %}Editar nota{% else %}Nova nota{% endif %}{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+ADR-148: criar e editar nota de estudo. Abre no painel lateral (ADR-140); sem JavaScript, é página e volta para a
+origem. Digitar `[[` abre a lista de notas e sessões do paciente — conforto por cima de um campo de texto comum.
+{% endcomment %}
+<h1 class="h5 mb-1">{% if nota %}Editar nota{% else %}Nova nota{% endif %}</h1>
+<p class="text-muted small mb-3">{{ paciente.nome }} · estudo de caso · <i class="bi bi-lock"></i> só você vê, não entra no prontuário</p>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="origem" value="{{ origem_url }}">
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="mb-3">{% include "components/_campo.html" with campo=form.titulo %}</div>
+  <div class="mb-3 position-relative" data-sugestoes="{% url 'estudos:sugestoes' paciente.pk %}">
+    {% include "components/_campo.html" with campo=form.texto %}
+  </div>
+  {% if nota %}
+    <p class="form-text small">Mudar o título atualiza as ligações nas outras notas que apontam para esta.</p>
+  {% endif %}
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Salvar nota</button>
+    <a href="{% if origem_url %}{{ origem_url }}{% elif nota %}{% url 'estudos:nota' nota.pk %}{% else %}{% url 'estudos:caderno' paciente.pk %}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+
+<script>
+(function () {
+  document.querySelectorAll("[data-sugestoes]").forEach(function (caixa) {
+    var campo = caixa.querySelector("textarea");
+    if (!campo || campo.dataset.ligado) return;
+    campo.dataset.ligado = "1";
+    var url = caixa.getAttribute("data-sugestoes");
+    var lista = null, itens = [], escolhido = 0, espera = null, pedido = 0;
+
+    // Onde começa a ligação que está sendo digitada: o último "[[" antes do cursor, sem "]]" nem quebra no meio.
+    function abertura() {
+      var antes = campo.value.slice(0, campo.selectionStart);
+      var i = antes.lastIndexOf("[[");
+      if (i < 0 || campo.selectionStart !== campo.selectionEnd) return null;
+      var digitado = antes.slice(i + 2);
+      if (/\]\]|\n|\|/.test(digitado)) return null;
+      return { inicio: i, termo: digitado };
+    }
+    // Onde o cursor está, em pixels dentro do campo: um espelho invisível com o mesmo texto e a mesma fonte até o
+    // cursor. É o jeito usual de achar o cursor num <textarea>, que não expõe essa posição.
+    function posicaoDoCursor() {
+      var estilo = getComputedStyle(campo), espelho = document.createElement("div");
+      ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "paddingTop", "paddingRight",
+       "paddingBottom", "paddingLeft", "borderTopWidth", "borderLeftWidth", "boxSizing", "width", "wordSpacing"]
+        .forEach(function (p) { espelho.style[p] = estilo[p]; });
+      espelho.style.position = "absolute";
+      espelho.style.visibility = "hidden";
+      espelho.style.whiteSpace = "pre-wrap";
+      espelho.style.overflowWrap = "break-word";
+      espelho.textContent = campo.value.slice(0, campo.selectionStart);
+      var marca = document.createElement("span");
+      marca.textContent = "​";
+      espelho.appendChild(marca);
+      document.body.appendChild(espelho);
+      var topo = marca.offsetTop + marca.offsetHeight - campo.scrollTop;
+      var esquerda = marca.offsetLeft;
+      espelho.remove();
+      return { topo: Math.min(topo, campo.clientHeight), esquerda: Math.min(esquerda, campo.clientWidth - 260) };
+    }
+    function fechar() { if (lista) { lista.remove(); lista = null; } itens = []; }
+    function marcar() {
+      if (!lista) return;
+      Array.prototype.forEach.call(lista.children, function (li, i) {
+        li.setAttribute("aria-selected", i === escolhido ? "true" : "false");
+        if (i === escolhido) li.scrollIntoView({ block: "nearest" });
+      });
+    }
+    function inserir(item) {
+      var ab = abertura();
+      if (!ab) return fechar();
+      var fim = campo.selectionStart;
+      var depois = campo.value.slice(fim);
+      if (depois.indexOf("]]") === 0) depois = depois.slice(2);
+      var novo = "[[" + item.inserir + "]]";
+      campo.value = campo.value.slice(0, ab.inicio) + novo + depois;
+      var pos = ab.inicio + novo.length;
+      campo.setSelectionRange(pos, pos);
+      campo.focus();
+      fechar();
+    }
+    function mostrar(recebidos) {
+      fechar();
+      itens = recebidos;
+      if (!itens.length) return;
+      escolhido = 0;
+      lista = document.createElement("ul");
+      lista.className = "sugestoes-ligacao";
+      lista.setAttribute("role", "listbox");
+      var cursor = posicaoDoCursor();
+      lista.style.left = (campo.offsetLeft + Math.max(cursor.esquerda, 0)) + "px";
+      lista.style.top = (campo.offsetTop + cursor.topo) + "px";
+      itens.forEach(function (item, i) {
+        var li = document.createElement("li");
+        li.setAttribute("role", "option");
+        var icone = document.createElement("i");
+        icone.className = item.tipo === "sessao" ? "bi bi-calendar-event" : "bi bi-file-text";
+        li.appendChild(icone);
+        li.appendChild(document.createTextNode(" " + item.rotulo));
+        if (item.pessoa) {
+          var nota = document.createElement("small");
+          nota.textContent = item.pessoa;
+          li.appendChild(nota);
+        }
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); inserir(itens[i]); });
+        lista.appendChild(li);
+      });
+      caixa.appendChild(lista);
+      marcar();
+    }
+    function atualizar() {
+      var ab = abertura();
+      if (!ab) return fechar();
+      clearTimeout(espera);
+      espera = setTimeout(function () {
+        var este = ++pedido;
+        fetch(url + "?q=" + encodeURIComponent(ab.termo), { headers: { "X-Requested-With": "fetch" } })
+          .then(function (r) { return r.json(); })
+          .then(function (dados) { if (este === pedido && abertura()) mostrar(dados.itens || []); })
+          .catch(fechar);
+      }, 120);
+    }
+
+    campo.addEventListener("input", atualizar);
+    campo.addEventListener("click", atualizar);
+    campo.addEventListener("blur", function () { setTimeout(fechar, 150); });
+    campo.addEventListener("keydown", function (e) {
+      // Como no Obsidian: com um texto selecionado, digitar "[" envolve a seleção — duas vezes vira [[ligação]].
+      if (e.key === "[" && campo.selectionStart !== campo.selectionEnd) {
+        e.preventDefault();
+        var a = campo.selectionStart, b = campo.selectionEnd, v = campo.value;
+        campo.value = v.slice(0, a) + "[" + v.slice(a, b) + "]" + v.slice(b);
+        campo.setSelectionRange(a + 1, b + 1);
+        return;
+      }
+      if (!lista) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); escolhido = (escolhido + 1) % itens.length; marcar(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); escolhido = (escolhido - 1 + itens.length) % itens.length; marcar(); }
+      else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); inserir(itens[escolhido]); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }
+    });
+  });
+})();
+</script>
+{% endblock %}

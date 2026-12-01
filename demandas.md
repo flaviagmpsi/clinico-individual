@@ -882,25 +882,30 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 
 | # | História | Camada | Estado | Código | ADR |
 |---|---|---|---|---|---|
-| EC-01 | Como psicóloga, quero uma aba **"Estudo de caso"** na ficha do paciente, com o selo "Só você vê · não entra no prontuário", para separar estudo de registro oficial | 🎨 | ✅ | ⚪ | ADR-148 |
-| EC-02 | `NotaDeEstudo(Auditado, TenantOwnedModel)` com título **único por paciente** (sem diferenciar maiúsculas, contando as arquivadas) e texto em Markdown; criar, editar e arquivar entram na trilha | ⚙️🗄️ | ✅ | ⚪ | ADR-148, ADR-057 |
-| EC-03 | Como psicóloga, quero escrever `[[Título]]` e `[[Título\|texto]]` para ligar uma nota a outra, com lista que filtra ao digitar `[[` | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
-| EC-04 | Como psicóloga, quero ligar a nota a uma **sessão cadastrada** pelo mesmo `[[`, e clicar para abrir a sessão no painel lateral, sem copiar o prontuário | 🎨⚙️🗄️ | ✅ | ⚪ | ADR-148, ADR-060 |
-| EC-05 | Ligação para nota inexistente aparece **apagada** e, ao clicar, abre nota nova com o título preenchido | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
-| EC-06 | **Renomear** uma nota atualiza as ligações nas outras, cada uma pelo `save()` (trilha) | ⚙️ | ✅ | ⚪ | ADR-148, ADR-057 |
-| EC-07 | Tabela derivada `Ligacao` (e etiquetas) refeita a cada salvamento por um **analisador próprio** que ignora bloco de código; os testes dele seguem a especificação | ⚙️🗄️ | ✅ | ⚪ | ADR-148 |
-| EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
-| EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | ✅ | ⚪ | ADR-148 |
-| EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
-| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-095 |
-| EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-140 |
-| EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
-| EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | ✅ | ⚪ | ADR-148, ADR-038 |
-| EC-15 | **Testes de isolamento:** ligação, busca, etiqueta e backlink nunca alcançam nota de outro paciente nem de outro psicólogo — salvo a ligação entre participantes do **mesmo caso** (EC-16) | ⚙️ | ✅ | ⚪ | ADR-001, ADR-148 |
-| EC-16 | Como psicóloga de casal/família, quero ligar a nota de um participante à nota de outro **do mesmo caso**, vendo o nome da pessoa na lista do `[[`; busca, etiquetas e grafo seguem por pessoa | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-026 |
-| EC-17 | Como psicóloga, quero **arquivar** uma nota (some da tela, ligações apagadas com rótulo "arquivada") e **restaurar** pela lista "Arquivadas"; não existe apagar de vez | 🎨⚙️🗄️ | ✅ | ⚪ | ADR-148 |
+| EC-01 | Como psicóloga, quero uma aba **"Estudo de caso"** na ficha do paciente, com o selo "Só você vê · não entra no prontuário", para separar estudo de registro oficial | 🎨 | ✅ | 🟢 | ADR-148 |
+| EC-02 | `NotaDeEstudo(Auditado, TenantOwnedModel)` com título **único por paciente** (sem diferenciar maiúsculas, contando as arquivadas) e texto em Markdown; criar, editar e arquivar entram na trilha | ⚙️🗄️ | ✅ | 🟢 | ADR-148, ADR-057 |
+| EC-03 | Como psicóloga, quero escrever `[[Título]]` e `[[Título\|texto]]` para ligar uma nota a outra, com lista que filtra ao digitar `[[` | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
+| EC-04 | Como psicóloga, quero ligar a nota a uma **sessão cadastrada** pelo mesmo `[[`, e clicar para abrir a sessão no painel lateral, sem copiar o prontuário | 🎨⚙️🗄️ | ✅ | 🟢 | ADR-148, ADR-060 |
+| EC-05 | Ligação para nota inexistente aparece **apagada** e, ao clicar, abre nota nova com o título preenchido | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
+| EC-06 | **Renomear** uma nota atualiza as ligações nas outras, cada uma pelo `save()` (trilha) | ⚙️ | ✅ | 🟢 | ADR-148, ADR-057 |
+| EC-07 | Tabela derivada `Ligacao` (e etiquetas) refeita a cada salvamento por um **analisador próprio** que ignora bloco de código; os testes dele seguem a especificação | ⚙️🗄️ | ✅ | 🟢 | ADR-148 |
+| EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
+| EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | ✅ | 🟢 | ADR-148 |
+| EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
+| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | ✅ | 🟢 | ADR-148, ADR-095 |
+| EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | ✅ | 🟠 | ADR-148, ADR-140 |
+| EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
+| EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | ✅ | 🟠 | ADR-148, ADR-038 |
+| EC-15 | **Testes de isolamento:** ligação, busca, etiqueta e backlink nunca alcançam nota de outro paciente nem de outro psicólogo — salvo a ligação entre participantes do **mesmo caso** (EC-16) | ⚙️ | ✅ | 🟢 | ADR-001, ADR-148 |
+| EC-16 | Como psicóloga de casal/família, quero ligar a nota de um participante à nota de outro **do mesmo caso**, vendo o nome da pessoa na lista do `[[`; busca, etiquetas e grafo seguem por pessoa | 🎨⚙️ | ✅ | 🟢 | ADR-148, ADR-026 |
+| EC-17 | Como psicóloga, quero **arquivar** uma nota (some da tela, ligações apagadas com rótulo "arquivada") e **restaurar** pela lista "Arquivadas"; não existe apagar de vez | 🎨⚙️🗄️ | ✅ | 🟢 | ADR-148 |
 
 **Fase 2:** quadro do caso (JSON Canvas, exporta `.canvas`) + modelos de quadro e de nota. **Fase 3:** grafo local do paciente.
+
+**🟢 v1 construída (2026-12-01, branch `mapa-do-caso`, não mesclada):** app `estudos` (models + RLS, `analisador.py`, `texto.py`, `servicos.py`, telas `caderno` / `nota` / `formulario`), aba na ficha, encaixe `atendimentos.encaixes` na tela da sessão, guarda na exclusão do paciente, componente no `_tema.html` e na vitrine. 44 testes (`estudos/tests/`) verdes; conferido no navegador com conta fictícia (computador e celular, Claro e Noturno). Faltas conhecidas:
+- **EC-12 🟠** — o editor é um **campo de texto comum** com a lista do `[[` (abre no cursor) e o `[` que envolve a seleção; o **CodeMirror 6** ficou para depois, porque exige etapa de compilação de JavaScript que o Polaris ainda não tem. O Markdown sai do servidor, escapado antes de formatar.
+- **EC-14 🟠** — a **exportação da conta ainda não existe** (ADR-038, `assinaturas`). Entrou o botão **"Baixar (abre no Obsidian)"** por paciente: `.zip` de arquivos `.md` com as ligações funcionando, arquivadas numa pasta à parte, cada nota na trilha como EXPORTAR. `estudos.servicos.exportar_zip` é o que a exportação da conta vai chamar.
+- O aviso depois de salvar **não tem Desfazer** (ADR-140): desfazer a criação seria arquivar, e o título ficaria reservado — melhor nada do que um Desfazer que não desfaz de verdade.
 
 ### ⏸️ E7 — adiado (2026-11-28)
 Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:

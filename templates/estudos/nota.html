@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block titulo %}{{ nota.titulo }} · Estudo de caso{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span><a href="{% url 'estudos:caderno' paciente.pk %}">{{ paciente.nome }} · Estudo de caso</a>{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+ADR-148: uma nota do caderno. O texto vem desenhado pelo servidor (estudos/texto.py, escapado antes de formatar).
+Embaixo, o que o Obsidian mostra no painel de links: o que aponta para cá, as menções sem ligação e as saídas.
+{% endcomment %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
+    <div class="text-muted small">Estudo de caso</div>
+  </div>
+  <a href="{% url 'estudos:caderno' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar ao caderno</a>
+</div>
+
+{% include "pacientes/_abas.html" with aba="estudo" %}
+<div class="card border-top-0 rounded-top-0">
+  <div class="card-body">
+    {% if nota.arquivada %}
+      <div class="alert alert-warning d-flex align-items-center gap-2 flex-wrap">
+        <i class="bi bi-archive"></i>
+        <span>Nota arquivada em {{ nota.arquivada_em|date:"d/m/Y" }}. Continua guardada; as ligações para ela aparecem apagadas.</span>
+        <form method="post" action="{% url 'estudos:restaurar' nota.pk %}" class="ms-auto">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary">Restaurar</button></form>
+      </div>
+    {% endif %}
+
+    <div class="d-flex align-items-start flex-wrap gap-2 mb-2">
+      <h2 class="mb-0">{{ nota.titulo }}</h2>
+      <div class="ms-auto d-flex gap-2">
+        <a data-painel="largo" href="{% url 'estudos:editar' nota.pk %}?origem={{ aqui|urlencode }}" class="btn btn-sm btn-primary">
+          <i class="bi bi-pencil"></i> Editar</a>
+        {% if not nota.arquivada %}
+          <form method="post" action="{% url 'estudos:arquivar' nota.pk %}">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-archive"></i> Arquivar</button></form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="small text-muted mb-3">
+      <span class="badge text-bg-light"><i class="bi bi-lock"></i> Só você vê · não entra no prontuário</span>
+      · criada em {{ nota.criado_em|date:"d/m/Y" }} · atualizada em {{ nota.atualizado_em|date:"d/m/Y H:i" }}
+    </div>
+
+    <div class="folha-estudo" style="max-width:760px">
+      {% if html %}{{ html }}{% else %}<p class="text-muted">Nota em branco. <a data-painel="largo" href="{% url 'estudos:editar' nota.pk %}?origem={{ aqui|urlencode }}">Escrever</a>.</p>{% endif %}
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h3 class="h6"><i class="bi bi-box-arrow-in-left"></i> O que aponta para cá
+          <span class="text-muted fw-normal">({{ entrada|length }})</span></h3>
+        {% for m in entrada %}
+          <div class="py-2 border-bottom small">
+            <a href="{% url 'estudos:nota' m.nota.pk %}" class="fw-semibold">{{ m.nota.titulo }}</a>
+            {% if m.nota.paciente_id != nota.paciente_id %}<span class="text-muted">· nota de {{ m.nota.paciente.nome }}</span>{% endif %}
+            {% if m.trecho %}<div class="text-muted">{{ m.trecho }}</div>{% endif %}
+          </div>
+        {% empty %}
+          <p class="small text-muted">Nenhuma nota liga a esta ainda. Em outra nota, escreva <code>[[{{ nota.titulo }}]]</code>.</p>
+        {% endfor %}
+
+        <h3 class="h6 mt-4"><i class="bi bi-quote"></i> Menções sem ligação
+          <span class="text-muted fw-normal">({{ mencoes|length }})</span></h3>
+        {% for m in mencoes %}
+          <div class="py-2 border-bottom small d-flex gap-2 align-items-start">
+            <div class="flex-grow-1">
+              <a href="{% url 'estudos:nota' m.nota.pk %}" class="fw-semibold">{{ m.nota.titulo }}</a>
+              {% if m.trecho %}<div class="text-muted">{{ m.trecho }}</div>{% endif %}
+            </div>
+            <form method="post" action="{% url 'estudos:ligar' nota.pk m.nota.pk %}">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary" title="Transforma a primeira menção em [[{{ nota.titulo }}]]">
+                <i class="bi bi-link-45deg"></i> Ligar</button></form>
+          </div>
+        {% empty %}
+          <p class="small text-muted">Nenhuma outra nota deste paciente escreve “{{ nota.titulo }}” sem ligar.</p>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-6">
+        <h3 class="h6"><i class="bi bi-box-arrow-right"></i> Ligações de saída
+          <span class="text-muted fw-normal">({{ saida|length }})</span></h3>
+        {% for s in saida %}
+          <div class="py-1 small">
+            {% if s.consulta %}
+              <i class="bi bi-calendar-event"></i>
+              <a data-painel="largo" href="{% url 'atendimentos:editar' s.consulta.pk %}?origem={{ aqui|urlencode }}">{{ s.alvo }}</a>
+              <span class="text-muted">· sessão</span>
+            {% elif s.nota %}
+              <i class="bi bi-file-text"></i>
+              <a href="{% url 'estudos:nota' s.nota.pk %}">{{ s.alvo }}</a>
+              {% if s.nota.arquivada %}<span class="text-muted">· arquivada</span>{% endif %}
+              {% if s.nota.paciente_id != nota.paciente_id %}<span class="text-muted">· nota de {{ s.nota.paciente.nome }}</span>{% endif %}
+            {% elif s.ambigua %}
+              <i class="bi bi-question-circle"></i> {{ s.alvo }}
+              <span class="text-muted">· mais de um destino com esse nome</span>
+            {% else %}
+              <i class="bi bi-plus-circle"></i>
+              <a data-painel="largo" href="{% url 'estudos:nova' paciente.pk %}?titulo={{ s.alvo|urlencode }}&origem={{ aqui|urlencode }}">{{ s.alvo }}</a>
+              <span class="text-muted">· por criar</span>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="small text-muted">Esta nota não liga a nada. No texto, digite <code>[[</code> para ligar a outra nota ou a uma sessão.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

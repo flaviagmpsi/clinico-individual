@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "prontuarios",
     "documentos",
     "lembretes",
+    "estudos",
 ]
 
 MIDDLEWARE = [

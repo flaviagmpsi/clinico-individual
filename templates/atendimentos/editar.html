@@ -29,6 +29,15 @@
   </div>
 {% endif %}
 
+{% comment %}ADR-148: as notas de estudo que citam esta sessão (encaixe de `atendimentos.encaixes`). Só leitura:
+o prontuário não muda, e o texto das notas não aparece aqui.{% endcomment %}
+{% if citacoes %}
+  <div class="small mb-3" style="max-width:640px">
+    <i class="bi bi-diagram-3"></i> Citada em {{ citacoes|length }} nota{{ citacoes|length|pluralize }} de estudo:
+    {% for titulo, url in citacoes %}<a href="{{ url }}" class="text-decoration-none ms-1">{{ titulo }}</a>{% if not forloop.last %} ·{% endif %}{% endfor %}
+  </div>
+{% endif %}
+
 <form method="post" novalidate style="max-width:640px">
   {% csrf_token %}
   <input type="hidden" name="origem" value="{{ origem_url }}">

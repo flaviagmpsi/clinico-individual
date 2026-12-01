@@ -25,7 +25,7 @@ from django.views.generic import FormView, TemplateView
 
 from agenda.grade import fora_da_grade
 from agenda.models import Recorrencia
-from atendimentos import servicos
+from atendimentos import encaixes, servicos
 from indicadores import estatisticas, periodo
 from atendimentos.forms import (
     CadastroAvulsaForm,
@@ -447,6 +447,7 @@ class EditarConsulta(LoginRequiredMixin, _ComConsulta, FormView):
         # ADR-142: ainda no futuro mostra só remarcar/cancelar; a que já é prevista (AGENDADA) pode seguir prevista.
         contexto["situacao_futura"] = "0" if consulta.ja_passou else "1"
         contexto["permite_prevista"] = consulta.estado == Consulta.Estado.AGENDADA
+        contexto["citacoes"] = encaixes.citacoes(consulta)
         if self.combinada():
             contexto["cobranca_combinada"] = _cobranca_combinada(consulta.caso, timezone.localtime(consulta.inicio).date())
         return contexto

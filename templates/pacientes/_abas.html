@@ -11,4 +11,6 @@ produz sobre a pessoa.
   <li class="nav-item"><a class="nav-link{% if aba == 'anamnese' %} active{% endif %}" href="{% url 'prontuarios:anamnese' paciente.pk %}"><i class="bi bi-clipboard2-heart"></i> Anamnese</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'registros' %} active{% endif %}" href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}"><i class="bi bi-journal-medical"></i> Prontuário</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'documentos' or aba == 'prontuario' %} active{% endif %}" href="{% url 'documentos:aba' %}?paciente={{ paciente.pk }}"><i class="bi bi-file-earmark-text"></i> Documentos</a></li>
+  {% comment %}ADR-148: o caderno de estudo de caso — registro da psicóloga, fora do prontuário.{% endcomment %}
+  <li class="nav-item"><a class="nav-link{% if aba == 'estudo' %} active{% endif %}" href="{% url 'estudos:caderno' paciente.pk %}"><i class="bi bi-diagram-3"></i> Estudo de caso</a></li>
 </ul>

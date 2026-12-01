@@ -4561,6 +4561,17 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
 10. **Padrões por código na v1** (decisão de 2026-12-01): painel de etiquetas com contagem, linha do tempo de cada
     etiqueta ao longo das sessões e menções sem ligação.
 
+**Na construção (2026-12-01, app `estudos`):**
+- **Ligação e etiqueta são índice derivado** do texto, refeito a cada salvamento; a tabela de ligações não guarda
+  trecho, para o conteúdo clínico morar só na nota, que é auditada.
+- **Sessão se liga por data** (`[[Sessão 12/11/2026]]`, com `15:00` quando há duas no dia); título de nota com cara
+  de sessão é recusado. Ligação ambígua aparece marcada com "?" e não aponta para lugar nenhum.
+- **Markdown desenhado no servidor, escapando tudo antes de formatar** — sem biblioteca de sanitização, porque o único
+  HTML que sai é o que o próprio módulo monta.
+- **Editor:** campo de texto comum com a lista do `[[`; o CodeMirror 6 da especificação ficou para depois (pede etapa
+  de compilação de JavaScript). **Exportação:** por paciente, `.zip` que abre no Obsidian, enquanto a exportação da
+  conta (ADR-038) não existe.
+
 **Consequências:**
 - Pelo Manual Orientativo do CFP (2025, p. 18), hipóteses e interpretações não compartilhadas com o paciente são
   **registro documental**: sigiloso, com guarda mínima de 5 anos (Res. 001/2009, art. 4º) e acesso irrestrito ao

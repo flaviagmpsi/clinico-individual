@@ -145,7 +145,7 @@ API. É o que permite trocar de provedor ou plugar uma IA existente sem tocar em
 
 ## 4. Estrutura de apps
 
-Dez apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece.
+Onze apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece.
 
 | App | É dono de |
 |---|---|
@@ -160,6 +160,7 @@ Dez apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece
 | `financeiro` | `Pagamento`; `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
+| `estudos` | Caderno de estudo de caso (ADR-148): `NotaDeEstudo` (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos`; aparece na tela da sessão por `atendimentos.encaixes` |
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.
