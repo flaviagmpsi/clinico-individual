@@ -102,8 +102,95 @@ CREPOP/CFP: RT **CAPS** (2022), **Atenção Básica** (2019), **Álcool e outras
 
 Referências Técnicas do CREPOP para trabalho em rede: CAPS (2022), Atenção Básica (2019), Hospital (2019), Álcool e drogas (2019), Educação Básica (2019), Varas de família (2019), Violência sexual contra crianças (2020), CRAS (2021), CREAS (2013), Socioeducativo (2021), Mulheres em situação de violência (2024), Pessoa idosa (2025), Saúde do trabalhador (2019). [Índice](https://site.cfp.org.br/publicacoes/referencias-tecnicas-crepop/).
 
-❓ Sem norma específica do CFP para: formato de "carta de encaminhamento", supervisão/intervisão entre formados, laudo para escola, exigências de operadora. O Consultor diz isso quando perguntado, e aponta a regra geral (arts. 6º, 9º e 12).
-❓ Atendimento on-line: confirmar se a Res. 09/2024 revogou a 11/2018 antes de carregar.
+❓ Sem norma específica do CFP para (ver também §5): formato de "carta de encaminhamento", supervisão/intervisão entre formados, laudo para escola, exigências de operadora. O Consultor diz isso quando perguntado, e aponta a regra geral (arts. 6º, 9º e 12).
+✔ Atendimento on-line: a Res. 09/2024 revogou a 11/2018 e a 04/2020 (ver §5).
+
+---
+
+## 5. O que mais o CFP e os CRPs orientam (pesquisa de 2026-12-01)
+
+> Prioridade de fonte: **texto da resolução > nota técnica > cartilha/FAQ de CRP**. A própria FAQ do CFP ainda cita
+> normas revogadas, e material de CRP de 2024 ainda manda fazer o e-Psi, que acabou.
+
+| Tema | Regra | Fonte |
+|---|---|---|
+| **Atendimento on-line** | Res. 09/2024 (vigente, revogou 11/2018 e 04/2020): **acabou o cadastro e-Psi**; **dispensa inscrição secundária** para atender paciente de outro estado on-line; antes de atender, avaliar sigilo, competência digital, **meio para urgência**, jurisdição, faixa etária; em risco de morte ou violência, considerar presencial ou rede presencial; contrato (escrito ou verbal) diz os recursos usados, como o sigilo é garantido e o **foro da inscrição principal**; teste on-line só com parecer favorável do SATEPSI ✔ | Res. CFP 09/2024, arts. 2º, 4º–7º, 9º |
+| **Publicidade** | Sempre **nome completo (ou social) + "psicóloga/o" + CRP e número**; **proibido preço como propaganda** ("valor social", "desconto", "pacote", cupom, sorteio), prometer resultado, sensacionalismo, técnica sem base científica, caso que identifique paciente; **depoimento de paciente: não usar**; a psicóloga responde pelo que a agência posta ✔ | Código, art. 20; Res. 03/2007, arts. 53–58; **Nota Técnica CFP 1/2022** (redes sociais) |
+| **Título de especialista** | 13 especialidades; 2 anos de inscrição + exercício + especialização credenciada ou concurso do CFP; **não é exigido para exercer** (exceto Trânsito); anunciar só título que possui ✔ · anunciar "especialista" só com pós sem registro ❓ | Res. CFP 23/2022; Código, art. 20, b |
+| **Honorários** | Valor combinado **antes** de começar; mesma qualidade qualquer que seja o valor; proibido receber vantagem além dos honorários; existe **Tabela de Referência Nacional CFP/Fenapsi (DIEESE)**, corrigida em 07/2025, só referência ✔ · valores da tabela ❓; falta e reposição: **sem norma**, combinar no contrato | Código, arts. 2º e 4º; tabela Fenapsi |
+| **Avaliação psicológica** | Teste desfavorável ou **não avaliado** no SATEPSI = falta ética (exceto ensino/pesquisa); uso de teste é privativo; registros guardados ✔ | Res. CFP 31/2022, arts. 3º, 8º, 12 |
+| **Posicionamentos obrigatórios** | Orientação sexual — proíbe "cura gay" (01/1999); racismo (18/2002); pessoas trans e travestis, identidade não é patologia (01/2018); violência de gênero (08/2020); bissexualidades (08/2022) ✔ · julgamentos no STF ❓ | Resoluções CFP citadas |
+| **Constelação familiar** | Incompatível com a Psicologia; não é técnica psicológica ✔ | **Nota Técnica CFP 1/2023** |
+| **Laicidade** | Proibido induzir a crença religiosa ou associar o título/técnicas a religião, inclusive no anúncio ✔ · ADIs 7426 e 7462 no STF ❓ | Res. CFP 07/2023 |
+| **Inscrição no CRP** | Secundária obrigatória só para **presencial** acima de 90 dias/ano em outra região (gratuita); cancelar só sem processo e sem exercer ✔ | Res. 03/2007, arts. 9º, 11 |
+| **Pessoa jurídica no CRP** | **Registro** obrigatório quando a psicologia é a atividade principal, com responsável técnico por sede; empresário individual dispensado ✔ · MEI/sociedade unipessoal ❓ | Res. CFP 16/2019; Res. 03/2007, art. 25 |
+| **Fim da atividade** | Interrupção "por quaisquer motivos": repassar ao substituto ou **lacrar**; extinção do serviço → **comunicar o CRP**, que dá destino aos arquivos; falecimento sem norma específica ❓ | Res. 06/2019, art. 15, §3º; Código, art. 15 |
+| **Guarda** | Mínimo **5 anos** (CFP) ✔ · ⚠️ a **Lei 13.787/2018** fala em **20 anos** para prontuário do paciente — conflito aberto, ver P-119 | Res. 06/2019, art. 15; Lei 13.787/2018 |
+| **Processo ético** | Código de Processamento Disciplinar = Res. 11/2019; penas: advertência, multa (1–5 anuidades), censura pública, suspensão até 30 dias, cassação; prescrição ética **5 anos** do conhecimento do fato; mediação possível ✔ | Res. CFP 11/2019 |
+| **Violência contra a mulher** | Notificação compulsória também no privado; **risco iminente → polícia em até 24h**; só o estritamente necessário ✔ | **Nota Técnica CFP 25/2025**; Leis 10.778/2003 e 13.931/2019 |
+| **Risco de suicídio** | Sem documento formal do CFP; CRP orienta registrar todo o manejo, acionar família se faltar discernimento, encaminhar à emergência ✔ · RT do CREPOP sobre suicídio ❓ | Orientação CRP-RS; Lei 13.819/2019 |
+| **Atendimento domiciliar** | Não é vedado; exige indicação técnica e vontade do paciente ✔ | Orientação CRP-RS |
+| **Gravação de sessão** | Só quando necessária, com ciência e concordância; consentimento escrito ✔ | FAQ CFP; Res. 13/2022, art. 11 |
+
+**O que mais pega o autônomo desprevenido** (das orientações e dos motivos de processo divulgados pelos CRPs):
+preço e "valor social" no Instagram · depoimento de paciente · perfil sem nome completo + CRP · prontuário que não
+existe ou sem destino ao encerrar · documento entregue em disputa de guarda · criança atendida sem autorização de
+responsável · constelação/religião misturada à psicologia · teste não aprovado no SATEPSI · seguir regra velha do
+on-line (e-Psi) e ignorar a nova (plano de urgência, foro no contrato) · não saber do dever de notificar violência.
+Esses dez viram **perguntas-teste obrigatórias** do conjunto de avaliação.
+
+---
+
+## 6. CPF ou CNPJ: quando o psicólogo deve abrir empresa (pesquisa de 2026-12-01)
+
+### O que muda de um para o outro
+| | **CPF (autônomo)** | **CNPJ (Simples Nacional)** |
+|---|---|---|
+| Imposto de renda | Carnê-leão, tabela progressiva até 27,5%, com a redução da Lei 15.270 (zera até R$ 5 mil) | Dentro do DAS: **6%** da receita no Anexo III (até R$ 180 mil/ano), subindo por faixa ✔ (LC 123, anexos) |
+| INSS | **20%** de tudo, até o teto (máx. R$ 1.695,11/mês em 2026) ≈ | **11% só do pró-labore**; a parte patronal já está no DAS ✔ |
+| ISS | Valor **fixo** do município (DL 406, art. 9º, §1º) ✔ | Dentro do DAS, proporcional à receita |
+| Despesas | **Livro-caixa** abate do IR ✔ | Não abate: o Simples paga sobre a receita |
+| Recibo / nota | **Receita Saúde** obrigatório | **NFS-e** pelo Emissor Nacional |
+| Paciente deduz no IR? | Sim | Sim, com nota que identifique paciente e serviço ≈ |
+| Regra-chave | — | **Fator R:** pró-labore ≥ 28% da receita, senão cai no **Anexo V (15,5%)** e a vantagem some |
+| Custos fixos | Quase nenhum | Contador (≈ R$ 300–500/mês, pesquisa Sescon-SP), **anuidade de PJ no CRP somada à de PF** (Res. CFP 16/2019; teto 2026 ≈ R$ 954), abertura, certificado digital |
+| Obrigações | Carnê-leão mensal, DIRPF anual | DAS mensal, DEFIS anual, eSocial/DCTFWeb do pró-labore, NFS-e, responsável técnico no CRP |
+| Aposentadoria | Contribui sobre a renda toda → benefício maior | Contribui só sobre o pró-labore → **benefício menor** (parte da "economia" é isso) |
+| MEI | — | **Psicólogo não pode** (LC 123, art. 18-A, §4º) ✔ |
+
+### A conta (ILUSTRATIVA — premissas: despesas 15%, sem dependentes, ISS fixo PF R$ 100, contador R$ 400, pró-labore 28% nunca abaixo do mínimo, Anexo III)
+| Faturamento/mês | Líquido no CPF | Líquido no CNPJ | Diferença |
+|---|---|---|---|
+| R$ 5 mil | R$ 3.150 | R$ 3.292 | +R$ 142 para o CNPJ |
+| R$ 8 mil | R$ 4.606 | R$ 5.594 | +R$ 988 |
+| R$ 12 mil | R$ 7.002 | R$ 8.631 | +R$ 1.629 |
+| R$ 20 mil | R$ 11.932 | R$ 14.216 | +R$ 2.283 |
+| R$ 35 mil | R$ 21.176 | R$ 23.553 | +R$ 2.377 |
+
+- **Ponto de virada ≈ R$ 4 mil/mês** (≈ R$ 3,3 mil com contador de R$ 300; ≈ R$ 4,7 mil com R$ 500).
+- Abaixo de ~R$ 7 mil quem decide **não é o IR, é o INSS**: 20% no CPF contra 6% + 11% do pró-labore no CNPJ.
+- A isenção até R$ 5 mil (Lei 15.270) **quase não mexeu na virada**, mas encolheu a vantagem do CNPJ entre R$ 5 e 7 mil.
+- O que mais muda o resultado: **ISS do município**, perder o **Fator R**, dependentes, faturamento sazonal e o
+  **benefício menor do INSS** no futuro.
+- **Lucro Presumido** (≈ 11,33% federais + ISS + 20% patronal sobre pró-labore; Lei 9.249/95, art. 15) só faz
+  sentido em faturamento alto **e** município com ISS baixo ou fixo de sociedade uniprofissional (DL 406, art. 9º,
+  §3º) — ❓ muitos municípios negam o ISS fixo à limitada unipessoal.
+
+### Prós e contras que não são imposto
+**CNPJ:** separa patrimônio (sociedade limitada unipessoal, Código Civil art. 1.052), permite contratar colegas,
+montar clínica e credenciar em convênio. Em troca: burocracia mensal, duas anuidades, responsável técnico,
+encerrar dá trabalho. **CPF:** simples — carnê-leão, Receita Saúde e livro-caixa.
+
+### O que a reforma tributária muda (2027–2033)
+- **O autônomo PF vira contribuinte de IBS/CBS** (LC 214, art. 21), com 60% de redução, salvo o
+  **nanoempreendedor** — receita abaixo de **R$ 40.500/ano** (art. 26). No Simples, IBS/CBS ficam dentro do DAS.
+  Tendência: **favorece o CNPJ** para quem fatura acima disso.
+- ❓ Alíquotas finais, código NBS da psicologia no Anexo III, regras de crédito e obrigações da PF — **pesquisar de
+  novo antes de o Consultor dar números** sobre a reforma.
+
+### Como o Consultor responde a isso
+Explica as diferenças e mostra a tabela ilustrativa **com as premissas à vista**, dizendo que é simulação e não
+recomendação, e encaminha a decisão ao contador. A pergunta "e para o meu caso?" é a P-120.
 
 ---
 
