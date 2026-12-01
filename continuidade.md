@@ -58,8 +58,9 @@ voltar ao mapa do caso (E11)".
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
 
-Três conversas trabalharam ao mesmo tempo nesta pasta. Os links abrem a conversa no app do Claude **deste
-computador**; em outro lugar, este arquivo basta.
+Três conversas trabalharam ao mesmo tempo nesta pasta. Os links das conversas e da página de revisão só abrem **na
+conta do Claude em que foram criados**. Em outra conta eles não abrem, e não fazem falta: o que importa de cada
+conversa está escrito aqui (as perguntas da página de revisão estão no item 5.3).
 
 | Conversa | O que fez | Onde parou |
 |---|---|---|
