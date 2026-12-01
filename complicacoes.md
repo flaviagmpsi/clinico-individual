@@ -4527,6 +4527,34 @@ alguma aconteceu, desmarque e cadastre-a antes. O descarte é opt-out por troca,
 tela `frequencia.html`). **Testes:** `atendimentos/test_servicos.py` — descartar tira a prevista não cadastrada e
 preserva a cadastrada; sem pedir, a prevista antiga segue pendente.
 
+## ADR-148 — Mapa do caso: notas de estudo de caso, fora do prontuário, sem IA na primeira versão
+
+**Status:** ✅ Aceita — 2026-12-01 (E11, decisões da Flávia após a pesquisa)
+
+**Contexto:** a Flávia quer, dentro do Polaris, algo parecido com o Obsidian: notas sobre o caso escritas à mão,
+ligadas umas às outras, para estudar o caso. A pesquisa (registrada no E11 de [demandas.md](demandas.md)) mostrou
+que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é aberto, com licença MIT.
+
+**Decisão:**
+1. **Começa só com notas e ligações**, parecido com o Obsidian: `[[ligação]]` entre notas e a lista do que aponta
+   para cada nota. Melhora com o uso. Ordem: notas com ligações → quadro do caso → visão de grafo.
+2. **Sem IA na primeira versão.** "Cruzar e mostrar padrões" é feito por código (contagem, linha do tempo, ligações),
+   sempre mostrando de onde veio. Mantém a ADR-027 e a ADR-111 de pé. Fecha a P-118.
+3. **Tudo dentro de um paciente.** Nunca há ligação nem grafo cruzando pacientes diferentes.
+4. **Não é prontuário, e o paciente não vê.** É registro pessoal de estudo de caso, nas palavras da Flávia. Não
+   entra no prontuário geral, na exportação do prontuário nem em documento emitido.
+
+**Consequências:**
+- Pelo Manual Orientativo do CFP (2025, p. 18), hipóteses e interpretações não compartilhadas com o paciente são
+  **registro documental**: sigiloso, com guarda mínima de 5 anos (Res. 001/2009, art. 4º) e acesso irrestrito ao
+  Sistema Conselhos. Logo as notas herdam `Auditado` + `TenantOwnedModel` e seguem o ciclo de vida da conta (ADR-038).
+- O Código de Ética (art. 14) pede que o usuário seja informado dos meios de registro. O contrato terapêutico é o
+  lugar natural para dizer que a psicóloga mantém anotações de estudo de caso.
+- **Risco jurídico em aberto:** o direito de acesso da LGPD (art. 18, II) não tem exceção para anotação do
+  profissional. "O paciente não vê" vale como comportamento do produto, que não tem superfície voltada ao paciente
+  (ADR-039). Se um paciente pedir os seus dados com base na LGPD, a resposta é da psicóloga e de quem a orienta.
+  A P-117 segue aberta só para essa validação.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

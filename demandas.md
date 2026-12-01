@@ -868,6 +868,9 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 4. **"Trazer referências" pelo Consultor (E10):** a nota pode ligar a uma fonte do acervo curado; a pergunta ao Consultor nunca leva o texto da nota (só o que a psicóloga digitar, anonimizado por código).
 5. **Modelos de quadro prontos:** conceituação cognitiva, 5Ps, ABC, genograma — escolhidos pela Flávia.
 
+**✅ Decidido (2026-12-01, ADR-148):** começa **só com notas e ligações** parecidas com o Obsidian, melhorando com o uso; **sem IA** por enquanto; ordem notas → quadro → grafo, sempre dentro de um paciente; **não é prontuário e o paciente não vê** (registro pessoal de estudo de caso — registro documental pelo CFP: sigilo, guarda de 5 anos, auditoria).
+**Engenharia reversa com o REA (`morluto/rea`), pedida pela Flávia:** não feita no app do Obsidian — os Termos do Obsidian proíbem descompilar fora de plugin não comercial, e o próprio aviso do REA restringe o uso a software "you own or are authorized to examine". Alternativa proposta: especificação do **comportamento** a partir da ajuda oficial (help.obsidian.md) e do uso do app, mais o código MIT já público (visualizador do JSON Canvas, `obsidian-typings`). Aguardando a Flávia.
+
 ### ⏸️ E7 — adiado (2026-11-28)
 Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:
 - **App hoje:** teste grátis 7 dias sem cartão ou assinar; meios cartão/PIX Automático (sem boleto, ADR-036); `ASSINATURA_VALOR_MENSAL` **vazio** (tela "não inventa preço"); **Asaas NÃO integrado** (S-01 pendente: checkout hospedado + webhook de confirmação); pagamento simulado fora de produção.
