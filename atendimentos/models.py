@@ -240,3 +240,27 @@ class Desfecho(TenantOwnedModel):
         if retomada:
             consultas = consultas.filter(inicio__gte=meia_noite(retomada.retomado_em))
         return consultas.count()
+
+
+class EventoGoogle(TenantOwnedModel):
+    """O mapa de uma consulta para o evento que a projeta no Google Agenda (E8, ADR-020).
+
+    Existe só enquanto a consulta deve estar no Google; `evento_id` vazio = ainda não criado lá (criação falhou e será
+    retentada). Mão única: o Google é projeção — some a linha, apaga-se o evento. Mora em `atendimentos` porque conhece
+    `Consulta`; a config (token, calendário, privacidade) e o cliente do Google ficam em `agenda` (regra 5).
+    """
+
+    consulta = models.OneToOneField(Consulta, on_delete=models.CASCADE, related_name="evento_google")
+    evento_id = models.CharField("Evento no Google", max_length=255, blank=True)
+    atualizado_em = models.DateTimeField("Atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "Evento no Google"
+        verbose_name_plural = "Eventos no Google"
+
+    def __str__(self) -> str:
+        return f"{self.consulta} → {self.evento_id or '(pendente)'}"
+
+    def clean(self):
+        super().clean()
+        exigir_mesmo_dono(self, consulta=self.consulta if self.consulta_id else None)

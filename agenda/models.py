@@ -288,6 +288,56 @@ class Compromisso(TenantOwnedModel):
             return [self.inicio] if de <= self.inicio <= ate else []
         return serie_semanal(self.dia_semana, self._passo, self.inicio, self.fim, de, ate)
 
+class IntegracaoGoogle(TenantOwnedModel):
+    """A conexão de um psicólogo com o Google Agenda (E8, ADR-020): mão única, só escrita.
+
+    Guarda o `refresh_token` do OAuth, o id do calendário dedicado "Polaris — Atendimentos" criado na conta dele, e
+    **como o evento nomeia o paciente** — porque nome de alguém em terapia indo a um terceiro (o Google) é dado
+    sensível, e o padrão não escancara. Uma por psicólogo. Vive em `agenda` e **não** conhece `Consulta` (regra 5);
+    quem projeta consulta→evento é `atendimentos.google_sync`.
+
+    ⚠️ O `refresh_token` é credencial. v1 guarda no banco; encriptar em repouso é follow-up registrado.
+    """
+
+    class Privacidade(models.TextChoices):
+        PRIMEIRO_NOME = "PRIMEIRO_NOME", 'Atendimento — primeiro nome (ex.: "Atendimento — Marina")'
+        COMPLETO = "COMPLETO", "Atendimento — nome completo"
+        NEUTRO = "NEUTRO", 'Só "Atendimento", sem nome'
+
+    conectado = models.BooleanField("Conectado", default=False)
+    refresh_token = models.TextField("Refresh token do OAuth", blank=True)
+    calendario_id = models.CharField("Calendário dedicado", max_length=255, blank=True)
+    privacidade = models.CharField("Nome do paciente no evento", max_length=20, choices=Privacidade.choices,
+                                   default=Privacidade.PRIMEIRO_NOME)
+    conectado_em = models.DateTimeField("Conectado em", null=True, blank=True)
+    ultima_sincronia = models.DateTimeField("Última sincronia", null=True, blank=True)
+    ultimo_erro = models.TextField("Último erro de sincronia", blank=True)
+
+    class Meta:
+        verbose_name = "Integração com o Google Agenda"
+        verbose_name_plural = "Integrações com o Google Agenda"
+        constraints = [
+            models.UniqueConstraint(fields=["psicologo"], name="uma_integracao_google_por_psicologo"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Google Agenda de {self.psicologo} ({'conectado' if self.conectado else 'desconectado'})"
+
+    def titulo_do_evento(self, nome: str) -> str:
+        """O título do evento conforme a privacidade escolhida. Sem nome, cai no neutro."""
+        nome = (nome or "").strip()
+        if self.privacidade == self.Privacidade.NEUTRO or not nome:
+            return "Atendimento"
+        if self.privacidade == self.Privacidade.COMPLETO:
+            return f"Atendimento — {nome}"
+        return f"Atendimento — {nome.split()[0]}"
+
+    @property
+    def fora_de_sincronia(self) -> bool:
+        """Houve uma falha de sincronia não resolvida — a tela avisa e oferece 'sincronizar agora' (ADR-012)."""
+        return self.conectado and bool(self.ultimo_erro)
+
+
 class HorarioDisponivel(TenantOwnedModel):
     """Um bloco da grade semanal que o psicólogo declara: "terça, das 14h às 20h" (ADR-029).
 

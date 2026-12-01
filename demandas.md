@@ -794,10 +794,16 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
   - **Adiado (não bloqueia):** "nº de sessões por tipo" e "médias por dia/semana" no bloco de atendimento — baratos, entram numa próxima rodada se fizerem falta.
   - Testes: `indicadores/tests/test_relatorios.py` (13, lógica pura). Verificado contra a semente (computador e celular) e export conferido.
 
-### ✅ E8 — decidido (grill 2026-11-28)
+### ✅ E8 — decidido (grill 2026-11-28; detalhes técnicos 2026-11-30)
 - **Escopo v1: só ESCRITA** — as consultas do Polaris viram eventos num calendário dedicado "Polaris — Atendimentos" na conta Google do psicólogo (ganha alarme no celular + resumo diário de graça; ADR-018/020). A **leitura** da agenda pessoal (detecção de conflito) fica pra v2.
 - **Verificação Google:** começar em modo "usuários de teste" (base pequena) e **iniciar a verificação do app em paralelo** (escopo de calendário é sensível; revisão leva semanas) — pré-requisito pra abrir a todos.
 - **Ativação/falha:** OAuth de escrita pedido **só na ativação** (não no cadastro); falha/revogação **degrada com honestidade** (segue sem o Google, avisa que parou de sincronizar; ADR-012).
+- **Decisões técnicas (grill 2026-11-30):**
+  - **Conteúdo do evento (LGPD):** configurável, padrão **discreto** — "Atendimento — [primeiro nome]"; opções de **nome completo** ou **neutro** ("Atendimento"). Nome de paciente em terapia é dado sensível indo a um terceiro (Google); o padrão não escancara.
+  - **Disparo do sync (sem worker, ADR-018):** **best-effort depois de salvar** — a consulta sempre salva; a chamada ao Google é `try/except` com timeout curto; falha marca "fora de sincronia" e a tela avisa. Recuperação: "sincronizar agora" + re-tentativa na próxima edição (cron de lembretes pode varrer no futuro).
+  - **Escopo das consultas:** só **futuras** (AGENDADA/previstas cadastradas) viram evento; cancelar/remarcar **apaga/move**; passado (REALIZADA) não gera evento novo.
+  - **Credenciais do Google Cloud (client id/secret, tela de consentimento, calendar scope):** **config que a Flávia coloca depois**, no `.env`/Render, igual ao WhatsApp — `GOOGLE_AGENDA_ATIVO` + modo simulado sem credenciais. Não trava o código.
+  - **Arquitetura (ADR-3.4, adaptador):** `agenda/google_api.py` (cliente Google real + fake) atrás de interface; `agenda/sincronizacao.py` (domínio: projeta consulta→evento, sem saber de HTTP). Token OAuth por psicólogo em `agenda.IntegracaoGoogle`; mapa consulta→evento em `agenda.EventoGoogle`. ⚠️ encriptação do refresh_token: follow-up (v1 guarda no banco).
 
 ### ✅ E9 — decidido (grill 2026-11-28)
 - **Fronteira com o contador:** Polaris = ferramenta de **receita + inteligência** (faturamento, pró-labore/Fator R, lembrete de nota); **não** vira sistema contábil nem substitui o contador.

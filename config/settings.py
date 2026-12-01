@@ -170,6 +170,17 @@ WHATSAPP_CRON_SEGREDO = os.getenv("WHATSAPP_CRON_SEGREDO", "")
 # tentam enviar de verdade.
 WHATSAPP_SIMULADO = not (WHATSAPP_ATIVO and WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID)
 
+# --- Google Agenda — projeção das consultas (E8, ADR-020) ---------------------------------------
+# Mão única: cada consulta futura vira evento num calendário dedicado na conta Google do psicólogo. DESLIGADO por
+# padrão; sem `GOOGLE_AGENDA_ATIVO=True` + client id/secret, roda em **modo simulado** (o cliente fake registra o que
+# faria e não chama o Google). As credenciais (projeto no Google Cloud, OAuth client de app web, escopo de calendário)
+# moram no `.env`/Environment, nunca no Git. O redirect do OAuth é montado a partir do host do request.
+GOOGLE_AGENDA_ATIVO = os.getenv("GOOGLE_AGENDA_ATIVO", "False") == "True"
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+# Simulado quando desligado OU sem credenciais — o dev e o ar-sem-credencial nunca chamam o Google de verdade.
+GOOGLE_AGENDA_SIMULADO = not (GOOGLE_AGENDA_ATIVO and GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+
 # --- E-mail (ADR-114) ---------------------------------------------------------------------------
 # Hoje serve só à recuperação de senha. Sem `EMAIL_HOST`, as mensagens vão para o console — em
 # desenvolvimento é o que se quer, e em produção um envio silencioso que não chega seria pior que um

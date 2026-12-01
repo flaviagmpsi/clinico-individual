@@ -27,6 +27,7 @@ from django.utils import timezone
 
 from agenda import compromissos
 from agenda.models import HorarioDisponivel, Recorrencia
+from atendimentos import google_sync
 from atendimentos.models import Consulta, Desfecho
 from core import contexto
 from pacientes.models import Caso, Paciente
@@ -497,6 +498,7 @@ def _cadastrar(consulta: Consulta, agora: datetime | None) -> Consulta:
             "Uma sessão que ainda vai acontecer fica como prevista; para uma remarcação ou um "
             "cancelamento combinados antes, escolha essa situação.")
     consulta.save()
+    google_sync.ao_salvar(consulta)  # E8: projeta no Google depois do commit (best-effort)
     return consulta
 
 
@@ -575,6 +577,7 @@ def alterar_situacao(consulta: Consulta, estado: str, *, cobrada: bool | None = 
     if modalidade:
         consulta.modalidade = modalidade
     consulta.save()
+    google_sync.ao_salvar(consulta)  # E8: cancelar/remarcar tira do Google; voltar a AGENDADA recoloca
     return consulta
 
 
@@ -583,6 +586,7 @@ def excluir_consulta(consulta: Consulta) -> None:
     """Cadastro feito por engano. Se era da frequência, a sessão volta a ser pendente."""
     _recusar_se_tem_prontuario(consulta, "excluir o cadastro")
     _recusar_se_tem_pagamento(consulta, "excluir o cadastro")
+    google_sync.ao_excluir(consulta)  # E8: captura o evento antes do CASCADE e o apaga do Google após o commit
     consulta.delete()
 
 
