@@ -17,4 +17,9 @@
   <li class="nav-item"><a class="nav-link py-1 text-muted" href="{% url 'contas:configuracoes' %}"
       title="Ligar o controle de despesas"><i class="bi bi-plus-circle"></i> Controlar despesas</a></li>
   {% endif %}
+  {% comment %}E9: calculadora de Fator R — só para PJ (Simples Nacional). PF não cai no Fator R.{% endcomment %}
+  {% if user.emite_nota_fiscal %}
+  <li class="nav-item"><a class="nav-link py-1{% if aba == 'fator_r' %} active{% endif %}"
+      href="{% url 'financeiro:fator_r' %}"><i class="bi bi-calculator"></i> Fator R</a></li>
+  {% endif %}
 </ul>

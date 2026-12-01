@@ -1,11 +1,13 @@
 from django.urls import path
 
-from financeiro import views, views_despesas, views_receitas
+from financeiro import views, views_despesas, views_fator_r, views_receitas
 
 app_name = "financeiro"
 
 urlpatterns = [
     path("", views.MesFinanceiro.as_view(), name="mes"),
+    # E9: calculadora de Fator R / pró-labore (só PJ).
+    path("fator-r/", views_fator_r.FatorRView.as_view(), name="fator_r"),
     path("mensalidade/<int:caso_pk>/<int:ano>/<int:mes>/", views.PagarMensalidade.as_view(), name="pagar_mensalidade"),
     path("sessao/<int:consulta_pk>/", views.PagarSessao.as_view(), name="pagar_sessao"),
     path("mensalidade/<int:caso_pk>/<int:ano>/<int:mes>/quitar/", views.QuitarMensalidade.as_view(), name="quitar_mensalidade"),

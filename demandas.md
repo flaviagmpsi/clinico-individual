@@ -814,8 +814,10 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 ### ✅ E9 — decidido (grill 2026-11-28)
 - **Fronteira com o contador:** Polaris = ferramenta de **receita + inteligência** (faturamento, pró-labore/Fator R, lembrete de nota); **não** vira sistema contábil nem substitui o contador.
 - **Coração do financeiro PJ: calculadora de Fator R / pró-labore** — usa o faturamento que o Polaris já tem pra dizer, por mês, o pró-labore mínimo pra ficar no **Anexo III (6%)** e não no **V (15,5%)**.
-- **NFS-e:** MVP = **lembrar de emitir + registrar** a nota emitida por fora; **desenhar já pensando na emissão automática** pela API do **Emissor Nacional** (padrão nacional único, obrigatório p/ Simples desde 01/11/2026) como próxima fatia. Emissão automática exige **certificado digital (e-CNPJ)** — dado sensível. **Revê em parte a ADR-013** (NFS-e por API estava fora) → vira ADR nova.
+- **NFS-e:** ⏸️ **Adiado e fora do meu escopo (Flávia, 2026-12-01) — quem faz é o Paulo.** Demandas e perguntas em [nfse.md](nfse.md): lembrar + registrar (fatia 1), emissão automática via Emissor Nacional + certificado e-CNPJ (fatia 2). Revê a ADR-013 quando for construído.
 - Hoje o financeiro é 100% PF (carnê-leão); PJ é tudo novo. O regime PF/PJ já é captado no quiz (passo 2).
+
+**✅ Calculadora de Fator R — decidido e em construção (2026-12-01):** RBT12 = receita **recebida** registrada no Polaris nos últimos 12 meses, com aviso ("considera o que você lançou aqui; confirme com o contador se fatura por fora") e marca de **parcial** p/ <12 meses. Mostra **Fator R atual, anexo (III 6% / V 15,5%) e o pró-labore mensal mínimo p/ atingir 28%**. **Sem** calcular DAS/imposto exato (tabela progressiva = contador). Disclaimer "orientação, não cálculo oficial". Só para `regime == PJ`.
 
 ### ✅ E10 — decidido (grill 2026-11-28)
 - **Responsabilidade:** assistente que **informa e aponta a fonte** (CRP/contador/manual), com disclaimers "confirme na fonte"; **nunca** veredito/aconselhamento oficial.

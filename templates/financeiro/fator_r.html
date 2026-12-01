@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load formatos %}
+{% comment %}
+E9: calculadora de Fator R / pró-labore (só PJ). Orientação, não cálculo oficial — o Polaris é receita + inteligência,
+não o contador (ADR-094). Mostra o faturamento dos 12 meses fechados (RBT12 pelo que está lançado), o pró-labore
+mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labore atual — em qual anexo ele está hoje.
+{% endcomment %}
+{% block titulo %}Fator R{% endblock %}
+{% block secao %}Financeiro{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h5 mb-0">Financeiro <span class="text-muted fw-normal">· Fator R</span></h1>
+</div>
+{% include "financeiro/_abas.html" %}
+
+<div class="alert alert-light border small">
+  <i class="bi bi-info-circle"></i> <strong>Isto é orientação, não cálculo oficial.</strong> No Simples Nacional, a
+  psicologia fica no <strong>Anexo III (começa em 6%)</strong> quando o <strong>Fator R ≥ {{ limiar_pct }}%</strong>, e
+  cai no <strong>Anexo V (começa em 15,5%)</strong> abaixo disso. O Fator R é o quanto você paga de pró-labore em
+  relação ao que fatura. Quem fecha a conta do seu imposto é o seu contador.
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Faturamento considerado</div>
+      <div class="card-body">
+        <div class="h4 mb-1">{{ resultado.rbt12|reais }}</div>
+        <div class="text-muted small">Recebido {% if resultado.meses == 1 %}no último mês fechado{% else %}nos últimos {{ resultado.meses }} meses fechados{% endif %} (RBT12).</div>
+        {% if resultado.parcial %}
+          <div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-hourglass-split"></i>
+            Sua conta tem menos de 12 meses, então este número é <strong>parcial</strong> e provavelmente subestima o
+            Fator R real. O Simples usa uma média proporcional para empresa nova — confirme com seu contador.</div>
+        {% endif %}
+        <div class="text-muted small mt-2">Considera o que você lançou aqui. Se você fatura algo por fora do Polaris, inclua na conta com seu contador.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Pró-labore mínimo para o Anexo III</div>
+      <div class="card-body">
+        {% if resultado.tem_faturamento %}
+          <div class="h4 mb-1">{{ resultado.pro_labore_minimo|reais }}<span class="fs-6 fw-normal"> / mês</span></div>
+          <div class="text-muted small">É o pró-labore mensal que leva o Fator R a {{ limiar_pct }}% — o piso para ficar no Anexo III (6%) em vez do V (15,5%).</div>
+        {% else %}
+          <div class="text-muted">Ainda não há faturamento lançado nos últimos 12 meses para calcular.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if resultado.tem_faturamento %}
+  <div class="card mt-3">
+    <div class="card-header bg-white py-2 fw-semibold">Onde você está hoje</div>
+    <div class="card-body">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-sm-5 col-md-4">
+          <label class="form-label small mb-1" for="pro_labore">Seu pró-labore mensal atual</label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input type="text" inputmode="decimal" class="form-control" id="pro_labore" name="pro_labore"
+                   value="{{ pro_labore_digitado }}" placeholder="ex.: 3000" autocomplete="off">
+          </div>
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary"><i class="bi bi-calculator"></i> Ver meu Fator R</button>
+        </div>
+      </form>
+
+      {% if resultado.fator_r_pct is not None %}
+        <hr class="my-3">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div>
+            <div class="rotulo mb-1">Seu Fator R</div>
+            <div class="h4 mb-0">{{ resultado.fator_r_pct }}%</div>
+          </div>
+          <div>
+            <div class="rotulo mb-1">Anexo</div>
+            {% if resultado.no_anexo_iii %}
+              <span class="badge text-bg-success fs-6"><i class="bi bi-check-circle"></i> Anexo III (6%)</span>
+            {% else %}
+              <span class="badge text-bg-danger fs-6"><i class="bi bi-exclamation-triangle"></i> Anexo V (15,5%)</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if resultado.no_anexo_iii %}
+          <div class="text-success small mt-2"><i class="bi bi-check2"></i> Acima de {{ limiar_pct }}%: você está no anexo mais barato.</div>
+        {% else %}
+          <div class="text-muted small mt-2">Abaixo de {{ limiar_pct }}%. Subir o pró-labore para pelo menos
+            <strong>{{ resultado.pro_labore_minimo|reais }}/mês</strong> levaria você ao Anexo III — veja com seu contador se compensa.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
