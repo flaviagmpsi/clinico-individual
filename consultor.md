@@ -194,6 +194,67 @@ recomendação, e encaminha a decisão ao contador. A pergunta "e para o meu cas
 
 ---
 
+## 7. Do zero: o que o psicólogo precisa fazer, como CPF ou como CNPJ (pesquisa de 2026-12-01)
+
+> Para quem não sabe nada da parte burocrática. Ordem de cima para baixo = ordem em que as coisas acontecem.
+> ⚠️ **Mudanças recentes que o Consultor não pode ensinar do jeito velho:** opção pelo Simples de empresa nova é
+> feita **no ato da abertura** (desde 12/2025) e de empresa em atividade **de 1º/09 a 15/10**, não mais em janeiro;
+> NFS-e pelo **Emissor Nacional** obrigatória no Simples desde **01/11/2026**; DCTFWeb vence no **último dia útil do
+> mês seguinte**; e-Psi não existe mais.
+
+### Como CPF (autônomo) — do primeiro paciente em diante
+| # | O quê | Onde | Prazo / custo | Se não fizer | Fonte |
+|---|---|---|---|---|---|
+| 1 | Inscrição no CRP | CRP da região | anuidade | exercício ilegal | Lei 5.766/71 |
+| 2 | **Inscrição de autônomo na prefeitura** (ISS) e, se houver sala, ver alvará e vigilância sanitária | site da prefeitura: "inscrição de autônomo", "cadastro mobiliário" | ISS fixo anual na maioria das cidades (valor municipal) | cobrança do ISS com multa municipal | LC 116, item 4.16; DL 406, art. 9º, §1º ✔ · psicologia é **baixo risco** e dispensa alvará **se o município não tiver regra própria** (Lei 13.874/2019; Res. CGSIM 51/2019) ≈ |
+| 3 | **INSS** como contribuinte individual | Meu INSS (NIT/PIS; quem já teve carteira usa o mesmo número) | **dia 15** do mês seguinte · 20% (cód. **1007**, R$ 324,20 a R$ 1.695,11 em 2026) ou 11% do mínimo (cód. **1163**, R$ 178,31 — **só quem não atende empresa/convênio**, e não dá aposentadoria por tempo) ✔ | o mês não conta para benefício; risco de perder a qualidade de segurado | Lei 8.212, arts. 21 e 30; tabela INSS 2026 |
+| 4 | **Recibo no Receita Saúde** a cada pagamento | app Receita Federal ou Carnê-Leão Web (gov.br prata/ouro + CRP ativo) | na hora do pagamento; cancelamento só em **10 dias**; retroativo até o fim de fevereiro do ano seguinte ✔ | **R$ 100 por mês**; o paciente perde a dedução | IN RFB 2.240/2024; ADE Cofis 11/2025 |
+| 5 | **Carnê-leão**: o recibo entra sozinho; lançar despesas do livro-caixa; gerar DARF | Carnê-Leão Web (e-CAC) | **DARF 0190 até o último dia útil do mês seguinte**; abaixo de R$ 10 acumula ✔ | 0,33%/dia até 20% + Selic; se a Receita autuar antes: 75% + 50% isolada ✔ | RIR/2018; Lei 9.430/96, arts. 44 e 61 |
+| 6 | **Livro-caixa**: guardar comprovantes | — | guardar **5 anos contados do ano seguinte** (na prática ~6 anos) ✔ | glosa e malha fina | CTN, arts. 173 e 195 |
+| 7 | **Declaração anual (DIRPF)** | programa da Receita (importa o carnê-leão) | março a maio (2026: até 29/05) · multa mínima **R$ 165,74** ✔ | multa + pendência no CPF | IN RFB 2.312/2026 |
+
+**Deduz no livro-caixa:** aluguel e condomínio do consultório, luz, água, telefone, material de consumo, salário e
+encargos de empregado. **Não deduz:** computador e móveis (bens duráveis), transporte e combustível, reforma de
+imóvel próprio ✔ (P&R IRPF). ❓ **Supervisão, cursos e congressos:** a Receita não responde especificamente — o
+Consultor diz que é discutível e manda ao contador.
+
+**Calendário do CPF:** a cada pagamento → recibo · dia 15 → INSS · último dia útil → DARF do carnê-leão ·
+fevereiro → fim do retroativo do Receita Saúde · março a maio → declaração · ISS → conforme a prefeitura.
+
+### Como CNPJ — da abertura ao encerramento
+| # | O quê | Onde | Prazo / detalhe | Fonte |
+|---|---|---|---|---|
+| 1 | **Escolher o tipo**: sozinho → **Sociedade Limitada Unipessoal (SLU)**; com sócios psicólogos → limitada ou sociedade simples (cartório). Empresário individual em regra **não** serve para profissão intelectual | contador | EIRELI foi extinta | Código Civil, arts. 966 p.ú. e 1.052 ✔ |
+| 2 | **Abrir**: contrato social, CNAE **8650-0/03**, endereço (viabilidade na prefeitura), registro na Junta (ou cartório) e CNPJ | Redesim / MAT (gov.br prata ou ouro) | **ligar o Simples no ato da abertura** — se esquecer, só entra na próxima janela e fica no Presumido até lá ✔ | Roteiro CGSN 2027; Res. CGSN 183/2025 |
+| 3 | Inscrição municipal e alvará | prefeitura | igual ao CPF, item 2 | — |
+| 4 | **Registro da PJ no CRP** com responsável técnico | CRP | **segunda anuidade**, além da de PF | Res. CFP 16/2019 ✔ |
+| 5 | Conta bancária da empresa | banco | não é exigida por lei ❓, mas misturar contas pode **excluir do Simples** | LC 123, art. 29, VIII ✔ |
+| 6 | **NFS-e** a cada atendimento | **Emissor Nacional** (gov.br/nfse) | obrigatório desde 01/11/2026 | Res. CGSN 191/2026 ≈ |
+| 7 | **Pró-labore** todo mês (≥ 28% da receita para o Fator R) | contador: eSocial (fechamento **dia 15**), INSS 11% e IRRF (**dia 20**), DCTFWeb (**último dia útil**) | — | Lei 10.666/2003, art. 4º; Lei 8.212, art. 30 |
+| 8 | **DAS** do Simples | PGDAS-D | **dia 20** ≈ | LC 123, art. 21 |
+| 9 | **DEFIS** (declaração anual do Simples) | PGDAS-D | **até 31/03** ✔ | Res. CGSN 140 |
+| 10 | **Distribuir lucro** (isento, salvo a retenção de 10% acima de R$ 50 mil/mês) e declarar na DIRPF do sócio | contador | maio | Lei 9.249/95, art. 10; Lei 15.270/2025 |
+| 11 | **Encerrar**: distrato na Redesim, DEFIS de extinção, baixar na prefeitura e no CRP | Redesim | a baixa não apaga débitos — o sócio responde | LC 123, art. 9º, §4º ✔ |
+
+**Calendário do CNPJ:** a cada atendimento → nota · dia 15 → folha no eSocial · dia 20 → DAS, INSS e IRRF do
+pró-labore · último dia útil → DCTFWeb · março → DEFIS · maio → DIRPF do sócio · 1º/09–15/10 → opção pelo Simples
+(quem ainda não é optante).
+
+### Os erros que mais custam caro
+1. Não emitir recibo no Receita Saúde (R$ 100/mês). 2. Não pagar o carnê-leão (até 20% + Selic; autuado, 75% + 50%).
+3. Despesa indedutível ou sem comprovante no livro-caixa (malha fina). 4. Atrasar a declaração (mín. R$ 165,74).
+5. Usar o INSS simplificado (1163) atendendo convênio, ou parar de pagar. 6. Esquecer de ligar o Simples na abertura.
+7. Misturar contas ou infração reiterada → **exclusão do Simples e 3 anos sem voltar** (LC 123, art. 29). 8. Deixar de
+entregar declarações da empresa → **CNPJ inapto** ≈ (IN RFB 2.119/2022). 9. DCTFWeb atrasada (multa). 10. Emitir nota
+no sistema da prefeitura depois de 01/11/2026 estando no Simples.
+
+### ❓ Pendências de conferência antes de carregar
+Anexo I oficial da CGSIM 51 com o 8650-0/03 · dedutibilidade de supervisão e cursos · artigo da Res. CGSN 140 que fixa
+o DAS no dia 20 e a multa da DEFIS · art. 38 da IN 2.119/2022 · códigos trimestrais do INSS · psicólogos no DL 406,
+art. 9º, §3º (ISS fixo de sociedade) — as duas pesquisas divergem · obrigatoriedade da DIRPF 2027.
+
+---
+
 ## 4. Como o acervo se mantém atualizado
 
 A atualização tem **três ritmos**, porque o conteúdo é de três naturezas. Todos rodam pelo mesmo mecanismo que já
