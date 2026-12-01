@@ -4560,6 +4560,9 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
    documental só termina com o descarte da conta. "Apagar de vez" não existe na v1.
 10. **Padrões por código na v1** (decisão de 2026-12-01): painel de etiquetas com contagem, linha do tempo de cada
     etiqueta ao longo das sessões e menções sem ligação.
+11. **Quem alimenta o caderno é só a psicóloga** (decisão de 2026-12-01). O app não lê prontuário, contrato nem
+    documento; de fora, usa só a existência e a data das sessões cadastradas. Nada do caderno aparece fora da própria
+    aba: a tela da sessão não mostra "citada em notas". O contrato terapêutico não menciona o caderno.
 
 **Na construção (2026-12-01, app `estudos`):**
 - **Ligação e etiqueta são índice derivado** do texto, refeito a cada salvamento; a tabela de ligações não guarda
@@ -4576,8 +4579,8 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
 - Pelo Manual Orientativo do CFP (2025, p. 18), hipóteses e interpretações não compartilhadas com o paciente são
   **registro documental**: sigiloso, com guarda mínima de 5 anos (Res. 001/2009, art. 4º) e acesso irrestrito ao
   Sistema Conselhos. Logo as notas herdam `Auditado` + `TenantOwnedModel` e seguem o ciclo de vida da conta (ADR-038).
-- O Código de Ética (art. 14) pede que o usuário seja informado dos meios de registro. O contrato terapêutico é o
-  lugar natural para dizer que a psicóloga mantém anotações de estudo de caso.
+- O Código de Ética (art. 14) pede que o usuário seja informado dos meios de registro. Por decisão da Flávia, o
+  modelo de contrato **não** fala do caderno: informar o paciente fica a critério da psicóloga, fora do sistema.
 - **Risco jurídico em aberto:** o direito de acesso da LGPD (art. 18, II) não tem exceção para anotação do
   profissional. "O paciente não vê" vale como comportamento do produto, que não tem superfície voltada ao paciente
   (ADR-039). Se um paciente pedir os seus dados com base na LGPD, a resposta é da psicóloga e de quem a orienta.
@@ -4625,6 +4628,33 @@ mineração de texto para uso comercial, mas atos oficiais não têm proteção 
 - O acervo global precisa de teste próprio de isolamento: nenhuma tabela do acervo pode ter coluna de psicólogo,
   e nenhuma tabela de conversa pode ficar sem RLS.
 - A curadoria e o vigia são trabalho contínuo do time, não tarefa de implantação.
+
+## ADR-150 — Consultor ensina do zero por trilhas revisadas; obrigações do mês só no painel
+
+**Status:** ✅ Aceita — 2026-12-01 (E10, decisões da Flávia: "faça tudo o recomendado mas não precisa mandar
+lembretes pelo WhatsApp")
+
+**Contexto:** muitas psicólogas não sabem nada da parte tributária e burocrática da profissão. Quem não sabe nada
+não sabe o que perguntar, então um Consultor só de perguntas e respostas não ensina do zero. Conteúdo pesquisado
+em [consultor.md](consultor.md) §6 e §7.
+
+**Decisão:**
+1. **Trilhas guiadas** dentro do Consultor: lições curtas, em ordem, com **texto escrito e revisado antes** — não
+   gerado na hora — e fonte em cada passo. Ao lado de cada lição, a pessoa pergunta ao Consultor o que não entendeu
+   (as respostas seguem a ADR-149). Primeiras trilhas: "Começando como autônomo", "CPF ou CNPJ?" e "Abrindo meu
+   CNPJ". Rascunhos em [trilhas/](trilhas/).
+2. **Quem escreve:** o Claude faz o rascunho a partir da pesquisa; **a Flávia revisa a linguagem**; **o contador
+   parceiro confere os fatos** antes de publicar. Trilha não publicada não aparece para ninguém.
+3. **Obrigações do mês no painel**, conforme o regime da conta (CPF ou CNPJ, que o Polaris já sabe): "este mês:
+   INSS até dia 15, DARF do carnê-leão até o último dia útil", com link para a lição de cada uma. **Sem lembrete
+   por WhatsApp** — é só o que aparece na tela.
+4. Trilha é acervo: tem fonte, vigência e "revisar até", e entra no vigia e no calendário de revisão da ADR-149.
+   Quando uma regra muda, a lição afetada ganha o selo "em revisão" como qualquer trecho.
+
+**Consequências:**
+- Texto de trilha é trabalho editorial contínuo (revisão anual de imposto em janeiro, junto com o contador).
+- As obrigações do mês são **genéricas por regime**, não personalizadas pelo que a psicóloga já pagou: o Polaris não
+  sabe se o DARF foi pago. O painel diz "vence até", nunca "atrasado".
 
 ## Impeditivos
 

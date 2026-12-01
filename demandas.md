@@ -831,6 +831,12 @@ Decidido: só responde com o acervo ("não encontrei" + a quem perguntar); caso 
 por código; livros como fichas; imposto/rede/multiprofissional na v1; norma nova com selo automático e entrada
 aprovada pelo curador; Flávia aprova ética/rede/multiprofissional e um contador parceiro revisa imposto todo
 janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto abaixo é a proposta que virou a ADR.
+- **Ensinar do zero a parte tributária e burocrática (pedido da Flávia, 2026-12-01):** o Consultor precisa explicar,
+  para quem não sabe nada, o que fazer como **CPF** e como **CNPJ** — passo a passo, onde, prazo, custo e multa —,
+  além de quando abrir CNPJ e o que muda. Conteúdo pesquisado em [consultor.md](consultor.md) §6 e §7. **Decidido (ADR-150):**
+  trilhas guiadas com texto revisado (rascunho do Claude → linguagem da Flávia → fatos do contador) + Consultor ao
+  lado para dúvidas; **obrigações do mês no painel** conforme o regime, **sem lembrete por WhatsApp**. Rascunhos em
+  [trilhas/](trilhas/).
 
 #### Plano proposto após pesquisa (2026-12-01)
 **O que a pesquisa mostrou (fatos que moldam o plano):**
@@ -877,6 +883,7 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 **✅ Decidido (2026-12-01, ADR-148):** começa **só com notas e ligações** parecidas com o Obsidian, melhorando com o uso; **sem IA** por enquanto; ordem notas → quadro → grafo, sempre dentro de um paciente; **não é prontuário e o paciente não vê** (registro pessoal de estudo de caso — registro documental pelo CFP: sigilo, guarda de 5 anos, auditoria).
 **Engenharia reversa com o REA (`morluto/rea`), pedida pela Flávia:** não feita no app do Obsidian — os Termos do Obsidian proíbem descompilar fora de plugin não comercial, e o próprio aviso do REA restringe o uso a software "you own or are authorized to examine". Alternativa proposta: especificação do **comportamento** a partir da ajuda oficial (help.obsidian.md) e do uso do app, mais o código MIT já público (visualizador do JSON Canvas, `obsidian-typings`). Aguardando a Flávia.
 **✅ Decidido (2026-12-01, rodada 2):** a nota liga a outras notas **e às sessões** do paciente (só a data, nunca o texto do prontuário); notas entram na **exportação da conta** como "Estudos de caso" e seguem o ciclo da ADR-038; o estudo do Obsidian é **por comportamento** — escrito em [mapa-do-caso.md](mapa-do-caso.md), recurso por recurso, marcado v1 / depois / nunca. A Flávia voltou a pedir o REA no app; segue não feito (Termos do Obsidian), com o caminho legítimo oferecido: pedir ao Obsidian consentimento por escrito.
+**✅ Decidido (2026-12-01, rodada 3 — fronteira):** o caderno é **alimentado só pela psicóloga**: não lê prontuário, contrato nem documento. Fica a ligação para sessão (só data; clicar abre a sessão). Sai o "Citada em N notas" da tela da sessão (EC-11). O contrato terapêutico **não menciona** o caderno.
 
 **User Stories — E11 v1 (app `estudos`; detalhe em [mapa-do-caso.md](mapa-do-caso.md))**
 
@@ -892,7 +899,7 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 | EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
 | EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | ✅ | 🟢 | ADR-148 |
 | EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
-| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | ✅ | 🟢 | ADR-148, ADR-095 |
+| ~~EC-11~~ | ~~Na tela da sessão, "Citada em N notas de estudo"~~ — **retirada (2026-12-01):** o caderno não aparece fora da própria aba | — | ❌ | — | ADR-148 |
 | EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | ✅ | 🟠 | ADR-148, ADR-140 |
 | EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | ✅ | 🟢 | ADR-148 |
 | EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | ✅ | 🟠 | ADR-148, ADR-038 |

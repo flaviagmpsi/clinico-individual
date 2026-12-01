@@ -125,7 +125,7 @@ Referências Técnicas do CREPOP para trabalho em rede: CAPS (2022), Atenção B
 | **Inscrição no CRP** | Secundária obrigatória só para **presencial** acima de 90 dias/ano em outra região (gratuita); cancelar só sem processo e sem exercer ✔ | Res. 03/2007, arts. 9º, 11 |
 | **Pessoa jurídica no CRP** | **Registro** obrigatório quando a psicologia é a atividade principal, com responsável técnico por sede; empresário individual dispensado ✔ · MEI/sociedade unipessoal ❓ | Res. CFP 16/2019; Res. 03/2007, art. 25 |
 | **Fim da atividade** | Interrupção "por quaisquer motivos": repassar ao substituto ou **lacrar**; extinção do serviço → **comunicar o CRP**, que dá destino aos arquivos; falecimento sem norma específica ❓ | Res. 06/2019, art. 15, §3º; Código, art. 15 |
-| **Guarda** | Mínimo **5 anos** (CFP) ✔ · ⚠️ a **Lei 13.787/2018** fala em **20 anos** para prontuário do paciente — conflito aberto, ver P-119 | Res. 06/2019, art. 15; Lei 13.787/2018 |
+| **Guarda** | **5 anos** do último registro como regra; **20 anos** para prontuário em **serviço de saúde** (Lei 13.787/2018); criança e adolescente, até a maioridade e depois os prazos gerais ✔ | Res. 06/2019, art. 15; Manual Orientativo CFP (2025); Lei 13.787/2018 |
 | **Processo ético** | Código de Processamento Disciplinar = Res. 11/2019; penas: advertência, multa (1–5 anuidades), censura pública, suspensão até 30 dias, cassação; prescrição ética **5 anos** do conhecimento do fato; mediação possível ✔ | Res. CFP 11/2019 |
 | **Violência contra a mulher** | Notificação compulsória também no privado; **risco iminente → polícia em até 24h**; só o estritamente necessário ✔ | **Nota Técnica CFP 25/2025**; Leis 10.778/2003 e 13.931/2019 |
 | **Risco de suicídio** | Sem documento formal do CFP; CRP orienta registrar todo o manejo, acionar família se faltar discernimento, encaminhar à emergência ✔ · RT do CREPOP sobre suicídio ❓ | Orientação CRP-RS; Lei 13.819/2019 |
@@ -191,6 +191,87 @@ encerrar dá trabalho. **CPF:** simples — carnê-leão, Receita Saúde e livro
 ### Como o Consultor responde a isso
 Explica as diferenças e mostra a tabela ilustrativa **com as premissas à vista**, dizendo que é simulação e não
 recomendação, e encaminha a decisão ao contador. A pergunta "e para o meu caso?" é a P-120.
+
+---
+
+## 7. Do zero: o que o psicólogo precisa fazer, como CPF ou como CNPJ (pesquisa de 2026-12-01)
+
+> Para quem não sabe nada da parte burocrática. Ordem de cima para baixo = ordem em que as coisas acontecem.
+> ⚠️ **Mudanças recentes que o Consultor não pode ensinar do jeito velho:** opção pelo Simples de empresa nova é
+> feita **no ato da abertura** (desde 12/2025) e de empresa em atividade **de 1º/09 a 15/10**, não mais em janeiro;
+> NFS-e pelo **Emissor Nacional** obrigatória no Simples desde **01/11/2026**; DCTFWeb vence no **último dia útil do
+> mês seguinte**; e-Psi não existe mais.
+
+### Como CPF (autônomo) — do primeiro paciente em diante
+| # | O quê | Onde | Prazo / custo | Se não fizer | Fonte |
+|---|---|---|---|---|---|
+| 1 | Inscrição no CRP | CRP da região | anuidade | exercício ilegal | Lei 5.766/71 |
+| 2 | **Inscrição de autônomo na prefeitura** (ISS) e, se houver sala, ver alvará e vigilância sanitária | site da prefeitura: "inscrição de autônomo", "cadastro mobiliário" | ISS fixo anual na maioria das cidades (valor municipal) | cobrança do ISS com multa municipal | LC 116, item 4.16; DL 406, art. 9º, §1º ✔ · psicologia é **baixo risco** e dispensa alvará **se o município não tiver regra própria** (Lei 13.874/2019; Res. CGSIM 51/2019) ≈ |
+| 3 | **INSS** como contribuinte individual | Meu INSS (NIT/PIS; quem já teve carteira usa o mesmo número) | **dia 15** do mês seguinte · 20% (cód. **1007**, R$ 324,20 a R$ 1.695,11 em 2026) ou 11% do mínimo (cód. **1163**, R$ 178,31 — **só quem não atende empresa/convênio**, e não dá aposentadoria por tempo) ✔ | o mês não conta para benefício; risco de perder a qualidade de segurado | Lei 8.212, arts. 21 e 30; tabela INSS 2026 |
+| 4 | **Recibo no Receita Saúde** a cada pagamento | app Receita Federal ou Carnê-Leão Web (gov.br prata/ouro + CRP ativo) | na hora do pagamento; cancelamento só em **10 dias**; retroativo até o fim de fevereiro do ano seguinte ✔ | **R$ 100 por mês**; o paciente perde a dedução | IN RFB 2.240/2024; ADE Cofis 11/2025 |
+| 5 | **Carnê-leão**: o recibo entra sozinho; lançar despesas do livro-caixa; gerar DARF | Carnê-Leão Web (e-CAC) | **DARF 0190 até o último dia útil do mês seguinte**; abaixo de R$ 10 acumula ✔ | 0,33%/dia até 20% + Selic; se a Receita autuar antes: 75% + 50% isolada ✔ | RIR/2018; Lei 9.430/96, arts. 44 e 61 |
+| 6 | **Livro-caixa**: guardar comprovantes | — | guardar **5 anos contados do ano seguinte** (na prática ~6 anos) ✔ | glosa e malha fina | CTN, arts. 173 e 195 |
+| 7 | **Declaração anual (DIRPF)** | programa da Receita (importa o carnê-leão) | março a maio (2026: até 29/05) · multa mínima **R$ 165,74** ✔ | multa + pendência no CPF | IN RFB 2.312/2026 |
+
+**Deduz no livro-caixa:** aluguel e condomínio do consultório, luz, água, telefone, material de consumo, salário e
+encargos de empregado. **Não deduz:** computador e móveis (bens duráveis), transporte e combustível, reforma de
+imóvel próprio ✔ (P&R IRPF). ❓ **Supervisão, cursos e congressos:** a Receita não responde especificamente — o
+Consultor diz que é discutível e manda ao contador.
+
+**Calendário do CPF:** a cada pagamento → recibo · dia 15 → INSS · último dia útil → DARF do carnê-leão ·
+fevereiro → fim do retroativo do Receita Saúde · março a maio → declaração · ISS → conforme a prefeitura.
+
+### Como CNPJ — da abertura ao encerramento
+| # | O quê | Onde | Prazo / detalhe | Fonte |
+|---|---|---|---|---|
+| 1 | **Escolher o tipo**: sozinho → **Sociedade Limitada Unipessoal (SLU)**; com sócios psicólogos → limitada ou sociedade simples (cartório). Empresário individual em regra **não** serve para profissão intelectual | contador | EIRELI foi extinta | Código Civil, arts. 966 p.ú. e 1.052 ✔ |
+| 2 | **Abrir**: contrato social, CNAE **8650-0/03**, endereço (viabilidade na prefeitura), registro na Junta (ou cartório) e CNPJ | Redesim / MAT (gov.br prata ou ouro) | **ligar o Simples no ato da abertura** — se esquecer, só entra na próxima janela e fica no Presumido até lá ✔ | Roteiro CGSN 2027; Res. CGSN 183/2025 |
+| 3 | Inscrição municipal e alvará | prefeitura | igual ao CPF, item 2 | — |
+| 4 | **Registro da PJ no CRP** com responsável técnico | CRP | **segunda anuidade**, além da de PF | Res. CFP 16/2019 ✔ |
+| 5 | Conta bancária da empresa | banco | não é exigida por lei ❓, mas misturar contas pode **excluir do Simples** | LC 123, art. 29, VIII ✔ |
+| 6 | **NFS-e** a cada atendimento | **Emissor Nacional** (gov.br/nfse) | obrigatório desde 01/11/2026 | Res. CGSN 191/2026 ≈ |
+| 7 | **Pró-labore** todo mês (≥ 28% da receita para o Fator R) | contador: eSocial (fechamento **dia 15**), INSS 11% e IRRF (**dia 20**), DCTFWeb (**último dia útil**) | — | Lei 10.666/2003, art. 4º; Lei 8.212, art. 30 |
+| 8 | **DAS** do Simples | PGDAS-D | **dia 20** ≈ | LC 123, art. 21 |
+| 9 | **DEFIS** (declaração anual do Simples) | PGDAS-D | **até 31/03** ✔ | Res. CGSN 140 |
+| 10 | **Distribuir lucro** (isento, salvo a retenção de 10% acima de R$ 50 mil/mês) e declarar na DIRPF do sócio | contador | maio | Lei 9.249/95, art. 10; Lei 15.270/2025 |
+| 11 | **Encerrar**: distrato na Redesim, DEFIS de extinção, baixar na prefeitura e no CRP | Redesim | a baixa não apaga débitos — o sócio responde | LC 123, art. 9º, §4º ✔ |
+
+**Calendário do CNPJ:** a cada atendimento → nota · dia 15 → folha no eSocial · dia 20 → DAS, INSS e IRRF do
+pró-labore · último dia útil → DCTFWeb · março → DEFIS · maio → DIRPF do sócio · 1º/09–15/10 → opção pelo Simples
+(quem ainda não é optante).
+
+### Os erros que mais custam caro
+1. Não emitir recibo no Receita Saúde (R$ 100/mês). 2. Não pagar o carnê-leão (até 20% + Selic; autuado, 75% + 50%).
+3. Despesa indedutível ou sem comprovante no livro-caixa (malha fina). 4. Atrasar a declaração (mín. R$ 165,74).
+5. Usar o INSS simplificado (1163) atendendo convênio, ou parar de pagar. 6. Esquecer de ligar o Simples na abertura.
+7. Misturar contas ou infração reiterada → **exclusão do Simples e 3 anos sem voltar** (LC 123, art. 29). 8. Deixar de
+entregar declarações da empresa → **CNPJ inapto** ≈ (IN RFB 2.119/2022). 9. DCTFWeb atrasada (multa). 10. Emitir nota
+no sistema da prefeitura depois de 01/11/2026 estando no Simples.
+
+### Conferência de 2026-12-01 (fonte primária)
+- ✔ **Alvará:** 8650-0/03 é baixo risco no Anexo I da CGSIM 51/2019, **com condições** (baixo risco de incêndio —
+  casa sem recepção de público ou até 200 m² — e zoneamento); vale só sem norma local; a Anvisa (IN 66/2020) põe em
+  risco médio, mas o art. 6º manda prevalecer a CGSIM. ❓ redação após a Res. CGSIM 57/2020.
+- ✔ **INSS:** 1007, 1104 (trimestral), 1163, 1180 (simplificado trimestral); trimestral só para quem contribui sobre
+  o mínimo (Dec. 3.048, art. 216, §15); simplificado vedado a quem tem relação com empresa (Lei 8.212, art. 21, §2º, I).
+- ✔ **Livro-caixa** (P&R IRPF 2026): congressos (p. 444) e livros técnicos (p. 438) dedutíveis; supervisão por
+  enquadramento (p. 440, terceiro sem vínculo); cursos de especialização **não** — vão como instrução, com limite (p. 404).
+- ✔ **DAS** dia 20, dia útil seguinte se não houver banco (Res. CGSN 140, art. 40). ✔ **NFS-e nacional** desde
+  01/11/2026 (Res. CGSN 191, de 04/08/2026).
+- ✔ **Nota de PJ dedutível** para o paciente: CNPJ, endereço, quem pagou, beneficiário; nota eletrônica dispensa
+  assinatura (P&R IRPF 2026, p. 368).
+- ✔ **CNPJ inapto** após **90 dias** de omissão (Lei 9.430, art. 81, I, red. Lei 14.195/2021; IN 2.119, art. 38, I) —
+  e a nota de CNPJ inapto **não vale** para dedução do paciente (art. 51). Corrige o "2 exercícios" antigo.
+- ✔ **ISS fixo de sociedade:** psicólogos estão no item 92 do DL 406, art. 9º, §3º (lista é 1, 4, 8, 25, 52, 88–92);
+  **não vale no Simples** (ISS entra no DAS; LC 123, §22-A só cobre contabilidade).
+
+### Para o contador (questões de interpretação)
+1. A redução da Lei 15.270 no carnê-leão é sobre a **receita bruta** ou **depois do livro-caixa**? (A letra da IN e o
+   exemplo oficial apontam para o bruto.)
+2. Mensalidade de curso de especialização no livro-caixa — há risco de glosa?
+3. Sociedade **limitada** de psicólogos no Lucro Presumido tem direito ao ISS fixo? (Tema 918 do STF é só de advogados.)
+4. Conta bancária da empresa: alguma exigência além do risco de exclusão do Simples?
+5. Multa por atraso da DEFIS e obrigatoriedade da DIRPF 2027 (ainda não publicadas).
 
 ---
 
