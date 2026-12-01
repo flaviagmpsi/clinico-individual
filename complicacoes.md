@@ -4543,6 +4543,14 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
 3. **Tudo dentro de um paciente.** Nunca há ligação nem grafo cruzando pacientes diferentes.
 4. **Não é prontuário, e o paciente não vê.** É registro pessoal de estudo de caso, nas palavras da Flávia. Não
    entra no prontuário geral, na exportação do prontuário nem em documento emitido.
+5. **A nota liga a outras notas e às sessões do paciente** (decisão de 2026-12-01). A ligação para sessão mostra só a
+   data e abre a sessão. O texto do prontuário **nunca é copiado** para dentro da nota. Documentos e prontuário ficam
+   fora das ligações na primeira versão.
+6. **Exportação e descarte seguem a conta** (decisão de 2026-12-01). As notas entram na exportação da conta num
+   arquivo separado, "Estudos de caso", fora do prontuário, e seguem o ciclo de vida da ADR-038: ficam guardadas
+   enquanto a conta existe e saem no descarte, depois do aviso.
+7. **O estudo do Obsidian é por comportamento** (decisão de 2026-12-01): ajuda oficial, uso do app e código MIT já
+   público. O app não é descompilado: os Termos do Obsidian proíbem, salvo consentimento escrito deles.
 
 **Consequências:**
 - Pelo Manual Orientativo do CFP (2025, p. 18), hipóteses e interpretações não compartilhadas com o paciente são

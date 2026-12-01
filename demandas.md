@@ -847,7 +847,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 7. **Avaliação:** conjunto de ~50 perguntas escritas pela Flávia, com a fonte esperada (e ~10 que **devem** dar "não encontrei"); roda antes de cada mudança de acervo ou de prompt. Mede: fonte certa encontrada, resposta fiel ao trecho, recusa correta.
 8. **Dados e custo:** app novo `consultor`. O **acervo é global** (conteúdo do Hamilton, igual para todos — exceção consciente ao `TenantOwnedModel`, vira ADR); **conversas e 👍/👎 são do tenant**, com RLS. Teto mensal de perguntas por conta, como `IA_SINTESES_POR_MES`.
 
-### 🟡 E11 — "Mapa do caso" (Obsidian dentro do Polaris) · pesquisa feita (2026-12-01) · aguardando decisões da Flávia
+### 🟡 E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · faltam 3 perguntas
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 
 **O que a pesquisa mostrou (fatos):**
@@ -870,6 +870,29 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 
 **✅ Decidido (2026-12-01, ADR-148):** começa **só com notas e ligações** parecidas com o Obsidian, melhorando com o uso; **sem IA** por enquanto; ordem notas → quadro → grafo, sempre dentro de um paciente; **não é prontuário e o paciente não vê** (registro pessoal de estudo de caso — registro documental pelo CFP: sigilo, guarda de 5 anos, auditoria).
 **Engenharia reversa com o REA (`morluto/rea`), pedida pela Flávia:** não feita no app do Obsidian — os Termos do Obsidian proíbem descompilar fora de plugin não comercial, e o próprio aviso do REA restringe o uso a software "you own or are authorized to examine". Alternativa proposta: especificação do **comportamento** a partir da ajuda oficial (help.obsidian.md) e do uso do app, mais o código MIT já público (visualizador do JSON Canvas, `obsidian-typings`). Aguardando a Flávia.
+**✅ Decidido (2026-12-01, rodada 2):** a nota liga a outras notas **e às sessões** do paciente (só a data, nunca o texto do prontuário); notas entram na **exportação da conta** como "Estudos de caso" e seguem o ciclo da ADR-038; o estudo do Obsidian é **por comportamento** — escrito em [mapa-do-caso.md](mapa-do-caso.md), recurso por recurso, marcado v1 / depois / nunca. A Flávia voltou a pedir o REA no app; segue não feito (Termos do Obsidian), com o caminho legítimo oferecido: pedir ao Obsidian consentimento por escrito.
+
+**User Stories — E11 v1 (app `estudos`; detalhe em [mapa-do-caso.md](mapa-do-caso.md))**
+
+| # | História | Camada | Estado | Código | ADR |
+|---|---|---|---|---|---|
+| EC-01 | Como psicóloga, quero uma aba **"Estudo de caso"** na ficha do paciente, com o selo "Só você vê · não entra no prontuário", para separar estudo de registro oficial | 🎨 | 🟡 | ⚪ | ADR-148 |
+| EC-02 | `NotaDeEstudo(Auditado, TenantOwnedModel)` com título **único por paciente** (sem diferenciar maiúsculas) e texto em Markdown; criar, editar e apagar entram na trilha | ⚙️🗄️ | 🟡 | ⚪ | ADR-148, ADR-057 |
+| EC-03 | Como psicóloga, quero escrever `[[Título]]` e `[[Título\|texto]]` para ligar uma nota a outra, com lista que filtra ao digitar `[[` | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
+| EC-04 | Como psicóloga, quero ligar a nota a uma **sessão cadastrada** pelo mesmo `[[`, e clicar para abrir a sessão no painel lateral, sem copiar o prontuário | 🎨⚙️🗄️ | 🟡 | ⚪ | ADR-148, ADR-060 |
+| EC-05 | Ligação para nota inexistente aparece **apagada** e, ao clicar, abre nota nova com o título preenchido | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
+| EC-06 | **Renomear** uma nota atualiza as ligações nas outras, cada uma pelo `save()` (trilha) | ⚙️ | 🟡 | ⚪ | ADR-148, ADR-057 |
+| EC-07 | Tabela derivada `Ligacao` (e etiquetas) refeita a cada salvamento por um **analisador próprio** que ignora bloco de código; os testes dele seguem a especificação | ⚙️🗄️ | 🟡 | ⚪ | ADR-148 |
+| EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
+| EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | 🟡 | ⚪ | ADR-148 |
+| EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
+| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | 🟡 | ⚪ | ADR-148, ADR-095 |
+| EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | 🟡 | ⚪ | ADR-148, ADR-140 |
+| EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
+| EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | 🟡 | ⚪ | ADR-148, ADR-038 |
+| EC-15 | **Testes de isolamento:** ligação, busca, etiqueta e backlink nunca alcançam nota de outro paciente nem de outro psicólogo | ⚙️ | 🟡 | ⚪ | ADR-001, ADR-148 |
+
+**Fase 2:** quadro do caso (JSON Canvas, exporta `.canvas`) + modelos de quadro e de nota. **Fase 3:** grafo local do paciente.
 
 ### ⏸️ E7 — adiado (2026-11-28)
 Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:
