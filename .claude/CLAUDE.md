@@ -1,5 +1,8 @@
 # Projeto Hamilton — Clínico Individual
 
+## Antes de tudo: `continuidade.md`
+Ao começar qualquer conversa sobre o `clinico-individual`, leia `clinico-individual/continuidade.md`: o estado de cada épico, as conversas em paralelo, onde cada uma parou e o que fazer a seguir. Ao fechar um ciclo, atualize as seções 3b a 6 dele no mesmo commit.
+
 ## Estrutura do workspace
 - `clinico-individual/` — **diretório de trabalho**. Todo commit e push acontece aqui.
 - `hamilton-api/` — repositório de referência de arquitetura (clonado; Django 5.2 + DRF, apps `principais`/`acessorios`, deploy Render). **Somente leitura, nunca alterar.** Ver `hamilton-api/CLAUDE.md` para o mapa da arquitetura base.
@@ -40,6 +43,7 @@ Mantenha atualizados **cirurgicamente** — edite só o que mudou, nunca reescre
 | `claude.md` | O "context prompt" definitivo para geração de código: arquitetura, regras de estilo, stack e passo a passo. |
 | `documentacao.md` | Registro da evolução e da arquitetura do projeto. |
 | `complicacoes.md` | Perguntas não respondidas, impeditivos e decisões arquiteturais (ADRs). |
+| `continuidade.md` | Passagem entre conversas: estado atual, conversas em paralelo e próximos passos. |
 
 ⚠️ O sistema de arquivos do Windows não diferencia maiúsculas: **nunca crie `CLAUDE.md` na raiz de `clinico-individual/`** — ele sobrescreveria o artefato `claude.md`. A memória de projeto vive em `clinico-individual/.claude/CLAUDE.md`.
 
