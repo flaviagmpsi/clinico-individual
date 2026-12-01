@@ -4615,6 +4615,33 @@ mineração de texto para uso comercial, mas atos oficiais não têm proteção 
   e nenhuma tabela de conversa pode ficar sem RLS.
 - A curadoria e o vigia são trabalho contínuo do time, não tarefa de implantação.
 
+## ADR-150 — Consultor ensina do zero por trilhas revisadas; obrigações do mês só no painel
+
+**Status:** ✅ Aceita — 2026-12-01 (E10, decisões da Flávia: "faça tudo o recomendado mas não precisa mandar
+lembretes pelo WhatsApp")
+
+**Contexto:** muitas psicólogas não sabem nada da parte tributária e burocrática da profissão. Quem não sabe nada
+não sabe o que perguntar, então um Consultor só de perguntas e respostas não ensina do zero. Conteúdo pesquisado
+em [consultor.md](consultor.md) §6 e §7.
+
+**Decisão:**
+1. **Trilhas guiadas** dentro do Consultor: lições curtas, em ordem, com **texto escrito e revisado antes** — não
+   gerado na hora — e fonte em cada passo. Ao lado de cada lição, a pessoa pergunta ao Consultor o que não entendeu
+   (as respostas seguem a ADR-149). Primeiras trilhas: "Começando como autônomo", "CPF ou CNPJ?" e "Abrindo meu
+   CNPJ". Rascunhos em [trilhas/](trilhas/).
+2. **Quem escreve:** o Claude faz o rascunho a partir da pesquisa; **a Flávia revisa a linguagem**; **o contador
+   parceiro confere os fatos** antes de publicar. Trilha não publicada não aparece para ninguém.
+3. **Obrigações do mês no painel**, conforme o regime da conta (CPF ou CNPJ, que o Polaris já sabe): "este mês:
+   INSS até dia 15, DARF do carnê-leão até o último dia útil", com link para a lição de cada uma. **Sem lembrete
+   por WhatsApp** — é só o que aparece na tela.
+4. Trilha é acervo: tem fonte, vigência e "revisar até", e entra no vigia e no calendário de revisão da ADR-149.
+   Quando uma regra muda, a lição afetada ganha o selo "em revisão" como qualquer trecho.
+
+**Consequências:**
+- Texto de trilha é trabalho editorial contínuo (revisão anual de imposto em janeiro, junto com o contador).
+- As obrigações do mês são **genéricas por regime**, não personalizadas pelo que a psicóloga já pagou: o Polaris não
+  sabe se o DARF foi pago. O painel diz "vence até", nunca "atrasado".
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

@@ -833,8 +833,10 @@ aprovada pelo curador; Flávia aprova ética/rede/multiprofissional e um contado
 janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto abaixo é a proposta que virou a ADR.
 - **Ensinar do zero a parte tributária e burocrática (pedido da Flávia, 2026-12-01):** o Consultor precisa explicar,
   para quem não sabe nada, o que fazer como **CPF** e como **CNPJ** — passo a passo, onde, prazo, custo e multa —,
-  além de quando abrir CNPJ e o que muda. Conteúdo pesquisado em [consultor.md](consultor.md) §6 e §7. Formato
-  (trilha guiada × só perguntas) e calendário pessoal de obrigações: em decisão.
+  além de quando abrir CNPJ e o que muda. Conteúdo pesquisado em [consultor.md](consultor.md) §6 e §7. **Decidido (ADR-150):**
+  trilhas guiadas com texto revisado (rascunho do Claude → linguagem da Flávia → fatos do contador) + Consultor ao
+  lado para dúvidas; **obrigações do mês no painel** conforme o regime, **sem lembrete por WhatsApp**. Rascunhos em
+  [trilhas/](trilhas/).
 
 #### Plano proposto após pesquisa (2026-12-01)
 **O que a pesquisa mostrou (fatos que moldam o plano):**
