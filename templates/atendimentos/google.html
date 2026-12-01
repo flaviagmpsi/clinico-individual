@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% comment %}
+E8 / ADR-020: a tela de integração com o Google Agenda. Mão única — o Polaris envia as consultas futuras para um
+calendário dedicado na conta Google do psicólogo; a leitura da agenda pessoal é v2. O que o psicólogo edita direto no
+Google **não volta** (P-42), e a tela diz isso na cara.
+{% endcomment %}
+{% block titulo %}Google Agenda{% endblock %}
+{% block secao %}Google Agenda{% endblock %}
+
+{% block conteudo %}
+<div class="mb-4">
+  <h1 class="mb-0">Google Agenda</h1>
+  <div class="text-muted">Suas consultas futuras viram eventos num calendário dedicado na sua conta Google — o alarme do celular e o resumo diário passam a funcionar.</div>
+</div>
+
+{% if simulado %}
+  <div class="alert alert-warning small"><i class="bi bi-cone-striped"></i>
+    <strong>Modo simulado.</strong> As credenciais do Google ainda não estão configuradas no servidor, então o
+    sistema não chama o Google de verdade — dá para ver o fluxo e o estado, mas nada é enviado à sua conta.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Conexão</div>
+      <div class="card-body">
+        {% if integracao and integracao.conectado %}
+          <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Conectado</span>
+            {% if integracao.conectado_em %}<span class="text-muted small">desde {{ integracao.conectado_em|date:"d/m/Y" }}</span>{% endif %}</p>
+          <div class="small text-muted mb-3">
+            Calendário dedicado: <span class="fw-semibold">Polaris — Atendimentos</span>.
+            {% if integracao.ultima_sincronia %}Última sincronia: {{ integracao.ultima_sincronia|date:"d/m/Y H:i" }}.{% endif %}
+          </div>
+          {% if integracao.fora_de_sincronia %}
+            <div class="alert alert-danger small"><i class="bi bi-exclamation-triangle"></i>
+              A última sincronização com o Google falhou, então o calendário pode estar desatualizado.
+              <div class="text-muted mt-1">{{ integracao.ultimo_erro }}</div>
+            </div>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-2">
+            <form method="post" action="{% url 'atendimentos:google_sincronizar' %}">{% csrf_token %}
+              <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Sincronizar agora</button>
+            </form>
+            <form method="post" action="{% url 'atendimentos:google_desconectar' %}"
+                  onsubmit="return confirm('Desconectar o Google Agenda? Paramos de enviar suas consultas; o calendário fica na sua conta.');">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary">Desconectar</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="small text-muted">Ao conectar, o Google vai pedir permissão para <strong>gerenciar seus calendários</strong> — é o que nos deixa criar o calendário dedicado e escrever seus atendimentos nele. Não lemos sua agenda pessoal.</p>
+          <form method="post" action="{% url 'atendimentos:google_conectar' %}">{% csrf_token %}
+            <button class="btn btn-primary"><i class="bi bi-google"></i> Conectar com o Google</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Nome do paciente no evento</div>
+      <div class="card-body">
+        <p class="small text-muted">O título do evento vai para o Google. Escolha o quanto ele revela — nome de paciente em terapia é dado sensível.</p>
+        <form method="post" action="{% url 'atendimentos:google_privacidade' %}">{% csrf_token %}
+          {% for valor, rotulo in privacidades %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="privacidade" id="priv-{{ valor }}" value="{{ valor }}"
+                     {% if integracao and integracao.privacidade == valor %}checked{% elif not integracao and valor == 'PRIMEIRO_NOME' %}checked{% endif %}>
+              <label class="form-check-label small" for="priv-{{ valor }}">{{ rotulo }}</label>
+            </div>
+          {% endfor %}
+          <button class="btn btn-sm btn-outline-secondary mt-2">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-light border small mt-3">
+  <i class="bi bi-info-circle"></i> <strong>É um espelho de mão única.</strong> O Polaris é o dono da sua agenda de
+  atendimentos: reorganize as sessões <strong>aqui</strong>, e o Google acompanha. O que você mudar direto no
+  evento do Google <strong>não volta</strong> para o Polaris. Só as sessões que ainda vão acontecer viram evento.
+</div>
+{% endblock %}

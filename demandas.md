@@ -804,6 +804,12 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
   - **Escopo das consultas:** só **futuras** (AGENDADA/previstas cadastradas) viram evento; cancelar/remarcar **apaga/move**; passado (REALIZADA) não gera evento novo.
   - **Credenciais do Google Cloud (client id/secret, tela de consentimento, calendar scope):** **config que a Flávia coloca depois**, no `.env`/Render, igual ao WhatsApp — `GOOGLE_AGENDA_ATIVO` + modo simulado sem credenciais. Não trava o código.
   - **Arquitetura (ADR-3.4, adaptador):** `agenda/google_api.py` (cliente Google real + fake) atrás de interface; `agenda/sincronizacao.py` (domínio: projeta consulta→evento, sem saber de HTTP). Token OAuth por psicólogo em `agenda.IntegracaoGoogle`; mapa consulta→evento em `agenda.EventoGoogle`. ⚠️ encriptação do refresh_token: follow-up (v1 guarda no banco).
+- **✅ Entregue (2026-12-01):**
+  - **Motor:** `agenda.IntegracaoGoogle` (config: token, calendário, privacidade) + adaptador `agenda/google_api.py` (cliente real lazy + fake + helpers OAuth); `atendimentos.EventoGoogle` (mapa, regra 5) + `atendimentos/google_sync.py` (projetar/remover/ressincronizar best-effort via `on_commit`, só consultas futuras). Hooks em `_cadastrar`/`alterar_situacao`/`excluir_consulta`.
+  - **OAuth + UI:** `atendimentos/views_google.py` + `templates/atendimentos/google.html` (`/agenda/google/`): conectar (consentimento + cria calendário dedicado + backfill), callback, desconectar, sincronizar agora, escolher privacidade do nome. Atalho na tela de Configurações. Avisa "fora de sincronia" (ADR-012) e a mão única (P-42). **Modo simulado** deixa ver o fluxo todo sem credenciais.
+  - **Isolamento:** migrações RLS para `agenda_integracaogoogle` e `atendimentos_eventogoogle` (ADR-001); `core` `TabelasSemRLS` passa.
+  - **Testes:** 12 em `atendimentos/tests/test_google_sync.py` (lógica pura + fluxo com fake + hooks + best-effort).
+  - **Config que a Flávia faz p/ ligar de verdade:** projeto no Google Cloud + OAuth client (app web) com redirect `…/agenda/google/callback/` + escopo `calendar`; tela de consentimento em verificação (escopo sensível); `GOOGLE_AGENDA_ATIVO=True` + `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no Render. ⚠️ Pendente: encriptar `refresh_token`; timeout curto na chamada real.
 
 ### ✅ E9 — decidido (grill 2026-11-28)
 - **Fronteira com o contador:** Polaris = ferramenta de **receita + inteligência** (faturamento, pró-labore/Fator R, lembrete de nota); **não** vira sistema contábil nem substitui o contador.
