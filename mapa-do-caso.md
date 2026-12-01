@@ -36,6 +36,9 @@ para as sessões daquele paciente, e o sistema mostra, por código, o que aponta
    por criar, mas com o rótulo "arquivada" ao passar o mouse ou tocar. Ela segue na exportação e pode ser
    restaurada numa lista "Arquivadas" ao pé da aba. Restaurar religa tudo, porque as ligações são derivadas do texto.
    O título de uma nota arquivada continua reservado, para a ligação não apontar para outra nota por engano.
+7. **Quem alimenta o caderno é só a psicóloga** (decisão de 2026-12-01). O Estudo de caso não lê prontuário,
+   contrato nem documento, e nada dele aparece fora da própria aba. O único dado de fora que ele usa é a existência
+   e a data das sessões cadastradas, para a ligação `[[Sessão]]`. O contrato terapêutico não menciona o caderno.
 
 ## Recursos
 
@@ -61,10 +64,10 @@ para as sessões daquele paciente, e o sistema mostra, por código, o que aponta
   não aparece, porque ainda não aconteceu (ADR-060).
 - O texto gravado é legível (`[[Sessão 12/11/2026]]`), e o vínculo guarda o id da `Consulta`. Assim, se houver duas
   sessões no mesmo dia, a ligação não fica ambígua.
-- Clicar abre a sessão no painel lateral, como em qualquer lugar do Polaris (ADR-140).
-- Na tela da sessão aparece "Citada em 3 notas de estudo". Isso não altera o prontuário: é leitura a partir das
-  notas. `prontuarios` e `atendimentos` não passam a importar o app novo, que se registra num encaixe, como na
-  ADR-095.
+- Clicar abre a sessão no painel lateral, como em qualquer lugar do Polaris (ADR-140). É a psicóloga indo até a
+  sessão; o caderno não lê nem guarda nada dela além da data.
+- ~~Na tela da sessão aparece "Citada em 3 notas de estudo"~~ — **retirado (2026-12-01):** o caderno não aparece fora
+  da própria aba. A tela da sessão não sabe que o Estudo de caso existe.
 
 ### 3. "O que aponta para cá" (backlinks)
 
@@ -126,8 +129,9 @@ Do Obsidian, tal como o formato JSON Canvas descreve:
 
 ## Arquitetura proposta
 
-- **App novo `estudos`.** Depende de `core`, `pacientes` e `atendimentos`. Ninguém depende dele, exceto a exportação
-  da conta (`assinaturas`), que recebe as notas por encaixe, sem ler o conteúdo.
+- **App novo `estudos`.** Depende de `core`, `pacientes` e `atendimentos` (de `atendimentos`, só a data e o id da
+  `Consulta`; nunca de `prontuarios` nem de `documentos`). Ninguém depende dele, exceto a exportação da conta
+  (`assinaturas`), que recebe as notas por encaixe, sem ler o conteúdo.
 - **`NotaDeEstudo(Auditado, TenantOwnedModel)`:** paciente, título (único por paciente, sem diferenciar maiúsculas,
   contando as arquivadas), texto em Markdown, `arquivada_em` (vazio = ativa), criada e alterada em.
   `auditoria_titular()` devolve o paciente. Não há caminho de exclusão na v1.
