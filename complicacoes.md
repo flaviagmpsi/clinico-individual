@@ -4551,6 +4551,15 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
    enquanto a conta existe e saem no descarte, depois do aviso.
 7. **O estudo do Obsidian é por comportamento** (decisão de 2026-12-01): ajuda oficial, uso do app e código MIT já
    público. O app não é descompilado: os Termos do Obsidian proíbem, salvo consentimento escrito deles.
+8. **A nota é do paciente, não do caso** (decisão de 2026-12-01). No casal ou família cada pessoa tem o próprio
+   caderno, porque a pessoa é única (ADR-026) e a trilha precisa de um titular. **Exceção:** dentro de um caso
+   compartilhado, a nota de um participante pode ligar à nota de outro participante **do mesmo caso**. Fora disso,
+   nada cruza.
+9. **Arquivar, nunca apagar** (decisão de 2026-12-01). A nota arquivada some da tela e as ligações para ela ficam
+   apagadas, mas ela segue guardada, entra na exportação e pode ser restaurada. A guarda de 5 anos do registro
+   documental só termina com o descarte da conta. "Apagar de vez" não existe na v1.
+10. **Padrões por código na v1** (decisão de 2026-12-01): painel de etiquetas com contagem, linha do tempo de cada
+    etiqueta ao longo das sessões e menções sem ligação.
 
 **Consequências:**
 - Pelo Manual Orientativo do CFP (2025, p. 18), hipóteses e interpretações não compartilhadas com o paciente são
@@ -4562,6 +4571,49 @@ que o Obsidian é código fechado e que o formato do Canvas (JSON Canvas 1.0) é
   profissional. "O paciente não vê" vale como comportamento do produto, que não tem superfície voltada ao paciente
   (ADR-039). Se um paciente pedir os seus dados com base na LGPD, a resposta é da psicóloga e de quem a orienta.
   A P-117 segue aberta só para essa validação.
+
+## ADR-149 — Consultor (E10): acervo curado com fonte conferida por código, atualização vigiada, sem conhecimento solto do modelo
+
+**Status:** ✅ Aceita — 2026-12-01 (E10, decisões da Flávia após a pesquisa; "faça todo o recomendado")
+
+**Contexto:** o E10 é uma IA de consulta para a psicóloga (ética, CRP, documentos, contrato, teoria, imposto, rede
+CAPS/RAPS, trabalho multiprofissional). A pesquisa (mapa de fontes em [consultor.md](consultor.md)) mostrou que:
+o CFP manda não inserir prontuário, nome nem item identificável em IA (cartilha de dez/2025, P&R 9) e alerta para a
+confiança excessiva em respostas com "aparente autoridade" (nota de jul/2025); ferramentas comerciais com RAG e
+citação ainda erram em 1 de cada 6 a 1 de cada 3 respostas (Stanford, 2025); a Lei 9.610 não tem exceção de
+mineração de texto para uso comercial, mas atos oficiais não têm proteção (art. 8º, IV).
+
+**Decisão:**
+1. **Só responde com o acervo.** Toda afirmação traz fonte numerada e o cartão com o **trecho literal**, a norma,
+   o artigo e o selo vigente/revogada. Sem trecho que sustente, a resposta é **"não encontrei"** e aponta a quem
+   perguntar (Orientação do CRP, contador, supervisor). O conhecimento geral do modelo **não** completa lacunas.
+2. **A citação é conferida por código** depois da geração: referência inexistente ou citação literal que não está
+   no trecho derruba a resposta, que vira "não encontrei".
+3. **Caso concreto em termos gerais é permitido.** A tela avisa para não identificar o paciente; `anonimizar` roda
+   por código sobre a pergunta com os nomes da conta antes de sair (mesma regra da ADR-111). O Consultor **nunca**
+   lê prontuário, ficha, agenda nem mapa do caso.
+4. **O que entra no acervo:** normas e atos oficiais; artigos com licença aberta (CC BY); material próprio do
+   time; **livros só como fichas** escritas pelo time (título, autor, resumo, por que ler) — nunca o texto do livro.
+5. **Imposto, rede CAPS/RAPS e trabalho multiprofissional estão na v1.** Imposto explica a regra com fonte e não
+   calcula o imposto da pessoa; rede ensina o sistema e diz **só se o serviço existe** na cidade (CNES, com o mês da
+   fonte), nunca endereço nem telefone — e, **quando não existe, diz o que a rede prevê no lugar** (ex.: sem CAPS i,
+   o acompanhamento passa pelo CAPS I, pela UBS ou pela referência regional), mandando pesquisar o endereço atual.
+6. **Atualização em três ritmos:** dado do CNES importado todo mês, sozinho; **vigia diário** do DOU (INLABS) e das
+   páginas oficiais monitoradas — ao detectar mudança, os trechos afetados ganham **na hora** o selo "pode estar
+   desatualizado — em revisão", e o texto novo **só entra com aprovação do curador**, num clique, vendo a diferença;
+   calendário de revisão por documento ("revisar até"). Versão antiga não se apaga: ganha data de fim.
+7. **Quem aprova:** a Flávia aprova ética, rede e multiprofissional; **um contador parceiro revisa a área de
+   imposto uma vez por ano, em janeiro** (tabela do IR, INSS, IN da DIRPF) e quando o vigia alertar.
+8. **Dados:** app novo `consultor`. O acervo é **global** — conteúdo do Hamilton, igual para todos —, **exceção
+   consciente à regra de que todo model herda `TenantOwnedModel`** (ADR-001): não há dado de psicólogo nele.
+   Perguntas, respostas e avaliações (👍/👎) são do tenant, com RLS. Teto mensal de perguntas por conta.
+
+**Consequências:**
+- Responder "não encontrei" com frequência é o preço aceito da confiabilidade; o acervo cresce pelo que as
+  perguntas sem resposta mostrarem.
+- O acervo global precisa de teste próprio de isolamento: nenhuma tabela do acervo pode ter coluna de psicólogo,
+  e nenhuma tabela de conversa pode ficar sem RLS.
+- A curadoria e o vigia são trabalho contínuo do time, não tarefa de implantação.
 
 ## Impeditivos
 

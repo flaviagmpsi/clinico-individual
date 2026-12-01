@@ -23,13 +23,19 @@ para as sessões daquele paciente, e o sistema mostra, por código, o que aponta
 
 ## Regras que valem para tudo (ADR-148)
 
-1. **Um paciente, um caderno.** Nenhuma ligação, busca, etiqueta ou grafo atravessa pacientes.
+1. **Um paciente, um caderno.** Nenhuma ligação, busca, etiqueta ou grafo atravessa pacientes. **Única exceção:**
+   no casal ou família, a nota de um participante pode ligar à nota de outro participante **do mesmo caso**. A lista
+   do `[[` mostra essas notas com o nome da pessoa ao lado. Busca, etiquetas e grafo continuam por pessoa.
 2. **Não é prontuário.** Não aparece no prontuário geral, na exportação do prontuário nem em documento emitido. O
    paciente não vê, e o Polaris não tem nenhuma tela voltada ao paciente (ADR-039).
 3. **Sem IA.** Todo "padrão" é cálculo determinístico e mostra de onde veio.
 4. **É registro documental** (Manual CFP 2025): sigilo, trilha de auditoria (`Auditado`), guarda de 5 anos, sai na
    exportação da conta como "Estudos de caso" e segue o ciclo de vida da conta (ADR-038).
 5. **O texto do prontuário nunca é copiado para a nota.** A ligação para sessão mostra a data e abre a sessão.
+6. **Arquivar, nunca apagar.** A nota arquivada some da tela e as ligações para ela ficam apagadas, como as de nota
+   por criar, mas com o rótulo "arquivada" ao passar o mouse ou tocar. Ela segue na exportação e pode ser
+   restaurada numa lista "Arquivadas" ao pé da aba. Restaurar religa tudo, porque as ligações são derivadas do texto.
+   O título de uma nota arquivada continua reservado, para a ligação não apontar para outra nota por engano.
 
 ## Recursos
 
@@ -122,8 +128,9 @@ Do Obsidian, tal como o formato JSON Canvas descreve:
 
 - **App novo `estudos`.** Depende de `core`, `pacientes` e `atendimentos`. Ninguém depende dele, exceto a exportação
   da conta (`assinaturas`), que recebe as notas por encaixe, sem ler o conteúdo.
-- **`NotaDeEstudo(Auditado, TenantOwnedModel)`:** paciente, título (único por paciente, sem diferenciar maiúsculas),
-  texto em Markdown, criada e alterada em. `auditoria_titular()` devolve o paciente.
+- **`NotaDeEstudo(Auditado, TenantOwnedModel)`:** paciente, título (único por paciente, sem diferenciar maiúsculas,
+  contando as arquivadas), texto em Markdown, `arquivada_em` (vazio = ativa), criada e alterada em.
+  `auditoria_titular()` devolve o paciente. Não há caminho de exclusão na v1.
 - **`Ligacao`:** tabela **derivada**, refeita a cada vez que a nota é salva. Guarda origem, destino (nota **ou**
   consulta **ou** título ainda sem nota), texto exibido e o trecho em volta. Funciona como o índice que o Obsidian
   mantém em memória: deixa backlinks, notas por criar e grafo em consulta simples.

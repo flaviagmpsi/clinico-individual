@@ -826,7 +826,13 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 - **A Flávia alimenta o acervo:** o RAG **não** é só docs oficiais pré-carregados — ela (e o time) **vão curando e acrescentando material ao longo do tempo**. Logo, o E10 precisa de um **meio de ingestão/curadoria** (adicionar documentos/fontes ao acervo) desde a v1.
 - **Não toca paciente nem prontuário** (IA separada da do prontuário; mantém ADR-111). Fica atrás de adaptador, como `ia.py`.
 
-### 🟡 E10 — plano proposto após pesquisa (2026-12-01) · aguardando decisões da Flávia
+### ✅ E10 — plano aceito (2026-12-01, "faça todo o recomendado") → **ADR-149**
+Decidido: só responde com o acervo ("não encontrei" + a quem perguntar); caso em termos gerais com anonimização
+por código; livros como fichas; imposto/rede/multiprofissional na v1; norma nova com selo automático e entrada
+aprovada pelo curador; Flávia aprova ética/rede/multiprofissional e um contador parceiro revisa imposto todo
+janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto abaixo é a proposta que virou a ADR.
+
+#### Plano proposto após pesquisa (2026-12-01)
 **O que a pesquisa mostrou (fatos que moldam o plano):**
 - **CFP, cartilha "IA na Psicologia" (dez/2025), P&R 9:** pôr dado de paciente em IA → "Evite"; se inevitável, anonimizar com rigor; **não inserir prontuário, nomes e itens identificáveis**. P&R 3 lista "ajuda em pesquisa" e "psicoeducação" como usos possíveis, **sempre com revisão humana**; P&R 8 pede "registro crítico do uso". Princípios: sigilo, supervisão humana, transparência.
 - **CFP, nota de posicionamento (jul/2025):** responsabilidade ética e técnica **intransferível**, mesmo com ferramenta de terceiros; alerta para a **superconfiança** em resposta dita "com alta assertividade e aparente autoridade". Não há resolução do CFP sobre IA — só nota e cartilha (não normativas).
@@ -847,7 +853,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 7. **Avaliação:** conjunto de ~50 perguntas escritas pela Flávia, com a fonte esperada (e ~10 que **devem** dar "não encontrei"); roda antes de cada mudança de acervo ou de prompt. Mede: fonte certa encontrada, resposta fiel ao trecho, recusa correta.
 8. **Dados e custo:** app novo `consultor`. O **acervo é global** (conteúdo do Hamilton, igual para todos — exceção consciente ao `TenantOwnedModel`, vira ADR); **conversas e 👍/👎 são do tenant**, com RLS. Teto mensal de perguntas por conta, como `IA_SINTESES_POR_MES`.
 
-### 🟡 E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · faltam 3 perguntas
+### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 
 **O que a pesquisa mostrou (fatos):**
@@ -876,21 +882,23 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 
 | # | História | Camada | Estado | Código | ADR |
 |---|---|---|---|---|---|
-| EC-01 | Como psicóloga, quero uma aba **"Estudo de caso"** na ficha do paciente, com o selo "Só você vê · não entra no prontuário", para separar estudo de registro oficial | 🎨 | 🟡 | ⚪ | ADR-148 |
-| EC-02 | `NotaDeEstudo(Auditado, TenantOwnedModel)` com título **único por paciente** (sem diferenciar maiúsculas) e texto em Markdown; criar, editar e apagar entram na trilha | ⚙️🗄️ | 🟡 | ⚪ | ADR-148, ADR-057 |
-| EC-03 | Como psicóloga, quero escrever `[[Título]]` e `[[Título\|texto]]` para ligar uma nota a outra, com lista que filtra ao digitar `[[` | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
-| EC-04 | Como psicóloga, quero ligar a nota a uma **sessão cadastrada** pelo mesmo `[[`, e clicar para abrir a sessão no painel lateral, sem copiar o prontuário | 🎨⚙️🗄️ | 🟡 | ⚪ | ADR-148, ADR-060 |
-| EC-05 | Ligação para nota inexistente aparece **apagada** e, ao clicar, abre nota nova com o título preenchido | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
-| EC-06 | **Renomear** uma nota atualiza as ligações nas outras, cada uma pelo `save()` (trilha) | ⚙️ | 🟡 | ⚪ | ADR-148, ADR-057 |
-| EC-07 | Tabela derivada `Ligacao` (e etiquetas) refeita a cada salvamento por um **analisador próprio** que ignora bloco de código; os testes dele seguem a especificação | ⚙️🗄️ | 🟡 | ⚪ | ADR-148 |
-| EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
-| EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | 🟡 | ⚪ | ADR-148 |
-| EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
-| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | 🟡 | ⚪ | ADR-148, ADR-095 |
-| EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | 🟡 | ⚪ | ADR-148, ADR-140 |
-| EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | 🟡 | ⚪ | ADR-148 |
-| EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | 🟡 | ⚪ | ADR-148, ADR-038 |
-| EC-15 | **Testes de isolamento:** ligação, busca, etiqueta e backlink nunca alcançam nota de outro paciente nem de outro psicólogo | ⚙️ | 🟡 | ⚪ | ADR-001, ADR-148 |
+| EC-01 | Como psicóloga, quero uma aba **"Estudo de caso"** na ficha do paciente, com o selo "Só você vê · não entra no prontuário", para separar estudo de registro oficial | 🎨 | ✅ | ⚪ | ADR-148 |
+| EC-02 | `NotaDeEstudo(Auditado, TenantOwnedModel)` com título **único por paciente** (sem diferenciar maiúsculas, contando as arquivadas) e texto em Markdown; criar, editar e arquivar entram na trilha | ⚙️🗄️ | ✅ | ⚪ | ADR-148, ADR-057 |
+| EC-03 | Como psicóloga, quero escrever `[[Título]]` e `[[Título\|texto]]` para ligar uma nota a outra, com lista que filtra ao digitar `[[` | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
+| EC-04 | Como psicóloga, quero ligar a nota a uma **sessão cadastrada** pelo mesmo `[[`, e clicar para abrir a sessão no painel lateral, sem copiar o prontuário | 🎨⚙️🗄️ | ✅ | ⚪ | ADR-148, ADR-060 |
+| EC-05 | Ligação para nota inexistente aparece **apagada** e, ao clicar, abre nota nova com o título preenchido | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
+| EC-06 | **Renomear** uma nota atualiza as ligações nas outras, cada uma pelo `save()` (trilha) | ⚙️ | ✅ | ⚪ | ADR-148, ADR-057 |
+| EC-07 | Tabela derivada `Ligacao` (e etiquetas) refeita a cada salvamento por um **analisador próprio** que ignora bloco de código; os testes dele seguem a especificação | ⚙️🗄️ | ✅ | ⚪ | ADR-148 |
+| EC-08 | Como psicóloga, quero ver **o que aponta para esta nota** (com o trecho em volta) e as **menções sem ligação**, com botão para virar ligação | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
+| EC-09 | Como psicóloga, quero ver as **ligações de saída**, separando as resolvidas das por criar | 🎨 | ✅ | ⚪ | ADR-148 |
+| EC-10 | Como psicóloga, quero usar `#etiqueta` e ver o painel de etiquetas do paciente com contagem e a **linha do tempo** de cada uma | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
+| EC-11 | Na tela da sessão, "Citada em N notas de estudo", por **encaixe** (atendimentos não importa `estudos`) | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-095 |
+| EC-12 | Markdown renderizado **no servidor e sanitizado**; editor CodeMirror 6 servido do próprio domínio; sem JS, campo de texto comum | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-140 |
+| EC-13 | Busca simples por palavra dentro das notas do paciente | 🎨⚙️ | ✅ | ⚪ | ADR-148 |
+| EC-14 | Exportação da conta inclui "Estudos de caso" em arquivo separado do prontuário; descarte da conta leva as notas junto | ⚙️ | ✅ | ⚪ | ADR-148, ADR-038 |
+| EC-15 | **Testes de isolamento:** ligação, busca, etiqueta e backlink nunca alcançam nota de outro paciente nem de outro psicólogo — salvo a ligação entre participantes do **mesmo caso** (EC-16) | ⚙️ | ✅ | ⚪ | ADR-001, ADR-148 |
+| EC-16 | Como psicóloga de casal/família, quero ligar a nota de um participante à nota de outro **do mesmo caso**, vendo o nome da pessoa na lista do `[[`; busca, etiquetas e grafo seguem por pessoa | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-026 |
+| EC-17 | Como psicóloga, quero **arquivar** uma nota (some da tela, ligações apagadas com rótulo "arquivada") e **restaurar** pela lista "Arquivadas"; não existe apagar de vez | 🎨⚙️🗄️ | ✅ | ⚪ | ADR-148 |
 
 **Fase 2:** quadro do caso (JSON Canvas, exporta `.canvas`) + modelos de quadro e de nota. **Fase 3:** grafo local do paciente.
 
