@@ -69,14 +69,14 @@ empresa com o seu pode **tirar a empresa do Simples**, e ela fica **3 anos** sem
 | **Nota fiscal (NFS-e)** a cada atendimento, pelo **Emissor Nacional** (gov.br/nfse) — obrigatório no Simples desde 01/11/2026 | a cada atendimento | você |
 | **Pró-labore**: a empresa te paga um "salário" de pelo menos 28% do que recebeu (trilha "CPF ou CNPJ?", lição 2) | todo mês | você paga, o contador registra |
 | Folha do pró-labore no **eSocial** | até o dia 15 | contador |
-| **DAS**, a guia única do Simples | até o dia 20 (a conferir) | contador gera, você paga |
+| **DAS**, a guia única do Simples | até o dia 20 (se não houver banco, no dia útil seguinte) | contador gera, você paga |
 | INSS (11%) e imposto de renda do pró-labore | até o dia 20 | contador gera, você paga |
 | **DCTFWeb** (declaração do INSS da folha) | até o último dia útil do mês | contador |
 
 **O lucro.** O que sobra na empresa depois dos impostos e do pró-labore pode ser passado para você como **lucro**, que
 é isento de imposto — salvo quando passa de R$ 50 mil por mês, caso em que há uma retenção de 10%.
 
-*Fontes: Res. CGSN 191/2026 (a conferir) · LC 123/2006, art. 21 · Lei 10.666/2003, art. 4º · Lei 8.212/1991, art. 30 ·
+*Fontes: Res. CGSN 191/2026 (altera o art. 59 da Res. CGSN 140) · Res. CGSN 140/2018, art. 40 · LC 123/2006, art. 21 · Lei 10.666/2003, art. 4º · Lei 8.212/1991, art. 30 ·
 Lei 9.249/1995, art. 10 · Lei 15.270/2025.*
 
 ---
@@ -110,7 +110,11 @@ encerramento do Simples, e a empresa é baixada na prefeitura. Você também ped
 2. **Misturar** a conta da empresa com a sua — risco de sair do Simples por 3 anos.
 3. **Pró-labore abaixo de 28%** — o imposto sobe de 6% para 15,5%.
 4. **Emitir nota no sistema antigo da prefeitura** depois de novembro de 2026.
-5. **Deixar de entregar as declarações** da empresa — o CNPJ pode ficar **inapto** (a conferir).
+5. **Deixar de entregar as declarações** da empresa por **90 dias** — o CNPJ fica **inapto**: a empresa não pode
+   emitir nota, e a nota que já saiu deixa de valer para o paciente abater no imposto dele.
+
+*Fontes dos erros: LC 123/2006, art. 29 · Lei 9.430/1996, art. 81, I (redação da Lei 14.195/2021) · IN RFB
+2.119/2022, arts. 38, 49 e 51.*
 
 ## Resumo: seu calendário como CNPJ
 

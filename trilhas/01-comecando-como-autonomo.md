@@ -32,16 +32,18 @@ E um pré-requisito: estar com a **inscrição ativa no CRP**. Sem ela, nem o re
 **Quanto custa.** Na maior parte das cidades, a autônoma paga um **valor fixo por ano**, e não uma porcentagem do
 que ganha. O valor e a data de vencimento são definidos por cada prefeitura.
 
-**Precisa de alvará?** Psicologia é atividade de **baixo risco** e, pela Lei da Liberdade Econômica, é dispensada de
-alvará — **mas só se a sua cidade não tiver regra própria** (a conferir). Algumas prefeituras exigem licença da
-vigilância sanitária para consultório de saúde.
+**Precisa de alvará?** Pela regra nacional, psicologia é atividade de **baixo risco** e fica dispensada de alvará e
+de licença sanitária — **desde que** o lugar também seja de baixo risco de incêndio (atender na própria casa sem
+recepção de público, ou num espaço de até 200 m²) e o endereço respeite o zoneamento da cidade. **Mas essa regra
+nacional só vale se a sua cidade ou o seu estado não tiver regra própria** — e muitas têm. Há cidades que tratam
+consultório de saúde como risco médio e exigem licença da vigilância sanitária.
 
 **Como descobrir na sua cidade.** No site da prefeitura, procure por "inscrição de autônomo", "cadastro mobiliário"
 ou "ISS profissional autônomo". Para o alvará, procure "classificação de risco" ou pergunte à vigilância sanitária
 se o código de atividade **8650-0/03** (psicologia) é dispensado.
 
-*Fontes: LC 116/2003, lista de serviços, item 4.16 · DL 406/1968, art. 9º, §1º · Lei 13.874/2019, art. 3º, I ·
-Res. CGSIM 51/2019 (a conferir).*
+*Fontes: LC 116/2003, lista de serviços, item 4.16 · DL 406/1968, art. 9º, §1º · Lei 13.874/2019, art. 3º, I e §1º ·
+Res. CGSIM 51/2019, arts. 3º a 5º e Anexo I (8650-0/03, baixo risco) · IN Anvisa 66/2020, art. 6º.*
 
 ---
 
@@ -63,13 +65,15 @@ o mesmo número. Se não, faça a inscrição pelo app ou site **Meu INSS**, ou 
 ⚠️ O plano simplificado **não dá direito à aposentadoria por tempo de contribuição**. Para ter esse direito depois,
 é preciso pagar a diferença com juros.
 
-**Quando.** Até o **dia 15 do mês seguinte**. Você gera a guia (GPS) no Meu INSS.
+**Quando.** Até o **dia 15 do mês seguinte**. Você gera a guia (GPS) no Meu INSS. Quem contribui só sobre o salário
+mínimo pode pagar **de três em três meses** (códigos **1104** no plano normal e **1180** no simplificado), até o dia 15
+do mês seguinte ao fim do trimestre.
 
 **Se não pagar.** O mês sem pagamento não conta para os seus benefícios, e com o tempo você pode perder a condição
 de segurada.
 
-*Fontes: Lei 8.212/1991, arts. 21 e 30 · tabela de contribuição do INSS 2026 · tabela de códigos de pagamento do INSS ·
-página do plano simplificado (gov.br/inss).*
+*Fontes: Lei 8.212/1991, arts. 21 (§2º, I) e 30 · Decreto 3.048/1999, art. 216, §15 · tabela de contribuição do INSS
+2026 · tabela de códigos de pagamento do INSS · página do plano simplificado (gov.br/inss).*
 
 ---
 
@@ -104,7 +108,12 @@ mensal se chama **carnê-leão**.
 novo — só o que recebeu sem recibo (por exemplo, de uma empresa).
 
 **Quanto.** Em 2026, quem tem rendimento de até **R$ 5.000 por mês** fica sem imposto, por causa da nova lei de
-isenção (a conferir: como a redução se aplica no carnê-leão — sobre a receita ou depois das despesas). Acima disso, o imposto cresce aos poucos até a alíquota máxima de 27,5%. O Carnê-Leão Web faz a conta.
+isenção. Entre R$ 5.000 e R$ 7.350 o desconto vai diminuindo, e acima disso o imposto segue a tabela até a alíquota
+máxima de 27,5%. O Carnê-Leão Web faz a conta.
+
+⚠️ Um ponto que a lei não deixou claro: se esses R$ 5.000 são contados **sobre tudo o que você recebeu** ou **depois
+de descontar as despesas** do livro-caixa. O exemplo oficial da Receita faz a conta sobre o valor recebido, antes
+das deduções. Confira como ficou no seu Carnê-Leão Web e, se tiver dúvida, pergunte ao contador.
 
 **As despesas abatem o imposto.** Lançadas no livro-caixa (lição 6), elas diminuem a base do imposto.
 
@@ -117,7 +126,7 @@ que R$ 10, ele passa para o mês seguinte.
 a multa sobe muito (75% do imposto, mais 50% de multa isolada).
 
 *Fontes: RIR/2018 (Dec. 9.580), arts. 118 e 123 · Lei 15.191/2025 (tabela 2026) · Lei 15.270/2025 (isenção até
-R$ 5 mil) · Lei 9.430/1996, arts. 44 e 61 · Manual do Carnê-Leão Web (Receita Federal).*
+R$ 5 mil) · IN RFB 1.500/2014, arts. 56 e 65-A · notícia da Receita de dez/2025 com os exemplos de cálculo · Lei 9.430/1996, arts. 44 e 61 · Manual do Carnê-Leão Web (Receita Federal).*
 
 ---
 
@@ -132,8 +141,14 @@ consumo, e salário e encargos de empregado.
 **O que não pode.** Computador, móveis e outros bens que duram (eles vão para a declaração como bens),
 transporte e combustível, e reforma de imóvel próprio.
 
-**Supervisão, cursos e congressos?** A Receita não responde isso de forma específica. **Pergunte ao seu contador**
-antes de lançar.
+**E o que é da formação?**
+- **Congressos e seminários: pode.** Inscrição, hospedagem, transporte e material, se forem necessários ao trabalho e
+  não tiverem sido reembolsados. Guarde o certificado.
+- **Livros técnicos: pode**, com nota fiscal.
+- **Supervisão clínica:** a Receita não cita pelo nome, mas aceita pagamento a outro profissional, sem vínculo de
+  emprego, quando ele é necessário para o seu trabalho — e a supervisão costuma se encaixar aí. Guarde o recibo.
+- **Cursos de especialização:** **não é seguro** lançar no livro-caixa. A pós-graduação entra na declaração anual como
+  despesa de **instrução**, que tem limite. Na dúvida, pergunte ao contador.
 
 **Um limite.** A despesa do mês só abate até o valor que você recebeu no mês. O que sobrar passa para os meses
 seguintes, **mas só até dezembro** — não vai para o ano seguinte.
@@ -141,7 +156,8 @@ seguintes, **mas só até dezembro** — não vai para o ano seguinte.
 **Guarde os comprovantes** por pelo menos 5 anos, contados a partir do ano seguinte — na prática, uns 6 anos. O
 comprovante precisa ter o seu nome e dizer o que foi comprado.
 
-*Fontes: RIR/2018, arts. 68 e 69 · Perguntas e Respostas IRPF (Receita Federal) · CTN, arts. 173 e 195.*
+*Fontes: RIR/2018, arts. 68 e 69 · Perguntas e Respostas IRPF 2026 (Receita Federal), perguntas 404, 428, 438, 440
+e 444 · CTN, arts. 173 e 195.*
 
 ---
 

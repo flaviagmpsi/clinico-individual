@@ -248,10 +248,30 @@ pró-labore · último dia útil → DCTFWeb · março → DEFIS · maio → DIR
 entregar declarações da empresa → **CNPJ inapto** ≈ (IN RFB 2.119/2022). 9. DCTFWeb atrasada (multa). 10. Emitir nota
 no sistema da prefeitura depois de 01/11/2026 estando no Simples.
 
-### ❓ Pendências de conferência antes de carregar
-Anexo I oficial da CGSIM 51 com o 8650-0/03 · dedutibilidade de supervisão e cursos · artigo da Res. CGSN 140 que fixa
-o DAS no dia 20 e a multa da DEFIS · art. 38 da IN 2.119/2022 · códigos trimestrais do INSS · psicólogos no DL 406,
-art. 9º, §3º (ISS fixo de sociedade) — as duas pesquisas divergem · obrigatoriedade da DIRPF 2027.
+### Conferência de 2026-12-01 (fonte primária)
+- ✔ **Alvará:** 8650-0/03 é baixo risco no Anexo I da CGSIM 51/2019, **com condições** (baixo risco de incêndio —
+  casa sem recepção de público ou até 200 m² — e zoneamento); vale só sem norma local; a Anvisa (IN 66/2020) põe em
+  risco médio, mas o art. 6º manda prevalecer a CGSIM. ❓ redação após a Res. CGSIM 57/2020.
+- ✔ **INSS:** 1007, 1104 (trimestral), 1163, 1180 (simplificado trimestral); trimestral só para quem contribui sobre
+  o mínimo (Dec. 3.048, art. 216, §15); simplificado vedado a quem tem relação com empresa (Lei 8.212, art. 21, §2º, I).
+- ✔ **Livro-caixa** (P&R IRPF 2026): congressos (p. 444) e livros técnicos (p. 438) dedutíveis; supervisão por
+  enquadramento (p. 440, terceiro sem vínculo); cursos de especialização **não** — vão como instrução, com limite (p. 404).
+- ✔ **DAS** dia 20, dia útil seguinte se não houver banco (Res. CGSN 140, art. 40). ✔ **NFS-e nacional** desde
+  01/11/2026 (Res. CGSN 191, de 04/08/2026).
+- ✔ **Nota de PJ dedutível** para o paciente: CNPJ, endereço, quem pagou, beneficiário; nota eletrônica dispensa
+  assinatura (P&R IRPF 2026, p. 368).
+- ✔ **CNPJ inapto** após **90 dias** de omissão (Lei 9.430, art. 81, I, red. Lei 14.195/2021; IN 2.119, art. 38, I) —
+  e a nota de CNPJ inapto **não vale** para dedução do paciente (art. 51). Corrige o "2 exercícios" antigo.
+- ✔ **ISS fixo de sociedade:** psicólogos estão no item 92 do DL 406, art. 9º, §3º (lista é 1, 4, 8, 25, 52, 88–92);
+  **não vale no Simples** (ISS entra no DAS; LC 123, §22-A só cobre contabilidade).
+
+### Para o contador (questões de interpretação)
+1. A redução da Lei 15.270 no carnê-leão é sobre a **receita bruta** ou **depois do livro-caixa**? (A letra da IN e o
+   exemplo oficial apontam para o bruto.)
+2. Mensalidade de curso de especialização no livro-caixa — há risco de glosa?
+3. Sociedade **limitada** de psicólogos no Lucro Presumido tem direito ao ISS fixo? (Tema 918 do STF é só de advogados.)
+4. Conta bancária da empresa: alguma exigência além do risco de exclusão do Simples?
+5. Multa por atraso da DEFIS e obrigatoriedade da DIRPF 2027 (ainda não publicadas).
 
 ---
 

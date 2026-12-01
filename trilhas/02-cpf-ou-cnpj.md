@@ -19,11 +19,12 @@ mais comum é a **sociedade limitada unipessoal**, no regime de impostos chamado
 | ISS da prefeitura | Valor fixo por ano, na maioria das cidades | Já vem dentro do DAS |
 | Despesas | Abatem o imposto (livro-caixa) | Não abatem: o Simples cobra sobre o que entra |
 | Comprovante para o paciente | Recibo no Receita Saúde | Nota fiscal de serviço (NFS-e) |
-| O paciente abate no IR dele? | Sim | Sim (a conferir: exigências da nota) |
+| O paciente abate no IR dele? | Sim | Sim — a nota precisa trazer o CNPJ e o endereço da empresa, quem pagou e quem foi atendido (a nota eletrônica dispensa assinatura) |
 | Custos que passam a existir | Quase nenhum | Contador (em geral R$ 300 a R$ 500 por mês), **segunda anuidade no CRP** (a da empresa, além da sua), abertura da empresa |
 | Burocracia | Pouca | Mensal: nota, DAS, pró-labore; e uma declaração anual da empresa |
 
-*Fontes: LC 123/2006, art. 18 e anexos III e V · Lei 8.212/1991 · Res. CFP 16/2019 · pesquisa Sescon-SP sobre
+*Fontes: LC 123/2006, art. 18 e anexos III e V · Lei 8.212/1991 · Res. CFP 16/2019 · Perguntas e Respostas IRPF
+2026, pergunta 368 · pesquisa Sescon-SP sobre
 honorários contábeis (referência de mercado, não norma).*
 
 ---
