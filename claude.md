@@ -145,7 +145,8 @@ API. É o que permite trocar de provedor ou plugar uma IA existente sem tocar em
 
 ## 4. Estrutura de apps
 
-Dez apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece.
+A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consultor` é a única exceção consciente ao
+`TenantOwnedModel` (ADR-151): o acervo é conteúdo do Polaris, igual para todas as contas.
 
 | App | É dono de |
 |---|---|
@@ -160,6 +161,7 @@ Dez apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece
 | `financeiro` | `Pagamento`; `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
+| `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. Depende só de `core`; **nunca lê paciente, prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.

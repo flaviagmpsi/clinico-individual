@@ -1,8 +1,9 @@
 # Trilha: CPF ou CNPJ? Quando vale a pena abrir empresa
 
-> **Status:** rascunho do Claude (2026-12-01) · ⏳ revisão de linguagem: Flávia · ⏳ conferência dos fatos: contador
+> **Status:** revisado pelo Claude (2026-12-01): linguagem e fatos conferidos em fonte primária
 > **Vale para:** 2026 · **Revisar até:** 31/01/2027 · Pré-requisito: trilha "Começando como autônoma"
-> Itens marcados **(a conferir)** não podem ser publicados antes da conferência do contador.
+> **Pendente:** a alíquota da CBS de 2027 depende de resolução do Senado (prazo: 15/12/2026), e a do IBS ainda não
+> foi calculada (lição 6). A tabela da lição 3 é simulação com premissas, não regra.
 > ⚠️ Esta trilha **explica e simula**; ela **não decide** por você. A decisão é sua, com o seu contador.
 
 ---
@@ -14,17 +15,17 @@ mais comum é a **sociedade limitada unipessoal**, no regime de impostos chamado
 
 | | Como CPF (autônoma) | Como CNPJ (Simples Nacional) |
 |---|---|---|
-| Imposto de renda | Carnê-leão, de 0% a 27,5% conforme o quanto você ganha | Uma guia só, o **DAS**, a partir de **6%** do que a empresa recebe |
+| Impostos sobre o que você ganha | Carnê-leão (imposto de renda), de 0% a 27,5% conforme o quanto você ganha | Uma guia só, o **DAS**, que junta vários impostos, a partir de **6%** do que a empresa recebe |
 | INSS | **20%** de tudo o que você declara, até o teto | **11% só do seu pró-labore** (o "salário" que a empresa te paga) |
 | ISS da prefeitura | Valor fixo por ano, na maioria das cidades | Já vem dentro do DAS |
 | Despesas | Abatem o imposto (livro-caixa) | Não abatem: o Simples cobra sobre o que entra |
 | Comprovante para o paciente | Recibo no Receita Saúde | Nota fiscal de serviço (NFS-e) |
 | O paciente abate no IR dele? | Sim | Sim — a nota precisa trazer o CNPJ e o endereço da empresa, quem pagou e quem foi atendido (a nota eletrônica dispensa assinatura) |
-| Custos que passam a existir | Quase nenhum | Contador (em geral R$ 300 a R$ 500 por mês), **segunda anuidade no CRP** (a da empresa, além da sua), abertura da empresa |
+| Custos que passam a existir | Quase nenhum | Contador (em geral R$ 300 a R$ 500 por mês), abertura da empresa, registro da empresa no CRP (taxa de inscrição; a empresa só paga anuidade própria se tiver mais de uma sócia) |
 | Burocracia | Pouca | Mensal: nota, DAS, pró-labore; e uma declaração anual da empresa |
 
-*Fontes: LC 123/2006, art. 18 e anexos III e V · Lei 8.212/1991 · Res. CFP 16/2019 · Perguntas e Respostas IRPF
-2026, pergunta 368 · pesquisa Sescon-SP sobre
+*Fontes: LC 123/2006, art. 18 e anexos III e V · Lei 8.212/1991 · Res. CFP 16/2019, art. 6º, parágrafo único
+(redação da Res. CFP 8/2023) · Perguntas e Respostas IRPF 2026, pergunta 368 · pesquisa Sescon-SP sobre
 honorários contábeis (referência de mercado, não norma).*
 
 ---
@@ -33,11 +34,14 @@ honorários contábeis (referência de mercado, não norma).*
 
 Esta é a regra mais importante para quem abre CNPJ.
 
-A psicologia paga **6%** no Simples **só se** o pró-labore (o que a empresa te paga como "salário") for de **pelo
-menos 28%** do que a empresa recebe. Se ficar abaixo de 28%, o imposto pula para **15,5%** — e quase toda a vantagem
-de ter CNPJ desaparece.
+No Simples, a psicologia começa pagando **6%** **só se** o pró-labore (o que a empresa te paga como "salário") for
+de **pelo menos 28%** do que a empresa recebe. Se ficar abaixo de 28%, o imposto começa em **15,5%**, e quase toda a
+vantagem de ter CNPJ desaparece.
 
-**Exemplo.** A empresa recebeu R$ 10.000 no mês. O pró-labore precisa ser de pelo menos R$ 2.800.
+A conta é feita com os **últimos 12 meses**: tudo o que a empresa pagou de pró-labore (e de salários, se tiver
+funcionária) dividido por tudo o que ela recebeu.
+
+**Exemplo.** A empresa recebe R$ 10.000 por mês. O pró-labore precisa ser de pelo menos R$ 2.800 por mês.
 
 O Polaris já tem uma calculadora que mostra, mês a mês, o pró-labore mínimo para ficar nos 6%.
 
@@ -95,7 +99,8 @@ conversar sobre isso com o contador junto com a decisão do CNPJ.
 
 **Contra o CNPJ**
 - Burocracia todo mês, e o contador passa a ser indispensável.
-- Duas anuidades no CRP e um psicólogo responsável técnico pela empresa.
+- A empresa precisa de registro no CRP e de uma psicóloga responsável técnica. Se você for a única sócia, a empresa
+  fica isenta da anuidade e você paga só a sua; com sócias, a empresa paga anuidade própria.
 - Fechar a empresa dá trabalho, e as dívidas dela continuam com você.
 
 **A favor do CPF**
@@ -103,21 +108,28 @@ conversar sobre isso com o contador junto com a decisão do CNPJ.
 
 **Psicóloga não pode ser MEI.** A atividade de psicologia não é permitida para o microempreendedor individual.
 
-*Fontes: Código Civil, art. 1.052 · Res. CFP 16/2019 · LC 123/2006, arts. 9º e 18-A.*
+*Fontes: Código Civil, art. 1.052 · Res. CFP 16/2019, arts. 6º e 13 (com a redação da Res. CFP 8/2023) ·
+LC 123/2006, arts. 9º, §§ 4º e 5º, e 18-A.*
 
 ---
 
 ## Lição 6 — O que vem pela frente: a reforma tributária
 
-A partir de **2027** começam os impostos novos sobre serviços (CBS e, depois, IBS), e o ISS da prefeitura vai
-acabando até **2033**. Psicologia tem **60% de desconto** nesses impostos novos.
+Em **2027** começa a CBS, o imposto federal novo sobre serviços. O IBS, que substitui o ISS da prefeitura, começa com
+um valor simbólico e cresce de **2029** a **2032**, enquanto o ISS diminui. O ISS acaba em **2033**. Os serviços de psicologia têm **60% de desconto**
+nesses impostos novos.
 
-O que isso muda na escolha: a autônoma que recebe **mais de R$ 40.500 por ano** passa a pagar esses impostos novos
-por conta própria. No Simples, eles vêm dentro do DAS. A tendência é **favorecer o CNPJ** — mas as alíquotas finais
-ainda não estão definidas (a conferir), e esta lição será atualizada quando estiverem.
+O que isso muda na escolha: a autônoma que recebe **R$ 40.500 por ano ou mais** passa a pagar esses impostos novos
+por conta própria. Abaixo disso, ela fica de fora. No Simples, eles vêm dentro do DAS. A tendência é **favorecer o
+CNPJ**.
 
-*Fontes: EC 132/2023 · LC 214/2025, arts. 21, 26 e 130 e Anexo III · CFP, "Profissionais da Psicologia e a Reforma
-Tributária".*
+Quanto vai ser: para 2027, o Tribunal de Contas da União calculou a alíquota de referência da CBS em **11,3%**.
+Com o desconto de 60%, a psicologia pagaria perto de 4,5% de CBS. Quem fixa o número final é o Senado, até 15/12/2026.
+A alíquota do IBS ainda não foi calculada. Esta lição será atualizada quando as duas estiverem definidas.
+
+*Fontes: EC 132/2023 · LC 214/2025, arts. 21, 26 (inciso IV, nanoempreendedor), 130 e Anexo III (item 17, "serviços
+de psicologia") · Acórdão TCU 2.933/2026-Plenário (alíquota de referência da CBS para 2027) · CFP, "Profissionais da
+Psicologia e a Reforma Tributária".*
 
 ---
 

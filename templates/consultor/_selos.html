@@ -1,0 +1,6 @@
+{% comment %}A situação do documento do acervo: sempre ícone E palavra, nunca só cor (ADR-140).{% endcomment %}
+{% if documento.publicado %}<span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Publicado</span>
+{% else %}<span class="badge text-bg-secondary"><i class="bi bi-pencil"></i> Rascunho</span>{% endif %}
+{% if documento.revogado %}<span class="badge text-bg-danger"><i class="bi bi-x-octagon"></i> Revogado em {{ documento.revogado_em|date:"d/m/Y" }}</span>
+{% else %}<span class="badge text-bg-light border"><i class="bi bi-patch-check"></i> Vigente</span>{% endif %}
+{% if documento.em_revisao %}<span class="badge text-bg-warning"><i class="bi bi-hourglass-split"></i> Pode estar desatualizado</span>{% endif %}

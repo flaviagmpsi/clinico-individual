@@ -36,6 +36,8 @@ urlpatterns = [
     path("financeiro/", include("financeiro.urls")),
     path("prontuarios/", include("prontuarios.urls")),
     path("documentos/", include("documentos.urls")),
+    # E10 (ADR-149): por ora só a curadoria do acervo, para a equipe; a tela de perguntas vem na próxima fatia.
+    path("consultor/", include("consultor.urls")),
 
     # ⚠️ Precisa vir **antes** de `admin/`: o logout do admin apaga a linha da sessão durante a
     # view, e `hamilton_app` não alcança `django_session` desde a ADR-046. Esta rota entrega a

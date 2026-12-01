@@ -1,0 +1,132 @@
+"""O acervo do Consultor (ADR-149, ADR-151).
+
+**Exceção consciente ao `TenantOwnedModel`.** O acervo é conteúdo do Polaris — o mesmo Código de Ética para
+todas as contas —, não dado de psicólogo. Copiá-lo para cada conta multiplicaria o banco e, pior, deixaria contas
+com versões diferentes da mesma norma. Em troca, o RLS destas tabelas é outro: **todo mundo lê, só a curadoria
+escreve** (`consultor/migrations/0002`). Nada aqui pode conter dado de paciente ou de psicólogo; se um dia
+precisar, o lugar é outra tabela, com dono.
+
+Duas colunas vivem só no banco e não aparecem aqui, de propósito:
+- `consultor_trecho.busca` — o índice de texto (`tsvector`), coluna gerada pelo próprio Postgres;
+- `consultor_trecho.vetor` — o embedding (`pgvector`), que só existe onde a extensão existe (ADR-151).
+O Django não precisa conhecê-las para gravar, e não as conhecer impede que uma gravação as estrague.
+"""
+
+from django.conf import settings
+from django.db import models
+
+from core.models import ValidaAoSalvar
+
+
+class Documento(ValidaAoSalvar):
+    """Uma fonte do acervo: uma norma, um artigo de licença aberta, um material do time ou a ficha de um livro."""
+
+    class Tipo(models.TextChoices):
+        NORMA = "NORMA", "Norma (lei, resolução, instrução)"
+        ARTIGO = "ARTIGO", "Artigo de licença aberta"
+        MATERIAL = "MATERIAL", "Material do time"
+        FICHA = "FICHA", "Ficha de leitura"
+
+    class Area(models.TextChoices):
+        ETICA = "ETICA", "Ética e CRP"
+        DOCUMENTOS = "DOCUMENTOS", "Documentos e prontuário"
+        CONTRATO = "CONTRATO", "Contrato terapêutico"
+        TEORIA = "TEORIA", "Teoria e leitura"
+        IMPOSTO = "IMPOSTO", "Imposto e burocracia"
+        REDE = "REDE", "Rede de saúde (RAPS)"
+        MULTIPROFISSIONAL = "MULTIPROFISSIONAL", "Trabalho multiprofissional"
+        LGPD = "LGPD", "Proteção de dados"
+
+    class Licenca(models.TextChoices):
+        # Lei 9.610, art. 8º, IV: lei, resolução e decisão oficial não têm proteção autoral.
+        ATO_OFICIAL = "ATO_OFICIAL", "Ato oficial (sem proteção autoral)"
+        CC_BY = "CC_BY", "Creative Commons BY"
+        PROPRIO = "PROPRIO", "Escrito pelo time"
+        # Livro com direito autoral não entra: entra a ficha que o time escreveu sobre ele (ADR-149).
+        SO_FICHA = "SO_FICHA", "Só a ficha (o texto da obra não entra)"
+
+    class Situacao(models.TextChoices):
+        RASCUNHO = "RASCUNHO", "Rascunho"
+        PUBLICADO = "PUBLICADO", "Publicado"
+
+    titulo = models.CharField("Título", max_length=300)
+    citacao = models.CharField(
+        "Como citar", max_length=120,
+        help_text="Forma curta que abre a citação, como “Res. CFP 06/2019”.")
+    tipo = models.CharField("Tipo", max_length=10, choices=Tipo.choices)
+    area = models.CharField("Área", max_length=20, choices=Area.choices)
+    autoridade = models.CharField("Quem publicou", max_length=120, help_text="CFP, Receita Federal, time do Polaris…")
+    licenca = models.CharField("Licença", max_length=12, choices=Licenca.choices)
+    fonte_url = models.URLField("Endereço da fonte", max_length=500, blank=True)
+    publicado_na_fonte_em = models.DateField("Data na fonte", null=True, blank=True)
+
+    # Vigência no tempo (consultor.md §4): a versão velha não se apaga, ganha data de fim e o selo de revogada.
+    revogado_em = models.DateField("Revogado em", null=True, blank=True)
+    revogado_por = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="revoga", verbose_name="Revogado por")
+    revisar_ate = models.DateField(
+        "Revisar até", null=True, blank=True,
+        help_text="Tabela do IR, INSS, calendário: quando vence, o documento volta para a fila de revisão.")
+    # Honestidade enquanto espera revisão (ADR-012): o vigia viu mudança na fonte e ainda ninguém conferiu.
+    em_revisao = models.BooleanField("Pode estar desatualizado", default=False)
+
+    texto = models.TextField("Texto integral", help_text="O texto da fonte, literal. Os trechos são cortados dele.")
+    observacao = models.CharField("Observação", max_length=300, blank=True)
+
+    situacao = models.CharField("Situação", max_length=10, choices=Situacao.choices, default=Situacao.RASCUNHO)
+    publicado_em = models.DateTimeField("Publicado no acervo em", null=True, blank=True)
+    publicado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="Publicado por")
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Documento do acervo"
+        verbose_name_plural = "Documentos do acervo"
+        ordering = ["area", "citacao"]
+        constraints = [
+            models.UniqueConstraint(fields=["citacao"], name="consultor_citacao_unica"),
+        ]
+
+    def __str__(self):
+        return self.citacao
+
+    @property
+    def revogado(self) -> bool:
+        return self.revogado_em is not None
+
+    @property
+    def publicado(self) -> bool:
+        return self.situacao == self.Situacao.PUBLICADO
+
+
+class Trecho(ValidaAoSalvar):
+    """A unidade que a busca devolve e que a resposta cita: um artigo, um parágrafo, uma seção.
+
+    Norma é cortada **por dispositivo** para a citação sair "Res. CFP 06/2019, Art. 9º, §1º" e o cartão de fonte
+    mostrar exatamente aquele texto. Ver `consultor/cortes.py`.
+    """
+
+    documento = models.ForeignKey(Documento, on_delete=models.CASCADE, related_name="trechos")
+    ordem = models.PositiveIntegerField("Ordem")
+    rotulo = models.CharField("Dispositivo", max_length=120, help_text="“Art. 9º, §1º”, “Seção 3”…")
+    # Capítulo/seção em que o trecho está. Ajuda a busca (o título do capítulo diz do que o artigo trata) e a
+    # leitura do cartão de fonte.
+    caminho = models.CharField("Onde fica", max_length=300, blank=True)
+    texto = models.TextField("Texto")
+
+    class Meta:
+        verbose_name = "Trecho do acervo"
+        verbose_name_plural = "Trechos do acervo"
+        ordering = ["documento", "ordem"]
+        constraints = [
+            models.UniqueConstraint(fields=["documento", "ordem"], name="consultor_trecho_ordem_unica"),
+        ]
+
+    def __str__(self):
+        return self.citacao
+
+    @property
+    def citacao(self) -> str:
+        return f"{self.documento.citacao}, {self.rotulo}" if self.rotulo else self.documento.citacao

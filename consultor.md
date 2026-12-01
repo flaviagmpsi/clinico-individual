@@ -153,7 +153,7 @@ Esses dez viram **perguntas-teste obrigatórias** do conjunto de avaliação.
 | Recibo / nota | **Receita Saúde** obrigatório | **NFS-e** pelo Emissor Nacional |
 | Paciente deduz no IR? | Sim | Sim, com nota que identifique paciente e serviço ≈ |
 | Regra-chave | — | **Fator R:** pró-labore ≥ 28% da receita, senão cai no **Anexo V (15,5%)** e a vantagem some |
-| Custos fixos | Quase nenhum | Contador (≈ R$ 300–500/mês, pesquisa Sescon-SP), **anuidade de PJ no CRP somada à de PF** (Res. CFP 16/2019; teto 2026 ≈ R$ 954), abertura, certificado digital |
+| Custos fixos | Quase nenhum | Contador (≈ R$ 300–500/mês, pesquisa Sescon-SP), **registro da PJ no CRP**: empresa de uma única sócia psicóloga é **isenta da anuidade de PJ** e paga só a taxa de inscrição (Res. CFP 16/2019, art. 6º, p. único, red. Res. CFP 8/2023, art. 4º) ✔, abertura, certificado digital |
 | Obrigações | Carnê-leão mensal, DIRPF anual | DAS mensal, DEFIS anual, eSocial/DCTFWeb do pró-labore, NFS-e, responsável técnico no CRP |
 | Aposentadoria | Contribui sobre a renda toda → benefício maior | Contribui só sobre o pró-labore → **benefício menor** (parte da "economia" é isso) |
 | MEI | — | **Psicólogo não pode** (LC 123, art. 18-A, §4º) ✔ |
@@ -174,11 +174,14 @@ Esses dez viram **perguntas-teste obrigatórias** do conjunto de avaliação.
   **benefício menor do INSS** no futuro.
 - **Lucro Presumido** (≈ 11,33% federais + ISS + 20% patronal sobre pró-labore; Lei 9.249/95, art. 15) só faz
   sentido em faturamento alto **e** município com ISS baixo ou fixo de sociedade uniprofissional (DL 406, art. 9º,
-  §3º) — ❓ muitos municípios negam o ISS fixo à limitada unipessoal.
+  §3º) — ✔ a **sociedade limitada** de psicólogos tem direito ao ISS fixo se a prestação for pessoal dos sócios,
+  com responsabilidade técnica individual e sem estrutura empresarial (STJ, Tema Repetitivo 1.323, REsp
+  2.162.486/SP, 08/10/2025); ❓ a de **uma sócia só** não foi tratada (o acórdão fala em "2 ou mais
+  profissionais"): ensinar a não contar com o ISS fixo nesse caso.
 
 ### Prós e contras que não são imposto
 **CNPJ:** separa patrimônio (sociedade limitada unipessoal, Código Civil art. 1.052), permite contratar colegas,
-montar clínica e credenciar em convênio. Em troca: burocracia mensal, duas anuidades, responsável técnico,
+montar clínica e credenciar em convênio. Em troca: burocracia mensal, registro da empresa no CRP (sócia única é isenta da anuidade de PJ), responsável técnico,
 encerrar dá trabalho. **CPF:** simples — carnê-leão, Receita Saúde e livro-caixa.
 
 ### O que a reforma tributária muda (2027–2033)
@@ -208,7 +211,7 @@ recomendação, e encaminha a decisão ao contador. A pergunta "e para o meu cas
 | 1 | Inscrição no CRP | CRP da região | anuidade | exercício ilegal | Lei 5.766/71 |
 | 2 | **Inscrição de autônomo na prefeitura** (ISS) e, se houver sala, ver alvará e vigilância sanitária | site da prefeitura: "inscrição de autônomo", "cadastro mobiliário" | ISS fixo anual na maioria das cidades (valor municipal) | cobrança do ISS com multa municipal | LC 116, item 4.16; DL 406, art. 9º, §1º ✔ · psicologia é **baixo risco** e dispensa alvará **se o município não tiver regra própria** (Lei 13.874/2019; Res. CGSIM 51/2019) ≈ |
 | 3 | **INSS** como contribuinte individual | Meu INSS (NIT/PIS; quem já teve carteira usa o mesmo número) | **dia 15** do mês seguinte · 20% (cód. **1007**, R$ 324,20 a R$ 1.695,11 em 2026) ou 11% do mínimo (cód. **1163**, R$ 178,31 — **só quem não atende empresa/convênio**, e não dá aposentadoria por tempo) ✔ | o mês não conta para benefício; risco de perder a qualidade de segurado | Lei 8.212, arts. 21 e 30; tabela INSS 2026 |
-| 4 | **Recibo no Receita Saúde** a cada pagamento | app Receita Federal ou Carnê-Leão Web (gov.br prata/ouro + CRP ativo) | na hora do pagamento; cancelamento só em **10 dias**; retroativo até o fim de fevereiro do ano seguinte ✔ | **R$ 100 por mês**; o paciente perde a dedução | IN RFB 2.240/2024; ADE Cofis 11/2025 |
+| 4 | **Recibo no Receita Saúde** a cada pagamento | app Receita Federal ou Carnê-Leão Web (gov.br prata/ouro + CRP ativo) | na hora do pagamento; cancelamento só em **10 dias**; retroativo até o fim de fevereiro do ano seguinte ✔ | **R$ 100 por mês**; o paciente ainda pode declarar a dedução, mas sem a conferência automática da Receita (manual v2.1, pergunta 22) ✔ | IN RFB 2.240/2024; ADE Cofis 11/2025 |
 | 5 | **Carnê-leão**: o recibo entra sozinho; lançar despesas do livro-caixa; gerar DARF | Carnê-Leão Web (e-CAC) | **DARF 0190 até o último dia útil do mês seguinte**; abaixo de R$ 10 acumula ✔ | 0,33%/dia até 20% + Selic; se a Receita autuar antes: 75% + 50% isolada ✔ | RIR/2018; Lei 9.430/96, arts. 44 e 61 |
 | 6 | **Livro-caixa**: guardar comprovantes | — | guardar **5 anos contados do ano seguinte** (na prática ~6 anos) ✔ | glosa e malha fina | CTN, arts. 173 e 195 |
 | 7 | **Declaração anual (DIRPF)** | programa da Receita (importa o carnê-leão) | março a maio (2026: até 29/05) · multa mínima **R$ 165,74** ✔ | multa + pendência no CPF | IN RFB 2.312/2026 |
@@ -227,7 +230,7 @@ fevereiro → fim do retroativo do Receita Saúde · março a maio → declaraç
 | 1 | **Escolher o tipo**: sozinho → **Sociedade Limitada Unipessoal (SLU)**; com sócios psicólogos → limitada ou sociedade simples (cartório). Empresário individual em regra **não** serve para profissão intelectual | contador | EIRELI foi extinta | Código Civil, arts. 966 p.ú. e 1.052 ✔ |
 | 2 | **Abrir**: contrato social, CNAE **8650-0/03**, endereço (viabilidade na prefeitura), registro na Junta (ou cartório) e CNPJ | Redesim / MAT (gov.br prata ou ouro) | **ligar o Simples no ato da abertura** — se esquecer, só entra na próxima janela e fica no Presumido até lá ✔ | Roteiro CGSN 2027; Res. CGSN 183/2025 |
 | 3 | Inscrição municipal e alvará | prefeitura | igual ao CPF, item 2 | — |
-| 4 | **Registro da PJ no CRP** com responsável técnico | CRP | **segunda anuidade**, além da de PF | Res. CFP 16/2019 ✔ |
+| 4 | **Registro da PJ no CRP** com responsável técnico | CRP | taxa de inscrição; empresa de **sócia única é isenta** da anuidade de PJ | Res. CFP 16/2019, art. 6º, p. único, red. Res. CFP 8/2023 ✔ |
 | 5 | Conta bancária da empresa | banco | não é exigida por lei ❓, mas misturar contas pode **excluir do Simples** | LC 123, art. 29, VIII ✔ |
 | 6 | **NFS-e** a cada atendimento | **Emissor Nacional** (gov.br/nfse) | obrigatório desde 01/11/2026 | Res. CGSN 191/2026 ≈ |
 | 7 | **Pró-labore** todo mês (≥ 28% da receita para o Fator R) | contador: eSocial (fechamento **dia 15**), INSS 11% e IRRF (**dia 20**), DCTFWeb (**último dia útil**) | — | Lei 10.666/2003, art. 4º; Lei 8.212, art. 30 |
@@ -249,29 +252,100 @@ entregar declarações da empresa → **CNPJ inapto** ≈ (IN RFB 2.119/2022). 9
 no sistema da prefeitura depois de 01/11/2026 estando no Simples.
 
 ### Conferência de 2026-12-01 (fonte primária)
-- ✔ **Alvará:** 8650-0/03 é baixo risco no Anexo I da CGSIM 51/2019, **com condições** (baixo risco de incêndio —
-  casa sem recepção de público ou até 200 m² — e zoneamento); vale só sem norma local; a Anvisa (IN 66/2020) põe em
-  risco médio, mas o art. 6º manda prevalecer a CGSIM. ❓ redação após a Res. CGSIM 57/2020.
+> Conferência feita pelo Claude, que passa a ser quem confere fatos e revisa texto (a dona do produto não revisa).
+> "P&R" = Perguntas e Respostas IRPF 2026 (v1.0, 23/04/2026); os números citados são de **pergunta**, não de página.
+
+- ✔ **Alvará (Res. CGSIM 51/2019 depois da 57/2020):** 8650-0/03 continua no Anexo I (baixo risco), na redação da
+  Res. 57/2020, **sem condição própria** na coluna de condição. A Res. 59/2020 trocou só outras linhas do anexo, e a
+  Res. 68/2022 mexeu só no art. 2º, II; nenhuma outra resolução alterou a 51 até 01/12/2026 (a Res. CGSIM 1/2026 só
+  aprova regimento). As condições são as gerais: (a) **incêndio**, art. 4º: na residência **sem recepção de
+  pessoas**, ou fora dela com até 200 m², prédio de até 3 pavimentos, lotação até 100, sem subsolo de outro uso,
+  ≤ 1.000 L de inflamável e ≤ 190 kg de GLP; (b) **sanitária**, art. 5º + Anexo I (e Res. CGSIM 62/2020, art. 6º);
+  (c) **zona urbana**, art. 3º, §1º: zoneamento regular, ou estabelecimento "inócuo" na residência sem grande
+  circulação de pessoas. Só vale **na falta de norma estadual ou municipal** (Lei 13.874, art. 3º, §1º; Res. 51, art.
+  7º); bombeiros e vigilância locais podem classificar diferente (Res. CGSIM 58/2020, art. 3º, §1º; Res. 62/2020, art.
+  6º, §1º). IN Anvisa 66/2020 põe 8650-0/03 no Anexo II (risco médio), mas o art. 6º manda prevalecer a CGSIM e o art.
+  7º cede à classificação local. ⚠️ **Consultório em casa recebendo pacientes não cabe no art. 4º, I** ("sem recepção
+  de pessoas"): a trilha 01 foi corrigida; atendimento só online em casa cabe.
 - ✔ **INSS:** 1007, 1104 (trimestral), 1163, 1180 (simplificado trimestral); trimestral só para quem contribui sobre
   o mínimo (Dec. 3.048, art. 216, §15); simplificado vedado a quem tem relação com empresa (Lei 8.212, art. 21, §2º, I).
-- ✔ **Livro-caixa** (P&R IRPF 2026): congressos (p. 444) e livros técnicos (p. 438) dedutíveis; supervisão por
-  enquadramento (p. 440, terceiro sem vínculo); cursos de especialização **não** — vão como instrução, com limite (p. 404).
-- ✔ **DAS** dia 20, dia útil seguinte se não houver banco (Res. CGSN 140, art. 40). ✔ **NFS-e nacional** desde
+  Trilha 01 ajustada: o simplificado exclui a aposentadoria por tempo de contribuição (hoje só nas regras de transição
+  da EC 103/2019) e o complemento para 20% é de 9% com juros (art. 21, §3º).
+- ✔ **Livro-caixa** (P&R): congressos (444) e livros técnicos (438) dedutíveis; supervisão por enquadramento (440,
+  terceiro sem vínculo); imóvel que é casa e consultório: **um quinto** das despesas quando não dá para separar, e
+  reparo de imóvel próprio nunca (436, PN CST 60/1978); documento sem identificação não serve (432). Curso de
+  especialização: ver questão 2 abaixo (a P&R 404 só **define** especialização como despesa de instrução; não diz
+  nada sobre livro-caixa). Limite de instrução: R$ 3.561,50 por pessoa (página "Despesas dedutíveis" da Receita).
+- ✔ **Receita Saúde:** multa de R$ 100 por mês-calendário ou fração (IN 2.240, art. 4º, que remete à MP 2.158-35,
+  art. 57); cancelamento em 10 dias (art. 7º); retroativo antes de procedimento de ofício (art. 8º) e até o fim de
+  fevereiro do ano seguinte (ADE Cofis 11/2025). ✘ **Correção:** o paciente **não perde** a dedução sem o recibo; ele
+  pode declarar, só que a Receita não confere sozinha (manual v2.1, pergunta 22). O item 4 da tabela "Como CPF" acima
+  foi corrigido.
+- ✔ **Carnê-leão:** pagamento de PJ ao autônomo não entra no carnê-leão (página "Deduções do carnê-leão" da Receita);
+  a trilha 01 citava "de uma empresa" como exemplo de lançamento manual, o que estava errado.
+- ✔ **DAS** dia 20, dia útil seguinte se não houver banco (Res. CGSN 140, art. 40, §3º). ✔ **NFS-e nacional** desde
   01/11/2026 (Res. CGSN 191, de 04/08/2026).
 - ✔ **Nota de PJ dedutível** para o paciente: CNPJ, endereço, quem pagou, beneficiário; nota eletrônica dispensa
-  assinatura (P&R IRPF 2026, p. 368).
-- ✔ **CNPJ inapto** após **90 dias** de omissão (Lei 9.430, art. 81, I, red. Lei 14.195/2021; IN 2.119, art. 38, I) —
-  e a nota de CNPJ inapto **não vale** para dedução do paciente (art. 51). Corrige o "2 exercícios" antigo.
+  assinatura (P&R, pergunta 368).
+- ✔ **CNPJ inapto** após **90 dias** de omissão (Lei 9.430, art. 81, I, red. Lei 14.195/2021; IN 2.119, arts. 38, I,
+  e 39); a nota emitida depois do ADE **não vale** para dedução do paciente (IN 2.119, art. 51, §1º, II, e §2º, I);
+  baixa após 180 dias de inaptidão (Lei 9.430, art. 81-A).
 - ✔ **ISS fixo de sociedade:** psicólogos estão no item 92 do DL 406, art. 9º, §3º (lista é 1, 4, 8, 25, 52, 88–92);
-  **não vale no Simples** (ISS entra no DAS; LC 123, §22-A só cobre contabilidade).
+  **não vale no Simples** (ISS entra no DAS; LC 123, §22-A só cobre contabilidade). Limitada: ver questão 3.
+- ✘ **Anuidade da PJ no CRP — correção:** desde a Res. CFP 8/2023 (art. 4º, nova redação do art. 6º, p.ú., da Res.
+  CFP 16/2019), a PJ **de uma única sócia psicóloga** é registrada e **isenta da anuidade de PJ**; paga só a taxa de
+  inscrição (CRP-SP) e a psicóloga segue com a anuidade de PF. Só PJ com mais de uma sócia paga anuidade própria. As
+  trilhas 02 e 03 foram corrigidas; a tabela do §6 ("anuidade de PJ somada à de PF; teto ≈ R$ 954") e o item 4 de
+  "Como CNPJ" acima também foram corrigidos.
+- ✔ **Baixa da empresa:** a solicitação de baixa gera responsabilidade **solidária** dos sócios pelos fatos geradores
+  do período (LC 123, art. 9º, §5º); a baixa não impede cobrança posterior (§4º).
+- ✔ **Conta PJ:** ver questão 4. ✔ **DEFIS:** ver questão 5, com uma mudança nova: **Res. CGSN 190/2026** (efeitos
+  em 01/01/2027) revoga o art. 72 da Res. 140 e cria o art. 38-B: as informações anuais passam para dentro do
+  PGDAS-D, de janeiro a março. A DEFIS de 2026 ainda vai até 31/03/2027 pelo PGDAS-D 2018 (art. 144-F).
+- 🆕 **Prazo de 20/12/2026** (Res. CGSN 140, arts. 144-D e 144-E, efeitos imediatos pela Res. CGSN 196/2026): quem
+  entra no Simples em 01/01/2027 sem ter estado no regime o ano todo de 2026 confirma no PGDAS-D ("Receitas Anteriores
+  à Opção") a receita e a folha de dez/2025 a nov/2026; dez/2026 até 20/01/2027. Sem manifestação, vale o
+  pré-preenchimento. Incluído na trilha 03, lição 2.
+- ✔ **Reforma:** psicologia está no Anexo III da LC 214, item 17, NBS 1.2301.98.00 (redução de 60%, art. 130);
+  nanoempreendedor = receita abaixo de 50% do limite do MEI (art. 26, IV), R$ 40.500. **CBS 2027:** TCU calculou a
+  alíquota de referência em **11,3%** (Acórdão 2.933/2026-Plenário, 28/10/2026); o Senado fixa por resolução até
+  15/12/2026, e sem isso vale o número do TCU (Agência Senado, 03/11/2026; o dispositivo exato da LC 214 para essa
+  regra subsidiária não foi conferido no texto da lei). IBS ainda sem cálculo.
+- ❓ **DIRPF 2027:** a instrução normativa (prazo e obrigatoriedade) **não foi publicada** até 01/12/2026; a de 2026
+  (IN RFB 2.312/2026) saiu em 16/03/2026. Trilha 01 avisa e usa 2026 como referência.
 
-### Para o contador (questões de interpretação)
-1. A redução da Lei 15.270 no carnê-leão é sobre a **receita bruta** ou **depois do livro-caixa**? (A letra da IN e o
-   exemplo oficial apontam para o bruto.)
-2. Mensalidade de curso de especialização no livro-caixa — há risco de glosa?
-3. Sociedade **limitada** de psicólogos no Lucro Presumido tem direito ao ISS fixo? (Tema 918 do STF é só de advogados.)
-4. Conta bancária da empresa: alguma exigência além do risco de exclusão do Simples?
-5. Multa por atraso da DEFIS e obrigatoriedade da DIRPF 2027 (ainda não publicadas).
+### Questões de interpretação
+1. ✔ **Redução da Lei 15.270 no carnê-leão: receita bruta, não depois do livro-caixa.** A faixa da redução usa os
+   "rendimentos tributáveis sujeitos à incidência mensal" (Lei 9.250, art. 3º-A, caput e §2º, incluído pela Lei
+   15.270, art. 2º; IN 1.500, art. 65-A, §2º); o carnê-leão aplica a mesma tabela (IN 1.500, art. 55); e o livro-caixa
+   é deduzido **do** rendimento tributável para formar a base (IN 1.500, art. 56, II). A página oficial "Exemplos de
+   aplicação da Lei 15.270/2025" diz que a tabela de redução usa o salário, "e não o da base de cálculo". Ressalva:
+   não há exemplo oficial específico de carnê-leão com livro-caixa; a leitura acima é a da letra e também a mais
+   conservadora (dá redução menor).
+2. ❓ **Curso de especialização no livro-caixa: depende de interpretação.** Não há P&R nem Solução de Consulta Cosit
+   sobre o tema (procurei; não achei). O critério da Receita é estrito: despesa necessária é aquela sem a qual o
+   profissional não conseguiria exercer o ofício (SC Cosit 247/2018, itens 9 e 10; Lei 8.134, art. 6º, III), e a lei
+   dá à especialização um lugar próprio, a despesa de instrução com limite (Lei 9.250, art. 8º, II, "b"; P&R 404).
+   **Leitura mais segura para ensinar:** lançar como instrução na declaração anual, não no livro-caixa. Congressos e
+   seminários seguem dedutíveis no livro-caixa (P&R 444).
+3. ✔ **Limitada de psicólogos e ISS fixo: tem direito, com condições.** STJ, Tema Repetitivo 1.323 (REsp 2.162.486/SP
+   e 2.162.487/SP, Primeira Seção, j. 08/10/2025): a forma limitada não impede o ISS fixo do DL 406, art. 9º, §§ 1º e
+   3º, desde que haja (i) prestação pessoal pelos sócios, (ii) responsabilidade técnica individual e (iii) nenhuma
+   estrutura empresarial. Confirma o EAREsp 31.084/MS (Primeira Seção, 2021) e é vinculante para os tribunais (CPC,
+   art. 927, III). O próprio acórdão aplica a ratio do Tema 918 do STF a qualquer sociedade uniprofissional. Ressalva
+   ❓: o acórdão descreve sociedade uniprofissional como a de "2 (dois) ou mais profissionais"; a **SLU de uma sócia só**
+   não foi tratada. Leitura mais segura: não contar com ISS fixo na SLU unipessoal sem lei municipal que o conceda. E
+   nada disso vale no Simples nem depois de 2033 (o ISS acaba).
+4. ✔ **Conta bancária da empresa: não há lei que a exija.** O que a lei exige é que a ME/EPP do Simples mantenha
+   livro-caixa com toda a **movimentação financeira e bancária** (LC 123, art. 26, §2º); se o livro faltar ou não
+   permitir identificar a movimentação, inclusive bancária, há exclusão de ofício com 3 anos de impedimento (art. 29,
+   VIII e §1º). Fora do tributário, misturar contas é "confusão patrimonial" (Código Civil, art. 50, §2º, I e II) e
+   abre caminho para a desconsideração da personalidade jurídica, ou seja, perder a separação de patrimônio.
+5. ✔ **Multa da DEFIS:** 2% ao mês-calendário ou fração sobre os tributos informados, ainda que pagos, limitada a 20%;
+   mínimo de R$ 200; reduzida à metade se entregue antes de procedimento de ofício, ou a 75% se entregue no prazo da
+   intimação (LC 123, art. 38, I, §§ 2º e 3º; Res. CGSN 140, que repete). ❓ **DIRPF 2027:** não é questão de
+   interpretação, é ato ainda não publicado (ver acima). Leitura mais segura: ensinar "de março a maio, prazo a
+   confirmar" e as multas da lei (1% ao mês, até 20%, mínimo R$ 165,74).
 
 ---
 
@@ -297,4 +371,7 @@ regra de 2025; pergunta sem data usa a vigente.
 - Cadastro no INLABS e formato real do XML; se a Receita/Planalto têm feed.
 - Ler os arquivos DBC do DATASUS no Render (memória do plano grátis) ou importar por comando fora do servidor.
 - Licença CC BY-ND do dataset do CNES.
+- A LGPD compilada do Planalto (carregada no acervo em 2026-12-01) traz o art. 5º, VIII e XIX na redação da
+  **Lei 15.352/2026** ("Agência Nacional de Proteção de Dados"): conferir essa lei no DOU.
+- Res. CFP 09/2024 foi copiada à mão da página do DOU (o site bloqueia download); conferir palavra por palavra.
 - Os itens marcados ≈ e ❓ acima.

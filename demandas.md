@@ -859,6 +859,23 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 7. **Avaliação:** conjunto de ~50 perguntas escritas pela Flávia, com a fonte esperada (e ~10 que **devem** dar "não encontrei"); roda antes de cada mudança de acervo ou de prompt. Mede: fonte certa encontrada, resposta fiel ao trecho, recusa correta.
 8. **Dados e custo:** app novo `consultor`. O **acervo é global** (conteúdo do Hamilton, igual para todos — exceção consciente ao `TenantOwnedModel`, vira ADR); **conversas e 👍/👎 são do tenant**, com RLS. Teto mensal de perguntas por conta, como `IA_SINTESES_POR_MES`.
 
+#### 🛠️ E10 — fatia 1 construída (2026-12-01) → **ADR-151**
+- **Back** ✅ app `consultor`: `Documento` e `Trecho` globais com RLS (lê todo mundo, escreve só a curadoria); corte
+  por artigo/parágrafo (`cortes.py`); busca híbrida palavra + vetor com fusão por posição, degradando para só
+  palavra (`busca.py`); adaptador de vetor (`ia.py`); `carregar_acervo --publicar` (roda no `build.sh`);
+  `avaliar_consultor`. 38 testes.
+- **BD** ✅ `tsvector` gerado em português sem acento + índice GIN; coluna `vetor` (pgvector, HNSW) só onde a
+  extensão existe.
+- **Front** ✅ curadoria em `/consultor/curadoria/` (só superusuária; 404 para os outros): lista, novo, editar,
+  publicar, revogar, cortar de novo, testar a busca.
+- **Acervo carregado:** Código de Ética, Res. CFP 001/2009 (com a 005/2010 incorporada), 06/2019, 09/2024, 31/2022,
+  LGPD (arts. 5º, 7º, 11, 14, 18) e as 3 trilhas. **Avaliação:** 60 perguntas + 10 de recusa; fonte certa entre as 5
+  primeiras em 43/60 só por palavra e 52/60 na híbrida.
+- **Próximas fatias:** (2) tela de perguntas da psicóloga — resposta curta com fonte numerada, cartões de fonte,
+  anonimização por código, verificação das citações por código, "não encontrei" + a quem perguntar, teto mensal;
+  conversas e 👍/👎 do tenant; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

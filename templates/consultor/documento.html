@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}{{ documento.citacao }}{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+  <div>
+    <div class="small"><a href="{% url 'consultor:acervo' %}">Acervo</a></div>
+    <h1 class="mb-1">{{ documento.citacao }}</h1>
+    <div class="text-muted">{{ documento.titulo }}</div>
+    <div class="d-flex flex-wrap gap-1 mt-2">{% include "consultor/_selos.html" %}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'consultor:editar' documento.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+    <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+      <input type="hidden" name="acao" value="recortar">
+      <button class="btn btn-outline-secondary"><i class="bi bi-scissors"></i> Cortar de novo</button>
+    </form>
+    <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+      {% if documento.publicado %}
+        <input type="hidden" name="acao" value="despublicar">
+        <button class="btn btn-outline-secondary"><i class="bi bi-eye-slash"></i> Voltar a rascunho</button>
+      {% else %}
+        <input type="hidden" name="acao" value="publicar">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Publicar</button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-white py-2 fw-semibold">{{ trechos|length }} trecho{{ trechos|length|pluralize }}, como a resposta vai citar</div>
+      <div class="list-group list-group-flush">
+        {% for trecho in trechos %}
+          <div class="list-group-item py-3"><div class="w-100">
+            <div class="fw-semibold">{{ trecho.rotulo }}</div>
+            {% if trecho.caminho %}<div class="small text-muted mb-1">{{ trecho.caminho }}</div>{% endif %}
+            <div class="small" style="white-space: pre-line">{{ trecho.texto }}</div>
+          </div></div>
+        {% empty %}
+          <div class="list-group-item text-muted">Nenhum trecho. Confira o texto e corte de novo.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header bg-white py-2 fw-semibold">Ficha</div>
+      <div class="card-body small">
+        <div><span class="text-muted">Tipo:</span> {{ documento.get_tipo_display }}</div>
+        <div><span class="text-muted">Área:</span> {{ documento.get_area_display }}</div>
+        <div><span class="text-muted">Quem publicou:</span> {{ documento.autoridade }}</div>
+        <div><span class="text-muted">Licença:</span> {{ documento.get_licenca_display }}</div>
+        {% if documento.publicado_na_fonte_em %}<div><span class="text-muted">Data na fonte:</span> {{ documento.publicado_na_fonte_em|date:"d/m/Y" }}</div>{% endif %}
+        {% if documento.revisar_ate %}<div><span class="text-muted">Revisar até:</span> {{ documento.revisar_ate|date:"d/m/Y" }}</div>{% endif %}
+        {% if documento.fonte_url %}<div class="text-truncate"><span class="text-muted">Fonte:</span> <a href="{{ documento.fonte_url }}" target="_blank" rel="noopener">{{ documento.fonte_url }}</a></div>{% endif %}
+        {% if documento.observacao %}<div class="mt-2">{{ documento.observacao }}</div>{% endif %}
+        {% if documento.publicado_em %}<div class="mt-2 text-muted">No ar desde {{ documento.publicado_em|date:"d/m/Y H:i" }}{% if documento.publicado_por %}, por {{ documento.publicado_por.nome_completo }}{% endif %}.</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white py-2 fw-semibold">Revogação</div>
+      <div class="card-body small">
+        {% if documento.revogado %}
+          <p>Revogado em {{ documento.revogado_em|date:"d/m/Y" }}{% if documento.revogado_por %} pelo {{ documento.revogado_por.citacao }}{% endif %}. Continua no acervo, mas não é citado como regra atual.</p>
+          <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+            <input type="hidden" name="acao" value="desfazer_revogacao">
+            <button class="btn btn-sm btn-outline-secondary">Desfazer a revogação</button>
+          </form>
+        {% else %}
+          <p class="text-muted">Quando uma norma nova substituir esta, marque aqui. Ela não se apaga.</p>
+          <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+            <input type="hidden" name="acao" value="revogar">
+            <div class="mb-2">{% include "components/_campo.html" with campo=revogar_form.revogado_em %}</div>
+            <div class="mb-2">{% include "components/_campo.html" with campo=revogar_form.revogado_por %}</div>
+            <button class="btn btn-sm btn-outline-danger">Marcar como revogado</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

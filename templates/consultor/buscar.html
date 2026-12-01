@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Testar a busca{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="mb-3">
+  <div class="small"><a href="{% url 'consultor:acervo' %}">Acervo</a></div>
+  <h1 class="mb-0">Testar a busca</h1>
+  <div class="text-muted">Os trechos que o Consultor receberia para responder a esta pergunta. Ainda não há resposta escrita: é só o que a busca acha.</div>
+</div>
+
+<form method="get" class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2 align-items-end">
+    <div class="flex-grow-1">
+      <label class="form-label small mb-1" for="q">Pergunta</label>
+      <input class="form-control" id="q" name="q" value="{{ pergunta }}" placeholder="ex.: posso atender on-line sem cadastro no e-Psi?" autocomplete="off">
+    </div>
+    <div class="form-check mb-2">
+      <input class="form-check-input" type="checkbox" id="revogados" name="revogados" value="1" {% if incluir_revogados %}checked{% endif %}>
+      <label class="form-check-label small" for="revogados">Incluir revogados</label>
+    </div>
+    <button class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button>
+  </div>
+</form>
+
+{% if busca %}
+  <div class="small text-muted mb-2">
+    Busca {{ busca.modo }}.{% if busca.aviso %} {{ busca.aviso }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="list-group list-group-flush">
+      {% for r in busca.resultados %}
+        <div class="list-group-item py-3"><div class="w-100">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div class="fw-semibold">[{{ forloop.counter }}] {{ r.trecho.citacao }}</div>
+            <div class="small text-muted">
+              {% if r.posicao_por_palavra %}palavra: {{ r.posicao_por_palavra }}º{% endif %}
+              {% if r.posicao_por_sentido %} · sentido: {{ r.posicao_por_sentido }}º{% endif %}
+            </div>
+          </div>
+          {% if r.trecho.caminho %}<div class="small text-muted mb-1">{{ r.trecho.caminho }}</div>{% endif %}
+          <div class="small" style="white-space: pre-line">{{ r.trecho.texto|truncatechars:700 }}</div>
+          {% if r.trecho.documento.revogado %}<span class="badge text-bg-danger mt-1"><i class="bi bi-x-octagon"></i> Revogado</span>{% endif %}
+        </div></div>
+      {% empty %}
+        <div class="list-group-item text-muted">Nada no acervo publicado responde a isso. É aqui que o Consultor diria “não encontrei”.</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
