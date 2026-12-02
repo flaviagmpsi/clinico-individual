@@ -141,6 +141,9 @@ Do Obsidian, tal como o formato JSON Canvas descreve:
 | Escrever na vista Texto | Parágrafo novo é cartão novo, na área do título onde foi escrito; `[[` liga, como na nota | próxima versão |
 | "Transformar em quadro" (texto corrido de fora) | Divide por parágrafo; título vira área; "Hipótese: …" ganha o tipo, o resto fica "Livre"; `[[ligação]]` vira seta. **Prévia antes de gravar** | próxima versão |
 | Texto fluente redigido pelo sistema | Exige IA; a IA está fora (ADR-148, item 2) | nunca, enquanto a ADR-148 valer |
+| No celular | Abre na vista Texto; Quadro e Rede para olhar, mover e dar zoom (ADR-152, item 11) | próxima versão |
+| Baixar para a supervisão | Vista Texto em PDF/DOCX, só para a psicóloga, com as **iniciais** do paciente por padrão (item 12) | próxima versão |
+| Cartão que cresce | "Abrir texto longo" transforma o cartão em nota, sem trocar de lugar no quadro; a gaveta lista as que cresceram (item 13) | próxima versão |
 
 ## Arquitetura proposta
 

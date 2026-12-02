@@ -133,9 +133,9 @@ importar de `core/anonimizacao.py` quando ninguém estiver mexendo nele.
    dobra acento num banco com ctype "C", como o local. Num worktree novo, rode `collectstatic` antes dos testes de tela.
 2. 🔄 **Mudança de rumo em 2026-12-02 (ADR-152):** a Flávia achou a v1 "texto corrido demais" e decidiu um **mapa
    visual**: o quadro é a tela principal, com três vistas do mesmo material (Quadro, Rede, Texto), conversíveis nos
-   dois sentidos, sem IA. User Stories EC-20 a EC-30; [mapa-do-caso.md](mapa-do-caso.md), seções 7 a 9. **Próximo
-   passo:** a rodada de perguntas sobre celular, levar à supervisão e cartão × nota (abaixo); depois, construir a v2
-   no branch `mapa-do-caso`. Perguntas da rodada, cada uma com a recomendação:
+   dois sentidos, sem IA. User Stories EC-20 a EC-33; [mapa-do-caso.md](mapa-do-caso.md), seções 7 a 9. A rodada
+   abaixo foi respondida com "faça o recomendado" (ADR-152, itens 11 a 13). **Próximo passo:** construir a v2 no
+   branch `mapa-do-caso`. Decisões da rodada:
    - No celular, qual vista abre? ➡️ Texto (ler e escrever); Quadro e Rede para olhar, mover e dar zoom; montar o
      quadro com folga, no computador.
    - Levar o quadro à supervisão: baixar a vista Texto em PDF/DOCX? ➡️ Sim, só para a psicóloga, com o nome do

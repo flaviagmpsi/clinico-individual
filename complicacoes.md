@@ -4742,6 +4742,14 @@ tela. E quem prefere ler e escrever em texto corrido precisa de uma terceira for
 10. **O que a v1 já tem continua:** a nota do caderno vira o cartão do tipo "nota" (texto longo, com `[[ligações]]`,
     que aparecem como setas na Rede). Valem para os cartões as regras da ADR-148: por paciente, fora do prontuário,
     o paciente não vê, arquivar em vez de apagar, auditoria.
+11. **Celular abre na vista Texto** (2026-12-02, "faça o recomendado"): é onde se lê e escreve com o dedo. No
+    celular, Quadro e Rede servem para olhar, mover e dar zoom; montar um quadro grande fica para o computador.
+12. **Levar à supervisão:** a vista Texto baixa em PDF e DOCX, só para a própria psicóloga (como toda saída, ADR-039),
+    com o nome do paciente **trocado pelas iniciais por padrão**, porque o arquivo sai do Polaris e circula fora dele.
+    O nome inteiro é escolha explícita na hora de baixar.
+13. **Cartão e nota são a mesma coisa:** todo cartão pode **crescer** e ganhar texto longo (a nota da v1, com
+    `[[ligações]]`, etiquetas e "o que aponta para cá"). Não se decide de antemão o que é cartão e o que é nota. A
+    gaveta lateral lista só os cartões que cresceram e as notas da v1 que ainda não estão em nenhum quadro.
 
 **Consequências:**
 - Modelos novos no app `estudos`: `Quadro`, `Area`, `Cartao` (conteúdo clínico: `Auditado` + `TenantOwnedModel`) e

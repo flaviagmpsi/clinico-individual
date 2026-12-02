@@ -977,6 +977,9 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 | EC-28 | Como psicóloga, quero colar um texto corrido e **transformá-lo em quadro** (parágrafo vira cartão, título vira área, `[[ ]]` vira seta), vendo a prévia antes de gravar | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
 | EC-29 | Como psicóloga, quero exportar o quadro em **JSON Canvas** (`.canvas`), que abre no Obsidian | ⚙️ | ✅ | ⚪ | ADR-152 |
 | EC-30 | A nota da v1 aparece como cartão do tipo "nota", e as `[[ligações]]` dela, como setas na Rede | ⚙️ | ✅ | ⚪ | ADR-152, ADR-148 |
+| EC-31 | Como psicóloga, quero que no **celular** a aba abra na vista **Texto**, e que Quadro e Rede ali sirvam para olhar, mover e dar zoom | 🎨 | ✅ | ⚪ | ADR-152, item 11 |
+| EC-32 | Como psicóloga, quero **baixar a vista Texto em PDF ou DOCX** para levar à supervisão, com as **iniciais** do paciente por padrão | 🎨⚙️ | ✅ | ⚪ | ADR-152, item 12 |
+| EC-33 | Como psicóloga, quero que um cartão **cresça** e ganhe texto longo (vira nota, no mesmo lugar do quadro), e que a gaveta mostre só os que cresceram | 🎨⚙️ | ✅ | ⚪ | ADR-152, item 13 |
 
 ### ✅ IA de prontuário na linguagem do CFP — entregue (2026-12-02) → **ADR-153**
 - **US:** como psicóloga, quero saber **como** escrever cada ponto do registro (não só o quê), com exemplos, para não
