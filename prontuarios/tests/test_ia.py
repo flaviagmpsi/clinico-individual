@@ -126,12 +126,31 @@ class PromptDoSistema(SimpleTestCase):
         """Num teste real, o modelo completou um tópico que o relato não mencionava. A frase exata resolveu.
 
         Sem ela, o modelo escrevia o que seria "clinicamente coerente" — invenção num documento que é meio de
-        prova. Se esta instrução sair do prompt, o comportamento volta e ninguém percebe até ser tarde.
+        prova. Se esta instrução sair do prompt, o comportamento volta e ninguém percebe até ser tarde. Desde a
+        ADR-153, a parte não relatada volta vazia no JSON, e é o código que diz à psicóloga o que faltou.
         """
         prompt = ia.PROMPT_DO_SISTEMA
         self.assertIn("NÃO invente NADA", prompt)
-        self.assertIn("Sem registro sobre este ponto nesta sessão.", prompt)
         self.assertIn("ausência de menção não é negação", prompt)
+        self.assertIn('vazia ""', prompt)
+
+    def test_generaliza_sem_concluir_e_nunca_amacia_risco(self):
+        """ADR-153. Generalizar demais vira interpretação ("conflitos nas relações amorosas" a partir de uma
+        briga), que o Manual do CFP reserva à psicóloga; e generalizar nunca pode apagar ideação suicida."""
+        prompt = ia.PROMPT_DO_SISTEMA
+        self.assertIn("GENERALIZE SEM CONCLUIR", prompt)
+        self.assertIn("transforma um episódio num padrão", prompt)
+        self.assertIn("NUNCA AMACIAR RISCO", prompt)
+        self.assertIn("Generalizar nunca apaga risco", prompt)
+
+    def test_linguagem_do_cfp(self):
+        """Manual do CFP (2025), págs. 17-19 e 51; Res. CFP 06/2019, Art. 6º."""
+        prompt = ia.PROMPT_DO_SISTEMA
+        for regra in ("Impessoal, em terceira pessoa", "Diga de quem veio a informação", "DESCREVA o observado",
+                      "Sem juízo de valor", "Nunca faça afirmação, conclusão ou julgamento sobre terceiro",
+                      "concluir e diagnosticar são atos exclusivos"):
+            with self.subTest(regra=regra):
+                self.assertIn(regra, prompt)
 
     def test_pede_evolucao_em_texto_corrido_sem_titulos(self):
         """ADR-137: o modelo de prontuário do CFP (2025) pede a evolução como síntese datada em texto corrido,
@@ -149,7 +168,7 @@ class PromptDoSistema(SimpleTestCase):
         Psicoeducação é TCC. Ele pegou a abordagem passada como contexto e a grudou em técnicas que não são
         dela — uma falsidade clínica num documento que a psicóloga assina.
         """
-        self.assertIn("NÃO\n  afirme que uma técnica", ia.PROMPT_DO_SISTEMA)
+        self.assertIn("NÃO afirme que uma técnica pertence", ia.PROMPT_DO_SISTEMA)
         self.assertIn("não atribua técnicas a ela",
                       ia.Contexto(abordagem="Gestalt-terapia").como_texto())
 
@@ -188,7 +207,7 @@ class FallbackDeTemperature(SimpleTestCase):
         cliente.chat.completions.create.side_effect = [erro, self._resposta("corpo do registro")]
         with patch("prontuarios.ia._cliente", return_value=cliente):
             resultado = ia.sintetizar("relato fictício de sessão")
-        self.assertEqual(resultado, "corpo do registro")
+        self.assertEqual(resultado.texto, "corpo do registro")   # fora do JSON, volta inteiro (ADR-153)
         self.assertEqual(cliente.chat.completions.create.call_count, 2)
         # o retry não manda temperature
         self.assertNotIn("temperature", cliente.chat.completions.create.call_args_list[1].kwargs)

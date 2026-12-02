@@ -1,6 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-02**, depois do tour de 6 passos (E4) e do conserto do erro ao salvar sessão (E8).
+> **Atualizado em 2026-12-02**, depois do tour de 6 passos (E4), do conserto do erro ao salvar sessão (E8) e da IA
+> de prontuário na linguagem do CFP (ADR-153).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
 
 Este arquivo existe para que **qualquer conversa nova** (outra janela do Claude, outro computador, o GitHub) retome
@@ -82,6 +83,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
+| IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); v2 em planejamento (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
@@ -150,6 +152,17 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 - A LGPD compilada do Planalto traz o art. 5º, VIII e XIX na redação da **Lei 15.352/2026**. Conferir essa lei no DOU.
 - A **Res. CFP 09/2024** do acervo foi copiada à mão da página do DOU. Conferir palavra por palavra.
 - O curso de especialização no livro-caixa continua sem resposta oficial (trilha 01, lição 6).
+- **ADR-153:** a lista de procedimentos por abordagem e o vocabulário de estado em `prontuarios/guia.py` vêm da
+  literatura corrente, não do CFP (o Manual não traz lista). Conferir abordagem por abordagem em fonte primária.
+
+### 5.5b IA de prontuário (ADR-153): o que fica
+- Mudou o prompt ou o modelo (`OPENAI_MODELO`)? Rode `python manage.py avaliar_redacao --mostrar` (relatos
+  fictícios, API de verdade, custa centavos) e compare com os 7/7 de 2026-12-02.
+- A anonimização agora tem duas cópias: `prontuarios/ia.anonimizar` (a original, usada aqui) e
+  `core/anonimizacao.py` (criada pela conversa do Consultor). Unir as duas, com `prontuarios` importando do `core`,
+  quando nenhuma conversa estiver mexendo nesses arquivos.
+- Para ver a tela: o banco local `consultor_dev` tem a conta fictícia `guia.registro@exemplo.com` (senha no script
+  `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 
 ### 5.6 Fatias seguintes do E10
 (3) trilhas na tela e obrigações do mês no painel (ADR-150) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)

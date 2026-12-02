@@ -4749,6 +4749,73 @@ tela. E quem prefere ler e escrever em texto corrido precisa de uma terceira for
 - Texto fluente, escrito pelo sistema a partir do quadro, só com IA, e a IA continua fora (ADR-148, item 2). Se um
   dia entrar, passa pelas regras da ADR-111.
 
+## ADR-153 — A IA de prontuário escreve na linguagem do CFP, separa o relato em quatro partes e mostra o que mudou; um guia ensina a escrever (constrói a ADR-111 e a ADR-137)
+
+**Status:** ✅ Aceita — 2026-12-02 ("faça o recomendado").
+
+**Pedido da Flávia:** (1) explicar melhor o que relatar em cada ponto, porque o psicólogo "pode nem saber como ele
+deve relatar o humor do paciente"; (2) a IA deve transformar o relato no linguajar que o CFP espera — o exemplo dela:
+"brigou com a namorada porque ela não queria sair no fim de semana" → algo impessoal e formal; (3) ocultar nomes e
+informação específica demais; (4) entender um relato solto e separar sozinha demanda, intervenções, resposta e
+encaminhamentos.
+
+**O que as fontes dizem** (lidas em 2026-12-02; o Manual inteiro, 82 págs.):
+- Manual Orientativo do CFP (2025), p. 17: a evolução é o "coração" do registro: data e síntese; qualidade, não
+  tamanho; só o que **de fato** foi feito. P. 18: transcrição não é evolução; fala literal com parcimônia; hipótese,
+  interpretação não compartilhada **e "análises específicas acerca de sintomas observados"** vão para o registro
+  documental, não para o prontuário. P. 19: formal e técnica, mas acessível a leigo; nem acadêmica nem coloquial;
+  pessoal ou impessoal, mas a mesma do começo ao fim. P. 51: nada de conclusão ou julgamento sobre terceiro não
+  atendido. Págs. 39–40 (pergunta 16): a IA pode organizar, redigir, padronizar e dar clareza; interpretação,
+  conclusão e hipótese são exclusivas da psicóloga.
+- Res. CFP 01/2009, Art. 1º, §1º e Art. 2º, III: sucinto, e permitindo conhecer e acompanhar o trabalho. Código de
+  Ética, Arts. 9º e 12. Res. CFP 06/2019, Art. 6º: terceira pessoa, objetividade "especialmente quando se referir a
+  informações de natureza subjetiva", direitos humanos.
+- ❓ **O Manual não traz** lista de procedimentos nem vocabulário para o estado do paciente. A lista por abordagem e o
+  vocabulário descritivo do guia vêm da literatura corrente e estão marcados na tela como apoio, não norma. Não
+  conferidos abordagem por abordagem em fonte primária (continuidade, item 5.5).
+
+**Duas descobertas que mudaram o pedido:**
+- **Generalizar demais vira interpretação.** "Conflitos em relações amorosas" a partir de **uma** briga transforma
+  episódio em padrão — e concluir é ato da psicóloga. A regra é **generalizar sem concluir**: sai o que identifica,
+  fica o tipo de vínculo e a natureza do episódio ("relata desentendimento recente com a parceira afetiva,
+  relacionado a planos de lazer"). Decidido: o nível mínimo que protege o sigilo sem apagar o fato.
+- **Humor se descreve, não se nomeia.** Como a análise de sintoma vai para o registro de uso exclusivo, o guia e a
+  IA descrevem o observado ("mostrou-se chorosa ao falar do trabalho") e dizem de quem veio a informação ("relata" ×
+  "observou-se"). Se o relato só der o nome do sintoma, a IA mantém a palavra sem ampliar e avisa.
+
+**Decisões:**
+1. **Guia na tela, com e sem IA** (`prontuarios/guia.py`, `_guia_registro.html`). Cada ponto: o que contar, exemplos
+   de antes → depois (fictícios), e o cuidado que mais se erra. Procedimentos: os gerais e os da abordagem marcada na
+   conta. Vocabulário para descrever o estado. Fechado por padrão; o bloco da IA tem um link que o abre.
+2. **Saída estruturada.** A IA devolve JSON com as quatro partes (`tema`, `intervencoes`, `resposta`,
+   `continuidade`), `alteracoes` e `atencao`, por esquema estrito da OpenAI (com recuo para o "modo JSON" e, depois,
+   texto inteiro com aviso — nunca derruba a tela). **O código monta o texto corrido**, em três parágrafos, na
+   ordem do modelo do Manual: a ADR-137 continua (o prontuário não tem títulos); a separação aparece na revisão.
+3. **A parte não relatada volta vazia** e o código avisa "sem registro nesta sessão — acrescente se aconteceu". A
+   frase fixa "Sem registro sobre este ponto nesta sessão." saiu do prompt: era a IA marcando a ausência no meio do
+   documento; agora quem sabe o que faltou é o código.
+4. **Conferência na tela, nunca gravada:** o que a IA mudou (sem repetir o dado retirado), o que faltou e o que
+   merece um segundo olhar (risco, sintoma nomeado sem descrição, trecho ambíguo). Some ao salvar — mantém a ADR-111
+   (nada de matéria-prima guardada).
+5. **Regras novas no prompt:** generalizar sem concluir; terceiro só pelo papel e sem julgamento; **tirar o rótulo
+   não é tirar o assunto** ("mãe tóxica" vira "relação difícil com a mãe", e não some — achado da avaliação, em que a
+   mãe desaparecia do registro); sem juízo de valor; sem linguagem que patologize orientação sexual, gênero, raça,
+   religião ou classe; impessoal do começo ao fim; nome técnico mais geral que descreva fielmente a ação; **cada
+   informação uma vez só** (achado da avaliação: a IA repetia a mesma coisa no tema e na resposta); **risco nunca se
+   amacia** e sempre gera atenção. Mantidas todas as da ADR-111 e da ADR-137. Um exemplo fictício completo no prompt.
+6. **Anonimização ampliada** (`redacao.nomes_a_esconder`): entram o par do casal e os demais participantes de cada
+   caso, os responsáveis e contatos de emergência deles e o pagador de fora. Ficaram de fora na ADR-111 — e são os
+   nomes que mais aparecem num relato. E, **na volta**, as partes passam de novo pela troca e o que sobra com
+   maiúscula no meio da frase vira aviso ("confira se não é nome de pessoa, lugar ou empresa"): aviso, e não troca,
+   porque só a psicóloga sabe se "Esperança" é a cidade.
+7. **Avaliação com a API de verdade** (`manage.py avaliar_redacao`, `prontuarios/avaliacao_redacao.json`): 7 relatos
+   inventados — o exemplo da Flávia, terceiro e empresa, risco, hipótese, relato incompleto, juízo de valor,
+   orientação sexual. Primeira rodada 6/7 (a mãe sumia); depois dos ajustes, **7/7** com `gpt-6-luna`. Rodar de novo
+   quando o prompt ou o modelo mudar.
+
+**O que não muda:** a IA nasce desligada; o áudio não é guardado; a identificação é montada por código; o rascunho
+exige confirmação humana (ADR-005).
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

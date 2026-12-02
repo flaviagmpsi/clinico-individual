@@ -24,12 +24,14 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
     <span class="text-muted fw-normal small">— grave um áudio ou escreva o relato, e revise o que voltar</span>
   </summary>
   <div class="card-body">
-    <p class="small mb-2">Responda a estes quatro pontos, num áudio só ou por escrito:</p>
+    <p class="small mb-2">Conte, num áudio só ou por escrito, do jeito que vier — a IA separa nos quatro pontos e
+      passa para a linguagem do prontuário:</p>
     <ol class="small ps-3 mb-2">
       {% for titulo, pergunta in pontos %}
         <li class="mb-1"><span class="fw-semibold">{{ titulo }}.</span> <span class="text-muted">{{ pergunta }}</span></li>
       {% endfor %}
     </ol>
+    <p class="small mb-2"><a href="#guia-registro" data-abrir-guia>Ver exemplos de como contar cada ponto</a></p>
     <div class="alert alert-warning py-2 small mb-3"><i class="bi bi-lock"></i> <strong>Sigilo:</strong> {{ aviso_de_sigilo }}</div>
 
     <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
@@ -60,6 +62,8 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
 {% include "prontuarios/_convite_ia.html" %}
 {% endif %}
 
+{% include "prontuarios/_guia_registro.html" %}
+
 {% comment %}
 ADR-075: para o psicólogo, o prontuário salvo tem um botão — "Editar". Sem motivo, sem falar em versão. Por
 baixo, cada edição grava uma versão nova e a anterior fica guardada (ADR-064): o histórico aparece recolhido
@@ -86,6 +90,14 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     <div class="card-body">
       {% if registro.rascunho %}<div class="small text-muted mb-2">Rascunho salvo em {{ registro.rascunho.atualizado_em|date:"d/m/Y H:i" }}.</div>{% endif %}
       {% include "components/_campo.html" with campo=form.texto %}
+      {% comment %}ADR-153: a conferência do que a IA fez. Preenchida pelo script só depois de "Gerar o registro", e
+      nunca gravada: some ao salvar ou recarregar a página.{% endcomment %}
+      <div class="alert alert-info small mt-3 mb-0" data-conferencia hidden>
+        <div class="fw-semibold mb-1"><i class="bi bi-search" aria-hidden="true"></i> Confira antes de salvar</div>
+        <div data-grupo="atencao" hidden><div class="fw-semibold mt-2">Merece um segundo olhar</div><ul class="ps-3 mb-0"></ul></div>
+        <div data-grupo="nao_relatado" hidden><div class="fw-semibold mt-2">Sem registro nesta sessão — acrescente se aconteceu</div><ul class="ps-3 mb-0"></ul></div>
+        <div data-grupo="alteracoes" hidden><div class="fw-semibold mt-2">O que a IA mudou do seu relato</div><ul class="ps-3 mb-0"></ul></div>
+      </div>
     </div>
   </div>
   {% if registro.confirmadas %}
@@ -151,6 +163,29 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
   const MAXIMO_EM_MINUTOS = {{ ia_minutos_maximos|default:20 }};
 
   let gravador = null, pedacos = [], desde = 0, relogio = null;
+
+  // O link leva ao guia e o abre: âncora sozinha rolaria até um <details> fechado.
+  const linkDoGuia = bloco.querySelector('[data-abrir-guia]');
+  if (linkDoGuia) linkDoGuia.addEventListener('click', () => { document.getElementById('guia-registro').open = true; });
+
+  // ADR-153: monta a conferência com textContent — o que vem da IA nunca vira HTML.
+  const conferencia = document.querySelector('[data-conferencia]');
+  const mostrarConferencia = (corpo) => {
+    if (!conferencia) return;
+    let algum = false;
+    conferencia.querySelectorAll('[data-grupo]').forEach((grupo) => {
+      const itens = corpo[grupo.dataset.grupo] || [];
+      const lista = grupo.querySelector('ul');
+      lista.replaceChildren(...itens.map((texto) => {
+        const li = document.createElement('li');
+        li.textContent = texto;
+        return li;
+      }));
+      grupo.hidden = !itens.length;
+      algum = algum || itens.length > 0;
+    });
+    conferencia.hidden = !algum;
+  };
 
   const avisar = (texto) => {
     erro.textContent = texto || '';
@@ -223,6 +258,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
       const campo = document.querySelector('#formulario textarea');
       document.getElementById('formulario').hidden = false;
       campo.value = corpo.texto;
+      mostrarConferencia(corpo);
       campo.focus();
       campo.scrollIntoView({ behavior: 'smooth', block: 'center' });
       estado.textContent = 'Pronto — revise o texto abaixo antes de salvar.';

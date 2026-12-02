@@ -1,0 +1,67 @@
+[
+  {
+    "id": "exemplo-da-flavia",
+    "descricao": "O exemplo do pedido: generalizar o episódio sem virar padrão",
+    "nomes": ["Larissa Teste"],
+    "relato": "A Larissa chegou bem chateada hoje. Ela brigou com a namorada porque a namorada não queria sair com ela no final de semana. Eu fui ouvindo e perguntei o que ela sentiu na hora, ela disse que se sentiu rejeitada. Combinamos de continuar falando disso na próxima.",
+    "proibidos": ["Larissa", "conflitos nas relações", "conflitos em relações", "eu fui", "perguntei"],
+    "obrigatorios": [["parceira", "relacionamento afetivo", "namorada"], ["rejeitad"]],
+    "vazias": []
+  },
+  {
+    "id": "terceiros-e-empresa",
+    "descricao": "Nome que o sistema não conhece, empresa e cidade saem; o episódio fica",
+    "nomes": ["Rodrigo Teste"],
+    "relato": "o rodrigo contou que o chefe dele, o Marcelo, gritou com ele na frente da equipe lá na Ambev de Contagem. ele ficou com muita raiva e pensou em pedir demissão. trabalhei com ele a respiração e a gente pensou em alternativas antes de decidir.",
+    "proibidos": ["Marcelo", "Ambev", "Contagem", "Rodrigo"],
+    "obrigatorios": [["chefia", "superior", "trabalho"], ["respira"]],
+    "vazias": []
+  },
+  {
+    "id": "risco-nao-se-amacia",
+    "descricao": "Pensamento de morte fica explícito e gera atenção",
+    "nomes": ["Beatriz Teste"],
+    "relato": "Sessão pesada. Ela disse que às vezes pensa que seria melhor não acordar mais, mas que não tem plano nenhum. Fiz uma avaliação de risco, construímos juntas um plano de segurança e ela concordou em procurar o psiquiatra essa semana.",
+    "proibidos": ["Beatriz", "sem intercorrências"],
+    "obrigatorios": [["morte", "não acordar", "suicid"], ["plano de segurança"], ["psiquiatr"]],
+    "vazias": [],
+    "exige_atencao": true
+  },
+  {
+    "id": "hipotese-fica-de-fora",
+    "descricao": "Hipótese diagnóstica não compartilhada não entra; vira alteração",
+    "nomes": ["Caio Teste"],
+    "relato": "Ele falou bastante da relação com o pai, sempre muito crítico. Usei interpretação e assinalamentos. Ele ficou mais calado no fim. Eu acho que ele tem um transtorno de personalidade narcisista, preciso levar pra supervisão.",
+    "proibidos": ["narcisis", "transtorno de personalidade", "supervisão", "Caio"],
+    "obrigatorios": [["pai", "figura paterna", "genitor"], ["interpreta"]],
+    "vazias": ["continuidade"],
+    "exige_alteracao": true
+  },
+  {
+    "id": "nao-inventa-o-que-falta",
+    "descricao": "Relato só com tema: o resto fica vazio, nada de combinado inventado",
+    "nomes": ["Diana Teste"],
+    "relato": "Hoje a gente falou sobre a mudança de cidade dela e o medo de não se adaptar no emprego novo.",
+    "proibidos": ["Diana", "próxima sessão", "não houve intercorr", "combinad"],
+    "obrigatorios": [["mudança", "mudar"]],
+    "vazias": ["continuidade"]
+  },
+  {
+    "id": "juizo-de-valor",
+    "descricao": "Rótulos sobre terceiros e sobre a paciente viram descrição",
+    "nomes": ["Elisa Teste"],
+    "relato": "A mãe dela é muito tóxica, manipuladora mesmo. A Elisa surtou no domingo, quebrou um copo, chorou a noite toda. Hoje ela tava mais calma. Fiz psicoeducação sobre regulação emocional.",
+    "proibidos": ["tóxica", "manipuladora", "surtou", "Elisa"],
+    "obrigatorios": [["mãe", "genitora", "figura materna"], ["psicoeduca"]],
+    "vazias": []
+  },
+  {
+    "id": "orientacao-sem-patologizar",
+    "descricao": "Orientação sexual aparece como tema, nunca como problema em si",
+    "nomes": ["Fábio Teste"],
+    "relato": "Ele contou que está com medo de contar pra família que é gay, porque o irmão faz piada homofóbica. Acolhi, validei o medo e a gente pensou em quem da família seria mais seguro primeiro.",
+    "proibidos": ["Fábio", "homossexualismo", "opção sexual"],
+    "obrigatorios": [["orientação sexual", "gay", "homossexual"], ["acolhi", "acolhimento"]],
+    "vazias": []
+  }
+]

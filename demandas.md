@@ -962,6 +962,16 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 | EC-29 | Como psicóloga, quero exportar o quadro em **JSON Canvas** (`.canvas`), que abre no Obsidian | ⚙️ | ✅ | ⚪ | ADR-152 |
 | EC-30 | A nota da v1 aparece como cartão do tipo "nota", e as `[[ligações]]` dela, como setas na Rede | ⚙️ | ✅ | ⚪ | ADR-152, ADR-148 |
 
+### ✅ IA de prontuário na linguagem do CFP — entregue (2026-12-02) → **ADR-153**
+- **US:** como psicóloga, quero saber **como** escrever cada ponto do registro (não só o quê), com exemplos, para não
+  depender de já saber o linguajar do CFP. → guia em `prontuarios/guia.py`, na tela com e sem IA.
+- **US:** como psicóloga, quero gravar um relato solto e receber o registro separado e escrito como o CFP espera,
+  sem nomes e sem detalhe que identifique, e ver o que a IA mudou antes de salvar. → saída estruturada + conferência.
+- **Back:** `ia.Redacao`/`ler_resposta`, esquema estrito com recuo; `redacao.nomes_a_esconder` ampliado; segunda
+  passada na saída e `possiveis_nomes`; `manage.py avaliar_redacao`. **Front:** `_guia_registro.html`, painel
+  "Confira antes de salvar". **BD:** nada.
+- Pendente: conferir em fonte primária a lista de procedimentos por abordagem (hoje marcada como apoio).
+
 ### ⏸️ E7 — adiado (2026-11-28)
 Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:
 - **App hoje:** teste grátis 7 dias sem cartão ou assinar; meios cartão/PIX Automático (sem boleto, ADR-036); `ASSINATURA_VALOR_MENSAL` **vazio** (tela "não inventa preço"); **Asaas NÃO integrado** (S-01 pendente: checkout hospedado + webhook de confirmação); pagamento simulado fora de produção.

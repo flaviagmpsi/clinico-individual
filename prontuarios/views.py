@@ -18,7 +18,8 @@ from django.views.generic import FormView, TemplateView
 from atendimentos.models import Consulta
 from core import auditoria
 from pacientes.models import Paciente
-from prontuarios import anamneses, ia, redacao, servicos
+from contas import abordagens as catalogo
+from prontuarios import anamneses, guia, ia, redacao, servicos
 from prontuarios.forms import AnamneseForm, ProntuarioForm, TemaDeAnamneseForm
 from prontuarios.models import Anamnese, TemaDeAnamnese, VersaoProntuario
 
@@ -86,7 +87,11 @@ class EscreverProntuario(_ComConviteDeIA, LoginRequiredMixin, _ComAlvo, FormView
                         # ADR-111: o recurso só aparece com as duas chaves — a do servidor e a da psicóloga.
                         **self.contexto_da_ia(),
                         pontos=ia.PONTOS, aviso_de_sigilo=ia.AVISO_DE_SIGILO,
-                        ia_minutos_maximos=settings.IA_MINUTOS_MAXIMOS)
+                        ia_minutos_maximos=settings.IA_MINUTOS_MAXIMOS,
+                        # ADR-153: o guia de como escrever aparece com a IA ligada ou não — é o mesmo registro.
+                        guia_pontos=guia.PONTOS, guia_vocabulario=guia.VOCABULARIO_DO_ESTADO,
+                        guia_procedimentos=guia.procedimentos_para(
+                            getattr(self.request.user, "abordagens", None), catalogo.ROTULO_DA_ABORDAGEM))
         return contexto
 
     def form_valid(self, form):
@@ -165,10 +170,13 @@ class RedigirRegistro(_ComIA):
                 f"Você chegou ao limite de {redacao.teto_do_mes()} registros com IA neste mês. "
                 "O registro escrito à mão continua funcionando, e o limite volta no dia 1º.", status=429)
         consulta, paciente = self.alvo()
-        texto = redacao.redigir(relato, consulta, paciente, request.user)
-        servicos.salvar_rascunho(consulta, paciente, texto=texto,
+        resultado = redacao.redigir(relato, consulta, paciente, request.user)
+        servicos.salvar_rascunho(consulta, paciente, texto=resultado.texto,
                                  origem=VersaoProntuario.Origem.IA)
-        return JsonResponse({"texto": texto})
+        # ADR-153: o que a IA mudou, o que faltou e o que merece um segundo olhar vão só para a tela. Nada disso é
+        # gravado — é conferência de um rascunho, não parte do prontuário (ADR-111: nada de matéria-prima guardada).
+        return JsonResponse({"texto": resultado.texto, "alteracoes": list(resultado.alteracoes),
+                             "atencao": list(resultado.atencao), "nao_relatado": list(resultado.nao_relatado)})
 
 
 class AnamneseDoPaciente(LoginRequiredMixin, FormView):

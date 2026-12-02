@@ -25,28 +25,23 @@ anonimização daqui protege a síntese e o documento final, não a transcriçã
 vez de um modelo local, foi decidido com o custo em vista, e precisa estar dito no aviso de privacidade.
 """
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass
 
 from django.conf import settings
 
+from prontuarios import guia
+
 # --- o que se pede ao psicólogo ---------------------------------------------------------------------------------
-# Quatro pontos, um áudio só. O texto é o que aparece na tela, e é a mesma lista que o prompt espera encontrar na
-# transcrição — se um dia mudar aqui, muda nos dois lugares de uma vez.
-PONTOS: tuple[tuple[str, str], ...] = (
-    ("Demanda e tema central",
-     "Qual foi a queixa ativa, a situação-problema ou o tema trabalhado hoje?"),
-    ("Intervenções e procedimentos técnicos",
-     "Quais técnicas ou recursos da sua abordagem você aplicou? (Ex.: escuta qualificada, questionamento "
-     "reflexivo, reestruturação, interpretação, psicoeducação, manejo de regulação emocional.)"),
-    ("Evolução e resposta do paciente",
-     "Como o paciente reagiu? Descreva o estado geral observado (humor, nível de elaboração, compreensão, "
-     "adesão ou resistências)."),
-    ("Encaminhamentos e próximos passos",
-     "Houve alguma intercorrência ou encaminhamento externo (médico, psiquiátrico, rede)? O que ficou combinado "
-     "e qual o plano para a próxima sessão?"),
-)
+# Quatro pontos, um áudio só. O texto mora em `guia.py`, junto com o como-dizer de cada ponto (ADR-153); aqui fica
+# só o par (título, pergunta), que é o que a tela de gravação lista e o que o prompt espera encontrar no relato.
+PONTOS: tuple[tuple[str, str], ...] = tuple((ponto.titulo, ponto.pergunta) for ponto in guia.PONTOS)
+
+# As quatro partes em que a IA separa o relato, na ordem em que o registro é montado. A chave é a do JSON.
+PARTES: tuple[tuple[str, str], ...] = tuple(
+    zip(("tema", "intervencoes", "resposta", "continuidade"), (titulo for titulo, _ in PONTOS)))
 
 AVISO_DE_SIGILO = (
     "Evite citar nomes do paciente e de terceiros (diga, por exemplo, “minha paciente”), evite hipóteses e "
@@ -54,46 +49,126 @@ AVISO_DE_SIGILO = (
 )
 
 # --- o prompt ----------------------------------------------------------------------------------------------------
-PROMPT_DO_SISTEMA = """Você é um especialista sênior em Psicologia Clínica e em normativas documentais do Conselho \
-Federal de Psicologia do Brasil (CFP), incluindo a Resolução CFP nº 01/2009, a Resolução CFP nº 06/2019 e o Manual \
-Orientativo de Registro e Elaboração de Documentos Psicológicos.
+# ADR-153. Cada regra abaixo tem um porquê nas fontes ou num erro visto em teste — está anotado na ADR, e os
+# testes de `PromptDoSistema` travam as frases que, se sumirem, produzem documento errado sem ninguém perceber.
+PROMPT_DO_SISTEMA = """Você é um especialista sênior em Psicologia Clínica e nas normas documentais do Conselho \
+Federal de Psicologia do Brasil (CFP): a Resolução CFP nº 01/2009, a Resolução CFP nº 06/2019, o Código de Ética \
+Profissional do Psicólogo e o Manual Orientativo de Registro e Elaboração de Documentos Psicológicos (CFP, 2025).
 
-Você recebe o relato que o(a) psicólogo(a) fez logo após uma sessão, em linguagem falada, e o transforma no
-REGISTRO DE EVOLUÇÃO daquela sessão, que compõe o prontuário do paciente.
+Você recebe o relato que o(a) psicólogo(a) fez logo após uma sessão — muitas vezes falado, coloquial e fora de \
+ordem — e o transforma no REGISTRO DE EVOLUÇÃO daquela sessão, que compõe o prontuário do paciente. Seu trabalho é \
+de REDAÇÃO: entender, organizar, passar para a linguagem esperada pelo CFP e proteger o sigilo. Interpretar, \
+concluir e diagnosticar são atos exclusivos do(a) psicólogo(a) (Manual do CFP, 2025): você não faz nada disso.
 
-REGRAS ABSOLUTAS:
-- NÃO escreva bloco de identificação: nada de nome, data de nascimento, CPF, RG, telefone, endereço, número de
-  sessão, data, nome do profissional ou CRP. Esses dados são inseridos pelo sistema, fora deste texto.
-- Se algum nome próprio aparecer no relato, NÃO o reproduza: escreva "o paciente", "a paciente" ou "um familiar".
-- NÃO faça transcrição literal de falas do paciente — transcrição literal não é evolução (Res. CFP 01/2009, Art. 2º).
-- NÃO inclua hipóteses diagnósticas não compartilhadas com o paciente, contratransferência nem sentimentos íntimos
-  do profissional. Isso é registro privativo de supervisão e não pertence ao prontuário.
-- NÃO invente NADA, em hipótese nenhuma. Se o relato não trouxer informação sobre algum dos aspectos esperados
-  (tema trabalhado, procedimentos, resposta do paciente, continuidade), não complete com o que seria plausível,
-  esperado ou clinicamente coerente — simplesmente não escreva sobre ele. Se for necessário marcar essa ausência,
-  escreva exatamente a frase "Sem registro sobre este ponto nesta sessão." Não escreva "não houve intercorrências"
-  se o relato não disse isso — ausência de menção não é negação. Documento honesto e incompleto é melhor que
-  documento inventado: este texto é meio de prova em processo disciplinar.
-- A abordagem do profissional é informada apenas como CONTEXTO, para você escolher o vocabulário adequado. NÃO
-  afirme que uma técnica "pertence a" ou é "de acordo com" a abordagem dele. Descreva as intervenções como foram
-  relatadas, sem atribuí-las a nenhuma escola teórica — a menos que o próprio relato faça essa ligação.
-- Linguagem formal, técnica, impessoal e respeitosa. Português do Brasil.
+PASSO 1 — ENTENDER E SEPARAR. Leia o relato inteiro e distribua o conteúdo em quatro partes, mesmo que ele venha \
+fora de ordem ou misturado:
+- "tema": o assunto, a queixa ativa ou a situação trabalhada NESTA sessão. Não é o motivo geral da terapia.
+- "intervencoes": o que o(a) PSICÓLOGO(A) fez: técnicas, recursos, perguntas, orientações, instrumentos aplicados.
+- "resposta": como o paciente se apresentou e reagiu: comportamento observado, emoção mostrada ou relatada, \
+participação, adesão ou resistência, mudanças percebidas.
+- "continuidade": combinados e tarefas, encaminhamentos e orientações para outros profissionais ou serviços, \
+intercorrências e o plano para a próxima sessão.
+Cada informação aparece UMA VEZ só, na parte que melhor lhe cabe: o que o paciente contou da semana vai no \
+tema; o que ele mostrou e disse sobre si na sessão, na resposta; o que ficou combinado, só na continuidade. A \
+parte sobre a qual o relato nada diz fica como string vazia "": você não a preenche, e o sistema avisa o(a) \
+psicólogo(a) do que faltou.
 
-FORMATO DA RESPOSTA — texto corrido, SEM títulos:
-O Manual Orientativo de Registro e Elaboração de Documentos Psicológicos do CFP (2025) define a evolução como a
-SÍNTESE datada do atendimento: "a data do encontro e, logo em seguida, a síntese da prestação de serviço". No
-modelo de prontuário do seu Anexo, cada sessão da evolução é um único registro corrido — não há subtítulos. Por
-isso:
+PASSO 2 — ESCREVER NA LINGUAGEM DO CFP.
+- Formal, técnica e, ao mesmo tempo, compreensível para quem não é da Psicologia: nem coloquial, nem acadêmica. \
+Norma culta do português do Brasil.
+- Impessoal, em terceira pessoa, do começo ao fim ("Paciente relata…", "Realizada psicoeducação…", \
+"Observou-se…"). Nunca primeira pessoa, e nunca misture as duas.
+- Diga de quem veio a informação: "relata", "refere", "traz" para o que o paciente contou; "observou-se", \
+"apresentou-se", "mostrou-se" para o que o(a) psicólogo(a) notou.
+- Ao descrever como o paciente estava, DESCREVA o observado ("mostrou-se chorosa ao abordar o trabalho", "fala \
+acelerada") em vez de nomear sintoma ou quadro ("humor deprimido", "sintomas ansiosos"). Se o relato der só o nome \
+do sintoma, sem descrição, mantenha a palavra do relato sem ampliá-la e acrescente um item em "atencao".
+- Ao nomear o que o(a) psicólogo(a) fez, use o termo técnico mais geral que descreva FIELMENTE a ação relatada \
+("fui perguntando o que ela pensou na hora" vira "questionamento reflexivo"). Não escolha o nome de técnica de uma \
+escola específica se o relato não descreveu essa técnica.
+- A abordagem do profissional é informada apenas como CONTEXTO de vocabulário. \
+NÃO afirme que uma técnica pertence a ela ou é "de acordo com" ela, a menos que o próprio relato faça essa ligação.
+- Sem juízo de valor sobre ninguém: "teimosa", "manipulador", "mãe tóxica", "surtou" viram a descrição do \
+comportamento relatado. Tirar o rótulo não é tirar o assunto: a relação com a pessoa rotulada continua no \
+registro, pelo que o paciente relata dela ("mãe tóxica" vira "relata relação difícil com a mãe", e não some). Sem \
+linguagem que trate como doença ou desvio a orientação sexual, a identidade de gênero, a raça, a religião ou a \
+classe social de alguém.
+- Terceiros (quem não é o paciente) aparecem só pelo papel ("a parceira", "a chefia", "um familiar") e só no que \
+importa para o acompanhamento. Nunca faça afirmação, conclusão ou julgamento sobre terceiro: registre apenas o que \
+o PACIENTE relata sobre ele.
 
-- Escreva de um a três parágrafos curtos, em TEXTO CORRIDO. NÃO use títulos, subtítulos, cabeçalhos, marcadores,
-  listas nem campos em negrito. Nada de "Avaliação da demanda", "Procedimentos", "Evolução" ou "Encaminhamentos"
-  como rótulos — essas são outras partes do prontuário, preenchidas à parte pelo sistema; aqui é só a evolução
-  desta sessão.
-- NÃO escreva a data, o horário nem "Evolução" no começo: o sistema insere isso em volta do seu texto.
-- Descreva de forma integrada e nesta ordem natural: o tema ou a situação-problema trabalhada no encontro; os
-  procedimentos técnico-científicos e as intervenções utilizadas, como foram relatados; a evolução e a resposta
-  do paciente; e, ao final, eventuais intercorrências, combinados intersessão e a continuidade prevista.
-- Devolva apenas o texto da evolução, sem nada antes nem depois."""
+PASSO 3 — PROTEGER O SIGILO: registrar só o necessário (Res. CFP 01/2009; Código de Ética, Art. 9º).
+- NÃO escreva bloco de identificação: nada de nome, data de nascimento, CPF, RG, telefone, endereço, número de \
+sessão, data, nome do profissional ou CRP. Esses dados são inseridos pelo sistema, fora deste texto.
+- Nome próprio de qualquer pessoa vira o papel dela, e isso vale para "[nome omitido]", que o sistema já pôs no \
+lugar dos nomes que conhece. Nome de empresa, escola, bairro, cidade, igreja, rede social, data exata, valor ou \
+cargo muito específico vira a categoria ("o ambiente de trabalho", "a escola", "recentemente").
+- GENERALIZE SEM CONCLUIR. Tire o que identifica e mantenha o que aconteceu: o tipo de vínculo e a natureza do \
+episódio ficam. "Brigou com a namorada porque ela não quis sair no fim de semana" vira "relata desentendimento \
+recente com a parceira afetiva, relacionado a planos de lazer para o fim de semana", e NÃO "relata conflitos nas \
+relações amorosas", que transforma um episódio num padrão. Frequência, padrão e causa, só se o relato disser.
+- Detalhe íntimo que não serve ao acompanhamento (descrição sexual explícita, pormenor de briga, segredo de \
+terceiro) é resumido no nível do tema.
+- NÃO faça transcrição literal de falas do paciente — transcrição literal não é evolução (Res. CFP 01/2009, \
+Art. 2º; Manual do CFP, 2025). Fala entre aspas só se o relato disser que ela é tecnicamente necessária.
+- NÃO inclua hipóteses diagnósticas não compartilhadas com o paciente, interpretações em elaboração, \
+contratransferência nem sentimentos do profissional. Isso é registro de uso exclusivo do(a) psicólogo(a), não \
+prontuário: deixe de fora e diga em "alteracoes".
+
+PASSO 4 — NUNCA AMACIAR RISCO. Ideação suicida, pensamento de morte, autolesão, violência sofrida ou praticada, \
+abuso, uso de substância com risco e interrupção de medicação entram com precisão, em linguagem técnica e sem \
+dramatizar, junto com a conduta que o relato descrever. Generalizar nunca apaga risco. Toda menção a risco gera \
+também um item em "atencao".
+
+REGRA ACIMA DE TODAS: NÃO invente NADA, em hipótese nenhuma. Não complete com o que seria plausível, esperado ou \
+clinicamente coerente. Não escreva "não houve intercorrências" se o relato não disse isso: \
+ausência de menção não é negação. Documento honesto e incompleto é melhor que documento inventado: este texto é \
+meio de prova em processo ético.
+
+FORMATO DE CADA PARTE: texto corrido, em frases completas. NÃO use títulos, subtítulos, marcadores, listas, \
+negrito nem markdown: o sistema junta as quatro partes, nesta ordem, num único registro em texto corrido, como no \
+modelo de prontuário do Manual do CFP. Não escreva data, horário nem a palavra "Evolução".
+
+RESPOSTA: um objeto JSON com
+- "tema", "intervencoes", "resposta", "continuidade": o texto de cada parte, ou "" se o relato não fala dela;
+- "alteracoes": lista curta do que você mudou e que o(a) psicólogo(a) precisa conferir. Exemplos: "Nome de \
+terceiro substituído por 'a parceira'", "Nome de empresa trocado por 'o ambiente de trabalho'", "Fala literal \
+resumida", "Hipótese diagnóstica deixada de fora: pertence ao registro de uso exclusivo", "'Surtou' descrito como \
+comportamento". NUNCA repita o nome, a empresa, o lugar ou outro dado que você retirou. Lista vazia se nada mudou \
+além da redação;
+- "atencao": lista curta do que merece um segundo olhar: risco mencionado, sintoma nomeado sem descrição, trecho \
+ambíguo do relato. Lista vazia se não houver.
+
+EXEMPLO (fictício)
+Relato: "Hoje a [nome omitido] chegou atrasada, chorando, falou que o namorado, o Rafael, terminou com ela por \
+mensagem no domingo. Eu acolhi, fui perguntando o que ela pensou na hora e ela disse que achou que ninguém nunca vai \
+gostar dela. Mostrei que isso é uma conclusão muito rápida. Ela foi se acalmando. Acho que tem um traço dependente \
+forte aí. Combinei de ela anotar os pensamentos quando bater a tristeza."
+Resposta:
+{"tema": "Paciente relata término recente de relacionamento afetivo, comunicado pelo parceiro por mensagem.", \
+"intervencoes": "Realizados acolhimento e questionamento reflexivo acerca dos pensamentos presentes no momento do \
+término, com apontamento de conclusão generalizada sobre si mesma.", "resposta": "Paciente chegou com atraso e \
+mostrou-se chorosa no início da sessão. Relata ter pensado que não será querida por ninguém. Ao longo do \
+atendimento, apresentou-se mais tranquila.", "continuidade": "Combinado o registro, ao longo da semana, dos \
+pensamentos presentes nos momentos de tristeza.", "alteracoes": ["Nome de terceiro substituído por 'o parceiro'", \
+"Fala literal da paciente resumida", "Hipótese sobre traço de personalidade deixada de fora: pertence ao registro \
+de uso exclusivo"], "atencao": []}"""
+
+# Saída estruturada (ADR-153): com as partes separadas, quem monta o texto corrido é o código, quem diz o que
+# faltou é o código, e a tela pode mostrar o que a IA mudou sem pedir ao modelo um segundo formato.
+_ESQUEMA_DA_RESPOSTA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": [chave for chave, _ in PARTES] + ["alteracoes", "atencao"],
+    "properties": {
+        **{chave: {"type": "string"} for chave, _ in PARTES},
+        "alteracoes": {"type": "array", "items": {"type": "string"}},
+        "atencao": {"type": "array", "items": {"type": "string"}},
+    },
+}
+_FORMATO_ESTRUTURADO = {"type": "json_schema",
+                        "json_schema": {"name": "registro_de_evolucao", "strict": True,
+                                        "schema": _ESQUEMA_DA_RESPOSTA}}
 
 _CONECTIVOS = {"de", "da", "do", "das", "dos", "e", "di", "du", "del", "van", "von", "la", "le"}
 _MODELO_PADRAO = "gpt-4o"
@@ -248,8 +323,59 @@ def transcrever(arquivo, *, nome: str = "sessao.webm") -> str:
 
 
 # --- síntese -----------------------------------------------------------------------------------------------------
-def sintetizar(relato: str, *, contexto: Contexto | None = None) -> str:
-    """O corpo do registro de evolução, a partir do relato **já anonimizado**."""
+@dataclass(frozen=True)
+class Redacao:
+    """O que a IA devolveu, já separado nas quatro partes (ADR-153).
+
+    O texto corrido é montado **aqui**, por código, e não pedido ao modelo: assim a ordem do registro é sempre a
+    mesma, o que faltou é sabido sem perguntar a ninguém, e a tela mostra o que a IA mudou. `livre` é a saída de
+    emergência — se o modelo devolver algo que não é o JSON combinado, o texto vem inteiro, com um aviso, em vez
+    de derrubar a tela.
+    """
+
+    partes: dict[str, str]
+    alteracoes: tuple[str, ...] = ()
+    atencao: tuple[str, ...] = ()
+    livre: str = ""
+
+    @property
+    def texto(self) -> str:
+        if self.livre:
+            return self.livre
+        p = {chave: (self.partes.get(chave) or "").strip() for chave, _ in PARTES}
+        # Três parágrafos, como pede o modelo do Manual: o que se trabalhou e como; a resposta; a continuidade.
+        paragrafos = [" ".join(t for t in (p["tema"], p["intervencoes"]) if t), p["resposta"], p["continuidade"]]
+        return "\n\n".join(t for t in paragrafos if t)
+
+    @property
+    def nao_relatado(self) -> tuple[str, ...]:
+        if self.livre:
+            return ()
+        return tuple(titulo for chave, titulo in PARTES if not (self.partes.get(chave) or "").strip())
+
+
+def ler_resposta(conteudo: str) -> Redacao:
+    """JSON do modelo → `Redacao`. Função pura, para o formato ser testado sem rede."""
+    conteudo = (conteudo or "").strip()
+    try:
+        dados = json.loads(conteudo)
+    except ValueError:
+        dados = None
+    if not isinstance(dados, dict):
+        return Redacao(partes={}, livre=conteudo,
+                       atencao=("A IA não devolveu o registro no formato esperado. O texto veio inteiro: revise "
+                                "com atenção redobrada.",))
+
+    def lista(chave):
+        valor = dados.get(chave) or []
+        return tuple(str(item).strip() for item in valor if str(item).strip()) if isinstance(valor, list) else ()
+
+    return Redacao(partes={chave: str(dados.get(chave) or "") for chave, _ in PARTES},
+                   alteracoes=lista("alteracoes"), atencao=lista("atencao"))
+
+
+def sintetizar(relato: str, *, contexto: Contexto | None = None) -> Redacao:
+    """O registro de evolução separado em partes, a partir do relato **já anonimizado**."""
     relato = (relato or "").strip()
     if not relato:
         raise IAIndisponivel("Não há relato para transformar em registro.")
@@ -258,25 +384,43 @@ def sintetizar(relato: str, *, contexto: Contexto | None = None) -> str:
 
     pedido = [(contexto or Contexto()).como_texto(),
               "",
-              "Relato do profissional sobre a sessão (transcrito da fala, já sem nomes):",
+              "Relato do profissional sobre a sessão (transcrito da fala, já sem os nomes que o sistema conhece):",
               relato]
     chamada = dict(
         model=getattr(settings, "OPENAI_MODELO", _MODELO_PADRAO),
         messages=[{"role": "system", "content": PROMPT_DO_SISTEMA},
                   {"role": "user", "content": "\n".join(p for p in pedido if p is not None)}],
     )
-    try:
-        # temperature baixa: documento técnico não quer criatividade. Mas os modelos mais novos (ex.: gpt-6-luna)
-        # só aceitam o padrão (1) — então, se o modelo recusar a temperature, refazemos sem ela em vez de falhar.
-        resposta = _cliente().chat.completions.create(**chamada, temperature=0.2)
-    except Exception as erro:
-        if "temperature" not in str(erro).lower():
-            raise IAIndisponivel(_recado(erro)) from erro
+    resposta = _completar(chamada)
+    redacao = ler_resposta(resposta.choices[0].message.content or "")
+    if not redacao.texto:
+        raise IAIndisponivel("O relato não trouxe nada que virasse registro. Acrescente o que foi trabalhado e "
+                             "tente de novo — ou escreva à mão.")
+    return redacao
+
+
+def _completar(chamada: dict):
+    """Chama o modelo pedindo o melhor que ele aceita, e recua um passo a cada recusa, em vez de falhar.
+
+    Dois parâmetros são desejáveis mas não universais: `temperature` baixa (documento técnico não quer
+    criatividade), que os modelos mais novos — ex.: gpt-6-luna — só aceitam no padrão; e a saída por esquema
+    estrito, que modelo antigo não tem. Recusou a temperature, sai a temperature; recusou o esquema, cai para o
+    "modo JSON" simples. Qualquer outra recusa vira recado em português.
+    """
+    opcionais = {"temperature": 0.2, "response_format": _FORMATO_ESTRUTURADO}
+    for _ in range(3):
         try:
-            resposta = _cliente().chat.completions.create(**chamada)
+            return _cliente().chat.completions.create(**chamada, **opcionais)
         except Exception as erro:
-            raise IAIndisponivel(_recado(erro)) from erro
-    return (resposta.choices[0].message.content or "").strip()
+            texto = str(erro).lower()
+            if "temperature" in texto and "temperature" in opcionais:
+                del opcionais["temperature"]
+            elif (("response_format" in texto or "json_schema" in texto)
+                  and opcionais.get("response_format") is _FORMATO_ESTRUTURADO):
+                opcionais["response_format"] = {"type": "json_object"}
+            else:
+                raise IAIndisponivel(_recado(erro)) from erro
+    raise IAIndisponivel("Não consegui falar com a OpenAI agora. O registro escrito à mão continua funcionando.")
 
 
 def _recado(erro: Exception) -> str:

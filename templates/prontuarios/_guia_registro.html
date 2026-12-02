@@ -1,0 +1,71 @@
+{% comment %}
+ADR-153: como escrever o registro da sessão. Aparece com a IA ligada ou desligada — quem escreve à mão é quem
+mais precisa dele. Fechado por padrão, para não empurrar o campo de texto para longe; o resumo diz o que há dentro.
+O conteúdo mora em `prontuarios/guia.py`, onde está dito de onde vem cada parte (regra do CFP ou apoio).
+{% endcomment %}
+<details class="card mb-3 guia-registro" style="max-width:820px" id="guia-registro">
+  <summary class="card-header bg-white py-2 fw-semibold">
+    <i class="bi bi-journal-text" aria-hidden="true"></i> Como escrever o registro desta sessão
+    <span class="text-muted fw-normal small">— o que contar em cada ponto, com exemplos</span>
+  </summary>
+  <div class="card-body small">
+    <p class="mb-3">O registro de cada sessão é uma <strong>síntese</strong> do que foi trabalhado e do que você fez,
+      em linguagem formal mas que qualquer pessoa entenda — inclusive a pessoa atendida, que pode pedir para ler.
+      Não é transcrição da sessão. Escreva sempre do mesmo jeito do começo ao fim, de preferência impessoal
+      (“Paciente relata…”, “Realizada psicoeducação…”).</p>
+
+    {% for ponto in guia_pontos %}
+    <section class="mb-4">
+      <h2 class="h6 mb-1">{{ forloop.counter }}. {{ ponto.titulo }}</h2>
+      <p class="text-muted mb-2">{{ ponto.pergunta }}</p>
+      <ul class="ps-3 mb-2">
+        {% for item in ponto.o_que_contar %}<li class="mb-1">{{ item }}</li>{% endfor %}
+      </ul>
+
+      {% for exemplo in ponto.exemplos %}
+      <div class="row g-2 mb-2">
+        <div class="col-md-6">
+          <div class="border rounded p-2 h-100">
+            <div class="text-muted mb-1">Como se costuma falar</div>
+            “{{ exemplo.relato }}”
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="border rounded p-2 h-100">
+            <div class="text-muted mb-1">Como fica no prontuário</div>
+            {{ exemplo.registro }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if forloop.counter == 2 %}
+      <div class="mb-2">
+        <div class="fw-semibold mb-1">Procedimentos que você pode nomear <span class="text-muted fw-normal">— sugestões, não uma lista fechada</span></div>
+        {% for grupo, itens in guia_procedimentos %}
+          <p class="mb-1"><span class="text-muted">{{ grupo }}:</span> {{ itens|join:"; " }}.</p>
+        {% endfor %}
+        {% if guia_procedimentos|length == 1 %}
+          <p class="text-muted mb-0">Marque sua abordagem em <a href="{% url 'contas:configuracoes' %}">Configurações</a>
+            para ver também os procedimentos dela.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if forloop.counter == 3 %}
+      <div class="mb-2">
+        <div class="fw-semibold mb-1">Palavras para descrever como a pessoa estava <span class="text-muted fw-normal">— descrevem sem diagnosticar</span></div>
+        {% for grupo, itens in guia_vocabulario %}
+          <p class="mb-1"><span class="text-muted">{{ grupo }}:</span> {{ itens|join:"; " }}.</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="alert alert-info py-2 mb-0"><i class="bi bi-lightbulb" aria-hidden="true"></i> {{ ponto.cuidado }}</div>
+    </section>
+    {% endfor %}
+
+    <p class="text-muted mb-0">Baseado na Resolução CFP nº 001/2009 e no Manual Orientativo do CFP (2025). As listas de
+      procedimentos e de palavras são apoio, não norma: use o nome que descreve o que você de fato fez.</p>
+  </div>
+</details>
