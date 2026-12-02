@@ -110,9 +110,11 @@ Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-
 **Três perguntas esperam a Flávia, cada uma com a recomendação:**
 1. Onde o Consultor fica na tela? O dock tem 5 entradas fixas (ADR-105). ➡️ Botão no topo, ao lado da conta, que abre
    um painel lateral em qualquer tela.
-2. Qual o teto de perguntas por mês por conta? ➡️ 100.
-3. Quando não encontra, ele indica a quem perguntar? ➡️ Sempre: Orientação do CRP para ética, contador para imposto,
-   supervisão para o caso clínico. Nunca completa com conhecimento próprio do modelo.
+2. ✅ Teto: **100 perguntas por mês por conta** (Flávia, 2026-12-02).
+3. ✅ Quando não encontra, **sempre** indica a quem perguntar: Orientação do CRP para ética, contador para imposto,
+   supervisão para o caso clínico. Nunca completa com conhecimento próprio do modelo (Flávia, 2026-12-02).
+A pergunta 1 foi mostrada com desenhos das 4 opções (topo + painel lateral, dock, bolha no canto, página em
+Configurações) e espera a escolha.
 
 ### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
 1. **Salvar o trabalho que está só no computador:** no worktree `.claude/worktrees/mapa-do-caso`, rodar os testes de

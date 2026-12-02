@@ -873,7 +873,11 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   primeiras em 43/60 só por palavra e 52/60 na híbrida.
 - **Próximas fatias:** (2) tela de perguntas da psicóloga — resposta curta com fonte numerada, cartões de fonte,
   anonimização por código, verificação das citações por código, "não encontrei" + a quem perguntar, teto mensal;
-  conversas e 👍/👎 do tenant; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  conversas e 👍/👎 do tenant. **Decidido (Flávia, 2026-12-02, "faça o recomendado"):** teto de **100 perguntas
+  por mês por conta**; quando não encontra, **sempre** indica a quem perguntar (Orientação do CRP para ética,
+  contador para imposto, supervisão para o caso clínico), nunca completa com conhecimento do modelo. **Em decisão:**
+  onde fica na tela (opções desenhadas: botão no topo + painel lateral ➡️, 6ª entrada no dock, bolha no canto,
+  página em Configurações); (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
   CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
