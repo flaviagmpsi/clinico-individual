@@ -1006,6 +1006,8 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 | EC-32 | Como psicóloga, quero **baixar a vista Texto em PDF ou DOCX** para levar à supervisão, com as **iniciais** do paciente por padrão | 🎨⚙️ | ✅ | ⚪ | ADR-152, item 12 |
 | EC-33 | Como psicóloga, quero que um cartão **cresça** e ganhe texto longo (vira nota, no mesmo lugar do quadro), e que a gaveta mostre só os que cresceram | 🎨⚙️ | ✅ | ⚪ | ADR-152, item 13 |
 
+**Código da v2:** EC-20 a EC-33 construídas no branch `mapa-do-caso` (`9014ddf`, 2026-12-02), com testes verdes; seguem ⚪ até a união com a `main` (a coluna conta o que está no ar).
+
 ### ✅ IA de prontuário na linguagem do CFP — entregue (2026-12-02) → **ADR-153**
 - **US:** como psicóloga, quero saber **como** escrever cada ponto do registro (não só o quê), com exemplos, para não
   depender de já saber o linguajar do CFP. → guia em `prontuarios/guia.py`, na tela com e sem IA.

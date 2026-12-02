@@ -70,7 +70,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 |---|---|---|
 | **IA consultiva continuação** (E10, Consultor) — [abrir](claude://claude.ai/epitaxy/local_0e02a11f-afc5-439a-a838-e35d3a02c62c) | Fatia 1 do Consultor (commit `65a1d48`); trilhas conferidas em fonte primária; a revisão passa ao Claude | Começou o conserto dos testes antigos (item 5.1) e parou sem alterar nada, para escrever este arquivo. Três perguntas da fatia 2 esperam a Flávia (item 5.2) |
 | **Correções Polaris versão mobile** (E3) — [abrir](claude://claude.ai/epitaxy/local_053d5b0d-43f8-4896-9737-ddf4ae7fd74a) | Commit `b1a775d` na `main`: faixa da rodada de testes no pé da página; pendências do painel começam fechadas; na agenda do celular, os controles vão para depois do calendário; a setinha do filtro não cobre mais o texto | Fez o push antes do resultado dos testes das telas alteradas, a pedido da Flávia, e prometeu avisar se algo falhasse. **Confirmar se esses testes passaram** (item 5.4) |
-| **Clínico-individual, Obsidian e IA consultiva** (E11, mapa do caso; foi também onde o E10 começou) — [abrir](claude://claude.ai/epitaxy/local_b4724d80-61b8-4092-be59-119baeb1b40d) | O caderno v1 (app `estudos`) está no branch `mapa-do-caso`. Uniu a decisão de hoje ("o caderno só é alimentado pela psicóloga"); tirou o "Citada em N notas" da tela da sessão; pôs notas fictícias numa conta de teste do banco de **desenvolvimento** | **Nada disso foi para o GitHub ainda:** o merge `0de5006` é só local, e há mudanças sem commit no worktree `.claude/worktrees/mapa-do-caso` (`estudos/`, `atendimentos/`, docs). Ia fazer commit e push no branch depois dos testes. Deixou uma [página de revisão com as telas](https://claude.ai/artifact/4LTeoXWhLnECinNKcm3Xkh) e perguntas para a Flávia (item 5.3) |
+| **Clínico-individual, Obsidian e IA consultiva** (E11, mapa do caso; foi também onde o E10 começou) — [abrir](claude://claude.ai/epitaxy/local_b4724d80-61b8-4092-be59-119baeb1b40d) | O caderno v1 (app `estudos`) e, em 2026-12-02, a **v2 visual** (ADR-152): Quadro, Rede e Texto do mesmo material, no branch `mapa-do-caso` (`9014ddf`) | v2 no GitHub, com `estudos`, `pacientes`, `core` e `atendimentos` verdes no PostgreSQL local e as três vistas conferidas na tela. **Não unida à `main`**: espera a Flávia ver as telas (item 5.3) |
 | **Ficha do paciente no celular** (E3, 2026-12-02) | No celular, o cabeçalho das telas de pacientes (`.cabecalho-pagina`) põe os botões numa linha própria embaixo do título, e as abas Cadastro / Anamnese / Prontuário / Documentos viram uma faixa de 4 colunas iguais, com o ícone em cima do nome (`8616b14`). Depois, o cartão de frequência e situação financeira da ficha: cada parte com título e link à direita, seletor de período em linha própria, vencimento embaixo da cobrança, atalhos um por linha; o cabeçalho do cartão Atendimento não espreme mais os links; e um comentário de template que vazava para a tela saiu. Componentes na vitrine e no `claude.md` | Conferido no celular (375px) e no computador, no servidor local. Falta a Flávia ver no Render depois do deploy |
 
 ## 4. Estado dos épicos
@@ -88,7 +88,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | 🛠️ fatias 1, 2, 3 e 5 entregues (acervo e busca, ADR-151; página com resposta conferida, ADR-154; trilhas como lições, ADR-150; rede, trabalho em equipe e fichas, ADR-155). Falta a fatia 4 (vigia) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
-| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); v2 em planejamento (item 5.3) |
+| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
 
@@ -134,8 +134,15 @@ importar de `core/anonimizacao.py` quando ninguém estiver mexendo nele.
 2. 🔄 **Mudança de rumo em 2026-12-02 (ADR-152):** a Flávia achou a v1 "texto corrido demais" e decidiu um **mapa
    visual**: o quadro é a tela principal, com três vistas do mesmo material (Quadro, Rede, Texto), conversíveis nos
    dois sentidos, sem IA. User Stories EC-20 a EC-33; [mapa-do-caso.md](mapa-do-caso.md), seções 7 a 9. A rodada
-   abaixo foi respondida com "faça o recomendado" (ADR-152, itens 11 a 13). **Próximo passo:** construir a v2 no
-   branch `mapa-do-caso`. Decisões da rodada:
+   abaixo foi respondida com "faça o recomendado" (ADR-152, itens 11 a 13). ✅ **v2 construída em 2026-12-02**
+   (`9014ddf` no branch): modelos `Quadro`/`Area`/`Cartao`/`Seta` com RLS; as três vistas em `templates/estudos/_mapa.js`
+   (zoom e Rede feitos à mão, sem biblioteca nova; ver o fim da ADR-152); texto ↔ quadro em `estudos/quadro.py`;
+   "Texto em quadro" com prévia; baixar Texto em PDF/DOCX com iniciais e `.canvas`; cartão que cresce vira nota;
+   celular abre no Texto. Testes: `estudos` 77, `pacientes` 100, `core` 100, `atendimentos` 171, verdes no local.
+   Conferido na tela (banco local `mapa_dev`, conta fictícia `mapa@exemplo.local`): criar com dois cliques, arrastar,
+   ligar pela bolinha, rótulo, Rede, escrever no Texto, prévia e gravação do "Texto em quadro", celular.
+   **Próximo passo:** a Flávia olhar as telas e dizer o que mudar; depois, unir à `main` com o OK dela.
+   Não conferido na tela: o tema Noturno do quadro (as cores foram medidas, não vistas). Decisões da rodada:
    - No celular, qual vista abre? ➡️ Texto (ler e escrever); Quadro e Rede para olhar, mover e dar zoom; montar o
      quadro com folga, no computador.
    - Levar o quadro à supervisão: baixar a vista Texto em PDF/DOCX? ➡️ Sim, só para a psicóloga, com o nome do

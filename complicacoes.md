@@ -4759,6 +4759,18 @@ tela. E quem prefere ler e escrever em texto corrido precisa de uma terceira for
 - Texto fluente, escrito pelo sistema a partir do quadro, só com IA, e a IA continua fora (ADR-148, item 2). Se um
   dia entrar, passa pelas regras da ADR-111.
 
+**Na construção (2026-12-02, decisão técnica do Claude, revê o item 9):**
+- **Zoom, arraste e a arrumação da Rede foram escritos à mão** (no `templates/estudos/_mapa.js`), sem `panzoom` nem
+  `Cytoscape.js`. Para quadros do tamanho de um caso (dezenas de cartões), dá o mesmo resultado sem trazer biblioteca
+  nova, sem arquivo estático a mais e sem atualização de terceiro para acompanhar. O `Cytoscape.js` (MIT) continua a
+  saída se a Rede ficar lenta: a troca fica só na vista Rede.
+- **Mover cartão ou área não entra na trilha de auditoria**; criar, mudar o texto ou o tipo, arquivar e ligar
+  entram. A posição não é o que a psicóloga escreveu, e um arraste por linha afogaria o que a trilha existe para
+  mostrar.
+- **Quando uma área cresce, as de baixo descem junto**, como num documento. Sem isso, escrever muito numa área pela
+  vista Texto cobria a área de baixo, e o cartão novo caía nela (achado nos testes).
+- **No texto, só flecha vira seta** (`→`, `->`, `↔`): o travessão "—" é comum em prosa e viraria ligação por engano.
+
 ## ADR-153 — A IA de prontuário escreve na linguagem do CFP, separa o relato em quatro partes e mostra o que mudou; um guia ensina a escrever (constrói a ADR-111 e a ADR-137)
 
 **Status:** ✅ Aceita — 2026-12-02 ("faça o recomendado").
