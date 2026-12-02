@@ -1,0 +1,16 @@
+titulo: Mensagem de veto nº 287, de 10 de julho de 2013 — razões do veto ao inciso I e ao § 2º do art. 4º da Lei do Ato Médico (Lei 12.842/2013)
+citacao: Mensagem de veto 287/2013
+autoridade: Presidência da República
+publicada_em: 2013-07-11
+fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/msg/vep-287.htm
+compilada: não
+area: MULTIPROFISSIONAL
+observacao: só o trecho sobre o inciso I e o § 2º do art. 4º (consultado no Planalto em 2026-12-02). O veto foi mantido pelo Congresso.
+---
+MENSAGEM Nº 287, DE 10 DE JULHO DE 2013.
+Inciso I do caput e § 2º do art. 4º
+"I - formulação do diagnóstico nosológico e respectiva prescrição terapêutica;"
+"§ 2º Não são privativos do médico os diagnósticos funcional, cinésio-funcional, psicológico, nutricional e ambiental, e as avaliações comportamental e das capacidades mental, sensorial e perceptocognitiva."
+Razões dos vetos
+"O texto inviabiliza a manutenção de ações preconizadas em protocolos e diretrizes clínicas estabelecidas no Sistema Único de Saúde e em rotinas e protocolos consagrados nos estabelecimentos privados de saúde. Da forma como foi redigido, o inciso I impediria a continuidade de inúmeros programas do Sistema Único de Saúde que funcionam a partir da atuação integrada dos profissionais de saúde, contando, inclusive, com a realização do diagnóstico nosológico por profissionais de outras áreas que não a médica. É o caso dos programas de prevenção e controle à malária, tuberculose, hanseníase e doenças sexualmente transmissíveis, dentre outros. Assim, a sanção do texto poderia comprometer as políticas públicas da área de saúde, além de introduzir elevado risco de judicialização da matéria.
+O veto do inciso I implica também o veto do § 2º, sob pena de inverter completamente o seu sentido. Por tais motivos, o Poder Executivo apresentará nova proposta que mantenha a conceituação técnica adotada, porém compatibilizando-a com as práticas do Sistema Único de Saúde e dos estabelecimentos privados."

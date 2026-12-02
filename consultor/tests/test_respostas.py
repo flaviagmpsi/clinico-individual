@@ -229,3 +229,29 @@ class Pagina(TransactionTestCase):
         resposta = self.client.get(reverse("consultor:trilhas"))
         self.assertContains(resposta, "Começando como autônoma")
         self.assertNotContains(resposta, "Código de Ética")
+
+
+class Caput(TransactionTestCase):
+    """Parágrafo achado pela busca leva junto o caput do artigo (a IA recusava o § 1º sozinho)."""
+
+    def test_paragrafo_traz_o_caput_logo_depois(self):
+        # Artigo longo, como o da lei de verdade: só o longo é cortado em caput + parágrafos (`cortes.py`).
+        enchimento = " ".join(["Os estabelecimentos de saúde públicos e privados notificam."] * 40)
+        texto = (f"Art. 6º Os casos de violência autoprovocada são de notificação compulsória. {enchimento}\n"
+                 "§ 1º Entende-se por violência autoprovocada a tentativa de suicídio.\n"
+                 "Art. 7º Outro assunto.")
+        with curadoria.como_curadoria():
+            documento, _ = curadoria.guardar_norma(citacao="Lei X", titulo="Lei X", texto=texto,
+                                                   area=Documento.Area.REDE, autoridade="PR", publicar_ja=True)
+        rotulos = [t.rotulo for t in documento.trechos.order_by("ordem")]
+        self.assertIn("Art. 6º, § 1º", rotulos)
+        paragrafo = documento.trechos.get(rotulo="Art. 6º, § 1º")
+        self.assertEqual([t.rotulo for t in respostas.com_caput([paragrafo])], ["Art. 6º, § 1º", "Art. 6º"])
+
+    def test_caput_ja_presente_nao_repete(self):
+        texto = "Art. 6º Caput do artigo.\n§ 1º Um parágrafo."
+        with curadoria.como_curadoria():
+            documento, _ = curadoria.guardar_norma(citacao="Lei Y", titulo="Lei Y", texto=texto,
+                                                   area=Documento.Area.REDE, autoridade="PR", publicar_ja=True)
+        todos = list(documento.trechos.order_by("ordem"))
+        self.assertEqual(len(respostas.com_caput(todos)), len(todos))

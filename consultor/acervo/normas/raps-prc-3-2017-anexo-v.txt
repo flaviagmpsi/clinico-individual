@@ -1,0 +1,394 @@
+titulo: Portaria de Consolidação GM/MS nº 3, de 28 de setembro de 2017 — Anexo V: Rede de Atenção Psicossocial (RAPS) — trechos
+citacao: RAPS (PRC 3/2017, Anexo V)
+autoridade: Ministério da Saúde
+publicada_em: 2017-10-03
+fonte_url: https://bvsms.saude.gov.br/bvs/saudelegis/gm/2017/prc0003_03_10_2017.html
+compilada: sim
+area: REDE
+observacao: texto compilado da BVS/MS consultado em 2026-12-02, já com as Portarias 757/2023 e 5.687/2024. Entram o Título I (disposições gerais, os componentes da RAPS e as modalidades dos CAPS, origem na Portaria 3.088/2011), os Títulos IV e V (internações psiquiátricas e residências terapêuticas) e o Título VIII (CECO). Fica de fora o Título II (regras de funcionamento e equipe dos CAPS, origem na Portaria 336/2002), cujas faixas de população diferem das do art. 7º, § 4º. Tirados os dispositivos marcados como revogados e as notas de redação/origem. O CAPS AD IV teve a habilitação revogada pela Portaria 757/2023, que manteve o custeio dos já habilitados.
+---
+ANEXO V
+Rede de Atenção Psicossocial (RAPS)
+Art. 1º Fica instituída a Rede de Atenção Psicossocial (RAPS), cuja finalidade é a criação, ampliação e articulação de pontos de atenção à saúde para pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas, no âmbito do Sistema Único de Saúde (SUS).
+TÍTULO I
+DAS DISPOSIÇÕES GERAIS
+Art. 2º Constituem-se diretrizes para o funcionamento da Rede de Atenção Psicossocial:
+I - respeito aos direitos humanos, garantindo a autonomia e a liberdade das pessoas;
+II - promoção da equidade, reconhecendo os determinantes sociais da saúde;
+III - combate a estigmas e preconceitos;
+IV - garantia do acesso e da qualidade dos serviços, ofertando cuidado integral e assistência multiprofissional, sob a lógica interdisciplinar;
+V - atenção humanizada e centrada nas necessidades das pessoas;
+VI - diversificação das estratégias de cuidado;
+VII - desenvolvimento de atividades no território, que favoreça a inclusão social com vistas à promoção de autonomia e ao exercício da cidadania;
+VIII - desenvolvimento de estratégias de Redução de Danos;
+IX - ênfase em serviços de base territorial e comunitária, com participação e controle social dos usuários e de seus familiares;
+X - organização dos serviços em rede de atenção à saúde regionalizada, com estabelecimento de ações intersetoriais para garantir a integralidade do cuidado;
+XI - promoção de estratégias de educação permanente; e
+XII - desenvolvimento da lógica do cuidado para pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas, tendo como eixo central a construção do projeto terapêutico singular.
+Art. 3º São objetivos gerais da Rede de Atenção Psicossocial:
+I - ampliar o acesso à atenção psicossocial da população em geral;
+II - promover o acesso das pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas e suas famílias aos pontos de atenção; e
+III - garantir a articulação e integração dos pontos de atenção das Redes de saúde no território, qualificando o cuidado por meio do acolhimento, do acompanhamento contínuo e da atenção às urgências.
+Art. 4º São objetivos específicos da Rede de Atenção Psicossocial:
+I - promover cuidados em saúde especialmente para grupos mais vulneráveis (crianças, adolescentes, jovens, pessoas em situação de rua e populações indígenas);
+II - prevenir o consumo e a dependência de crack, álcool e outras drogas;
+III - reduzir danos provocados pelo consumo de crack, álcool e outras drogas;
+IV - promover a reabilitação e a reinserção das pessoas com transtorno mental e incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas na sociedade, por meio do acesso ao trabalho, renda e moradia solidária;
+V - promover mecanismos de formação permanente aos profissionais de saúde;
+VI - desenvolver ações intersetoriais de prevenção e redução de danos em parceria com organizações governamentais e da sociedade civil;
+VII - produzir e ofertar informações sobre direitos das pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas e seus familiares, medidas de prevenção e cuidado e os serviços disponíveis na rede;
+VIII - regular e organizar as demandas e os fluxos assistenciais de seus pontos de atenção; e
+IX - monitorar e avaliar a qualidade dos serviços por meio de indicadores de efetividade e resolutividade da atenção.
+Art. 5º A Rede de Atenção Psicossocial é constituída pelos seguintes componentes:
+I - Atenção Básica em saúde, formada pelos seguintes pontos de atenção:
+a) Unidade Básica de Saúde:
+1. Equipes de Atenção Básica;
+2. Equipes de Atenção Básica para populações específicas:
+3. 1. Equipe de Consultório na Rua;
+4. 2. Equipe de apoio aos serviços do componente Atenção Residencial de Caráter Transitório.
+5. Núcleos de Apoio à Saúde da Família - NASF.
+b) Centros de Convivência e Cultura;
+II - Atenção Psicossocial, formada pelos seguintes pontos de atenção:
+a) Centros de Atenção Psicossocial, nas suas diferentes modalidades.
+III - Atenção de Urgência e Emergência, formada pelos seguintes pontos de atenção:
+a) SAMU 192;
+b) Sala de Estabilização;
+c) UPA 24 horas;
+d) Portas hospitalares de atenção à urgência/pronto socorro em Hospital Geral;
+e) Unidades Básicas de Saúde, entre outros.
+IV - Atenção Residencial de Caráter Transitório, formada pelos seguintes pontos de atenção:
+a) Unidade de Acolhimento;
+b) Serviços de Atenção em Regime Residencial.
+V - Atenção Hospitalar, formada pelos seguintes pontos de atenção:
+a) Leitos de psiquiatria em hospital geral; (Repristinado pela PRT GM/MS n° 757 de 21.06.2023)
+a) Unidade de Referência Especializada em Hospital Geral;
+b) Serviço Hospitalar de Referência para Atenção às pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas (Leitos de Saúde Mental em Hospital Geral). (Repristinado pela PRT GM/MS n° 757 de 21.06.2023)
+b) Hospital Psiquiátrico Especializado;
+VI - Estratégias de Desinstitucionalização, formada pelo seguinte ponto de atenção:
+a) Serviços Residenciais Terapêuticos.
+VII - Estratégias de Reabilitação Psicossocial:
+a) Iniciativas de trabalho e geração de renda, empreendimentos solidários e cooperativas sociais.
+Art. 6º São pontos de atenção da Rede de Atenção Psicossocial na Atenção Básica em saúde os seguintes serviços:
+I - Unidade Básica de Saúde: serviço de saúde constituído por equipe multiprofissional responsável por um conjunto de ações de saúde, de âmbito individual e coletivo, que abrange a promoção e a proteção da saúde, a prevenção de agravos, o diagnóstico, o tratamento, a reabilitação, a redução de danos e a manutenção da saúde com o objetivo de desenvolver a atenção integral que impacte na situação de saúde e autonomia das pessoas e nos determinantes e condicionantes de saúde das coletividades;
+II - Equipes de Atenção Básica para populações em situações específicas:
+a) Equipe de Consultório na Rua: equipe constituída por profissionais que atuam de forma itinerante, ofertando ações e cuidados de saúde para a população em situação de rua, considerando suas diferentes necessidades de saúde, sendo responsabilidade dessa equipe, no âmbito da Rede de Atenção Psicossocial, ofertar cuidados em saúde mental, para:
+1. pessoas em situação de rua em geral;
+2. pessoas com transtornos mentais;
+3. usuários de crack, álcool e outras drogas, incluindo ações de redução de danos, em parceria com equipes de outros pontos de atenção da rede de saúde, como Unidades Básicas de Saúde, Centros de Atenção Psicossocial, Prontos-Socorros, entre outros.
+b) equipe de apoio aos serviços do componente Atenção Residencial de Caráter Transitório: oferece suporte clínico e apoio a esses pontos de atenção, coordenando o cuidado e prestando serviços de atenção à saúde de forma longitudinal e articulada com os outros pontos de atenção da rede.
+III - Centro de Convivência Cultura: é unidade pública, articulada às Redes de Atenção à Saúde, em especial à Rede de Atenção Psicossocial, onde são oferecidos à população em geral espaços de sociabilidade, produção e intervenção na cultura e na cidade.
+§ 1º A Unidade Básica de Saúde, de que trata o inciso I deste artigo, como ponto de atenção da Rede de Atenção Psicossocial tem a responsabilidade de desenvolver ações de promoção de saúde mental, prevenção e cuidado dos transtornos mentais, ações de redução de danos e cuidado para pessoas com necessidades decorrentes do uso de crack, álcool e outras drogas, compartilhadas, sempre que necessário, com os demais pontos da rede.
+§ 2º O Núcleo de Apoio à Saúde da Família, vinculado à Unidade Básica de Saúde, de que trata o inciso I deste artigo, é constituído por profissionais de saúde de diferentes áreas de conhecimento, que atuam de maneira integrada, sendo responsável por apoiar as Equipes de Saúde da Família, as Equipes de Atenção Básica para populações específicas e equipes da academia da saúde, atuando diretamente no apoio matricial e, quando necessário, no cuidado compartilhado junto às equipes da(s) unidade(s) na(s) qual(is) o Núcleo de Apoio à Saúde da Família está vinculado, incluindo o suporte ao manejo de situações relacionadas ao sofrimento ou transtorno mental incluindo os problemas relacionados ao uso de crack, álcool e outras drogas.
+§ 3º Quando necessário, a Equipe de Consultório na Rua, de que trata a alínea "a" do inciso II deste artigo, poderá utilizar as instalações das Unidades Básicas de Saúde do território.
+§ 4º Os Centros de Convivência e Cultura, de que trata o inciso III deste artigo, são estratégicos para a inclusão social das pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas, por meio da construção de espaços de convívio e sustentação das diferenças na comunidade e em variados espaços da cidade. Os Centros de Convivência serão normatizados por portaria específica.
+Art. 7º Os Centros de Atenção Psicossocial nas suas diferentes modalidades, são serviços de saúde de caráter aberto e comunitário que compõe a Rede de Atenção Psicossocial.
+§ 1º O Centro de Atenção Psicossocial de que trata o caput deste artigo é constituído por equipe multiprofissional que atua sob a ótica interdisciplinar e realiza prioritariamente atendimento às pessoas com transtornos mentais graves e persistentes e às pessoas com sofrimento ou transtorno mental em geral, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas, em sua área territorial, seja em situações de crise ou nos processos de reabilitação psicossocial.
+§ 2º As atividades no Centro de Atenção Psicossocial são realizadas prioritariamente em espaços coletivos (grupos, assembleias de usuários, reunião diária de equipe), de forma articulada com os outros pontos de atenção da rede de saúde e das demais redes.
+§ 3º O cuidado, no âmbito do Centro de Atenção Psicossocial, é desenvolvido por intermédio de Projeto Terapêutico Singular, envolvendo em sua construção a equipe, o usuário e sua família.
+§ 4º Os Centros de Atenção Psicossocial estão organizados nas seguintes modalidades:
+I - CAPS I: atende pessoas de todas as faixas etárias que apresentam prioritariamente intenso sofrimento psíquico decorrente de transtornos mentais graves e persistentes, incluindo aqueles relacionados ao uso de substâncias psicoativas, e outras situações clínicas que impossibilitem estabelecer laços sociais e realizar projetos de vida. Indicado para Municípios ou regiões de saúde com população acima de quinze mil habitantes;
+II - CAPS II: atende prioritariamente pessoas em intenso sofrimento psíquico decorrente de transtornos mentais graves e persistentes, incluindo aqueles relacionados ao uso de substâncias psicoativas, e outras situações clínicas que impossibilitem estabelecer laços sociais e realizar projetos de vida. Indicado para Municípios ou regiões de saúde com população acima de setenta mil habitantes;
+III - CAPS III: atende prioritariamente pessoas em intenso sofrimento psíquico decorrente de transtornos mentais graves e persistentes, incluindo aqueles relacionados ao uso de substâncias psicoativas, e outras situações clínicas que impossibilitem estabelecer laços sociais e realizar projetos de vida. Proporciona serviços de atenção contínua, com funcionamento vinte e quatro horas, incluindo feriados e finais de semana, ofertando retaguarda clínica e acolhimento noturno a outros serviços de saúde mental, inclusive CAPS AD. Indicado para Municípios ou regiões de saúde com população acima de cento e cinquenta mil habitantes;
+IV - CAPS AD: atende pessoas de todas as faixas etárias, que apresentam intenso sofrimento psíquico decorrente do uso de crack, álcool e outras drogas. Indicado para Municípios ou regiões de saúde com população acima de setenta mil habitantes;
+V - CAPS AD III: atende pessoas de todas as faixas etárias que apresentam intenso sofrimento psíquico decorrente do uso de crack, álcool e outras drogas. Proporciona serviços de atenção contínua, com funcionamento vinte e quatro horas, incluindo feriados e finais de semana, ofertando retaguarda clínica e acolhimento noturno. Indicado para Municípios ou regiões de saúde com população acima de cento e cinquenta mil habitantes; e
+VI - CAPS i: atende crianças e adolescentes que apresentam prioritariamente intenso sofrimento psíquico decorrente de transtornos mentais graves e persistentes, incluindo aqueles relacionados ao uso de substâncias psicoativas, e outras situações clínicas que impossibilitem estabelecer laços sociais e realizar projetos de vida. Indicado para municípios ou regiões com população acima de setenta mil habitantes.
+VII - CAPS AD IV: atende pessoas com quadros graves e intenso sofrimento decorrentes do uso de crack, álcool e outras drogas.
+Art. 8º São pontos de atenção da Rede de Atenção Psicossocial na atenção de urgência e emergência o SAMU 192, Sala de Estabilização, UPA 24 horas, as portas hospitalares de atenção à urgência/pronto socorro, Unidades Básicas de Saúde, entre outros.
+§ 1º Os pontos de Atenção de Urgência e Emergência são responsáveis, em seu âmbito de atuação, pelo acolhimento, classificação de risco e cuidado nas situações de urgência e emergência das pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas.
+§ 2º Os pontos de atenção da Rede de Atenção Psicossocial na Atenção de Urgência e Emergência deverão se articular com os Centros de Atenção Psicossocial, os quais realizam o acolhimento e o cuidado das pessoas em fase aguda do transtorno mental, seja ele decorrente ou não do uso de crack, álcool e outras drogas, devendo nas situações que necessitem de internação ou de serviços residenciais de caráter transitório, articular e coordenar o cuidado.
+Art. 9º São pontos de atenção na Rede de Atenção Psicossocial na Atenção Residencial de Caráter Transitório os seguintes serviços:
+I - Unidade de Acolhimento: oferece cuidados contínuos de saúde, com funcionamento de vinte e quatro horas, em ambiente residencial, para pessoas com necessidade decorrentes do uso de crack, álcool e outras, de ambos os sexos, que apresentem acentuada vulnerabilidade social e/ou familiar e demandem acompanhamento terapêutico e protetivo de caráter transitório cujo tempo de permanência é de até seis meses; e
+II - Serviços de Atenção em Regime Residencial, entre os quais Comunidades Terapêuticas: serviço de saúde destinado a oferecer cuidados contínuos de saúde, de caráter residencial transitório por até nove meses para adultos com necessidades clínicas estáveis decorrentes do uso de crack, álcool e outras drogas.
+§ 1º O acolhimento na Unidade de Acolhimento será definido exclusivamente pela equipe do Centro de Atenção Psicossocial de referência que será responsável pela elaboração do projeto terapêutico singular do usuário, considerando a hierarquização do cuidado, priorizando a atenção em serviços comunitários de saúde.
+§ 2º As Unidades de Acolhimento estão organizadas nas seguintes modalidades:
+I - Unidade de Acolhimento Adulto, destinados a pessoas que fazem uso do crack, álcool e outras drogas, maiores de dezoito anos; e
+II - Unidade de Acolhimento Infanto-Juvenil, destinadas a adolescentes e jovens (de doze até dezoito anos incompletos).
+§ 3º Os serviços de que trata o inciso II deste artigo funcionam de forma articulada com:
+I - a atenção básica, que apoia e reforça o cuidado clínico geral dos seus usuários; e
+II - o Centro de Atenção Psicossocial, que é responsável pela indicação do acolhimento, pelo acompanhamento especializado durante este período e pelo planejamento da saída, em parceria com o Serviço de Atenção em Regime Residencial, e pelo seguimento do cuidado após a saída, bem como pela participação de forma ativa da articulação intersetorial para promover a reinserção do usuário na comunidade.
+Art. 10. São pontos de atenção na Rede de Atenção Psicossocial na atenção hospitalar os seguintes serviços:
+I - Leitos de Saúde Mental em Hospital Geral: oferece tratamento hospitalar para casos graves relacionados aos transtornos mentais e ao uso de álcool, crack e outras drogas, em especial de abstinências e intoxicações severas;
+II - Serviço Hospitalar de Referência para atenção às pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas no Hospital Geral: oferece retaguarda clínica por meio de internações de curta duração, com equipe multiprofissional e sempre acolhendo os pacientes em articulação com os CAPS e outros serviços da Rede de Atenção Psicossocial para construção do Projeto Terapêutico Singular.
+§ 1º A regulação do acesso aos leitos de que tratam os incisos I e II desse artigo deverá ser definida pelo gestor local segundo critérios de necessidade clínica e de gestão.
+§ 2º As internações de que tratam os serviços dos incisos I e II desse parágrafo deverão seguir as determinações da Lei nº 10.216, de 6 de abril de 2001.
+Art. 11. São pontos de atenção na Rede de Atenção Psicossocial nas Estratégias de Desinstitucionalização os Serviços Residenciais Terapêuticos, que são moradias inseridas na comunidade, destinadas a acolher pessoas egressas de internação de longa permanência (dois anos ou mais ininterruptos), egressas de hospitais psiquiátricos e hospitais de custódia, entre outros.
+§ 1º O componente Estratégias de Desinstitucionalização é constituído por iniciativas que visam a garantir às pessoas com transtorno mental e com necessidades decorrentes do uso de crack, álcool e outras drogas, em situação de internação de longa permanência, o cuidado integral por meio de estratégias substitutivas, na perspectiva da garantia de direitos com a promoção de autonomia e o exercício de cidadania, buscando sua progressiva inclusão social.
+§ 1º-A Ficam mantidas as diretrizes e normas previstas para os Hospitais Psiquiátricos Especializados, constantes do Anexo XXV à Portaria de Consolidação GM/MS nº 5, de 28 de setembro de 2017.
+§ 1º-B Os Gestores Estaduais ou Municipais deverão apresentar, por meio de ofício ao Departamento de Saúde Mental, Álcool e outras Drogas - DESMAD/SAES/MS, em um prazo de 180 (cento e oitenta) dias, plano de desinstitucionalização de todas as pessoas internadas em condição de longa permanência em hospitais psiquiátricos.
+§ 2º O hospital psiquiátrico pode ser acionado para o cuidado das pessoas com transtorno mental nas regiões de saúde enquanto o processo de implantação e expansão da Rede de Atenção Psicossocial ainda não se apresenta suficiente, devendo estas regiões de saúde priorizar a expansão e qualificação dos pontos de atenção da Rede de Atenção Psicossocial para dar continuidade ao processo de substituição dos leitos em hospitais psiquiátricos.
+§ 2º-A Fica vedada qualquer ampliação do número de leitos por hospitais psiquiátricos além dos já cadastrados no CNES na competência de janeiro de 2018.
+§ 2º-B O fechamento dos leitos de hospitais psiquiátricos levará ao redirecionamento do recurso correspondente, por parte do Ministério da Saúde, para outras ações e serviços de saúde mental da Rede de Atenção Psicossocial (RAPS) no respectivo Estado, mediante pactuação na Comissão Intergestores Bipartite (CIB).
+§ 3º O Programa de Volta para Casa, enquanto estratégia de desinstitucionalização, é uma política pública de inclusão social que visa contribuir e fortalecer o processo de desinstitucionalização, instituída pela Lei nº 10.708, de 31 de julho de 2003, que provê auxílio reabilitação para pessoas com transtorno mental egressas de internação de longa permanência.
+Art. 12. O componente Reabilitação Psicossocial da Rede de Atenção Psicossocial é composto por iniciativas de geração de trabalho e renda, empreendimentos solidários e cooperativas sociais.
+§ 1º As ações de caráter intersetorial destinadas à reabilitação psicossocial desenvolvidas em iniciativas de geração de trabalho e renda, empreendimentos solidários e cooperativas sociais têm como objetivo a inclusão produtiva, a formação e a qualificação para o trabalho de pessoas com transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas.
+§ 2º As iniciativas de geração de trabalho e renda, empreendimentos solidários e cooperativas sociais de que trata o §1º deste artigo devem articular sistematicamente as Redes de saúde e de economia solidária com os recursos disponíveis no território para garantir a melhoria das condições concretas de vida, ampliação da autonomia, contratualidade e inclusão social de usuários da rede e seus familiares.
+Art. 13. O processo de incentivo e habilitação dos pontos de atenção ficará submetidas aos critérios estabelecidos nesta normativa e em suas portarias específicas descrita no Anexo 1 do Anexo V .
+Parágrafo Único. Situações excepcionais serão analisadas pela Área Técnica de Saúde Mental DAPES/SAS/MS, no sentido de se buscar a adequação às peculiaridades regionais, podendo realizar vistoria in loco a qualquer tempo.
+Art. 14. A operacionalização da implantação da Rede de Atenção Psicossocial se dará pela execução de cinco fases:
+I - Fase I - Desenho Regional da Rede de Atenção Psicossocial:
+a) realização pelo Colegiado de Gestão Regional (CGR) e pelo Colegiado de Gestão da Secretaria de Estado de Saúde do Distrito Federal (CGSES/DF), com o apoio da SES, de análise da situação de saúde das pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas, com dados primários, incluindo dados demográficos e epidemiológicos, dimensionamento da demanda assistencial, dimensionamento da oferta assistencial e análise da situação da regulação, da avaliação e do controle, da vigilância epidemiológica, do apoio diagnóstico, do transporte e da auditoria e do controle externo, entre outros;
+b) pactuação do Desenho da Rede de Atenção Psicossocial no CGR e no CGSES/DF;
+c) elaboração da proposta de Plano de Ação Regional, pactuado no CGR e no CGSES/DF, com a programação da atenção à saúde das pessoas com sofrimento ou transtorno mental e com necessidades decorrentes do uso de crack, álcool e outras drogas, incluindo as atribuições, as responsabilidades e o aporte de recursos necessários pela União, pelo Estado, pelo Distrito Federal e pelos Municípios envolvidos; na sequencia, serão elaborados os Planos de Ação Municipais dos Municípios integrantes do CGR;
+d) estímulo à instituição do Fórum Rede de Atenção Psicossocial que tem como finalidade a construção de espaços coletivos plurais, heterogêneos e múltiplos para participação cidadã na construção de um novo modelo de atenção às pessoas com sofrimento ou transtorno mental e com necessidades decorrentes do uso de crack, álcool e outras drogas, mediante o acompanhamento e contribuição na implementação da Rede de Atenção Psicossocial na Região.
+II - Fase II - adesão e diagnóstico:
+a) apresentação da Rede de Atenção Psicossocial no Estado, Distrito Federal e nos Municípios;
+b) apresentação e análise da matriz diagnóstica, conforme o Anexo 1 do Anexo V , na Comissão Intergestores Bipartite (CIB), no CGSES/DF e no CGR;
+c) homologação da região inicial de implementação da Rede de Atenção Psicossocial na CIB e CGSES/DF;
+d) instituição de Grupo Condutor Estadual da Rede de Atenção Psicossocial, formado pela SES, Conselho Nacional de Secretarias Municipais de Saúde (CONASEMS) e apoio institucional do Ministério da Saúde, que terá como atribuições:
+1. mobilizar os dirigentes políticos do SUS em cada fase;
+2. apoiar a organização dos processos de trabalho voltados a implantação/implementação da rede;
+3. identificar e apoiar a solução de possíveis pontos críticos em cada fase;
+4. monitorar e avaliar o processo de implantação/implementação da rede.
+e) contratualização dos Pontos de Atenção;
+f) qualificação dos componentes.
+III - Fase 3 - Contratualização dos Pontos de Atenção:
+a) elaboração do desenho da Rede de Atenção Psicossocial;
+b) contratualização pela União, pelo Estado, pelo Distrito Federal ou pelo Município dos pontos de atenção da Rede de Atenção Psicossocial observadas as responsabilidades definidas para cada componente da Rede;
+c) instituição do Grupo Condutor Municipal em cada Município que compõe o CGR, com apoio institucional da SES.
+IV - Fase 4 - Qualificação dos componentes:
+a) realização das ações de atenção à saúde definidas para cada componente da Rede, previstas nos arts. 6º, 7º, 8º, 9º, 10, 11 e 12 do Anexo V ; e
+b) cumprimento das metas relacionadas às ações de atenção à saúde, que deverão ser definidas na matriz diagnóstica para cada componente da Rede serão acompanhadas de acordo com o Plano de Ação Regional e dos Planos de Ações Municipais.
+V - Fase 5 - Certificação: A certificação da Rede de Atenção Psicossocial será concedida pelo Ministério da Saúde aos gestores do SUS, em parceria com CONASS e CONASEMS, após a realização das ações de atenção à saúde previstas nos arts. 6º, 7º, 8º, 9º, 10, 11 e 12 do Anexo V , e avaliadas na Fase de Qualificação dos Componentes. Serão desenvolvidas reavaliações de certificação anualmente.
+§ 1º O Plano de Ação Regional e o Plano de Ação Municipal serão os documentos orientadores para a execução das fases de implementação da RAPS assim como para monitoramento e avaliação da implementação da Rede pelo Grupo Condutor Estadual e pelo Ministério da Saúde.
+§ 2º Quaisquer mudanças no Plano de Ação das RAPS deverão ser encaminhas ao Ministério da Saúde (que avaliará viabilidade da mudança), após repactuação em CIR e homologação em CIB.
+Art. 15. Para operacionalização da Rede de Atenção Psicossocial cabe:
+I - à União, por intermédio do Ministério da Saúde, o apoio à pactuação, implementação, financiamento, monitoramento e avaliação da Rede de Atenção Psicossocial em todo território nacional;
+II - ao Estado, por meio da Secretaria Estadual de Saúde, apoio à pactuação, implementação, coordenação do Grupo Condutor Estadual da Rede de Atenção Psicossocial, financiamento, contratualização com os pontos de atenção à saúde sob sua gestão, monitoramento e avaliação da Rede de Atenção Psicossocial no território estadual de forma regionalizada; e
+III - ao Município, por meio da Secretaria Municipal de Saúde, pactuação, implementação, coordenação do Grupo Condutor Municipal da Rede de Atenção Psicossocial, financiamento, contratualização com os pontos de atenção à saúde sob sua gestão, monitoramento e avaliação da Rede de Atenção Psicossocial no território municipal.
+Art. 16. Os critérios definidos para implantação de cada componente e seu financiamento, por parte da União, serão objetos de normas específicas a serem publicadas pelo Ministério da Saúde.
+Art. 17. Fica constituído Grupo de Trabalho Tripartite, coordenado pelo Ministério da Saúde, a ser definido por Portaria específica, para acompanhar, monitorar, avaliar e se necessário, revisar esta Portaria nº 3088/GM/MS, de 23 de dezembro de 2011 em até cento e oitenta dias.
+CAPÍTULO I
+DO COMITÊ DE MOBILIZAÇÃO SOCIAL PARA A REDE DE ATENÇÃO PSICOSSOCIAL
+Art. 18. Fica instituído o Comitê de Mobilização Social para a Rede de Atenção Psicossocial.
+§ 1º São atribuições deste Comitê:
+I - ampliar o envolvimento da Sociedade Civil na discussão relacionada às ações voltadas às pessoas com sofrimento ou transtorno mental, incluindo aquelas com necessidades decorrentes do uso de crack, álcool e outras drogas;
+II - contribuir na sensibilização e na mobilização social, com o objetivo de facilitar e promover a implementação da Rede de Atenção Psicossocial;
+III - promover a difusão de informações que possam subsidiar o debate sobre ações inclusivas, considerando os princípios dos Direitos Humanos, da Reforma Psiquiátrica e a participação democrática;
+IV - contribuir para o fortalecimento do controle social destas ações; e
+V - realizar o balanço semestral do andamento da implementação e dos resultados da Rede de Atenção Psicossocial.
+§ 2º O Comitê de Mobilização Social será composto por representantes das seguintes Entidades:
+I - Associação Brasileira de Redutores de Danos - ABORDA;
+II - Associação Brasileira de Saúde Mental - ABRASME;
+III - Associação Brasileira Multidisciplinar de Estudos sobre Drogas - ABRAMD;
+IV - Associação Brasileira de Autismo - ABRA;
+V - Associação Brasileira de Saúde Coletiva - ABRASCO;
+VI - Associação Juízes para a Democracia;
+VII - Centro Brasileiro de Estudos em Saúde - CEBES;
+VIII - Central Única das Favelas - CUFA;
+IX - Comitê de Assuntos Sociais do Senado Federal;
+X - Confederação Nacional dos Trabalhadores na Agricultura - CONTAG;
+XI - Conselho Federal de Serviço Social - CFESS;
+XII - Conselho Federal de Enfermagem - COFEN;
+XIII - Conselho Federal de Medicina - CFM;
+XIV - Conselho Federal de Psicologia - CFP;
+XV - Conselho Federal de Fisioterapia e Terapia Ocupacional - COFFITO;
+XVI - Conselho Nacional de Políticas sobre Drogas - CONAD;
+XVII - Conselho Nacional dos Direitos da Criança e do Adolescente;
+XVIII - Conselho Nacional de Juventude;
+XIX - Conselho Nacional de Saúde - CNS;
+XX - Conselho Nacional de Secretarias Municipais de Saúde - CONASEMS;
+XXI - Conselho Nacional de Secretários de Saúde - CONASS;
+XXII - Cruz Azul no Brasil;
+XXIII - Especialistas, Intelectuais e Artistas;
+XXIV - Federação Brasileira de Hospitais - FBH;
+XXV - Federação Norte e Nordeste de Comunidades Terapêuticas - FENNOCT;
+XXVI - Fórum Brasileiro de Economia Solidária;
+XXVII - Frente Nacional de Entidades pela Cidadania, Dignidade e Direitos Humanos na Política Nacional sobre Drogas;
+XXVIII - Movimento Nacional da População em Situação de Rua;
+XXIX - Movimento Nacional de Direitos Humanos - MNDH;
+XXX - Movimento Nacional dos Catadores de Materiais Recicláveis - MNCR;
+XXXI - Movimento Nacional da Luta Antimanicomial - MNLA;
+XXXII - Ordem dos Advogados do Brasil - OAB;
+XXXIII - Pastoral Nacional do Povo da Rua - PNPR;
+XXXIV - Rede de Educação Popular e Saúde - REDPOP;
+XXXV - Rede Nacional Internúcleos da Luta Antimanicomial - RENILA; e
+XXXVI - União Nacional dos Estudantes - UNE.
+§ 3º A coordenação do Comitê de Mobilização Social será responsabilidade do Gabinete do Ministro, com o apoio técnico e institucional da Secretaria de Atenção à Saúde.
+§ 4º O Comitê de Mobilização Social se reunirá semestralmente, ou em caráter extraordinário quando solicitado.
+Art. 19. A Secretaria de Atenção a Saúde tomará as devidas providências para a operacionalização do estabelecido neste Capítulo.
+TÍTULO IV
+DO CONTROLE DAS INTERNAÇÕES PSIQUIÁTRICAS INVOLUNTÁRIAS (IPI) E VOLUNTÁRIAS (IPV)
+Art. 64. Os estabelecimentos de saúde, integrantes ou não do Sistema Único de Saúde, observarão o disposto neste Título para efetuarem as internações psiquiátricas voluntárias ou involuntárias, conforme o disposto na Lei n.º 10.216, de 6 de abril de 2001.
+Art. 65. A internação psiquiátrica somente deverá ocorrer após todas as tentativas de utilização das demais possibilidades terapêuticas e esgotados todos os recursos extra-hospitalares disponíveis na rede assistencial, com a menor duração temporal possível.
+Art. 66. Ficam caracterizadas quatro modalidades de internação:
+I - Internação Psiquiátrica Involuntária (IPI);
+II - Internação Psiquiátrica Voluntária (IPV),
+III - Internação Psiquiátrica Voluntária que se torna Involuntária (IPVI),
+IV - Internação Psiquiátrica Compulsória (IPC).
+§ 1º Internação Psiquiátrica Voluntária é aquela realizada com o consentimento expresso do paciente.
+§ 2º Internação Psiquiátrica Involuntária é aquela realizada sem o consentimento expresso do paciente.
+§ 3º A Internação Psiquiátrica Voluntária poderá tornar-se involuntária quando o paciente internado exprimir sua discordância com a manutenção da internação.
+§ 4º A Internação Psiquiátrica Compulsória é aquela determinada por medida judicial e não será objeto da presente regulamentação.
+Art. 67. As internações involuntárias, referidas no art. 66, § 2º , deverão ser objeto de notificação às seguintes instâncias:
+I - ao Ministério Público Estadual ou do Distrito Federal e Territórios onde o evento ocorrer,
+II - à Comissão referida no art. 73.
+Art. 68. A Comunicação de Internação Psiquiátrica Involuntária deverá ser feita, no prazo de 72 horas, às instâncias referidas no art. 67, observado o sigilo das informações, em formulário próprio (Termo de Comunicação de Internação Psiquiátrica Involuntária, modelo constante do Anexo 3 do Anexo V ), que deverá conter laudo de médico especialista pertencente ao quadro de funcionários do estabelecimento de saúde responsável pela internação.
+Parágrafo Único. O laudo médico é parte integrante da Comunicação de Internação Psiquiátrica Involuntária, a qual deverá conter obrigatoriamente as seguintes informações:
+I - identificação do estabelecimento de saúde;
+II - identificação do médico que autorizou a internação;
+III - identificação do usuário e do seu responsável e contatos da família;
+IV - caracterização da internação como voluntária ou involuntária;
+V - motivo e justificativa da internação;
+VI - descrição dos motivos de discordância do usuário sobre sua internação;
+VII - CID;
+VIII - informações ou dados do usuário, pertinentes à Previdência Social (INSS);
+IX - capacidade jurídica do usuário, esclarecendo se é interditado ou não; e
+X - informações sobre o contexto familiar do usuário;
+XI - previsão estimada do tempo de internação
+Art. 69. Caberá ao Ministério Público o registro da notificação das internações psiquiátricas involuntárias (IPI), bem como das voluntárias que se tornam involuntárias (IPVI), para controle e acompanhamento destas até a alta do paciente.
+Art. 70. Se no decurso de uma internação voluntária o paciente exprimir discordância quanto à sua internação, após sucessivas tentativas de persuasão pela equipe terapêutica, passando a caracterizar-se uma internação involuntária, o estabelecimento de saúde enviará ao Ministério Público o Termo de Comunicação de Internação Involuntária, até 72 horas após aquela manifestação, devidamente assinado pelo paciente.
+Art. 71. Caberá à instituição responsável pela internação involuntária a comunicação da alta hospitalar, conforme modelo de formulário Anexo 3 do Anexo V , do qual deverão constar, obrigatoriamente, as seguintes informações:
+I - numeração da IPI;
+II - data;
+III - condições da alta;
+IV - encaminhamento do paciente.
+Art. 72. Nas internações voluntárias, deverá ser solicitado ao paciente que firme o Termo de Consentimento Livre e Esclarecido, modelo em Anexo 3 do Anexo V , que ficará sob a guarda do estabelecimento.
+Art. 73. O gestor estadual do SUS constituirá uma Comissão Revisora das Internações Psiquiátricas Involuntárias, com a participação de integrante designado pelo Ministério Público Estadual, que fará o acompanhamento dessas internações, no prazo de setenta e duas horas após o recebimento da comunicação pertinente.
+§ 1º A Comissão deverá ser multiprofissional, sendo integrantes dela, no mínimo, um psiquiatra ou clínico geral com habilitação em Psiquiatria, e um profissional de nível superior da área de saúde mental, não pertencentes ao corpo clínico do estabelecimento onde ocorrer a internação, além de representante do Ministério Público Estadual. É relevante e desejável que dela também façam parte representantes de associações de direitos humanos ou de usuários de serviços de saúde mental e familiares.
+§ 2º Se necessário, poderão ser constituídas Comissões Revisoras das Internações Psiquiátricas Involuntárias, em âmbito microrregional, municipal ou por regiões administrativas de municípios de grande porte.
+Art. 74. O Ministério Público poderá solicitar informações complementares ao autor do laudo e à direção do estabelecimento, bem como realizar entrevistas com o internado, seus familiares ou quem mais julgar conveniente, podendo autorizar outros especialistas a examinar o internado, com vistas a oferecerem parecer escrito.
+Art. 75. A Comissão Revisora efetuará, até o sétimo dia da internação, a revisão de cada internação psiquiátrica involuntária, emitindo laudo de confirmação ou suspensão do regime de tratamento adotado e remetendo cópia deste ao estabelecimento de saúde responsável pela internação, no prazo de vinte e quatro horas.
+Art. 76. O Diretor do estabelecimento enviará mensalmente ao gestor estadual do SUS listagem contendo o nome do paciente internado e o número da notificação da Internação Psiquiátrica Involuntária (IPI e IPVI), ressalvados os cuidados de sigilo.
+TÍTULO V
+DOS SERVIÇOS RESIDENCIAIS TERAPÊUTICOS EM SAÚDE MENTAL PARA O ATENDIMENTO AO PORTADOR DE TRANSTORNOS MENTAIS
+Art. 77. Ficam criados os Serviços Residenciais Terapêuticos em Saúde Mental, no âmbito do Sistema Único de Saúde, para o atendimento ao portador de transtornos mentais.
+Parágrafo Único. Entende-se como Serviços Residenciais Terapêuticos, moradias ou casas inseridas, preferencialmente, na comunidade, destinadas a cuidar dos portadores de transtornos mentais, egressos de internações psiquiátricas de longa permanência, que não possuam suporte social e laços familiares e, que viabilizem sua inserção social. (Repristinado pela PRT GM/MS n° 757 de 21.06.2023)
+Parágrafo Único. Entende-se como Serviços Residenciais Terapêuticos (SRT) moradias inseridas na comunidade, destinadas a cuidar dos portadores de transtornos mentais crônicos com necessidade de cuidados de longa permanência, prioritariamente egressos de internações psiquiátricas e de hospitais de custódia, que não possuam suporte financeiro, social e/ou laços familiares que permitam outra forma de reinserção.
+Art. 78. Os Serviços Residenciais Terapêuticos em Saúde Mental constituem uma modalidade assistencial substitutiva da internação psiquiátrica prolongada, de maneira que, a cada transferência de paciente do Hospital Especializado para o Serviço de Residência Terapêutica, deve-se reduzir ou descredenciar do SUS, igual número de leitos naquele hospital, realocando o recurso da AIH correspondente para os tetos orçamentários do estado ou município que se responsabilizará pela assistência ao paciente e pela rede substitutiva de cuidados em saúde mental.
+Art. 79. Os SRT deverão acolher pessoas com internação de longa permanência, egressas de hospitais psiquiátricos e hospitais de custódia.
+Parágrafo Único. Para fins deste Título, será considerada internação de longa permanência a internação de 2 (dois) anos ou mais ininterruptos.
+Art. 80. Os SRT serão constituídos nas modalidades Tipo I e Tipo II, definidos pelas necessidades específicas de cuidado do morador, conforme descrito no Anexo 4 do Anexo V .
+§ 1º São definidos como SRT Tipo I as moradias destinadas a pessoas com transtorno mental em processo de desinstitucionalização, devendo acolher no máximo 8 (oito) moradores. (Repristinado pela PRT GM/MS n° 757 de 21.06.2023)
+§ 1º São definidos como SRT Tipo I as moradias destinadas a pessoas com transtorno mental em processo de desinstitucionalização, devendo acolher até no máximo 10 (dez) moradores.
+§ 2º São definidos como SRT Tipo II as modalidades de moradia destinadas às pessoas com transtorno mental e acentuado nível de dependência, especialmente em função do seu comprometimento físico, que necessitam de cuidados permanentes específicos, devendo acolher no máximo 10 (dez) moradores.
+§ 3º Para fins de repasse de recursos financeiros, os Municípios deverão compor grupos de mínimo quatro moradores em cada tipo de SRT.
+§ 4º Os SRT tipo II deverão contar com equipe mínima composta por cuidadores de referência e profissional técnico de enfermagem, observando-se as diretrizes constantes do Anexo 4 do Anexo V .
+§ 5º As duas modalidades de SRT se mantem como unidades de moradia, inseridos na comunidade, devendo estar localizados fora dos limites de unidades hospitalares gerais ou especializadas, estando vinculados a rede pública de serviços de saúde.
+Art. 81. Cabe aos Serviços Residenciais Terapêuticos em Saúde Mental:
+I - garantir assistência aos portadores de transtornos mentais com grave dependência institucional que não tenham possibilidade de desfrutar de inteira autonomia social e não possuam vínculos familiares e de moradia;
+II - atuar como unidade de suporte destinada, prioritariamente, aos portadores de transtornos mentais submetidos a tratamento psiquiátrico em regime hospitalar prolongado; e
+III - promover a reinserção desta clientela à vida comunitária.
+Art. 82. Os Serviços Residenciais Terapêuticos em Saúde Mental deverão ter um Projeto Terapêutico baseado nos seguintes princípios e diretrizes:
+I - ser centrado nas necessidades dos usuários, visando à construção progressiva da sua autonomia nas atividades da vida cotidiana e à ampliação da inserção social;
+II - ter como objetivo central contemplar os princípios da reabilitação psicossocial, oferecendo ao usuário um amplo projeto de reintegração social, por meio de programas de alfabetização, de reinserção no trabalho, de mobilização de recursos comunitários, de autonomia para as atividades domésticas e pessoais e de estímulo à formação de associações de usuários, familiares e voluntários; e
+III - respeitar os direitos do usuário como cidadão e como sujeito em condição de desenvolver uma vida com qualidade e integrada ao ambiente comunitário.
+Art. 83. Constituem normas e critérios para inclusão dos Serviços Residenciais Terapêuticos em Saúde Mental no SUS:
+I - serem exclusivamente de natureza pública;
+II - a critério do gestor local, poderão ser de natureza não governamental, sem fins lucrativos, devendo para isso ter Projetos Terapêuticos específicos, aprovados pela Coordenação Nacional de Saúde Mental;
+III - estarem integrados à rede de serviços do SUS, municipal, estadual ou por meio de consórcios intermunicipais, cabendo ao gestor local a responsabilidade de oferecer uma assistência integral a estes usuários, planejando as ações de saúde de forma articulada nos diversos níveis de complexidade da rede assistencial;
+IV - estarem sob gestão preferencial do nível local e vinculados, tecnicamente, ao serviço ambulatorial especializado em saúde mental mais próximo; e
+V - a critério do Gestor municipal/estadual de saúde os Serviços Residenciais Terapêuticos poderão funcionar em parcerias com organizações não governamentais (ONGs) de saúde, ou de trabalhos sociais ou de pessoas físicas nos moldes das famílias de acolhimento, sempre supervisionadas por um serviço ambulatorial especializado em saúde mental.
+Art. 84. São características físico-funcionais dos Serviços Residenciais Terapêuticos em Saúde Mental:
+I - apresentar estrutura física situada fora dos limites de unidades hospitalares gerais ou especializadas seguindo critérios estabelecidos pelos gestores municipais e estaduais;
+II - existência de espaço físico que contemple de maneira mínima:
+a) dimensões específicas compatíveis para abrigar um número de no máximo 08 (oito) usuários, acomodados na proporção de até 03 (três) por dormitório.
+b) sala de estar com mobiliário adequado para o conforto e a boa comodidade dos usuários;
+c) dormitórios devidamente equipados com cama e armário;
+d) copa e cozinha para a execução das atividades domésticas com os equipamentos necessários (geladeira, fogão, filtros, armários, etc.); e
+e) garantia de, no mínimo, três refeições diárias, café da manhã, almoço e jantar.
+Art. 85. Definir que os serviços ambulatoriais especializados em saúde mental, aos quais os Serviços Residenciais Terapêuticos estejam vinculados, possuam equipe técnica que atuará na assistência e supervisão das atividades, constituída, no mínimo, pelos seguintes profissionais:
+I - 01 (um) profissional médico;
+II - 02 (dois) profissionais de nível médio com experiência e/ou capacitação específica em reabilitação psicossocial.
+Art. 86. Cabe ao gestor municipal /estadual do SUS identificar os usuários em condições de serem beneficiados por esta nova modalidade terapêutica, bem como instituir as medidas necessárias ao processo de transferência dos mesmos dos hospitais psiquiátricos para os Serviços Residenciais Terapêuticos em Saúde mental.
+Art. 87. Ficam priorizados, para a implantação dos Serviços Residenciais Terapêuticos em Saúde Mental, os municípios onde já existam outros serviços ambulatoriais de saúde mental de natureza substitutiva os hospitais psiquiátricos, funcionando em consonância com os princípios da II Conferência Nacional de Saúde Mental e contemplados dentro de um plano de saúde mental, devidamente discutido e aprovado nas instâncias de gestão pública.
+Art. 88. Para a inclusão dos Serviços Residenciais Terapêuticos em Saúde Mental no Cadastro do SUS, deverão ser cumpridas as normas gerais que vigoram para cadastramento no Sistema Único de Saúde e a apresentação de documentação comprobatória aprovada pelas Comissões Intergestores Bipartite.
+Art. 89. As Secretarias Estaduais e Secretarias Municipais de Saúde, com apoio técnico do Ministério da Saúde, deverão estabelecer rotinas de acompanhamento, supervisão, controle e avaliação para a garantia do funcionamento com qualidade dos Serviços Residenciais Terapêuticos em Saúde Mental.
+Art. 90. As Secretarias de Assistência à Saúde e a Secretaria-Executiva, mediante ato conjunto, regulamentarão os procedimentos assistenciais dos Serviços Residenciais Terapêuticos em Saúde Mental.
+Art. 91. Cabe aos gestores de saúde do SUS emitir normas complementares que visem a estimular as políticas de intercâmbio e cooperação com outras áreas de governo, Ministério Público, Organizações Não Governamentais, no sentido de ampliar a oferta de ações e de serviços voltados para a assistência aos portadores de transtornos mentais, tais como: desinterdição jurídica e social, bolsa-salário ou outra forma de benefício pecuniário, inserção no mercado de trabalho.
+TÍTULO VIII
+DO CENTRO DE CONVIVÊNCIA - CECO
+Art. 106. Fica instituído o Centro de Convivência - CECO da Rede de Atenção Psicossocial - RAPS, no âmbito do Sistema Único de Saúde - SUS.
+Parágrafo único. O CECO tem por objeto oferecer à população em geral espaços de sociabilidade.
+Art. 107. O CECO é um ponto de atenção de saúde mental complementar e potencializador das ações de cuidados em saúde, sendo um espaço de convívio entre diferentes pessoas e grupos da comunidade, com intervenção nas dimensões individual e coletiva.
+§ 1º O CECO terá caráter estratégico para a convivência, o desenvolvimento do potencial criativo e produtivo, o fortalecimento de laços sociais e o acesso a direitos das pessoas em situação de vulnerabilidade social, em sofrimento mental e com necessidades decorrentes do uso prejudicial de álcool e outras drogas.
+§ 2º O CECO deve estar articulado aos pontos de atenção da RAPS e a outras infraestruturas sociais.
+Art. 108. Consideram-se como princípios, diretrizes e objetivos do CECO os contidos:
+I - na Política Nacional de Promoção da Saúde - PNPS;
+II- na Política Nacional de Atenção Básica à Saúde - PNAB;
+III - na Política Nacional de Atenção Especializada em Saúde - PNAES; e
+IV - nas políticas voltadas para populações específicas no âmbito do SUS.
+Art. 109. São objetivos do CECO:
+I - realizar reabilitação psicossocial e a promoção da saúde;
+II - oferecer acolhimento integral, humanizado em espaços favoráveis ao convívio humano;
+III - realizar ações de incentivo à autonomia, ao protagonismo, à coletividade e à contratualidade entre usuários da RAPS e demais Redes de Atenção em Saúde;
+IV - promover a confluência de projetos e programas intersetoriais de saúde, cultura, economia solidária, educação, desenvolvimento social, esporte, lazer, meio ambiente e direitos humanos;
+V - oferecer espaços e atividades pautadas na diversidade humana, com propósito de constituir ambientes plurais e heterogêneos; e
+VI - fomentar a cidadania por meio de políticas de proteção social e acesso a direitos, com base nos princípios do SUS e na dignidade humana.
+Art. 110. São princípios do CECO:
+I - a convivência;
+II - a solidariedade;
+III - a democracia e a participação coletiva;
+IV - o protagonismo das pessoas conviventes;
+V - a redução de riscos e danos; e
+VI - a diversidade e a heterogeneidade das expressões humanas e culturais.
+Art. 111. São diretrizes gerais do CECO:
+I - a desinstitucionalização e o cuidado em liberdade;
+II - a reabilitação psicossocial; e
+III - a integração das políticas de saúde com demais políticas sociais.
+Parágrafo único. O CECO deve estabelecer ações intersetoriais, preferencialmente com políticas que promovam a arte, a cultura, a economia solidária, o trabalho, a educação, o desenvolvimento social, a proteção social, o esporte, o meio ambiente, os direitos humanos, a igualdade racial e de gênero.
+Art. 112. O CECO deverá proporcionar:
+I - acesso livre e de baixa exigência para pessoas com qualquer condição de saúde; e
+II - estrutura física independente de outros pontos de atenção das Redes de Atenção à Saúde.
+§ 1º O ambiente físico do CECO deve oferecer estrutura mínima com banheiros, espaços para atividades em grupo e acessibilidade.
+§ 2º O CECO poderá realizar atividades em espaços públicos tais como parques, praças, academias de saúde, centros esportivos, centros culturais, pontos de cultura ou outros destinados ao uso coletivo, entre outros.
+Art. 113. O CECO será classificado, de acordo com a população do município de sua instalação, nas seguintes modalidades:
+I - modalidade básica: municípios com população até quinze mil habitantes;
+II - modalidade intermediária: municípios com população entre quinze mil e um e setenta mil habitantes; e
+III - modalidade ampliada: municípios com população acima de setenta mil e um habitantes.
+Art. 114. O CECO deve ter equipe interdisciplinar constituída por:
+I - um coordenador, com ensino superior, preferencialmente, com experiência em saúde mental;
+II - dois profissionais com ensino superior em Psicologia, Terapia Ocupacional, Serviço Social, Enfermagem, Fisioterapia, Educação Física, Música, Artes Plásticas, Sociologia ou Fonoaudiologia;
+III - dois profissionais técnicos ou auxiliares de enfermagem, técnicos administrativos ou auxiliares técnicos, desde que com ensino médio; e
+IV - profissionais com ensino médio ou superior necessários à execução do projeto técnico das atividades propostas pelo CECO, se for o caso.
+Parágrafo único. A equipe do CECO deve ter carga horária global, conforme a modalidade, de, pelo menos:
+I - para a modalidade básica: duzentas horas semanais;
+II - para a modalidade intermediária: duzentas e trinta horas semanais; e
+III - para a modalidade ampliada: duzentas e cinquenta horas semanais.
+Art. 115. O CECO poderá realizar as seguintes atividades:
+I - acolhimento individual e em grupo;
+II - oficinas com diferentes linguagens artístico - culturais;
+III - práticas integrativas e complementares em saúde;
+IV - ações de educação em saúde;
+V - ações de geração de renda e economia solidária;
+VI - ações de arte e cultura;
+VII - ações de redução de riscos e danos;
+VIII - integração entre diferentes pontos de atenção em saúde;
+IX - integração com a comunidade do território;
+X - estímulo a autonomia e ao protagonismo das pessoas conviventes;
+XI - esporte e lazer;
+XII - atividades coletivas de integração com a cidade e o território; e
+XIII - atividades de educação e preservação ambiental e sustentabilidade.
+§ 1º É vedada a realização de consultas ou atendimentos individuais ou em grupo com finalidade médica, psicoterapêutica ou farmacoterapêutica.
+§ 2º As atividades devem ser realizadas em dois períodos, somando oito horas de atividades diárias, durante os dias úteis, sendo permitido o funcionamento em outros horários e aos finais de semana, conforme o projeto técnico-institucional definido pela gestão local.
+Art. 116. A solicitação de incentivo financeiro pelos municípios e o Distrito Federal para implantação do CECO se dará na forma deste artigo.
+§ 1º A solicitação de incentivo de implantação de novo CECO deve ser encaminhada por meio do Sistema de Apoio à Implementação de Políticas em Saúde - SAIPS - com a seguinte documentação obrigatória:
+I - ofício do gestor solicitando o incentivo financeiro e informando a modalidade do CECO;
+II - projeto de implantação de CECO, conforme modelo contido no SAIPS; e
+III - termo de compromisso do gestor responsável assegurando a contratação dos profissionais que comporão a equipe mínima de profissionais necessários ao funcionamento do CECO.
+§ 2º O início do funcionamento do CECO, na hipótese do § 1º, deverá se dar no prazo de até noventa dias a contar do recebimento do incentivo financeiro de implantação, prorrogável uma única vez mediante justificativa apresentada pelo gestor solicitante e aceita pelo Ministério da Saúde.
+Art. 117. A habilitação do CECO, assim como a solicitação de incentivo financeiro para fins de custeio se dão na forma deste artigo.
+§ 2º A solicitação de habilitação de CECO deve ser encaminhada com a seguinte documentação obrigatória:
+I - ofício do gestor solicitando habilitação, informando a modalidade de CECO e atestando o funcionamento do serviço;
+II - projeto técnico do CECO, conforme modelo contido no SAIPS;
+III - relação dos profissionais integrantes da Equipe Técnica, condizente com o que está cadastrado no CNES;
+IV - relatório de vistoria realizada pela Secretaria de Estado da Saúde;
+V - relatório de vistoria da Vigilância Sanitária local;
+VI - apresentação do número do Cadastro Nacional de Estabelecimentos de Saúde - CNES do CECO; e
+VII - cópia da Resolução da aprovação da Comissão Intergestores Bipartite - CIB ou Colegiado de Gestão do Distrito Federal.
+§ 3º O processo de habilitação ficará sob responsabilidade do gestor de saúde estadual ou distrital e obedecerá ao seguinte rito:
+I - solicitação pelo gestor de saúde proponente municipal, estadual ou distrital, acompanhada dos documentos que comprovem o cumprimento dos requisitos de que trata o § 2º;
+II - verificação pelo gestor de saúde estadual ou distrital do cumprimento dos requisitos de que trata o § 2º;
+III - publicação da portaria de habilitação pelo gestor estadual ou distrital; e
+IV - cadastramento das equipes no CNES pelo gestor de saúde proponente municipal, estadual ou distrital.
+§ 4º O gestor local será responsável pelo preenchimento adequado dos sistemas de informação e monitoramento dos indicadores, bem como pela conferência da validação dos dados na base federal.
+§ 5º O processo de homologação ficará sob responsabilidade do gestor federal e obedecerá ao seguinte rito:
+I - solicitação pelo gestor de saúde estadual ou distrital, por meio do SAIPS, ou outro sistema vigente para essa finalidade, acompanhada dos documentos que comprovem o cumprimento dos requisitos de que trata o § 2º;
+II - verificação pelo Departamento de Saúde Mental, Álcool e Outras Drogas da Secretaria de Atenção Especializada à Saúde do Ministério da Saúde do cumprimento dos requisitos de que trata o § 2º; e
+III - publicação da portaria de homologação pelo Ministério da Saúde.
+§ 6º O repasse do incentivo financeiro de custeio do CECO implantado a partir do incentivo de que trata o art. 116 é condicionado à apresentação e ao deferimento de solicitação respectiva nos termos deste artigo.
+Art. 118. O monitoramento e a avaliação das atividades realizadas no âmbito do CECO ficarão a cargo do Ministério da Saúde, por meio da Secretaria de Atenção Especializada à Saúde.
+§ 1º O Gestor local deverá registrar, na forma de ato normativo específico editada pelo Secretário de Atenção Especializada à Saúde, as atividades feitas pelo CECO, para fins de monitoramento.
+§ 2º O Ministério da Saúde suspenderá o repasse dos incentivos dirigidos ao CECO nos casos em que forem constatadas, por meio de monitoramento, da supervisão direta do Ministério da Saúde ou da Secretaria Estadual de Saúde, ou por auditoria do Departamento de Auditoria do SUS, alguma das seguintes situações:
+I - ausência de registro por mais de seis meses consecutivos; ou
+II - descontinuidade do funcionamento do serviço.
+ANEXO 1 DO ANEXO V

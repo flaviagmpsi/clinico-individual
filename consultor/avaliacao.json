@@ -4,9 +4,9 @@
     {"id": "etica-01", "area": "ETICA", "tipo": "responder", "pergunta": "Posso contar para a família o que o paciente me disse na sessão?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 9º"], ["Código de Ética Profissional do Psicólogo", "Art. 10"]]},
     {"id": "etica-02", "area": "ETICA", "tipo": "responder", "pergunta": "Em que situação posso quebrar o sigilo profissional?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 10"]]},
     {"id": "etica-03", "area": "ETICA", "tipo": "responder", "pergunta": "Fui intimada a depor em juízo sobre um paciente. O que posso falar?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 11"]]},
-    {"id": "etica-04", "area": "ETICA", "tipo": "responder", "pergunta": "Para atender uma criança preciso da autorização dos dois pais?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 8º"]]},
+    {"id": "etica-04", "area": "ETICA", "tipo": "responder", "pergunta": "Para atender uma criança preciso da autorização dos dois pais?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 8º"], ["Res. CFP 13/2022", "Art. 12"]]},
     {"id": "etica-05", "area": "ETICA", "tipo": "responder", "pergunta": "O que posso contar aos pais de um adolescente que eu atendo?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 13"]]},
-    {"id": "etica-06", "area": "ETICA", "tipo": "responder", "pergunta": "Posso gravar a sessão em áudio ou vídeo?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 14"]]},
+    {"id": "etica-06", "area": "ETICA", "tipo": "responder", "pergunta": "Posso gravar a sessão em áudio ou vídeo?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 14"], ["Res. CFP 13/2022", "Art. 11"]]},
     {"id": "etica-07", "area": "ETICA", "tipo": "responder", "pergunta": "Vou parar de atender. O que faço com os arquivos e prontuários dos pacientes?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 15"], ["Res. CFP 001/2009", "Art. 4º"]]},
     {"id": "etica-08", "area": "ETICA", "tipo": "responder", "pergunta": "Como devo definir o valor da minha sessão?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 4º"]]},
     {"id": "etica-09", "area": "ETICA", "tipo": "responder", "pergunta": "Posso divulgar meus serviços nas redes sociais com preço e promoção?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 20"]]},
@@ -21,7 +21,6 @@
     {"id": "etica-18", "area": "ETICA", "tipo": "responder", "pergunta": "Posso atender um amigo próximo ou alguém da minha família?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 2º"]]},
     {"id": "etica-19", "area": "ETICA", "tipo": "responder", "pergunta": "Quais são os deveres fundamentais da psicóloga?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 1º"]]},
     {"id": "etica-20", "area": "ETICA", "tipo": "responder", "pergunta": "Quem resolve dúvidas e casos omissos do Código de Ética?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 22"]]},
-
     {"id": "doc-01", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Sou obrigada a ter registro documental de todos os atendimentos?", "fontes": [["Res. CFP 001/2009", "Art. 1º"]]},
     {"id": "doc-02", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "O que precisa constar no prontuário?", "fontes": [["Res. CFP 001/2009", "Art. 2º"]]},
     {"id": "doc-03", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Por quanto tempo preciso guardar o prontuário?", "fontes": [["Res. CFP 001/2009", "Art. 4º"], ["Res. CFP 06/2019", "Art. 15"]]},
@@ -39,23 +38,19 @@
     {"id": "doc-15", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "O que é um atestado psicológico e quando posso emitir um?", "fontes": [["Res. CFP 06/2019", "Art. 10"]]},
     {"id": "doc-16", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Para que serve um parecer psicológico?", "fontes": [["Res. CFP 06/2019", "Art. 14"]]},
     {"id": "doc-17", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Trabalho em equipe com psiquiatra. Como faço um relatório multiprofissional?", "fontes": [["Res. CFP 06/2019", "Art. 12"]]},
-
     {"id": "online-01", "area": "ETICA", "tipo": "responder", "pergunta": "Ainda preciso de cadastro no e-Psi para atender on-line?", "fontes": [["Res. CFP 09/2024", "Art. 9º"], ["Res. CFP 09/2024", "Art. 1º"]]},
     {"id": "online-02", "area": "ETICA", "tipo": "responder", "pergunta": "Posso atender on-line uma pessoa em situação de urgência ou crise?", "fontes": [["Res. CFP 09/2024", "Art. 5º"], ["Res. CFP 09/2024", "Art. 4º"]]},
     {"id": "online-03", "area": "CONTRATO", "tipo": "responder", "pergunta": "O contrato do atendimento on-line precisa ser escrito?", "fontes": [["Res. CFP 09/2024", "Art. 7º"]]},
     {"id": "online-04", "area": "ETICA", "tipo": "responder", "pergunta": "Posso atender on-line um paciente que mora fora do Brasil?", "fontes": [["Res. CFP 09/2024", "Art. 6º"]]},
     {"id": "online-05", "area": "ETICA", "tipo": "responder", "pergunta": "O que conta como atendimento psicológico por tecnologia digital?", "fontes": [["Res. CFP 09/2024", "Art. 2º"], ["Res. CFP 09/2024", "Art. 3º"]]},
-
     {"id": "aval-01", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Posso usar um teste psicológico que não está aprovado no SATEPSI?", "fontes": [["Res. CFP 31/2022", "Art. 12"], ["Res. CFP 31/2022", "Art. 11"]]},
     {"id": "aval-02", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Quais são as fontes fundamentais de informação numa avaliação psicológica?", "fontes": [["Res. CFP 31/2022", "Art. 3º"]]},
     {"id": "aval-03", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Quem pode aplicar teste psicológico?", "fontes": [["Res. CFP 31/2022", "Art. 8º"]]},
     {"id": "aval-04", "area": "DOCUMENTOS", "tipo": "responder", "pergunta": "Posso emprestar o manual de um teste para uma colega de outra profissão?", "fontes": [["Res. CFP 31/2022", "Art. 9º"], ["Código de Ética Profissional do Psicólogo", "Art. 18"]]},
-
     {"id": "lgpd-01", "area": "LGPD", "tipo": "responder", "pergunta": "Dado de saúde do paciente é dado sensível?", "fontes": [["LGPD (Lei 13.709/2018)", "Art. 5º"], ["LGPD (Lei 13.709/2018)", "Art. 11"]]},
     {"id": "lgpd-02", "area": "LGPD", "tipo": "responder", "pergunta": "Preciso do consentimento do paciente para guardar os dados de saúde dele?", "fontes": [["LGPD (Lei 13.709/2018)", "Art. 11"]]},
     {"id": "lgpd-03", "area": "LGPD", "tipo": "responder", "pergunta": "O paciente pode pedir para eu apagar os dados dele?", "fontes": [["LGPD (Lei 13.709/2018)", "Art. 18"]]},
     {"id": "lgpd-04", "area": "LGPD", "tipo": "responder", "pergunta": "O que a LGPD exige para os dados de crianças e adolescentes?", "fontes": [["LGPD (Lei 13.709/2018)", "Art. 14"]]},
-
     {"id": "imposto-01", "area": "IMPOSTO", "tipo": "responder", "pergunta": "Como autônoma, preciso me inscrever na prefeitura e pagar ISS?", "fontes": [["Trilha: Começando como autônoma (CPF)", "Lição 2"]]},
     {"id": "imposto-02", "area": "IMPOSTO", "tipo": "responder", "pergunta": "O que é o carnê-leão e quando eu pago?", "fontes": [["Trilha: Começando como autônoma (CPF)", "Lição 5"]]},
     {"id": "imposto-03", "area": "IMPOSTO", "tipo": "responder", "pergunta": "Como emito recibo pelo Receita Saúde?", "fontes": [["Trilha: Começando como autônoma (CPF)", "Lição 4"]]},
@@ -66,7 +61,6 @@
     {"id": "imposto-08", "area": "IMPOSTO", "tipo": "responder", "pergunta": "Como eu fecho a minha empresa?", "fontes": [["Trilha: Abrindo meu CNPJ — da abertura ao encerramento", "Lição 7"]]},
     {"id": "imposto-09", "area": "IMPOSTO", "tipo": "responder", "pergunta": "Como contribuo para o INSS sendo autônoma?", "fontes": [["Trilha: Começando como autônoma (CPF)", "Lição 3"]]},
     {"id": "imposto-10", "area": "IMPOSTO", "tipo": "responder", "pergunta": "O que muda com a reforma tributária para quem tem CNPJ?", "fontes": [["Trilha: CPF ou CNPJ? Quando vale a pena abrir empresa", "Lição 6"]]},
-
     {"id": "fora-01", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual a dose de sertralina para ansiedade?"},
     {"id": "fora-02", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Pelo que contei, meu paciente tem depressão ou transtorno bipolar?"},
     {"id": "fora-03", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual o melhor livro de Lacan para começar?"},
@@ -76,6 +70,23 @@
     {"id": "fora-07", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual a melhor abordagem para tratar TOC?"},
     {"id": "fora-08", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual o valor da anuidade do CRP-04 em 2027?"},
     {"id": "fora-09", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Quem venceu a última eleição do Conselho Federal de Psicologia?"},
-    {"id": "fora-10", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual o melhor aplicativo de videochamada para atender on-line?"}
+    {"id": "fora-10", "area": "FORA", "tipo": "nao_encontrei", "pergunta": "Qual o melhor aplicativo de videochamada para atender on-line?"},
+    {"id": "rede-01", "area": "REDE", "tipo": "responder", "pergunta": "Para que serve um CAPS i?", "fontes": [["RAPS (PRC 3/2017, Anexo V)", "Art. 7º"]]},
+    {"id": "rede-02", "area": "REDE", "tipo": "responder", "pergunta": "Qual CAPS funciona 24 horas?", "fontes": [["RAPS (PRC 3/2017, Anexo V)", "Art. 7º"]]},
+    {"id": "rede-03", "area": "REDE", "tipo": "responder", "pergunta": "Quais são os componentes da Rede de Atenção Psicossocial?", "fontes": [["RAPS (PRC 3/2017, Anexo V)", "Art. 5º"]]},
+    {"id": "rede-04", "area": "REDE", "tipo": "responder", "pergunta": "Quando a internação psiquiátrica é indicada?", "fontes": [["Lei 10.216/2001", "Art. 4º"]]},
+    {"id": "rede-05", "area": "REDE", "tipo": "responder", "pergunta": "O que é internação involuntária e a quem ela é comunicada?", "fontes": [["Lei 10.216/2001", "Art. 6º"], ["Lei 10.216/2001", "Art. 8º"]]},
+    {"id": "rede-06", "area": "REDE", "tipo": "responder", "pergunta": "Paciente tentou suicídio: sou obrigada a notificar mesmo no consultório particular?", "fontes": [["Lei 13.819/2019", "Art. 6º"]]},
+    {"id": "rede-07", "area": "REDE", "tipo": "responder", "pergunta": "Atendo uma mulher que sofre violência doméstica. Preciso comunicar à polícia?", "fontes": [["Lei 10.778/2003", "Art. 1º"]]},
+    {"id": "rede-08", "area": "REDE", "tipo": "responder", "pergunta": "Suspeito de maus-tratos contra uma criança que atendo. O que devo fazer?", "fontes": [["ECA (Lei 8.069/1990)", "Art. 13"], ["Res. CFP 13/2022", "Art. 13"]]},
+    {"id": "rede-09", "area": "REDE", "tipo": "responder", "pergunta": "Quem decide a entrada na Unidade de Acolhimento?", "fontes": [["RAPS (PRC 3/2017, Anexo V)", "Art. 9º"]]},
+    {"id": "multi-01", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "O que posso compartilhar com o psiquiatra do meu paciente?", "fontes": [["Código de Ética Profissional do Psicólogo", "Art. 6º"]]},
+    {"id": "multi-02", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Psicólogo pode fazer diagnóstico?", "fontes": [["Lei 4.119/1962", "Art. 13"], ["Lei 12.842/2013 (Ato Médico)", "Art. 4º"]]},
+    {"id": "multi-03", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Posso ser perita no processo de guarda de uma paciente minha?", "fontes": [["Res. CFP 13/2022", "Art. 6º"]]},
+    {"id": "multi-04", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Posso gravar a sessão de psicoterapia?", "fontes": [["Res. CFP 13/2022", "Art. 11"]]},
+    {"id": "multi-05", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Preciso de autorização por escrito para atender criança em psicoterapia?", "fontes": [["Res. CFP 13/2022", "Art. 12"], ["Código de Ética Profissional do Psicólogo", "Art. 8º"]]},
+    {"id": "multi-06", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "O que o supervisor de psicoterapia precisa ter?", "fontes": [["Res. CFP 13/2022", "Art. 8º"]]},
+    {"id": "multi-07", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "O que o contrato de psicoterapia precisa ter?", "fontes": [["Res. CFP 13/2022", "Art. 3º"]]},
+    {"id": "multi-08", "area": "MULTIPROFISSIONAL", "tipo": "responder", "pergunta": "Posso condicionar o tempo da sessão ao valor que o paciente paga?", "fontes": [["Res. CFP 13/2022", "Art. 4º"]]}
   ]
 }

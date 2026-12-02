@@ -1,0 +1,15 @@
+titulo: Ficha de leitura — Cadernos de Atenção Básica nº 34: Saúde Mental, Ministério da Saúde, 2013
+citacao: Ficha: Cadernos de Atenção Básica nº 34 — Saúde Mental (MS, 2013)
+autoridade: Time do Polaris (sobre publicação do Ministério da Saúde)
+fonte_url: https://bvsms.saude.gov.br/bvs/publicacoes/cadernos_atencao_basica_34_saude_mental.pdf
+area: REDE
+observacao: ficha escrita pelo time a partir da ficha catalográfica do documento (173 páginas, 1ª edição de 2013), consultada em 2026-12-02. O texto da publicação não entra no acervo.
+---
+## O que é
+Caderno do Ministério da Saúde, elaborado pelo Departamento de Atenção Básica com a Coordenação de Saúde Mental, sobre o cuidado em saúde mental na atenção básica. Primeira edição de 2013.
+
+## Para quem
+Para quem quer entender como a atenção básica (UBS, Saúde da Família) cuida da saúde mental e como ela se liga ao resto da rede.
+
+## Onde ler
+Gratuito, na Biblioteca Virtual em Saúde do Ministério da Saúde: https://bvsms.saude.gov.br/bvs/publicacoes/cadernos_atencao_basica_34_saude_mental.pdf

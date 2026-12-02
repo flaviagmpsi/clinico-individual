@@ -163,18 +163,21 @@ EXEMPLOS = [
 def temas_do_acervo() -> "OrderedDict[str, list[str]]":
     """O que o Consultor sabe responder, tirado do acervo publicado — cresce sozinho quando a curadoria publica."""
     temas: OrderedDict[str, list[str]] = OrderedDict()
-    trilhas: dict[str, int] = {}
+    contagens: dict[tuple[str, str], int] = {}
     publicados = Documento.objects.filter(situacao=Documento.Situacao.PUBLICADO, revogado_em__isnull=True)
     for documento in publicados.order_by("area", "citacao"):
         area = documento.get_area_display()
         temas.setdefault(area, [])
-        if documento.tipo == Documento.Tipo.MATERIAL:
-            # O título inteiro de cada trilha enchia o quadro (visto na tela): elas entram como uma contagem.
-            trilhas[area] = trilhas.get(area, 0) + 1
+        if documento.tipo in (Documento.Tipo.MATERIAL, Documento.Tipo.FICHA):
+            # O título inteiro de cada trilha e de cada ficha enchia o quadro (visto na tela): entram como contagem.
+            chave = (area, documento.tipo)
+            contagens[chave] = contagens.get(chave, 0) + 1
         else:
             temas[area].append(documento.citacao)
-    for area, quantas in trilhas.items():
-        temas[area].append(f"{quantas} trilha{'s' if quantas > 1 else ''} de aprendizado")
+    for (area, tipo), quantas in contagens.items():
+        plural = "s" if quantas > 1 else ""
+        nome = f"trilha{plural} de aprendizado" if tipo == Documento.Tipo.MATERIAL else f"ficha{plural} de leitura"
+        temas[area].append(f"{quantas} {nome}")
     return temas
 
 

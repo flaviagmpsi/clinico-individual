@@ -926,6 +926,17 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 - **Testes** ✅ 69 no app (9 novos: lições por título, parágrafos separados, próxima/concluir/recomeçar, 404,
   isolamento entre contas, pergunta começada). Conferido na tela, no banco local.
 
+#### 🛠️ E10 — fatia 5 construída (2026-12-02): rede, trabalho em equipe e fichas no acervo → **ADR-155**
+- **Acervo** ✅ 9 normas novas (Lei 10.216, RAPS/PRC 3 Anexo V, Lei 13.819, Lei 10.778, ECA arts. 13 e 245, Lei 4.119
+  art. 13, Ato Médico art. 4º + Mensagem de veto 287, Res. CFP 13/2022); trilhas **04 — A rede de saúde mental (RAPS)
+  e o seu consultório** e **05 — Trabalhar com outros profissionais**; 6 **fichas de leitura** (CREPOP CAPS, Atenção
+  Básica, Álcool e drogas, CRAS; MS matriciamento e Cadernos AB 34).
+- **Back** ✅ carregador lê `consultor/acervo/fichas/` e dá a área certa a cada trilha; `respostas.com_caput` (o
+  parágrafo achado leva o caput do artigo junto); o quadro "sabe responder sobre" resume fichas como "N fichas de
+  leitura".
+- **Avaliação** ✅ 77 perguntas (17 novas de rede e trabalho em equipe): híbrida 67/77 entre os 8 trechos da IA.
+- **Testes** ✅ 71 no app.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

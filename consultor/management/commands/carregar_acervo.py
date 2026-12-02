@@ -21,6 +21,9 @@ from consultor.models import Documento
 PASTA = Path(__file__).resolve().parents[2] / "acervo" / "normas"
 # As trilhas da ADR-150 também são acervo: material do time, revisado, que o Consultor cita como qualquer fonte.
 PASTA_DAS_TRILHAS = Path(__file__).resolve().parents[3] / "trilhas"
+# Fichas de leitura (fatia 5): o que o time escreveu sobre uma publicação que não entra inteira no acervo — as
+# Referências Técnicas do CFP (P-115: só link + ficha) e os guias do Ministério da Saúde. Mesmo formato das normas.
+PASTA_DAS_FICHAS = Path(__file__).resolve().parents[2] / "acervo" / "fichas"
 _REVISAR_ATE = re.compile(r"Revisar até:\*{0,2}\s*(\d{2})/(\d{2})/(\d{4})")
 
 
@@ -46,6 +49,12 @@ AREA_POR_ARQUIVO = {
     "res-cfp-009-2024": Documento.Area.ETICA,
     "res-cfp-031-2022": Documento.Area.DOCUMENTOS,
     "lgpd-trechos": Documento.Area.LGPD,
+}
+
+# As trilhas eram todas de imposto (ADR-150); a fatia 5 trouxe a da rede e a do trabalho em equipe.
+AREA_DA_TRILHA = {
+    "04-rede-de-saude-mental": Documento.Area.REDE,
+    "05-trabalho-em-equipe": Documento.Area.MULTIPROFISSIONAL,
 }
 
 
@@ -87,11 +96,22 @@ class Command(BaseCommand):
                 trilha = ler_trilha(arquivo.read_text(encoding="utf-8"))
                 documento, recado = curadoria.guardar_norma(
                     citacao=trilha["citacao"], titulo=trilha["titulo"], texto=trilha["texto"],
-                    area=Documento.Area.IMPOSTO, autoridade="Time do Polaris", tipo=Documento.Tipo.MATERIAL,
+                    area=AREA_DA_TRILHA.get(arquivo.stem, Documento.Area.IMPOSTO), autoridade="Time do Polaris",
+                    tipo=Documento.Tipo.MATERIAL,
                     licenca=Documento.Licenca.PROPRIO, publicar_ja=opcoes["publicar"])
                 if documento.revisar_ate != trilha["revisar_ate"]:
                     documento.revisar_ate = trilha["revisar_ate"]
                     documento.save()
+                self._relatar(documento, recado)
+
+            for arquivo in sorted(PASTA_DAS_FICHAS.glob("*.txt")):
+                ficha = ler_arquivo_de_norma(arquivo.read_text(encoding="utf-8"))
+                meta = ficha.metadados
+                documento, recado = curadoria.guardar_norma(
+                    citacao=meta["citacao"], titulo=meta.get("titulo", meta["citacao"]), texto=ficha.texto,
+                    area=meta.get("area") or Documento.Area.TEORIA, autoridade=meta.get("autoridade", ""),
+                    fonte_url=meta.get("fonte_url", ""), observacao=meta.get("observacao", ""),
+                    tipo=Documento.Tipo.FICHA, licenca=Documento.Licenca.SO_FICHA, publicar_ja=opcoes["publicar"])
                 self._relatar(documento, recado)
 
     def _relatar(self, documento, recado):

@@ -1,0 +1,33 @@
+titulo: Lei nº 12.842, de 10 de julho de 2013 — Dispõe sobre o exercício da Medicina (Lei do Ato Médico) — trecho: art. 4º
+citacao: Lei 12.842/2013 (Ato Médico)
+autoridade: Presidência da República
+publicada_em: 2013-07-11
+fonte_url: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12842.htm
+compilada: não
+area: MULTIPROFISSIONAL
+observacao: só o art. 4º (atividades privativas do médico), como está no Planalto (consultado em 2026-12-02). O inciso I ("formulação do diagnóstico nosológico e respectiva prescrição terapêutica") e o § 2º foram vetados; as razões estão na Mensagem de veto nº 287/2013, também no acervo. Os §§ 4º a 6º (procedimentos invasivos e exceções) foram omitidos: não tratam da psicologia.
+---
+LEI Nº 12.842, DE 10 DE JULHO DE 2013.
+Dispõe sobre o exercício da Medicina.
+Art. 4º São atividades privativas do médico:
+I - (VETADO);
+II - indicação e execução da intervenção cirúrgica e prescrição dos cuidados médicos pré e pós-operatórios;
+III - indicação da execução e execução de procedimentos invasivos, sejam diagnósticos, terapêuticos ou estéticos, incluindo os acessos vasculares profundos, as biópsias e as endoscopias;
+IV - intubação traqueal;
+V - coordenação da estratégia ventilatória inicial para a ventilação mecânica invasiva, bem como das mudanças necessárias diante das intercorrências clínicas, e do programa de interrupção da ventilação mecânica invasiva, incluindo a desintubação traqueal;
+VI - execução de sedação profunda, bloqueios anestésicos e anestesia geral;
+VII - emissão de laudo dos exames endoscópicos e de imagem, dos procedimentos diagnósticos invasivos e dos exames anatomopatológicos;
+VIII - (VETADO);
+IX - (VETADO);
+X - determinação do prognóstico relativo ao diagnóstico nosológico;
+XI - indicação de internação e alta médica nos serviços de atenção à saúde;
+XII - realização de perícia médica e exames médico-legais, excetuados os exames laboratoriais de análises clínicas, toxicológicas, genéticas e de biologia molecular;
+XIII - atestação médica de condições de saúde, doenças e possíveis sequelas;
+XIV - atestação do óbito, exceto em casos de morte natural em localidade em que não haja médico.
+§ 1º Diagnóstico nosológico é a determinação da doença que acomete o ser humano, aqui definida como interrupção, cessação ou distúrbio da função do corpo, sistema ou órgão, caracterizada por, no mínimo, 2 (dois) dos seguintes critérios:
+I - agente etiológico reconhecido;
+II - grupo identificável de sinais ou sintomas;
+III - alterações anatômicas ou psicopatológicas.
+§ 2º (VETADO).
+§ 3º As doenças, para os efeitos desta Lei, encontram-se referenciadas na versão atualizada da Classificação Estatística Internacional de Doenças e Problemas Relacionados à Saúde.
+§ 7º O disposto neste artigo será aplicado de forma que sejam resguardadas as competências próprias das profissões de assistente social, biólogo, biomédico, enfermeiro, farmacêutico, fisioterapeuta, fonoaudiólogo, nutricionista, profissional de educação física, psicólogo, terapeuta ocupacional e técnico e tecnólogo de radiologia.

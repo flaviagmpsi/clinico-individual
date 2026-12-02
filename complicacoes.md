@@ -4881,6 +4881,44 @@ Flávia em 2026-12-02: botão no topo que **leva a uma página própria** (não 
 - Pendência: `prontuarios/ia.anonimizar` deve passar a importar de `core.anonimizacao`.
 - A curadoria ganha um sinal novo: as perguntas com 👎 e as que deram "não encontrei" mostram onde o acervo falta.
 
+## ADR-155 — Consultor, fatia 5: rede de saúde mental, trabalho em equipe e fichas de leitura no acervo
+
+**Status:** ✅ Aceita — 2026-12-02 (E10; "Sim, fatia 5")
+
+**Contexto:** a pesquisa de 2026-12-01 ([consultor.md](consultor.md) §2 e §3) mapeou as fontes da rede CAPS/RAPS e do
+trabalho multiprofissional. Faltava pôr o texto delas no acervo, do jeito que a ADR-149 exige: texto literal da fonte
+oficial, citação por dispositivo, e obra protegida só como ficha.
+
+**Decisão:**
+1. **Normas novas, com o texto literal da fonte oficial:** Lei 10.216/2001 (reforma psiquiátrica), RAPS (Portaria de
+   Consolidação nº 3/2017, Anexo V: Título I, IV, V e VIII), Lei 13.819/2019 (violência autoprovocada), Lei 10.778/2003
+   (violência contra a mulher), ECA arts. 13 e 245, Lei 4.119/1962 art. 13, Lei 12.842/2013 art. 4º com a Mensagem de
+   veto 287/2013, e Res. CFP 13/2022 (psicoterapia). Planalto lido pelo navegador (recusa download direto); a Res.
+   13/2022 lida na reprodução do DOU (atos.cfp.org.br não respondeu), com as quebras de palavra do PDF corrigidas
+   contra o vocabulário das próprias normas. Cada arquivo diz na `observacao` o que entrou, o que saiu e por quê.
+2. **Da RAPS, o Título II fica de fora:** são regras de equipe e funcionamento dos CAPS da Portaria 336/2002, com
+   faixas de população diferentes das do art. 7º, § 4º (Portaria 3.088/2011). Entrava ruído na busca e uma contradição
+   que a IA poderia citar como regra atual. Dispositivos revogados e notas de redação também saem.
+3. **Duas trilhas novas** (material do time, conferido nas normas): "A rede de saúde mental (RAPS) e o seu
+   consultório" e "Trabalhar com outros profissionais". Elas explicam o sistema, para quem é cada serviço e como ele se
+   liga ao consultório — sem endereço nem telefone.
+4. **Fichas de leitura** (`consultor/acervo/fichas/`, tipo `FICHA`, licença "só a ficha"): Referências Técnicas do
+   CFP/CREPOP (CAPS 2022, Atenção Básica 2019, Álcool e drogas 2019, CRAS/SUAS 2021) e guias do Ministério da Saúde
+   (matriciamento 2011, Cadernos de Atenção Básica nº 34). A ficha diz só o que é, quem publicou, o que o sumário traz,
+   para quem serve e o link; o texto da obra não entra (P-115 segue aberta).
+5. **Parágrafo leva o caput junto:** quando a busca traz um "§" ou parte de um artigo, a IA recebe também o caput
+   dele (`respostas.com_caput`). A busca trazia o § 1º da Lei 13.819 (o que é violência autoprovocada) sem o caput
+   (quem notifica), e a IA recusava com razão.
+
+**Consequências:**
+- Acervo: 25 documentos. Avaliação com 77 perguntas (17 novas): na busca híbrida, a fonte certa aparece entre os 8
+  trechos que a IA recebe em **67/77** e entre os 5 primeiros em 63/77 (vetores calculados fora do banco, como na
+  ADR-151). Só por palavra (PostgreSQL local, sem vetores), 43/77 — o acervo maior diluiu a busca por palavra;
+  testados outros cortes de palavra rara, nenhum recuperou o de antes, e o corte ficou como estava.
+- Perguntas reais conferidas com a IA de verdade: notificação de tentativa de suicídio no consultório (Lei 13.819,
+  art. 6º, com a ressalva de que a lei fala em "estabelecimento"), psicoterapeuta como assistente técnica (Res. CFP
+  13/2022, art. 6º), diagnóstico (Lei 4.119, art. 13) e CAPS × UBS (RAPS, art. 7º, e a trilha).
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

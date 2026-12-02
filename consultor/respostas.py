@@ -197,12 +197,37 @@ def conferir(bruto: str, trechos) -> tuple[bool, str, list[dict]]:
     return True, resposta, cartoes
 
 
+def com_caput(trechos: list) -> list:
+    """Junta, logo depois de cada parágrafo achado, o caput do artigo dele — quando a busca não o trouxe.
+
+    Parágrafo sem caput não se entende: a busca trouxe o "§ 1º" da Lei 13.819 (o que é violência autoprovocada),
+    mas não o caput (quem é obrigado a notificar), e a IA recusou com razão (visto em teste). O caput é o trecho
+    do mesmo documento cujo rótulo é o artigo sozinho ("Art. 6º") ou a primeira parte dele.
+    """
+    from consultor.models import Trecho
+
+    vistos = {trecho.pk for trecho in trechos}
+    resultado = []
+    for trecho in trechos:
+        resultado.append(trecho)
+        artigo = (trecho.rotulo or "").split(",")[0].strip()
+        if not artigo.startswith("Art.") or artigo == trecho.rotulo:
+            continue
+        caput = (Trecho.objects.select_related("documento")
+                 .filter(documento=trecho.documento, rotulo__in=[artigo, f"{artigo} (parte 1)"])
+                 .order_by("ordem").first())
+        if caput is not None and caput.pk not in vistos:
+            vistos.add(caput.pk)
+            resultado.append(caput)
+    return resultado
+
+
 def redigir(pergunta_limpa: str) -> Redacao:
     """A resposta para uma pergunta **já sem nomes**. Nunca levanta exceção por causa da IA."""
     # A busca não vê o "[nome omitido]": a palavra "nome" dele puxava para cima o artigo que fala de "nome
     # completo e CRP" (achado no teste). A IA recebe a pergunta inteira, com o marcador, para entender a frase.
     achados = busca.buscar(pergunta_limpa.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA)
-    trechos = [resultado.trecho for resultado in achados.resultados]
+    trechos = com_caput([resultado.trecho for resultado in achados.resultados])
     if not trechos:
         return Redacao(encontrou=False, a_quem_perguntar=_a_quem([]))
 

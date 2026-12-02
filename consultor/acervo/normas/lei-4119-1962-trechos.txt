@@ -1,0 +1,19 @@
+titulo: Lei nº 4.119, de 27 de agosto de 1962 — Dispõe sobre os cursos de formação em psicologia e regulamenta a profissão de psicólogo — trecho: art. 13
+citacao: Lei 4.119/1962
+autoridade: Presidência da República
+fonte_url: https://www.planalto.gov.br/ccivil_03/leis/1950-1969/l4119.htm
+compilada: não
+area: MULTIPROFISSIONAL
+observacao: só o Capítulo III, art. 13, como está no Planalto (consultado em 2026-12-02). O § 1º foi vetado e depois mantido pelo Congresso Nacional (a página remete à "parte mantida"); grafia original ("oritentação") preservada.
+---
+LEI Nº 4.119, DE 27 DE AGOSTO DE 1962.
+Dispõe sôbre os cursos de formação em psicologia e regulamenta a profissão de psicólogo.
+CAPÍTULO III
+Dos direitos conferidos aos diplomados
+Art. 13. Ao portador do diploma de Psicólogo é conferido o direito de ensinar Psicologia nos vários cursos de que trata esta lei, observadas as exigências legais específicas, e a exercer a profissão de Psicólogo.
+§ 1º Constitui função privativa do Psicólogo e utilização de métodos e técnicas psicológicas com os seguintes objetivos:
+a) diagnóstico psicológico;
+b) orientação e seleção profissional;
+c) oritentação psicopedagógica;
+d) solução de problemas de ajustamento.
+§ 2º É da competência do Psicólogo a colaboração em assuntos psicológicos ligados a outras ciências.

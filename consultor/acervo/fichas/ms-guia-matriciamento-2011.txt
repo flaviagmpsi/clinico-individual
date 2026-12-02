@@ -1,0 +1,18 @@
+titulo: Ficha de leitura — Guia Prático de Matriciamento em Saúde Mental, Ministério da Saúde, 2011
+citacao: Ficha: Guia Prático de Matriciamento em Saúde Mental (MS, 2011)
+autoridade: Time do Polaris (sobre publicação do Ministério da Saúde)
+fonte_url: https://bvsms.saude.gov.br/bvs/publicacoes/guia_pratico_matriciamento_saudemental.pdf
+area: MULTIPROFISSIONAL
+observacao: ficha escrita pelo time a partir do sumário do documento (236 páginas), consultado em 2026-12-02. O texto da publicação não entra no acervo.
+---
+## O que é
+Guia do Ministério da Saúde sobre matriciamento (apoio matricial): o jeito de integrar saúde mental e atenção básica num modelo de cuidado colaborativo entre equipes.
+
+## O que traz
+Segundo o sumário: o que é matriciamento; os instrumentos do processo — projeto terapêutico singular, interconsulta, consulta conjunta, visita domiciliar conjunta, contato a distância, genograma e ecomapa; intervenções em saúde mental na atenção primária, como grupos, educação permanente, abordagem familiar e uso de psicofármacos na atenção primária; e situações comuns da saúde mental na atenção primária.
+
+## Para quem
+Para quem trabalha ou quer trabalhar junto com equipes de saúde, e para entender termos como "projeto terapêutico singular", "interconsulta" e "consulta conjunta".
+
+## Onde ler
+Gratuito, na Biblioteca Virtual em Saúde do Ministério da Saúde: https://bvsms.saude.gov.br/bvs/publicacoes/guia_pratico_matriciamento_saudemental.pdf
