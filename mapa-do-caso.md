@@ -106,10 +106,15 @@ para as sessões daquele paciente, e o sistema mostra, por código, o que aponta
 | Nota diária | O que organiza o tempo aqui é a sessão | nunca |
 | Cofre em arquivos `.md` no disco | Tudo no Postgres com RLS (o disco do Render é efêmero, I-04) | nunca |
 
-### 7. Quadro do caso (Canvas) — fase 2
+> **Revisto em 2026-12-02 (ADR-152).** Quadro e rede deixam de ser fases tardias: o quadro é a tela principal da
+> aba, e há uma terceira vista, **Texto**, com o mesmo material em texto corrido. As três vistas são a mesma fonte
+> (cartões, setas e áreas) mostrada de três jeitos. Os itens 7 e 8 abaixo valem com o que a seção 9 acrescenta.
+
+### 7. Quadro do caso (Canvas) — próxima versão (era fase 2)
 
 Do Obsidian, tal como o formato JSON Canvas descreve:
-- **Cartões:** texto, nota do caderno, sessão e grupo com nome. Página web e mídia ficam para depois.
+- **Cartões:** texto, nota do caderno, sessão e grupo com nome. Página web e mídia ficam para depois. No Polaris o
+  cartão de texto tem **tipo** (ADR-152, item 4), e o grupo com nome é a **área**.
 - **Uso:** duplo clique cria um cartão de texto. Para ligar, arrasta-se da borda de um cartão até outro; soltar no
   vazio cria um cartão novo.
 - **Linhas:** direção (sem seta, uma seta ou duas), rótulo com duplo clique, cor.
@@ -119,13 +124,23 @@ Do Obsidian, tal como o formato JSON Canvas descreve:
 - **Construção:** nós em DOM, linhas em SVG, zoom e arraste por transform no contêiner. Ponto de partida: o
   visualizador oficial do JSON Canvas (MIT). Nada vem do Advanced Canvas (GPL-3.0).
 
-### 8. Grafo — fase 3
+### 8. Rede (era "Grafo — fase 3") — próxima versão
 
-- É o grafo **local** do paciente: as notas como pontos, as ligações como linhas. O ponto cresce com o número de
-  ligações que recebe.
-- Filtros: esconder notas ainda não criadas, esconder notas soltas, colorir por etiqueta.
-- **Grafo global atravessando pacientes: nunca.**
-- Biblioteca: sigma.js ou force-graph (MIT), servida do próprio domínio.
+- É a rede **local** do paciente: cartões e notas como pontos, setas e `[[ligações]]` como linhas. O que tem mais
+  ligações vai para o centro e fica maior.
+- Filtros: por tipo de cartão; esconder notas ainda não criadas e cartões soltos.
+- **Rede atravessando pacientes: nunca.**
+- Biblioteca: `Cytoscape.js` (MIT), servida do próprio domínio (ADR-152, item 9).
+
+### 9. Texto — a terceira vista (ADR-152)
+
+| Recurso | Como funciona | Quando |
+|---|---|---|
+| Seletor **Quadro · Rede · Texto** no alto da aba | Troca a vista sem perder nada: é o mesmo material | próxima versão |
+| Quadro → Texto | Área vira título; cartão vira parágrafo, na ordem de leitura do quadro, com o tipo ao lado; seta vira "Sustenta → título do outro cartão" no fim do parágrafo | próxima versão |
+| Escrever na vista Texto | Parágrafo novo é cartão novo, na área do título onde foi escrito; `[[` liga, como na nota | próxima versão |
+| "Transformar em quadro" (texto corrido de fora) | Divide por parágrafo; título vira área; "Hipótese: …" ganha o tipo, o resto fica "Livre"; `[[ligação]]` vira seta. **Prévia antes de gravar** | próxima versão |
+| Texto fluente redigido pelo sistema | Exige IA; a IA está fora (ADR-148, item 2) | nunca, enquanto a ADR-148 valer |
 
 ## Arquitetura proposta
 

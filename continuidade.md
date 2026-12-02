@@ -82,7 +82,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
-| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**; espera a revisão das telas (item 5.3) |
+| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); v2 em planejamento (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
 
@@ -121,8 +121,18 @@ trilhas (fatia 3) na mesma página; sugestões de perguntas para começar.
    com o conserto do E8 e o Consultor). `estudos` (44), `atendimentos` (171) e `pacientes` (100) passam no PostgreSQL
    local. De quebra: o título repetido agora é conferido em Python (`casefold`), porque a constraint com `Lower()` não
    dobra acento num banco com ctype "C", como o local. Num worktree novo, rode `collectstatic` antes dos testes de tela.
-2. **A Flávia revisa as telas** na [página de revisão](https://claude.ai/artifact/4LTeoXWhLnECinNKcm3Xkh) e responde.
-   As perguntas que mais pesam:
+2. 🔄 **Mudança de rumo em 2026-12-02 (ADR-152):** a Flávia achou a v1 "texto corrido demais" e decidiu um **mapa
+   visual**: o quadro é a tela principal, com três vistas do mesmo material (Quadro, Rede, Texto), conversíveis nos
+   dois sentidos, sem IA. User Stories EC-20 a EC-30; [mapa-do-caso.md](mapa-do-caso.md), seções 7 a 9. **Próximo
+   passo:** a rodada de perguntas sobre celular, levar à supervisão e cartão × nota (abaixo); depois, construir a v2
+   no branch `mapa-do-caso`. Perguntas da rodada, cada uma com a recomendação:
+   - No celular, qual vista abre? ➡️ Texto (ler e escrever); Quadro e Rede para olhar, mover e dar zoom; montar o
+     quadro com folga, no computador.
+   - Levar o quadro à supervisão: baixar a vista Texto em PDF/DOCX? ➡️ Sim, só para a psicóloga, com o nome do
+     paciente trocado pelas iniciais por padrão.
+   - Cartão e nota são a mesma coisa? ➡️ Sim: todo cartão pode crescer e virar nota (abre o texto longo); a gaveta
+     lista só os cartões com texto longo.
+   As perguntas da revisão da v1, abaixo, passam a valer para a gaveta de notas:
    - Tela 2: em "O que aponta para cá", mostrar o texto limpo em vez da marcação crua (`[[Hipóteses]]`, `#plano`)?
      ➡️ Texto limpo.
    - Tela 8: editar nota abre página inteira, mas o padrão do Polaris é painel lateral. Para texto longo, qual?

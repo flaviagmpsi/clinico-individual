@@ -4694,6 +4694,61 @@ pede: o PostgreSQL local dos testes (Windows) não tem a extensão `vector`; o N
   palavra até lá.
 - Os testes locais cobrem a busca por palavra, o RLS e a degradação; o caminho do vetor só roda de verdade no Neon.
 
+## ADR-152 — Mapa do caso visual: quadro, rede e texto são três vistas do mesmo material (revisa a ADR-148, item 1)
+
+**Status:** ✅ Aceita — 2026-12-02 (E11, decisões da Flávia: "faça o recomendado", mais a terceira vista em texto)
+
+**Contexto:** a v1 construída no branch `mapa-do-caso` ficou um caderno de texto. A Flávia quer o contrário: algo
+visual, com cartões, setas e áreas, como o Canvas do Obsidian, para o psicólogo **construir a formulação do caso**
+(sínteses, hipóteses, prognósticos, interpretações, questões para a supervisão, possibilidades de intervenção,
+reflexões sobre a própria atitude clínica e sobre a relação terapêutica). Deve ser fácil e intuitivo e não sujar a
+tela. E quem prefere ler e escrever em texto corrido precisa de uma terceira forma, conversível nos dois sentidos.
+
+**Decisão:**
+1. **O quadro é a tela principal** da aba "Estudo de caso". A lista de notas da v1 vira uma gaveta lateral. Revisa a
+   ordem do item 1 da ADR-148: quadro e rede vêm agora, à frente de qualquer refinamento do caderno de texto.
+2. **Três vistas do mesmo material**, trocadas por um seletor no alto: **Quadro** (a psicóloga arruma à mão, em
+   áreas), **Rede** (o sistema arruma; o que tem mais ligações vai para o centro) e **Texto** (corrido, por áreas).
+   A fonte é uma só (cartões, setas e áreas); cada vista é um jeito de mostrar e editar. Por isso trocar de vista
+   não converte nem perde nada, e o que muda numa aparece nas outras.
+3. **Texto ↔ quadro, por código, sem IA** (mantém o item 2 da ADR-148):
+   - **Do quadro para o texto:** cada área vira um título; cada cartão, um parágrafo, na ordem de leitura do quadro
+     (de cima para baixo, da esquerda para a direita), com o tipo ao lado; cada seta vira uma linha de ligação no fim
+     do parágrafo ("Sustenta → Medo de decepcionar quem tem autoridade"). O texto é o que a psicóloga escreveu,
+     organizado: o sistema **não redige** prosa nova.
+   - **Do texto para o quadro:** escrever na vista Texto cria e edita cartões. Para um texto corrido escrito ou colado
+     de fora, "Transformar em quadro" divide por parágrafo: título vira área, parágrafo que começa com o nome de um
+     tipo ("Hipótese: …") ganha esse tipo (os outros ficam "Livre") e `[[ligação]]` vira seta. Mostra a prévia e só
+     grava quando a psicóloga confirma.
+4. **Cartão com tipo, sempre com ícone e palavra:** Relato ou observação · Hipótese · Síntese · Prognóstico ·
+   Interpretação · Referência ou teoria · Questão para a supervisão · Possibilidade de intervenção · Minha atitude
+   clínica · Relação terapêutica · Livre. Lista fixa; criar tipos fica para depois, se o uso pedir. Cada cor é medida
+   antes de entrar (ADR-140). O tipo permite filtrar ("só o que levo à supervisão").
+5. **Seta com rótulo** livre, com sugestão dos rótulos já usados ("sustenta", "contradiz", "fundamenta", "sugere");
+   com direção; **tracejada quando é dúvida**.
+6. **Um quadro principal por paciente**, e outros quadros com nome quando a psicóloga quiser ("Formulação inicial",
+   "Revisão após 6 meses"): ver a formulação mudar no tempo é parte do estudo.
+7. **Quadro novo: "Em branco" ou "Formulação"**, com quatro áreas neutras de abordagem: *O que observo*, *O que
+   penso*, *Comigo na sala*, *O que fazer*. Modelos por abordagem (conceituação cognitiva, 5Ps) ficam para depois.
+8. **Fácil e sem sujar a tela:** clicar num cartão apaga o resto e deixa só as ligações dele; áreas recolhem; com o
+   zoom afastado, só os títulos aparecem; duplo clique no vazio cria cartão; arrastar da borda de um cartão cria
+   seta. Cor forte só no tipo; o resto é o branco e a lavanda do Polaris.
+9. **Construção:** cartões em DOM e setas em SVG, como o próprio Obsidian; zoom e arraste com `panzoom` (MIT); vista
+   Rede com `Cytoscape.js` (MIT); os dois servidos do próprio domínio, sem React. Exportação no formato aberto
+   **JSON Canvas 1.0** (MIT), que abre no Obsidian. O `tldraw` fica de fora (licença não aberta para produção).
+   Licenças conferidas na API do GitHub em 2026-12-02.
+10. **O que a v1 já tem continua:** a nota do caderno vira o cartão do tipo "nota" (texto longo, com `[[ligações]]`,
+    que aparecem como setas na Rede). Valem para os cartões as regras da ADR-148: por paciente, fora do prontuário,
+    o paciente não vê, arquivar em vez de apagar, auditoria.
+
+**Consequências:**
+- Modelos novos no app `estudos`: `Quadro`, `Area`, `Cartao` (conteúdo clínico: `Auditado` + `TenantOwnedModel`) e
+  `Seta`, com RLS e testes de isolamento, como a nota.
+- O branch `mapa-do-caso` continua sendo a base. A revisão das telas da v1 (texto limpo em "O que aponta para cá",
+  editar em painel, Desfazer) passa a valer para a gaveta de notas.
+- Texto fluente, escrito pelo sistema a partir do quadro, só com IA, e a IA continua fora (ADR-148, item 2). Se um
+  dia entrar, passa pelas regras da ADR-111.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |
