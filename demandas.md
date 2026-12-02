@@ -877,11 +877,14 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   por mês por conta**; quando não encontra, **sempre** indica a quem perguntar (Orientação do CRP para ética,
   contador para imposto, supervisão para o caso clínico), nunca completa com conhecimento do modelo. **Lugar na tela (Flávia, 2026-12-02):**
   **botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`) — não
-  painel lateral (recomendação não seguida). O dock segue com 5 entradas (ADR-105). **A página (Flávia, 2026-12-02, "faça o
-  recomendado"):** (a) **histórico** das conversas da conta numa lista ao lado, com **apagar**; (b) duas partes,
-  **Perguntar** e **Aprender** — as trilhas da fatia 3 moram em Aprender; (c) na página vazia, **6 perguntas de
-  exemplo** clicáveis, tiradas das armadilhas mais comuns; (d) quadro **"O que o Consultor sabe responder"** (pedido
-  da Flávia), sempre visível na página vazia e a um clique depois. Texto do quadro:
+  painel lateral (recomendação não seguida). O dock segue com 5 entradas (ADR-105). **A página, enxuta (Flávia, 2026-12-02: "a tela
+  tá muito poluída"; revê a versão anterior com abas, exemplos e quadro à mostra):** na tela só o **título**, o
+  **campo** (texto de exemplo: "Escreva sua dúvida, sem nome de paciente…"), o botão **Perguntar** e dois links:
+  **"Saiba o que o Consultor pode responder"** (abre por cima o quadro abaixo, com **6 perguntas de exemplo**
+  clicáveis no fim) e **"Veja as trilhas de aprendizado"** (leva às trilhas; sem abas). **"Suas conversas"** é um
+  link discreto no canto, que abre o histórico da conta, com **apagar**. Se o código reconhecer na pergunta o nome
+  de um paciente da conta, tira o nome antes de enviar e avisa abaixo do campo: **"Tirei o nome de 1 paciente antes
+  de enviar."** Texto do quadro:
   > **O Consultor responde dúvidas da profissão com base em normas e materiais conferidos**, e mostra de onde tirou
   > cada resposta. **Sabe responder sobre:** ética e sigilo (Código de Ética) · documentos psicológicos (Res. CFP
   > 06/2019) · prontuário e registro (Res. CFP 001/2009) · atendimento on-line (Res. CFP 09/2024) · avaliação e testes
