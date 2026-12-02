@@ -937,6 +937,19 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 - **Avaliação** ✅ 77 perguntas (17 novas de rede e trabalho em equipe): híbrida 67/77 entre os 8 trechos da IA.
 - **Testes** ✅ 71 no app.
 
+#### 🛠️ E10 — fatia 4 construída (2026-12-02): o vigia e a rede na cidade → **ADR-156**
+- **Back** ✅ `consultor/cnes.py` (FTP do DATASUS + `pyreaddbc`, municípios do IBGE, importação de 4 estados por
+  chamada), `consultor/vigia.py` (fontes oficiais por impressão digital, calendário, fila "A revisar"),
+  `consultor/rede_local.py` (cidade e tipo de CAPS na pergunta, quadro montado por código), rota `/consultor/vigiar/`
+  e comando `vigiar_consultor`.
+- **BD** ✅ `Municipio`, `ServicoDaRede`, `ImportacaoDoCnes` globais com RLS do acervo; campos do vigia no
+  `Documento`; `Pergunta.rede_local` (migrações 0008 a 0010).
+- **Front** ✅ quadro "<cidade> no CNES de <mês>" na resposta; fila "A revisar" com "Conferido: nada mudou" e o estado do
+  vigia e do CNES na curadoria.
+- **Testes** ✅ 89 no app. Conferido de verdade no banco local: 3.147 CAPS de 10/2026, 20 de 21 fontes, quadro de BH na
+  tela.
+- **Falta (Flávia):** cadastrar `/consultor/vigiar/` no agendador externo com o cabeçalho `X-Cron-Segredo`.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

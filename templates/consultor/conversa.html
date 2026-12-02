@@ -23,9 +23,30 @@ quando a resposta saiu. Quando não encontra, diz a quem perguntar — sempre (d
           <p class="small text-muted mb-2"><i class="bi bi-shield-lock" aria-hidden="true"></i> Tirei {{ p.nomes_retirados }} nome{{ p.nomes_retirados|pluralize }} antes de enviar.</p>
         {% endif %}
 
+        {% with r=p.rede_local %}{% if r %}
+          {% comment %}Fatia 4: o que o CNES diz da cidade, montado por código — a IA não escreve isto.{% endcomment %}
+          <div class="card mt-2"><div class="card-body py-2">
+            <div class="small fw-semibold mb-1"><i class="bi bi-geo-alt" aria-hidden="true"></i> {% if r.situacao == "ok" %}{{ r.cidade }} no CNES de {{ r.competencia }}{% else %}Serviços da rede na cidade{% endif %}</div>
+            {% if r.situacao == "ambigua" %}
+              <p class="mb-0 small">Há mais de uma cidade com esse nome: {{ r.cidades|join:", " }}. Pergunte de novo dizendo o estado.</p>
+            {% elif r.situacao == "sem_dados" %}
+              <p class="mb-0 small">Os dados do CNES ainda estão sendo carregados. Por enquanto, confira na Secretaria Municipal de Saúde de {{ r.cidade }}.</p>
+            {% else %}
+              {% if r.tem %}
+                <p class="mb-1 small">CAPS habilitados: {% for t in r.tem %}{{ t.tipo }} ({{ t.quantos }}){% if not forloop.last %} · {% endif %}{% endfor %}.</p>
+              {% else %}
+                <p class="mb-1 small">Não aparece nenhum CAPS habilitado nesta cidade.</p>
+              {% endif %}
+              {% if r.falta_o_pedido %}<p class="mb-1 small">Não aparece {{ r.pedido }} habilitado. {{ r.sem_o_tipo }}</p>
+              {% elif not r.tem %}<p class="mb-1 small">{{ r.sem_o_tipo }}</p>{% endif %}
+              <p class="mb-0 small text-muted">{{ r.endereco }}</p>
+            {% endif %}
+          </div></div>
+        {% endif %}{% endwith %}
+
         {% if p.encontrou %}
           <div class="mt-2">{{ p.resposta|com_referencias:p.pk }}</div>
-        {% else %}
+        {% elif not p.rede_local %}
           <p class="mt-2 mb-1">Não encontrei a resposta nas fontes do Consultor.</p>
           <p class="mb-1">Para essa dúvida, procure {{ p.a_quem_perguntar }}.</p>
         {% endif %}

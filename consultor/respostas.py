@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from django.conf import settings
 from django.utils import timezone
 
-from consultor import busca, ia
+from consultor import busca, ia, rede_local
 from consultor.models import Conversa, Documento, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
@@ -261,12 +261,14 @@ def perguntar(texto: str, *, conversa: Conversa | None = None) -> Pergunta:
         raise TetoAtingido
     limpo, quantos = tirar_nomes(" ".join(texto.split()), nomes_da_conta())
     redacao = redigir(limpo)
+    # Por código, e com a pergunta já sem nomes: a IA não escreve o que existe na cidade (`rede_local.py`).
+    quadro_da_cidade = rede_local.montar(limpo)
     if conversa is None:
         titulo = limpo if len(limpo) <= _TAMANHO_DO_TITULO else limpo[:_TAMANHO_DO_TITULO - 1].rstrip() + "…"
         conversa = Conversa.objects.create(titulo=titulo)
     pergunta = Pergunta.objects.create(
         conversa=conversa, texto=limpo, nomes_retirados=quantos, encontrou=redacao.encontrou,
         resposta=redacao.resposta, fontes=redacao.fontes, a_quem_perguntar=redacao.a_quem_perguntar,
-        aviso=redacao.aviso, chamou_a_ia=redacao.chamou_a_ia)
+        aviso=redacao.aviso, chamou_a_ia=redacao.chamou_a_ia, rede_local=quadro_da_cidade)
     conversa.save(update_fields=["atualizado_em"])   # sobe na lista "Suas conversas"
     return pergunta

@@ -69,6 +69,12 @@ class Documento(ValidaAoSalvar):
         help_text="Tabela do IR, INSS, calendário: quando vence, o documento volta para a fila de revisão.")
     # Honestidade enquanto espera revisão (ADR-012): o vigia viu mudança na fonte e ainda ninguém conferiu.
     em_revisao = models.BooleanField("Pode estar desatualizado", default=False)
+    # O vigia (fatia 4) guarda a impressão digital do conteúdo da página oficial. Mudou → `em_revisao` liga sozinho,
+    # e o texto novo só entra quando a curadoria aprova (ADR-149, item 6).
+    fonte_impressao = models.CharField("Impressão digital da fonte", max_length=64, blank=True)
+    fonte_conferida_em = models.DateTimeField("Fonte conferida em", null=True, blank=True)
+    fonte_mudou_em = models.DateTimeField("Fonte mudou em", null=True, blank=True)
+    fonte_erro = models.CharField("Erro ao conferir a fonte", max_length=200, blank=True)
 
     texto = models.TextField("Texto integral", help_text="O texto da fonte, literal. Os trechos são cortados dele.")
     observacao = models.CharField("Observação", max_length=300, blank=True)
@@ -172,6 +178,8 @@ class Pergunta(TenantOwnedModel):
     aviso = models.CharField("Aviso", max_length=300, blank=True,
                              help_text="Por que a resposta saiu incompleta (IA fora do ar, busca só por palavra…).")
     chamou_a_ia = models.BooleanField("Chamou a IA", default=False)
+    # "Existe CAPS em tal cidade?": o quadro do CNES, montado por código (`rede_local.py`) e guardado como saiu.
+    rede_local = models.JSONField("O que o CNES diz da cidade", default=dict, blank=True)
     avaliacao = models.SmallIntegerField("Avaliação", choices=Avaliacao.choices, null=True, blank=True)
 
     class Meta:
@@ -202,3 +210,70 @@ class LeituraDeTrilha(TenantOwnedModel):
 
     def __str__(self):
         return f"{self.documento} ({len(self.lidas)} lidas)"
+
+
+# --- A rede no município (fatia 4): o que o CNES diz que existe em cada cidade -------------------------------------
+# Globais como o acervo (dado público, igual para todas as contas), com o mesmo RLS: todos leem, só a curadoria — o
+# vigia, rodando como curadoria — escreve (migração 0009). Endereço e telefone **não** são guardados, de propósito:
+# mudam, e o Consultor manda a psicóloga procurar o endereço atual (decisão da Flávia, 2026-12-01).
+
+class Municipio(models.Model):
+    """Os municípios do IBGE. O CNES usa o código de 6 dígitos (o de 7 sem o dígito verificador)."""
+
+    codigo = models.PositiveIntegerField("Código IBGE (6 dígitos)", primary_key=True)
+    nome = models.CharField("Nome", max_length=120)
+    uf = models.CharField("UF", max_length=2)
+    nome_busca = models.CharField("Nome para busca", max_length=120, db_index=True,
+                                  help_text="Minúsculo e sem acento, para achar a cidade escrita na pergunta.")
+
+    class Meta:
+        verbose_name = "Município"
+        verbose_name_plural = "Municípios"
+        ordering = ["uf", "nome"]
+
+    def __str__(self):
+        return f"{self.nome} ({self.uf})"
+
+
+class ServicoDaRede(models.Model):
+    """Um serviço da RAPS habilitado no município, numa competência do CNES. Só o tipo — nada de nome ou endereço."""
+
+    class Tipo(models.TextChoices):
+        CAPS_I = "CAPS_I", "CAPS I"
+        CAPS_II = "CAPS_II", "CAPS II"
+        CAPS_III = "CAPS_III", "CAPS III"
+        CAPS_AD = "CAPS_AD", "CAPS AD"
+        CAPS_AD_III = "CAPS_AD_III", "CAPS AD III"
+        CAPS_AD_IV = "CAPS_AD_IV", "CAPS AD IV"
+        CAPS_I_INFANTIL = "CAPS_i", "CAPS i"
+
+    competencia = models.CharField("Competência (AAAAMM)", max_length=6, db_index=True)
+    municipio = models.ForeignKey(Municipio, on_delete=models.CASCADE, related_name="servicos", db_constraint=False)
+    cnes = models.CharField("Código CNES", max_length=7)
+    tipo = models.CharField("Tipo", max_length=12, choices=Tipo.choices)
+
+    class Meta:
+        verbose_name = "Serviço da rede (CNES)"
+        verbose_name_plural = "Serviços da rede (CNES)"
+        constraints = [
+            models.UniqueConstraint(fields=["competencia", "cnes", "tipo"], name="consultor_servico_unico"),
+        ]
+
+
+class ImportacaoDoCnes(models.Model):
+    """Uma competência do CNES sendo importada aos poucos, um estado por vez (a rota do vigia tem pouco tempo)."""
+
+    competencia = models.CharField("Competência (AAAAMM)", max_length=6, unique=True)
+    ufs_feitas = models.JSONField("Estados já importados", default=list, blank=True)
+    concluida_em = models.DateTimeField("Concluída em", null=True, blank=True)
+    erro = models.CharField("Último erro", max_length=300, blank=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Importação do CNES"
+        verbose_name_plural = "Importações do CNES"
+        ordering = ["-competencia"]
+
+    def __str__(self):
+        return f"CNES {self.competencia}"

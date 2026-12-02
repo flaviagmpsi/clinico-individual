@@ -86,7 +86,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
-| E10 Consultor (IA de conhecimento) | 🛠️ fatias 1, 2, 3 e 5 entregues (acervo e busca, ADR-151; página com resposta conferida, ADR-154; trilhas como lições, ADR-150; rede, trabalho em equipe e fichas, ADR-155). Falta a fatia 4 (vigia) |
+| E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
@@ -178,10 +178,12 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 
 ### 5.6 Fatias seguintes do E10
-~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
-§4) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
+~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · ~~(4) vigia de normas e do CNES~~ ✅ construída em 2026-12-02 (ADR-156) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
+  `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
+  não confere as fontes nem importa o CNES. O Diário Oficial (INLABS) entra se ela criar uma conta lá.
 - **E7 / P-92:** preço e modelo de assinatura (com os sócios). Trava a seção de preço do E5.
 - **P-115:** as cartilhas e notas técnicas do CFP podem entrar no acervo com o texto? Hoje entram só como link + ficha.
 - **E8:** criar o projeto no Google Cloud e pôr as credenciais no Render para ligar o Google Agenda de verdade.

@@ -17,6 +17,8 @@ urlpatterns = [
     path("trilhas/<int:pk>/licao/<int:numero>/", views.Licao.as_view(), name="licao"),
     path("trilhas/<int:pk>/licao/<int:numero>/concluir/", views.ConcluirLicao.as_view(), name="concluir"),
     path("trilhas/<int:pk>/recomecar/", views.RecomecarTrilha.as_view(), name="recomecar"),
+    # O vigia (fatia 4), chamado pelo agendador externo com o segredo.
+    path("vigiar/", views.vigiar, name="vigiar"),
     # A curadoria do acervo (fatia 1), só da equipe.
     path("curadoria/", views.Acervo.as_view(), name="acervo"),
     path("curadoria/novo/", views.NovoDocumento.as_view(), name="novo"),

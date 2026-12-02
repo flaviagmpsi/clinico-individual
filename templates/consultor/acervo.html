@@ -15,6 +15,39 @@
   </div>
 </div>
 
+{% comment %}Fatia 4: o que o vigia achou. A fila não avisa ninguém por mensagem (decisão de 2026-12-02): ela mora aqui.{% endcomment %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+    <h2 class="h5 mb-0">A revisar{% if fila %} <span class="badge text-bg-warning">{{ fila|length }}</span>{% endif %}</h2>
+    <span class="small text-muted ms-auto">
+      Fontes conferidas pela última vez: {% if ultima_conferencia %}{{ ultima_conferencia|date:"d/m/Y H:i" }}{% else %}ainda não{% endif %} ·
+      CNES: {% if cnes_vigente %}{{ cnes_vigente }}{% else %}ainda não importado{% endif %}{% if cnes_andamento %} ({{ cnes_andamento }}){% endif %}
+    </span>
+  </div>
+  {% if fila %}
+    <div class="list-group list-group-flush">
+      {% for documento in fila %}
+        <div class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0">
+          <a href="{% url 'consultor:documento' documento.pk %}" class="flex-grow-1 text-decoration-none">
+            <span class="d-block">{{ documento.citacao }}</span>
+            <span class="small text-muted">
+              {% if documento.fonte_mudou_em %}<i class="bi bi-arrow-repeat" aria-hidden="true"></i> A página oficial mudou em {{ documento.fonte_mudou_em|date:"d/m/Y" }}{% endif %}
+              {% if documento.revisar_ate and documento.revisar_ate < hoje %}<i class="bi bi-calendar-x" aria-hidden="true"></i> Passou do "revisar até" ({{ documento.revisar_ate|date:"d/m/Y" }}){% endif %}
+            </span>
+          </a>
+          <form method="post" action="{% url 'consultor:acao' documento.pk %}" class="m-0">{% csrf_token %}
+            <input type="hidden" name="acao" value="conferido">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Conferido: nada mudou</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="small text-muted mt-2 mb-0">Se a norma mudou de verdade, abra o documento, troque o texto pelo novo e publique de novo. Se passou do "revisar até", ajuste a data ao editar.</p>
+  {% else %}
+    <p class="small text-muted mb-0">Nada a revisar. {% if fontes_com_erro %}{{ fontes_com_erro }} fonte{{ fontes_com_erro|pluralize }} não respondeu na última conferência.{% endif %}</p>
+  {% endif %}
+</div></div>
+
 <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-sm {% if not situacao %}btn-primary{% else %}btn-outline-secondary{% endif %}" href="?">Todos</a>
   {% for valor, rotulo in situacoes %}

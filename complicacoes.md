@@ -4931,6 +4931,49 @@ oficial, citação por dispositivo, e obra protegida só como ficha.
   art. 6º, com a ressalva de que a lei fala em "estabelecimento"), psicoterapeuta como assistente técnica (Res. CFP
   13/2022, art. 6º), diagnóstico (Lei 4.119, art. 13) e CAPS × UBS (RAPS, art. 7º, e a trilha).
 
+## ADR-156 — Consultor, fatia 4: o vigia do acervo e "existe CAPS na cidade" pelo CNES
+
+**Status:** ✅ Aceita — 2026-12-02 (E10; decisões da Flávia na mesma data: "faça o recomendado")
+
+**Contexto:** a ADR-149 (item 6) decidiu que o acervo se mantém atualizado em três ritmos — dado do CNES mensal,
+vigia das fontes, calendário de revisão — e a ADR-149 (item 5) que a rede diz **só se o serviço existe** na cidade,
+nunca endereço nem telefone. Decisões de 2026-12-02: a cidade sai **do texto da pergunta**; o vigia acompanha as
+**páginas oficiais** e o calendário, **sem o Diário Oficial** por enquanto (o INLABS exige conta que só a Flávia pode
+criar); a curadoria fica sabendo por uma **fila "A revisar" na própria tela**, sem mensagem (não há serviço de e-mail,
+e o Consultor não é lembrete).
+
+**Decisão:**
+1. **CNES pelos arquivos de habilitação** (`HB<UF><AAMM>.dbc`, FTP do DATASUS), lidos com `pyreaddbc`. São eles que
+   dizem a modalidade (CAPS I, II, III, AD, AD III, AD IV, i): pelo nome não dá — em Belo Horizonte os CAPS se chamam
+   "CERSAM" — e a API de dados abertos não traz a habilitação. Guarda-se só município, código CNES e tipo
+   (`ServicoDaRede`); a lista de municípios vem do IBGE (`Municipio`, 5.571). Tudo global, com o RLS do acervo (todos
+   leem, só a curadoria escreve).
+2. **Importação aos poucos:** 4 estados por chamada; a competência nova só passa a valer com os 27 estados dentro, e só
+   então a anterior sai. Estado que falha é tentado de novo na próxima chamada.
+3. **"Existe CAPS na cidade?" é montado por código** (`rede_local.py`), nunca pela IA: o código acha a cidade no texto
+   (o nome mais longo vence; nome repetido em estados diferentes pede o estado; "CAPS I" e "CAPS i" se distinguem pela
+   caixa da letra; quem pede CAPS AD aceita AD III e AD IV) e conta os CAPS habilitados na competência vigente. O
+   quadro diz o mês do dado, o que não aparece, o que a rede costuma oferecer no lugar e manda procurar o endereço
+   atual na Secretaria de Saúde. A IA não vê nem escreve esse quadro.
+4. **O vigia das fontes** baixa a página de cada documento (5 por chamada, a cada ~20 h), tira tags e scripts e
+   compara a impressão digital do texto. Mudou → selo "em revisão" na hora e fila "A revisar"; o texto novo só entra
+   quando a curadoria aprova. Página que recusa robô fica com o erro registrado, não vira mudança. Documento com
+   "revisar até" vencido também ganha o selo.
+5. **Uma rota só para o agendador** (`/consultor/vigiar/`, segredo `CONSULTOR_CRON_SEGREDO` ou, na falta dele, o dos
+   lembretes): anônima, assume o papel da aplicação na transação (como os lembretes), roda cada ronda no seu próprio
+   ponto de salvamento e pode ser chamada a cada 15 minutos — o que está em dia não é refeito.
+
+**Consequências:**
+- Medido em 2026-12-02, no banco local, com as fontes de verdade: 7 chamadas importaram o CNES de 10/2026 — **3.147
+  CAPS habilitados** no país (1.592 CAPS I, 522 II, 160 III, 337 AD, 176 AD III, 3 AD IV, 357 i); 20 das 21 páginas
+  oficiais conferidas; a do DOU (Res. CFP 09/2024) responde 403 a robô e fica registrada.
+- "Habilitado" é o que o CNES mostra; um serviço pode funcionar habilitado com outro código (em BH não aparece CAPS i
+  habilitado). O quadro diz isso com honestidade e manda confirmar na Secretaria.
+- **Para ligar em produção, falta a Flávia** pôr a rota `/consultor/vigiar/` no agendador externo, com o mesmo
+  cabeçalho `X-Cron-Segredo` dos lembretes. Sem isso, nada quebra: o quadro da cidade diz que os dados ainda estão
+  sendo carregados.
+- O Diário Oficial (INLABS) entra quando houver a conta.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

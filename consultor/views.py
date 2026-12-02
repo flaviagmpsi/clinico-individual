@@ -5,18 +5,27 @@ psicóloga não precisa saber que ela existe. A trava de verdade está no banco 
 porta.
 """
 
+import hmac
+import logging
 from collections import OrderedDict
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404
+from django.db.models import Max
+from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 
-from consultor import busca, curadoria, respostas, trilhas
+from consultor import busca, cnes, curadoria, respostas, trilhas, vigia
 from consultor.forms import DocumentoForm, RevogarForm
-from consultor.models import Conversa, Documento, Pergunta
+from consultor.models import Conversa, Documento, ImportacaoDoCnes, Pergunta
+from core import db as core_db
+
+_log = logging.getLogger(__name__)
 
 
 class SoCuradoria(LoginRequiredMixin):
@@ -36,6 +45,16 @@ class Acervo(SoCuradoria, TemplateView):
         if situacao in Documento.Situacao.values:
             documentos = documentos.filter(situacao=situacao)
         contexto.update(documentos=documentos, situacao=situacao, situacoes=Documento.Situacao.choices)
+        # Fatia 4: a fila do vigia e como ele está.
+        andamento = ImportacaoDoCnes.objects.filter(concluida_em__isnull=True).order_by("-competencia").first()
+        vigente = cnes.competencia_vigente()
+        contexto.update(
+            fila=list(vigia.fila_a_revisar()), hoje=timezone.localdate(),
+            ultima_conferencia=Documento.objects.aggregate(m=Max("fonte_conferida_em"))["m"],
+            fontes_com_erro=Documento.objects.exclude(fonte_erro="").count(),
+            cnes_vigente=cnes.rotulo_da_competencia(vigente) if vigente else "",
+            cnes_andamento=(f"importando {cnes.rotulo_da_competencia(andamento.competencia)}: "
+                            f"{len(andamento.ufs_feitas)} de {len(cnes.UFS)} estados") if andamento else "")
         return contexto
 
 
@@ -122,6 +141,10 @@ class AcaoNoDocumento(SoCuradoria, View):
                 messages.info(request, "Marcado como revogado: continua no acervo, fora das respostas sobre a regra atual.")
             else:
                 messages.error(request, "Informe a data da revogação.")
+        elif acao == "conferido":
+            vigia.conferido_sem_mudanca(documento)
+            messages.success(request, "Conferido: o selo \"em revisão\" saiu.")
+            return redirect("consultor:acervo")
         elif acao == "desfazer_revogacao":
             curadoria.revogar(documento, em=None, por=None)
             messages.info(request, "A revogação foi desfeita.")
@@ -339,3 +362,28 @@ class RecomecarTrilha(LoginRequiredMixin, View):
         trilha, _ = _trilha_e_licoes(pk)
         trilhas.recomecar(trilha)
         return redirect("consultor:trilha", pk=pk)
+
+
+# --- O vigia (fatia 4): a rota que o agendador externo chama ---------------------------------------------------------
+# Mesmo desenho dos lembretes (ADR-144): anônima, trancada por um segredo compartilhado, e cada chamada faz só um
+# pouco (o servidor corta em 120 s). Pode ser chamada a cada 15 minutos: o que já está em dia não é refeito.
+
+
+
+@csrf_exempt
+def vigiar(request):
+    segredo = (getattr(settings, "CONSULTOR_CRON_SEGREDO", "") or getattr(settings, "WHATSAPP_CRON_SEGREDO", "")
+               or "").strip()
+    apresentado = (request.headers.get("X-Cron-Segredo", "") or request.GET.get("segredo", "")).strip()
+    if not segredo or not hmac.compare_digest(apresentado, segredo):
+        return HttpResponseForbidden("segredo inválido")
+    try:
+        with curadoria.como_curadoria():
+            # A rota é anônima: a requisição chega como `hamilton_web`, que não enxerga o acervo. Como os
+            # lembretes, ela assume o papel da aplicação dentro da transação (`SET LOCAL`, some no fim).
+            core_db.assumir_papel_da_aplicacao()
+            relatorio = vigia.rodar()
+    except Exception:
+        _log.exception("CONSULTOR_VIGIA_FALHOU")
+        return JsonResponse({"ok": False}, status=500)
+    return JsonResponse({"ok": True, **relatorio})
