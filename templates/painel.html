@@ -374,5 +374,5 @@ trava.{% endcomment %}
 {% comment %}ADR-138: tour de boas-vindas. Aparece uma vez, no primeiro painel depois do cadastro; ao fechar,
 marca no banco e não volta. Mora **fora do `<main>`** (bloco `sobreposicao`): dentro dele, a camada do conteúdo o
 prendia debaixo do véu e a tela travava (2026-12-02; o porquê está no parcial).{% endcomment %}
-{% if boas_vindas %}{% include "contas/_boas_vindas.html" %}{% endif %}
+{% if boas_vindas %}{% include "contas/_boas_vindas.html" with abrir_sozinho=True %}{% endif %}
 {% endblock %}

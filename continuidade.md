@@ -1,6 +1,6 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-02**, depois do conserto do tour de boas-vindas que travava a tela (E4).
+> **Atualizado em 2026-12-02**, depois do tour de 6 passos (E4) e do conserto do erro ao salvar sessão (E8).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
 
 Este arquivo existe para que **qualquer conversa nova** (outra janela do Claude, outro computador, o GitHub) retome
@@ -75,29 +75,25 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
 | E2 Lembretes no quiz de cadastro | ✅ entregue |
 | E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
-| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela no primeiro acesso. Melhorias do tutorial esperam a Flávia (item 5.0) |
+| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações |
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
-| E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. ⚠️ Há um defeito: item 5.1 |
+| E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; no GitHub até `e71ff93`), **não unida à `main`**, com trabalho só local e revisão de telas pendentes (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
 
-### 5.0 Tutorial (E4): melhorias pedidas em 2026-12-02
-O travamento foi consertado e publicado. A Flávia achou que o tutorial não tinha telas reais: ele tem (11 dos 13
-passos), mas o primeiro passo é só um ícone e o travamento impedia passar dele. As melhorias esperam as respostas
-dela às perguntas desta conversa (duração do tour, o que mostrar no 1º passo, como rever o tour depois).
-
-### 5.1 Consertar os testes que já falhavam (começado e interrompido em 2026-12-01; nada foi alterado ainda)
+### 5.1 Consertar os testes que já falhavam (item 1 resolvido em 2026-12-02; os demais seguem)
 A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
-1. **`atendimentos/tests/test_telas.py` (14 erros). É defeito real do E8.** Em `atendimentos/google_sync.py:26`,
-   `ao_salvar` agenda `projetar(consulta)` com `transaction.on_commit`. Esse lambda roda depois que o middleware já
-   saiu do escopo da psicóloga, e `_integracao()` (linha 39) usa o `TenantManager` → `EscopoNaoDefinido`. Correção
-   provável: guardar o `psicologo_id` da consulta ao agendar e rodar `projetar` dentro de `contexto.como(...)`. Fazer
-   o mesmo em `ao_excluir`, e conferir se o caminho também quebra em produção com a integração ligada.
+1. ✅ **Resolvido em 2026-12-02** (`atendimentos/google_sync.py`, `_depois_do_commit`). Era defeito real do E8 e
+   **quebrava produção**: toda sessão cadastrada era salva, mas a tela respondia com erro, porque a projeção no
+   Google rodava depois do commit, quando o middleware já tinha zerado o escopo. Os 14 erros sumiram. Por trás deles
+   apareceu um teste que procurava `avisoDesfazer` (o nome está sempre no script do `base.html`), também corrigido.
+   **Sobrou 1 falha nova, que depende da data:** `test_horario_no_cadastro::test_a_regra_vale_da_primeira_sessao_quando_ela_e_futura`
+   (quinzenal, ADR-146) espera o início da regra em 22/12 e recebe 02/12 quando rodado em 2026-12-02. Investigar.
 2. **`documentos/tests/test_telas.py::ArquivoDoPaciente` (1 erro):** o texto "1 guardado" não aparece na tela de
    arquivos do paciente. Investigar se mudou o template ou o teste.
 3. **`assinaturas/tests/test_fluxo.py` (16 erros):** o teste cria a conta com a senha `uma-senha-bem-longa-123`, que

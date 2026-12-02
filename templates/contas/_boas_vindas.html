@@ -13,6 +13,9 @@ camada 1050. O véu ficava **por cima** da janela: ela via o tour, mas nenhum cl
 Agora o tour mora fora do `<main>` (bloco `sobreposicao` do `base.html`), não depende do Bootstrap e fecha sempre:
 X, Pular, Esc ou clique no véu. Nasce `hidden`: sem JavaScript, ou se o script quebrar, ele simplesmente não aparece
 e nada fica coberto. As cores saem dos tokens do tema (_tema.html).
+
+Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atributo `data-abre-sozinho`. Em Configurações ele vem fechado e o botão
+`[data-abrir-tour]` o abre por cima da própria tela — o botão nasce `hidden` e só aparece quando o script funciona.
 {% endcomment %}
 <style>
   .bv { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -57,7 +60,7 @@ e nada fica coberto. As cores saem dos tokens do tema (_tema.html).
     .bv footer .btn { min-height: 44px; }
   }
 </style>
-<div class="bv" id="tourBoasVindas" role="dialog" aria-modal="true" aria-labelledby="tituloBoasVindas" hidden>
+<div class="bv" id="tourBoasVindas" role="dialog" aria-modal="true" aria-labelledby="tituloBoasVindas" hidden{% if abrir_sozinho %} data-abre-sozinho{% endif %}>
   <div class="bv-veu" data-bv-fechar></div>
   <div class="bv-folha">
     <header>
@@ -140,12 +143,21 @@ e nada fica coberto. As cores saem dos tokens do tema (_tema.html).
   el.querySelectorAll("[data-bv-fechar]").forEach(function (b) { b.addEventListener("click", fechar); });
   voltar.addEventListener("click", function () { if (i > 0) { i--; mostrar(i); } });
   avancar.addEventListener("click", function () { if (i < total - 1) { i++; mostrar(i); } else { fechar(); } });
-  mostrar(0);
-  antes = document.activeElement;
-  el.hidden = false;
-  aberto = true;
-  document.body.style.overflow = "hidden";
-  document.addEventListener("keydown", teclas);
-  avancar.focus();
+  function abrir() {
+    if (aberto) return;
+    i = 0;
+    mostrar(0);
+    antes = document.activeElement;
+    el.hidden = false;
+    aberto = true;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", teclas);
+    avancar.focus();
+  }
+  document.querySelectorAll("[data-abrir-tour]").forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", abrir);
+  });
+  if (el.hasAttribute("data-abre-sozinho")) abrir();
 })();
 </script>

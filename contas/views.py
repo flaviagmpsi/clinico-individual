@@ -18,6 +18,7 @@ from django.views import View
 from django.views.generic import CreateView, TemplateView, UpdateView
 
 from contas import freio
+from contas.boas_vindas import PASSOS as PASSOS_DO_TOUR
 from contas.configuracoes import AparenciaForm, DespesasForm, RegimeNovoForm, WhatsappForm
 from contas.forms import (ClinicaForm, ComoAtendeForm, CriarContaForm, IdentificacaoForm, LoginForm, PerfilForm,
                           RegimeForm)
@@ -129,6 +130,7 @@ class Configuracoes(LoginRequiredMixin, TemplateView):
         contexto.setdefault("regime", RegimeNovoForm(psicologo=psicologo))
         contexto.setdefault("whatsapp", WhatsappForm(instance=psicologo))
         contexto["mudancas"] = psicologo.mudancas_de_regime.all()
+        contexto["boas_vindas"] = PASSOS_DO_TOUR  # "Rever o tutorial" abre o tour por cima desta tela
         return contexto
 
     def post(self, request, *args, **kwargs):
