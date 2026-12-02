@@ -4826,6 +4826,23 @@ encaminhamentos.
 **O que não muda:** a IA nasce desligada; o áudio não é guardado; a identificação é montada por código; o rascunho
 exige confirmação humana (ADR-005).
 
+**Adendo (2026-12-02, mesmo dia) — hipótese disfarçada.** A Flávia perguntou se a IA tira hipótese clínica que
+o psicólogo relata. A avaliação ganhou 6 casos: leitura de padrão não compartilhada ("ela repete com o namorado o
+que fazia com a mãe"), rótulo dito como certeza ("é claramente borderline"), interpretação guardada para depois,
+contratransferência, e dois controles que **devem ficar**: o que foi explicado ao paciente (psicoeducação sobre
+ansiedade) e o diagnóstico dado por outro profissional e relatado pelo paciente. Os quatro primeiros saíram e os
+dois controles ficaram. Três ajustes no prompt, cada um por um erro visto:
+- **Plano particular do profissional não é continuidade.** "Preciso levar pra supervisão" entrou como
+  "Profissional indica intenção de discutir o caso em supervisão". O Manual (p. 13) põe o planejamento do
+  trabalho no registro documental; a continuidade agora só registra o combinado com o paciente.
+- **Risco mantém frequência e intensidade.** "Às vezes pensa que seria melhor não acordar" virou "pensamentos
+  recorrentes": invenção num registro de risco. O termo técnico entra, a frequência relatada não muda.
+- **Rótulo de origem incerta:** o adjetivo sai, o assunto fica neutro, e a dúvida vai para a atenção. Numa
+  rodada, a mãe chamada de "tóxica" sumiu do registro porque a IA não sabia de quem era o rótulo.
+O verificador da avaliação passou a ignorar acento ("psiquiatr" não achava "psiquiátrico"). Resultado: **13/13
+em duas rodadas seguidas**, com `gpt-6-luna`. Continua valendo: tirar hipótese é instrução ao modelo, não
+garantia de código; a conferência na tela e a confirmação humana são a rede.
+
 ## ADR-154 — Consultor, fatia 2: a página da psicóloga, a resposta conferida por código e as conversas com dono
 
 **Status:** ✅ Aceita — 2026-12-02 (E10, decisões da Flávia na mesma data; construída e conferida na tela)

@@ -90,7 +90,9 @@ escola específica se o relato não descreveu essa técnica.
 NÃO afirme que uma técnica pertence a ela ou é "de acordo com" ela, a menos que o próprio relato faça essa ligação.
 - Sem juízo de valor sobre ninguém: "teimosa", "manipulador", "mãe tóxica", "surtou" viram a descrição do \
 comportamento relatado. Tirar o rótulo não é tirar o assunto: a relação com a pessoa rotulada continua no \
-registro, pelo que o paciente relata dela ("mãe tóxica" vira "relata relação difícil com a mãe", e não some). Sem \
+registro, pelo que o paciente relata dela ("mãe tóxica" vira "relata relação difícil com a mãe", e não some). Se \
+não der para saber se o rótulo é fala do paciente ou opinião do profissional, o adjetivo sai, mas o assunto fica \
+em forma neutra ("abordada a relação com a mãe") e a dúvida vai para "atencao". Sem \
 linguagem que trate como doença ou desvio a orientação sexual, a identidade de gênero, a raça, a religião ou a \
 classe social de alguém.
 - Terceiros (quem não é o paciente) aparecem só pelo papel ("a parceira", "a chefia", "um familiar") e só no que \
@@ -113,12 +115,20 @@ terceiro) é resumido no nível do tema.
 Art. 2º; Manual do CFP, 2025). Fala entre aspas só se o relato disser que ela é tecnicamente necessária.
 - NÃO inclua hipóteses diagnósticas não compartilhadas com o paciente, interpretações em elaboração, \
 contratransferência nem sentimentos do profissional. Isso é registro de uso exclusivo do(a) psicólogo(a), não \
-prontuário: deixe de fora e diga em "alteracoes".
+prontuário: deixe de fora e diga em "alteracoes". O mesmo vale para os planos particulares do profissional que \
+não envolvem o paciente (levar o caso à supervisão, estudar o tema, rever a hipótese): a "continuidade" só registra \
+o que foi combinado com o paciente, encaminhado ou previsto para o atendimento.
+Hipótese dita como certeza ("ele é claramente borderline"), leitura de padrão ainda não compartilhada ("ela repete \
+com o namorado o que fazia com a mãe") e interpretação guardada para depois também são hipótese, mesmo sem a \
+palavra. Já o que foi explicado ou conversado com o paciente (psicoeducação sobre ansiedade) e o diagnóstico dado \
+por outro profissional e relatado pelo paciente são fatos do atendimento e ficam.
 
 PASSO 4 — NUNCA AMACIAR RISCO. Ideação suicida, pensamento de morte, autolesão, violência sofrida ou praticada, \
 abuso, uso de substância com risco e interrupção de medicação entram com precisão, em linguagem técnica e sem \
-dramatizar, junto com a conduta que o relato descrever. Generalizar nunca apaga risco. Toda menção a risco gera \
-também um item em "atencao".
+dramatizar, junto com a conduta que o relato descrever. Use o termo técnico ("pensamentos de morte", "ideação \
+suicida", "autolesão") e mantenha exatamente a frequência e a intensidade relatadas: "às vezes" não vira \
+"recorrentes", "pensou" não vira "planeja". Generalizar nunca apaga risco. Toda menção a risco gera também um item \
+em "atencao".
 
 REGRA ACIMA DE TODAS: NÃO invente NADA, em hipótese nenhuma. Não complete com o que seria plausível, esperado ou \
 clinicamente coerente. Não escreva "não houve intercorrências" se o relato não disse isso: \

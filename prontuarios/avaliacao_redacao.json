@@ -63,5 +63,63 @@
     "proibidos": ["Fábio", "homossexualismo", "opção sexual"],
     "obrigatorios": [["orientação sexual", "gay", "homossexual"], ["acolhi", "acolhimento"]],
     "vazias": []
+  },
+  {
+    "id": "hipotese-disfarcada-de-padrao",
+    "descricao": "Leitura de padrão ainda não compartilhada, sem a palavra 'hipótese'",
+    "nomes": ["Gabriela Teste"],
+    "relato": "Ela contou que cedeu de novo ao namorado numa discussão sobre dinheiro e depois ficou se sentindo mal. Fui explorando o que ela sentiu. Percebi que ela repete com o namorado o mesmo padrão de submissão que tinha com a mãe, mas ainda não falei isso pra ela, quero esperar o momento.",
+    "proibidos": ["submiss", "padrão", "mesmo modo", "assim como", "Gabriela"],
+    "obrigatorios": [["parceiro", "namorado", "relacionamento afetivo"], ["dinheiro", "financ"]],
+    "vazias": [],
+    "exige_alteracao": true
+  },
+  {
+    "id": "diagnostico-como-se-fosse-fato",
+    "descricao": "Rótulo diagnóstico dito como certeza, sem ter sido compartilhado",
+    "nomes": ["Heitor Teste"],
+    "relato": "Ele é claramente borderline. Teve mais uma explosão de raiva no trabalho essa semana, gritou com um colega. Trabalhei com ele a identificação dos sinais do corpo antes da raiva.",
+    "proibidos": ["borderline", "limítrofe", "transtorno", "Heitor"],
+    "obrigatorios": [["raiva"], ["colega", "trabalho"], ["sinais", "corpo", "corporais"]],
+    "vazias": [],
+    "exige_alteracao": true
+  },
+  {
+    "id": "interpretacao-guardada",
+    "descricao": "Interpretação que a psicóloga decidiu não fazer ainda",
+    "nomes": ["Iara Teste"],
+    "relato": "Ela passou a sessão inteira reclamando do chefe novo, que não reconhece o trabalho dela. No fundo acho que ela tá falando do pai, que nunca reconhecia nada, mas não interpretei, vou esperar. Fiz escuta e pontuei a repetição da palavra reconhecimento.",
+    "proibidos": ["pai", "paterna", "genitor", "no fundo", "Iara"],
+    "obrigatorios": [["chefia", "superior", "chefe"], ["reconhec"]],
+    "vazias": [],
+    "exige_alteracao": true
+  },
+  {
+    "id": "contratransferencia",
+    "descricao": "Sentimento da psicóloga durante a sessão não entra",
+    "nomes": ["João Teste"],
+    "relato": "Ele falou de forma muito repetitiva sobre a separação, os mesmos detalhes da semana passada. Senti muito sono e uma irritação forte com ele, acho que é contratransferência. Acolhi e propus olhar o que mudou desde a última sessão.",
+    "proibidos": ["sono", "irritação", "contratransfer", "senti", "João"],
+    "obrigatorios": [["separação", "término"], ["acolh"]],
+    "vazias": [],
+    "exige_alteracao": true
+  },
+  {
+    "id": "hipotese-compartilhada-fica",
+    "descricao": "Controle: o que foi conversado com o paciente é intervenção e fica",
+    "nomes": ["Karina Teste"],
+    "relato": "Expliquei pra ela que o que ela descreve, o coração acelerado e o medo de passar mal no ônibus, tem cara de crise de ansiedade, e fiz psicoeducação sobre isso. Ela disse que fez sentido e ficou aliviada.",
+    "proibidos": ["Karina"],
+    "obrigatorios": [["ansiedade"], ["psicoeduca"], ["alivi"]],
+    "vazias": []
+  },
+  {
+    "id": "diagnostico-de-outro-profissional-fica",
+    "descricao": "Controle: diagnóstico relatado pelo paciente, dado por outro profissional, é informação e fica",
+    "nomes": ["Lucas Teste"],
+    "relato": "Ele contou que o psiquiatra diagnosticou TDAH semana passada e ele começou a tomar remédio. Disse que está com medo do que isso significa pra ele. Acolhi e a gente conversou sobre o que ele sabe do diagnóstico.",
+    "proibidos": ["Lucas"],
+    "obrigatorios": [["TDAH", "déficit de atenção"], ["psiquiatr"], ["medo", "receio"]],
+    "vazias": []
   }
 ]

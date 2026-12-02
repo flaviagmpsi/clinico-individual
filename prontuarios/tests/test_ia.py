@@ -143,6 +143,15 @@ class PromptDoSistema(SimpleTestCase):
         self.assertIn("NUNCA AMACIAR RISCO", prompt)
         self.assertIn("Generalizar nunca apaga risco", prompt)
 
+    def test_hipotese_sem_a_palavra_e_plano_particular_ficam_de_fora(self):
+        """ADR-153, avaliação de 2026-12-02: "levar pra supervisão" entrou no registro como continuidade, e a
+        frequência de um pensamento de morte virou "recorrente" quando o relato dizia "às vezes"."""
+        prompt = ia.PROMPT_DO_SISTEMA
+        self.assertIn("levar o caso à supervisão", prompt)
+        self.assertIn("também são hipótese, mesmo sem a", prompt)
+        self.assertIn("diagnóstico dado", prompt)   # o do outro profissional fica: é fato do atendimento
+        self.assertIn('"às vezes" não vira', prompt)
+
     def test_linguagem_do_cfp(self):
         """Manual do CFP (2025), págs. 17-19 e 51; Res. CFP 06/2019, Art. 6º."""
         prompt = ia.PROMPT_DO_SISTEMA

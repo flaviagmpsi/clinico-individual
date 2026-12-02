@@ -37,13 +37,14 @@ def casos() -> list[dict]:
 def conferir(caso: dict, r: ia.Redacao) -> list[str]:
     """As falhas de um registro diante do que o caso exige. Função pura, testável sem rede."""
     texto = r.texto
-    baixo = f" {texto.lower()} "
+    # Sem acento dos dois lados: "psiquiatr" tem de achar "psiquiátrico", e "alivi", "alívio".
+    baixo = f" {ia._sem_acento(texto.lower())} "
     falhas = []
     for proibido in caso.get("proibidos", []):
-        if proibido.lower() in baixo:
+        if ia._sem_acento(proibido.lower()) in baixo:
             falhas.append(f"apareceu o que não podia: {proibido!r}")
     for alternativas in caso.get("obrigatorios", []):
-        if not any(a.lower() in baixo for a in alternativas):
+        if not any(ia._sem_acento(a.lower()) in baixo for a in alternativas):
             falhas.append(f"faltou algum de {alternativas}")
     for chave in caso.get("vazias", []):
         if (r.partes.get(chave) or "").strip():
