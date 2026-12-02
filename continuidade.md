@@ -141,7 +141,12 @@ importar de `core/anonimizacao.py` quando ninguém estiver mexendo nele.
    celular abre no Texto. Testes: `estudos` 77, `pacientes` 100, `core` 100, `atendimentos` 171, verdes no local.
    Conferido na tela (banco local `mapa_dev`, conta fictícia `mapa@exemplo.local`): criar com dois cliques, arrastar,
    ligar pela bolinha, rótulo, Rede, escrever no Texto, prévia e gravação do "Texto em quadro", celular.
-   **Próximo passo:** a Flávia olhar as telas e dizer o que mudar; depois, unir à `main` com o OK dela.
+   2026-12-02, na revisão: o "Texto em quadro" "bugou" porque a sessão caiu. Causa: os servidores locais de
+   outras conversas rodam no mesmo `localhost` e dividem o cookie de login (só acontece na máquina de testes). O
+   servidor local do mapa agora usa cookies com nome próprio (`settings_mapa_local` no scratchpad). No produto
+   (`69d49fc`): sessão que cai vira o aviso "Sua sessão terminou… Entrar de novo", e a chave de proteção é lida a
+   cada gravação. O exemplo do campo "Texto em quadro" foi para a ajuda (parecia texto já escrito).
+   **Próximo passo:** a Flávia seguir olhando as telas e dizer o que mudar; depois, unir à `main` com o OK dela.
    Não conferido na tela: o tema Noturno do quadro (as cores foram medidas, não vistas). Decisões da rodada:
    - No celular, qual vista abre? ➡️ Texto (ler e escrever); Quadro e Rede para olhar, mover e dar zoom; montar o
      quadro com folga, no computador.
