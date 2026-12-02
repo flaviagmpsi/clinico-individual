@@ -237,14 +237,20 @@ class PainelPelaTela(TransactionTestCase):
         """ADR-138: no primeiro painel depois do cadastro aparece o tour; fechado, marca no banco e some."""
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
         primeira = self.client.get(reverse("painel"))
-        self.assertContains(primeira, "modalBoasVindas")
+        self.assertContains(primeira, "tourBoasVindas")
         self.assertContains(primeira, "Boas-vindas ao Polaris")
+        # 2026-12-02: dentro do <main> o tour ficava preso debaixo do véu e a tela travava. Ele tem de morar fora
+        # do <main> e nascer escondido (sem JavaScript, não cobre nada).
+        html = primeira.content.decode()
+        self.assertGreater(html.index('id="tourBoasVindas"'), html.index("</main>"))
+        self.assertNotIn('class="modal', html)
+        self.assertRegex(html, r'id="tourBoasVindas"[^>]*\bhidden\b')
         # Fecha o tour: o front manda este POST.
         self.assertEqual(self.client.post(reverse("contas:boas_vindas_vistas")).status_code, 204)
         self.ana.refresh_from_db()
         self.assertIsNotNone(self.ana.boas_vindas_vistas_em)
         # Não volta.
-        self.assertNotContains(self.client.get(reverse("painel")), "modalBoasVindas")
+        self.assertNotContains(self.client.get(reverse("painel")), "tourBoasVindas")
 
     def test_marcar_boas_vindas_so_por_post(self):
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))

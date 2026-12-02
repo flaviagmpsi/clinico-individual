@@ -1,6 +1,6 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-01**, depois do commit `65a1d48` (E10, fatia 1 do Consultor).
+> **Atualizado em 2026-12-02**, depois do conserto do tour de boas-vindas que travava a tela (E4).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
 
 Este arquivo existe para que **qualquer conversa nova** (outra janela do Claude, outro computador, o GitHub) retome
@@ -75,7 +75,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
 | E2 Lembretes no quiz de cadastro | ✅ entregue |
 | E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
-| E4 Tutorial com telas reais | ✅ entregue |
+| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela no primeiro acesso. Melhorias do tutorial esperam a Flávia (item 5.0) |
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
@@ -85,6 +85,11 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; no GitHub até `e71ff93`), **não unida à `main`**, com trabalho só local e revisão de telas pendentes (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
+
+### 5.0 Tutorial (E4): melhorias pedidas em 2026-12-02
+O travamento foi consertado e publicado. A Flávia achou que o tutorial não tinha telas reais: ele tem (11 dos 13
+passos), mas o primeiro passo é só um ícone e o travamento impedia passar dele. As melhorias esperam as respostas
+dela às perguntas desta conversa (duração do tour, o que mostrar no 1º passo, como rever o tour depois).
 
 ### 5.1 Consertar os testes que já falhavam (começado e interrompido em 2026-12-01; nada foi alterado ainda)
 A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:

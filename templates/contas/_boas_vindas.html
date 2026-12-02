@@ -4,100 +4,148 @@ ADR-138 / E4: o tour de boas-vindas. Cada passo de recurso mostra um **screensho
 dados fictícios da conta `semear_tour`), em dois recortes — computador e celular — servidos conforme a largura. Por
 cima vai um overlay editável: destaque tracejado (`destaque_*`, em %) e um balão com seta (`legenda`). Texto, ordem,
 legenda e destaque vêm de `contas/boas_vindas.py`; as imagens, de `static/img/tour/<chave>-<computador|celular>.png`
-(regeneradas por `manage.py gerar_prints_tour`). Sem JavaScript o modal não abre; nada trava, a pessoa segue para o
-painel. As cores saem dos tokens do tema (_tema.html), não há paleta própria aqui.
+(regeneradas por `manage.py gerar_prints_tour`).
+
+**Por que não é um modal do Bootstrap** (2026-12-02): era, e travou a tela de uma psicóloga recém-cadastrada. O
+`_tema.html` dá `position: relative; z-index: 1` a todo filho do `<body>` (para ficar acima do grão), e o modal
+morava dentro do `<main>` — preso nessa camada 1 — enquanto o véu escuro do Bootstrap nasce direto no `<body>`, na
+camada 1050. O véu ficava **por cima** da janela: ela via o tour, mas nenhum clique chegava, nem no "Pular".
+Agora o tour mora fora do `<main>` (bloco `sobreposicao` do `base.html`), não depende do Bootstrap e fecha sempre:
+X, Pular, Esc ou clique no véu. Nasce `hidden`: sem JavaScript, ou se o script quebrar, ele simplesmente não aparece
+e nada fica coberto. As cores saem dos tokens do tema (_tema.html).
 {% endcomment %}
 <style>
-  #modalBoasVindas .modal-body { background: var(--fundo, #E2E2F9); }
-  #modalBoasVindas .bv-stage { max-width: 560px; margin: 0 auto; }
-  #modalBoasVindas .bv-quadro { position: relative; border: 1px solid var(--linha, #D6D5E6); border-radius: 12px;
-    overflow: hidden; background: #fff; box-shadow: 0 6px 20px rgba(40, 34, 110, .14); }
-  #modalBoasVindas .bv-print { display: block; width: 100%; height: auto; }
-  #modalBoasVindas .bv-quadro-cel { display: none; max-width: 320px; margin-inline: auto; }
-  /* destaque tracejado índigo, posicionado em % (escala com a imagem) */
-  #modalBoasVindas .bv-hot { position: absolute; border: 2.5px dashed var(--tinta, #544CE8); border-radius: 12px;
-    pointer-events: none; }
-  /* balão com seta e legenda editável */
-  #modalBoasVindas .bv-call { margin: 14px auto 0; max-width: 500px; display: flex; align-items: flex-start; gap: 8px;
-    background: #ECECFB; color: #2C2386; border: 1px solid #C9C6F5; border-radius: 12px; padding: 9px 13px;
-    font-size: .92rem; line-height: 1.4; }
-  #modalBoasVindas .bv-call .bi { color: var(--tinta, #544CE8); font-size: 1.1rem; line-height: 1.2; flex: none; }
-  #modalBoasVindas .bv-illu { height: 170px; display: flex; align-items: center; justify-content: center;
-    background: #ECECFB; border: 1px solid #C9C6F5; border-radius: 12px; }
-  #modalBoasVindas .bv-illu i { font-size: 4.2rem; color: var(--tinta, #544CE8); }
+  .bv { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .bv[hidden] { display: none; }
+  .bv .bv-veu { position: absolute; inset: 0; background: var(--veu); }
+  .bv .bv-folha { position: relative; width: 760px; max-width: 100%; max-height: calc(100vh - 32px); display: flex;
+    flex-direction: column; background: var(--painel); -webkit-backdrop-filter: var(--painel-desfoque);
+    backdrop-filter: var(--painel-desfoque); border-radius: var(--raio-grande); box-shadow: var(--sombra-flutuante);
+    overflow: hidden; }
+  .bv header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--linha); }
+  .bv header h2 { font-family: var(--f-titulo); font-size: 1.35rem; margin: 0; }
+  .bv .bv-fechar { margin-left: auto; background: none; border: 0; color: var(--suave); min-width: 44px; min-height: 44px;
+    border-radius: var(--raio-medio); cursor: pointer; font-size: 1.1rem; }
+  .bv .bv-fechar:hover, .bv .bv-fechar:focus-visible { color: var(--texto); background: var(--tinta-fundo-leve); }
+  .bv .bv-corpo { padding: 18px; overflow-y: auto; }
+  .bv .bv-quadro { position: relative; border: 1px solid var(--linha); border-radius: var(--raio-medio); overflow: hidden;
+    background: var(--superficie); }
+  .bv .bv-print { display: block; width: 100%; height: auto; }
+  /* em notebook, o print inteiro empurrava o texto do passo para fora da vista: ele encolhe para caber */
+  .bv .bv-quadro-desk { width: fit-content; max-width: 100%; margin-inline: auto; }
+  .bv .bv-quadro-desk .bv-print { width: auto; max-width: 100%; max-height: min(46vh, 420px); }
+  .bv .bv-quadro-cel { display: none; max-width: 320px; margin-inline: auto; }
+  .bv .bv-hot { position: absolute; border: 2.5px dashed var(--tinta); border-radius: 12px; pointer-events: none; }
+  .bv .bv-call { margin: 12px auto 0; display: flex; align-items: flex-start; gap: 8px; background: var(--tinta-fundo-leve);
+    color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: 9px 13px; font-size: .92rem; }
+  .bv .bv-call .bi { color: var(--tinta); font-size: 1.1rem; line-height: 1.2; flex: none; }
+  .bv .bv-illu { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--tinta-fundo-leve);
+    border: 1px solid var(--linha); border-radius: var(--raio-medio); }
+  .bv .bv-illu i { font-size: 4.2rem; color: var(--tinta); }
+  .bv .bv-texto { text-align: center; margin-top: 14px; }
+  .bv .bv-texto h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+  .bv .bv-texto p { color: var(--suave); margin: 0; }
+  .bv footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--linha); }
+  .bv footer .bv-progresso { margin-right: auto; color: var(--suave); font-size: .85rem; }
   @media (max-width: 767.98px) {
-    #modalBoasVindas .bv-quadro-desk { display: none; }
-    #modalBoasVindas .bv-quadro-cel { display: block; }
+    .bv { padding: 0; align-items: flex-end; }
+    .bv .bv-folha { max-height: 94vh; border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
+    .bv .bv-quadro-desk { display: none; }
+    .bv .bv-quadro-cel { display: block; }
+    /* o print do celular é alto: mostra o alto da tela, onde está o que o passo explica, e deixa o texto à vista */
+    .bv .bv-quadro-cel .bv-print { max-height: 48vh; object-fit: cover; object-position: top; }
+    .bv footer .btn { min-height: 44px; }
   }
 </style>
-<div class="modal fade" id="modalBoasVindas" tabindex="-1" aria-labelledby="tituloBoasVindas" aria-hidden="true"
-     data-bs-backdrop="static">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="tituloBoasVindas"><i class="bi bi-stars text-warning"></i> Boas-vindas ao Polaris</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-      </div>
-      <div class="modal-body">
-        {% csrf_token %}
-        {% for p in boas_vindas %}
-          <div class="bv-passo" data-passo="{{ forloop.counter0 }}"{% if not forloop.first %} hidden{% endif %}>
-            <div class="bv-stage">
-              {% if p.tem_imagem %}
-                <div class="bv-quadro bv-quadro-desk">
-                  <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-computador.png' %}" alt="">
-                  {% if p.destaque_desktop %}<span class="bv-hot" style="{{ p.destaque_desktop }}"></span>{% endif %}
-                </div>
-                <div class="bv-quadro bv-quadro-cel">
-                  <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-celular.png' %}" alt="">
-                  {% if p.destaque_celular %}<span class="bv-hot" style="{{ p.destaque_celular }}"></span>{% endif %}
-                </div>
-                {% if p.legenda %}
-                  <div class="bv-call"><i class="bi bi-arrow-up-left"></i><span>{{ p.legenda }}</span></div>
-                {% endif %}
-              {% else %}
-                <div class="bv-illu"><i class="bi {{ p.icone }}"></i></div>
-              {% endif %}
+<div class="bv" id="tourBoasVindas" role="dialog" aria-modal="true" aria-labelledby="tituloBoasVindas" hidden>
+  <div class="bv-veu" data-bv-fechar></div>
+  <div class="bv-folha">
+    <header>
+      <i class="bi bi-stars" style="color: var(--tinta)" aria-hidden="true"></i>
+      <h2 id="tituloBoasVindas">Boas-vindas ao Polaris</h2>
+      <button type="button" class="bv-fechar" data-bv-fechar aria-label="Fechar o tour"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+    <div class="bv-corpo">
+      {% csrf_token %}
+      {% for p in boas_vindas %}
+        <div class="bv-passo"{% if not forloop.first %} hidden{% endif %}>
+          {% if p.tem_imagem %}
+            <div class="bv-quadro bv-quadro-desk">
+              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-computador.png' %}" alt="Tela real do Polaris: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+              {% if p.destaque_desktop %}<span class="bv-hot" style="{{ p.destaque_desktop }}"></span>{% endif %}
             </div>
-            <div class="text-center mt-3">
-              <h4 class="h5 mb-2">{{ p.titulo }}</h4>
-              <p class="text-muted mb-0">{{ p.texto }}</p>
+            <div class="bv-quadro bv-quadro-cel">
+              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-celular.png' %}" alt="Tela real do Polaris no celular: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+              {% if p.destaque_celular %}<span class="bv-hot" style="{{ p.destaque_celular }}"></span>{% endif %}
             </div>
+            {% if p.legenda %}
+              <div class="bv-call"><i class="bi bi-arrow-up-left" aria-hidden="true"></i><span>{{ p.legenda }}</span></div>
+            {% endif %}
+          {% else %}
+            <div class="bv-illu"><i class="bi {{ p.icone }}" aria-hidden="true"></i></div>
+          {% endif %}
+          <div class="bv-texto">
+            <h3>{{ p.titulo }}</h3>
+            <p>{{ p.texto }}</p>
           </div>
-        {% endfor %}
-      </div>
-      <div class="modal-footer d-flex align-items-center">
-        <span class="small text-muted me-auto" id="bvProgresso">1 / {{ boas_vindas|length }}</span>
-        <button type="button" class="btn btn-sm btn-link text-muted" data-bs-dismiss="modal">Pular</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" id="bvVoltar" disabled>Voltar</button>
-        <button type="button" class="btn btn-sm btn-primary" id="bvAvancar">Avançar</button>
-      </div>
+        </div>
+      {% endfor %}
     </div>
+    <footer>
+      <span class="bv-progresso" id="bvProgresso" aria-live="polite">1 / {{ boas_vindas|length }}</span>
+      <button type="button" class="btn btn-sm btn-link" data-bv-fechar>Pular</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="bvVoltar" disabled>Voltar</button>
+      <button type="button" class="btn btn-sm btn-primary" id="bvAvancar">Avançar</button>
+    </footer>
   </div>
 </div>
 <script>
-window.addEventListener("load", function () {
-  var el = document.getElementById("modalBoasVindas");
-  if (!el || !window.bootstrap) return;
+// JavaScript puro, sem Bootstrap: o tour precisa fechar mesmo que o CDN do Bootstrap não carregue.
+(function () {
+  var el = document.getElementById("tourBoasVindas");
+  if (!el) return;
   var passos = el.querySelectorAll(".bv-passo");
-  var total = passos.length, i = 0;
+  var total = passos.length, i = 0, aberto = false;
   var voltar = el.querySelector("#bvVoltar"), avancar = el.querySelector("#bvAvancar"), prog = el.querySelector("#bvProgresso");
   var token = (el.querySelector("[name=csrfmiddlewaretoken]") || {}).value;
-  var modal = new bootstrap.Modal(el);
+  var antes = null;
   function mostrar(n) {
-    passos.forEach(function (p, idx) { p.hidden = idx !== n; });
+    for (var k = 0; k < total; k++) passos[k].hidden = k !== n;
     voltar.disabled = n === 0;
     avancar.textContent = n === total - 1 ? "Começar a usar" : "Avançar";
     prog.textContent = (n + 1) + " / " + total;
   }
-  voltar.addEventListener("click", function () { if (i > 0) { i--; mostrar(i); } });
-  avancar.addEventListener("click", function () { if (i < total - 1) { i++; mostrar(i); } else { modal.hide(); } });
-  var marcado = false;
-  el.addEventListener("hide.bs.modal", function () {
-    if (marcado) return; marcado = true;
+  function fechar() {
+    if (!aberto) return;
+    aberto = false;
+    el.hidden = true;
+    document.body.style.overflow = "";
+    document.removeEventListener("keydown", teclas);
     try { fetch("{% url 'contas:boas_vindas_vistas' %}", { method: "POST", headers: { "X-CSRFToken": token }, keepalive: true }); } catch (e) {}
-  });
+    if (antes && antes.focus) { try { antes.focus(); } catch (e) {} }
+  }
+  function teclas(ev) {
+    if (ev.key === "Escape") { fechar(); }
+    else if (ev.key === "ArrowRight" && i < total - 1) { i++; mostrar(i); }
+    else if (ev.key === "ArrowLeft" && i > 0) { i--; mostrar(i); }
+    else if (ev.key === "Tab") {
+      // mantém o foco dentro do tour enquanto ele está aberto
+      var focaveis = el.querySelectorAll("button:not([disabled])");
+      if (!focaveis.length) return;
+      var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+      if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+      else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
+    }
+  }
+  el.querySelectorAll("[data-bv-fechar]").forEach(function (b) { b.addEventListener("click", fechar); });
+  voltar.addEventListener("click", function () { if (i > 0) { i--; mostrar(i); } });
+  avancar.addEventListener("click", function () { if (i < total - 1) { i++; mostrar(i); } else { fechar(); } });
   mostrar(0);
-  modal.show();
-});
+  antes = document.activeElement;
+  el.hidden = false;
+  aberto = true;
+  document.body.style.overflow = "hidden";
+  document.addEventListener("keydown", teclas);
+  avancar.focus();
+})();
 </script>

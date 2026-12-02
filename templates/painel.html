@@ -353,7 +353,7 @@ trava.{% endcomment %}
 <script>
 // Fecha em JavaScript puro (sem Bootstrap), para nunca travar a tela. O aviso não cobre nada; o sistema fica usável.
 (function () {
-  if (document.getElementById("modalBoasVindas")) return;  // o tour de boas-vindas tem prioridade no 1º acesso
+  if (document.getElementById("tourBoasVindas")) return;  // o tour de boas-vindas tem prioridade no 1º acesso
   var aviso = document.getElementById("avisoAniversario");
   if (!aviso) return;
   var chave = "aniversario-visto-{{ hoje|date:'Y-m-d' }}";
@@ -368,8 +368,11 @@ trava.{% endcomment %}
 </script>
 {% endif %}
 
+{% endblock %}
+
+{% block sobreposicao %}
 {% comment %}ADR-138: tour de boas-vindas. Aparece uma vez, no primeiro painel depois do cadastro; ao fechar,
-marca no banco e não volta. Cada passo tem um mock da tela (conta fictícia, com setas/círculos) — isolado no
-parcial para não inchar o painel.{% endcomment %}
+marca no banco e não volta. Mora **fora do `<main>`** (bloco `sobreposicao`): dentro dele, a camada do conteúdo o
+prendia debaixo do véu e a tela travava (2026-12-02; o porquê está no parcial).{% endcomment %}
 {% if boas_vindas %}{% include "contas/_boas_vindas.html" %}{% endif %}
 {% endblock %}
