@@ -877,7 +877,20 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   por mês por conta**; quando não encontra, **sempre** indica a quem perguntar (Orientação do CRP para ética,
   contador para imposto, supervisão para o caso clínico), nunca completa com conhecimento do modelo. **Lugar na tela (Flávia, 2026-12-02):**
   **botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`) — não
-  painel lateral (recomendação não seguida). O dock segue com 5 entradas (ADR-105); (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  painel lateral (recomendação não seguida). O dock segue com 5 entradas (ADR-105). **A página (Flávia, 2026-12-02, "faça o
+  recomendado"):** (a) **histórico** das conversas da conta numa lista ao lado, com **apagar**; (b) duas partes,
+  **Perguntar** e **Aprender** — as trilhas da fatia 3 moram em Aprender; (c) na página vazia, **6 perguntas de
+  exemplo** clicáveis, tiradas das armadilhas mais comuns; (d) quadro **"O que o Consultor sabe responder"** (pedido
+  da Flávia), sempre visível na página vazia e a um clique depois. Texto do quadro:
+  > **O Consultor responde dúvidas da profissão com base em normas e materiais conferidos**, e mostra de onde tirou
+  > cada resposta. **Sabe responder sobre:** ética e sigilo (Código de Ética) · documentos psicológicos (Res. CFP
+  > 06/2019) · prontuário e registro (Res. CFP 001/2009) · atendimento on-line (Res. CFP 09/2024) · avaliação e testes
+  > (Res. CFP 31/2022) · dados pessoais (LGPD) · imposto e burocracia como autônoma ou empresa. **Não faz:** não lê
+  > seus pacientes nem seus prontuários; não dá diagnóstico nem diz o que fazer num caso; não calcula o seu imposto.
+  > Quando não encontra a resposta nas fontes, diz isso e indica a quem perguntar. **Não escreva nome nem detalhe que
+  > identifique o paciente.**
+  A lista "sabe responder sobre" sai **do acervo publicado** (um tema por documento), para crescer sozinha quando a
+  curadoria publicar algo novo; o resto do texto é fixo; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
   CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir

@@ -113,8 +113,10 @@ Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-
 2. ✅ Teto: **100 perguntas por mês por conta** (Flávia, 2026-12-02).
 3. ✅ Quando não encontra, **sempre** indica a quem perguntar: Orientação do CRP para ética, contador para imposto,
    supervisão para o caso clínico. Nunca completa com conhecimento próprio do modelo (Flávia, 2026-12-02).
-**Próximas perguntas da página** (feitas em 2026-12-02, esperando resposta): histórico de conversas na página;
-trilhas (fatia 3) na mesma página; sugestões de perguntas para começar.
+4. ✅ **A página** (2026-12-02, "faça o recomendado"): histórico das conversas da conta numa lista ao lado, com
+   apagar; duas partes, **Perguntar** e **Aprender** (as trilhas da fatia 3 moram aqui); 6 perguntas de exemplo
+   clicáveis na página vazia; e um quadro **"O que o Consultor sabe responder"** (pedido da Flávia), com o texto em
+   [demandas.md](demandas.md). A fatia 2 está especificada; falta o OK para construir.
 
 ### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
 1. ✅ **Feito em 2026-12-02:** o trabalho local foi para o GitHub (`cf61e31`) e o branch recebeu a `main` (`35a1946`,
