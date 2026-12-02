@@ -82,7 +82,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
-| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; no GitHub até `e71ff93`), **não unida à `main`**, com trabalho só local e revisão de telas pendentes (item 5.3) |
+| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**; espera a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
 
@@ -117,9 +117,10 @@ A pergunta 1 foi mostrada com desenhos das 4 opções (topo + painel lateral, do
 Configurações) e espera a escolha.
 
 ### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
-1. **Salvar o trabalho que está só no computador:** no worktree `.claude/worktrees/mapa-do-caso`, rodar os testes de
-   `estudos` e `atendimentos` (PostgreSQL local, não o Neon) e fazer commit + push no branch `mapa-do-caso`. O merge
-   `0de5006` e as mudanças sem commit ainda não estão no GitHub.
+1. ✅ **Feito em 2026-12-02:** o trabalho local foi para o GitHub (`cf61e31`) e o branch recebeu a `main` (`35a1946`,
+   com o conserto do E8 e o Consultor). `estudos` (44), `atendimentos` (171) e `pacientes` (100) passam no PostgreSQL
+   local. De quebra: o título repetido agora é conferido em Python (`casefold`), porque a constraint com `Lower()` não
+   dobra acento num banco com ctype "C", como o local. Num worktree novo, rode `collectstatic` antes dos testes de tela.
 2. **A Flávia revisa as telas** na [página de revisão](https://claude.ai/artifact/4LTeoXWhLnECinNKcm3Xkh) e responde.
    As perguntas que mais pesam:
    - Tela 2: em "O que aponta para cá", mostrar o texto limpo em vez da marcação crua (`[[Hipóteses]]`, `#plano`)?
