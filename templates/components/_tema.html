@@ -452,6 +452,26 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   .cabecalho-pagina > :first-child { min-width: 0; }
   .cabecalho-pagina > .acoes { margin-left: auto; display: flex; align-items: center; gap: .5rem; flex: none; }
 
+  /* ---------- dentro do cartão: título de seção, link "ir para", atalhos, cobrança em duas linhas ---------- */
+  /* Cada parte de um cartão abre com o título à esquerda e, à direita, o link para a tela inteira daquele assunto;
+     o que se escolhe (período, filtro) vem na linha de baixo, nunca espremido ao lado do título. */
+  .cabeca-secao { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+  .cabeca-secao > .titulo { font-weight: 600; }
+  .cabeca-secao > .ir { font-size: .875rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: .2rem; }
+  .cabeca-secao > .ir .bi { font-size: .75em; }
+  /* Atalhos no pé de um cartão: em linha no computador; no celular, um por linha, com alvo de toque inteiro. */
+  .lista-atalhos { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; font-size: .875rem; }
+  .lista-atalhos > a { text-decoration: none; display: inline-flex; align-items: center; gap: .5rem; }
+  /* Cobrança: o que é e quanto numa linha; quando vence, embaixo, em tom de apoio. */
+  .cobranca-linha, .list-unstyled > .cobranca-linha { display: block; padding: .45rem 0; }
+  .cobranca-linha > a { display: block; }
+  .cobranca-linha > .quando { display: block; font-size: .8125rem; }
+  /* Cabeçalho de cartão com ações: o título à esquerda, as ações à direita; se não couber, as ações descem. */
+  .card-header.com-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+  .card-header.com-acoes > .acoes { margin-left: auto; display: inline-flex; gap: 1rem; font-size: .875rem; font-weight: 500; white-space: nowrap; }
+  .card-header.com-acoes > .acoes a { text-decoration: none; }
+
   /* ---------- segmentado (Online/Presencial, Mês/Ano, tema) ---------- */
   .segmentado { display: inline-flex; background: var(--linha-fina); border-radius: var(--raio-controle); padding: 3px; gap: 2px; }
   .segmentado > * { border: 0; background: transparent; color: var(--suave); font-weight: 600; font-size: .88rem;
@@ -629,6 +649,12 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     .cabecalho-pagina > .acoes > .btn, .cabecalho-pagina > .acoes > form { flex: 1 1 0; min-height: 44px; }
     .cabecalho-pagina > .acoes > .btn:only-child { flex: 0 0 auto; }
     .cabecalho-pagina > .acoes > form > .form-select { max-width: none !important; }
+    .btn-group.inteiro-no-celular { display: flex; width: 100%; }
+    .btn-group.inteiro-no-celular > .btn { flex: 1 1 0; min-height: 44px; }
+    .lista-atalhos { flex-direction: column; gap: 0; font-size: .9375rem; }
+    .lista-atalhos > a { min-height: 44px; border-top: 1px solid var(--linha); }
+    .lista-atalhos > a:first-child { border-top: 0; }
+    .card-header.com-acoes > .acoes { margin-left: 0; flex-basis: 100%; gap: 1.25rem; }
     /* Abas no celular: uma faixa de colunas iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas. */
     .nav-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .nav-tabs::-webkit-scrollbar { display: none; }

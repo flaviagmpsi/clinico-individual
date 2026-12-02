@@ -89,7 +89,11 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   toque ≥44px, campo com 16px, nada que dependa de passar o mouse); de 768px em diante, computador (dock na lateral).
   O **cabeçalho de página** é `.cabecalho-pagina` (título primeiro, botões dentro de `.acoes`): no celular os botões
   descem para uma linha própria e dividem a largura. As **abas** (`.nav-tabs`) no celular viram uma faixa de colunas
-  iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas.
+  iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas. **Dentro do cartão**, cada parte abre com
+  `.cabeca-secao` (título à esquerda, link `.ir` para a tela do assunto à direita); o que se escolhe vem na linha de
+  baixo (`.btn-group.inteiro-no-celular`); cobrança é `.cobranca-linha` (o quê e quanto, e embaixo quando vence);
+  atalhos no pé são `.lista-atalhos` (um por linha no celular); cabeçalho de cartão com links é `.card-header.com-acoes`.
+  Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
   **Situação sempre com ícone E palavra, nunca só cor.**

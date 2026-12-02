@@ -76,13 +76,13 @@
     baixo, é o caso de um deste paciente.
     {% endcomment %}
     <div class="card mt-3">
-      <div class="card-header bg-white py-2 fw-semibold d-flex align-items-center">
-        Atendimento
+      <div class="card-header bg-white py-2 fw-semibold com-acoes">
+        <span>Atendimento</span>
         {% if caso and not desfecho %}
-          <a href="{% url 'pacientes:cobranca' paciente.pk %}" class="ms-auto small fw-normal text-decoration-none me-3">
-            <i class="bi bi-cash-coin"></i> Mudar cobrança</a>
-          <a href="{% url 'pacientes:atendimento' paciente.pk %}" class="small fw-normal text-decoration-none">
-            <i class="bi bi-pencil"></i> Quem paga</a>
+          <span class="acoes">
+            <a href="{% url 'pacientes:cobranca' paciente.pk %}"><i class="bi bi-cash-coin"></i> Mudar cobrança</a>
+            <a href="{% url 'pacientes:atendimento' paciente.pk %}"><i class="bi bi-pencil"></i> Quem paga</a>
+          </span>
         {% endif %}
       </div>
       <div class="card-body py-2">
@@ -219,23 +219,24 @@
     <div class="card">
       <div class="card-body">
         {% frequencia_do_paciente paciente as freq %}
-        {# Alternador mês/total em CSS puro (:has(), como a ADR-142): mostra o mês por padrão; o botão "Desde o
-           início" troca para o histórico inteiro, sem JavaScript. Sem suporte a :has(), fica no mês — o padrão. #}
+        {% comment %}Alternador mês/total em CSS puro (:has(), como a ADR-142): mostra o mês por padrão; o botão "Desde o
+        início" troca para o histórico inteiro, sem JavaScript. Sem suporte a :has(), fica no mês — o padrão.
+        Comentário longo vai em bloco: o de chave e cerquilha só vale numa linha, e em duas ele vazava para a tela.{% endcomment %}
         <style>
           .freq-escopo .freq-painel-total { display: none; }
           .freq-escopo:has(.freq-check-total:checked) .freq-painel-mes { display: none; }
           .freq-escopo:has(.freq-check-total:checked) .freq-painel-total { display: block; }
         </style>
         <div class="freq-escopo">
-          <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-            <span class="fw-semibold">Frequência</span>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Período da frequência">
-              <input type="radio" class="btn-check" name="freq-escopo" id="freq-mes" autocomplete="off" checked>
-              <label class="btn btn-outline-secondary" for="freq-mes">{{ freq.rotulo_mes|capfirst }}</label>
-              <input type="radio" class="btn-check freq-check-total" name="freq-escopo" id="freq-total" autocomplete="off">
-              <label class="btn btn-outline-secondary" for="freq-total">Desde o início</label>
-            </div>
-            <a href="{% url 'atendimentos:agenda' %}" class="ms-auto small text-decoration-none">agenda</a>
+          <div class="cabeca-secao">
+            <span class="titulo">Frequência</span>
+            <a href="{% url 'atendimentos:agenda' %}" class="ir">agenda <i class="bi bi-chevron-right"></i></a>
+          </div>
+          <div class="btn-group btn-group-sm inteiro-no-celular mb-3" role="group" aria-label="Período da frequência">
+            <input type="radio" class="btn-check" name="freq-escopo" id="freq-mes" autocomplete="off" checked>
+            <label class="btn btn-outline-secondary" for="freq-mes">{{ freq.rotulo_mes|capfirst }}</label>
+            <input type="radio" class="btn-check freq-check-total" name="freq-escopo" id="freq-total" autocomplete="off">
+            <label class="btn btn-outline-secondary" for="freq-total">Desde o início</label>
           </div>
           <div class="freq-painel freq-painel-mes">
             {% include "pacientes/_frequencia.html" with freq=freq.mes escopo="neste mês" %}
@@ -248,13 +249,15 @@
         <hr class="my-3">
 
         {% situacao_financeira caso as fin %}
-        <div class="d-flex align-items-center mb-2">
-          <span class="fw-semibold">Situação financeira</span>
-          {% if fin.estado == "em_dia" %}<span class="badge text-bg-success ms-2"><i class="bi bi-check2"></i> Em dia</span>
-          {% elif fin.estado == "vencido" %}<span class="badge text-bg-danger ms-2"><i class="bi bi-exclamation-triangle-fill"></i> {{ fin.vencidas|length }} vencido{{ fin.vencidas|length|pluralize }} · R$ {{ fin.total|floatformat:2 }}</span>
-          {% elif fin.estado == "pendente" %}<span class="badge text-bg-light border ms-2">Pendente · R$ {{ fin.total_pendente|floatformat:2 }}</span>
-          {% else %}<span class="badge text-bg-light border ms-2">Sem cobrança combinada</span>{% endif %}
-          <a href="{% url 'financeiro:mes' %}" class="ms-auto small text-decoration-none">financeiro</a>
+        <div class="cabeca-secao">
+          <span class="titulo">Situação financeira</span>
+          <a href="{% url 'financeiro:mes' %}" class="ir">financeiro <i class="bi bi-chevron-right"></i></a>
+        </div>
+        <div class="mb-2">
+          {% if fin.estado == "em_dia" %}<span class="badge text-bg-success"><i class="bi bi-check2"></i> Em dia</span>
+          {% elif fin.estado == "vencido" %}<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ fin.vencidas|length }} vencido{{ fin.vencidas|length|pluralize }} · R$ {{ fin.total|floatformat:2 }}</span>
+          {% elif fin.estado == "pendente" %}<span class="badge text-bg-light border">Pendente · R$ {{ fin.total_pendente|floatformat:2 }}</span>
+          {% else %}<span class="badge text-bg-light border">Sem cobrança combinada</span>{% endif %}
         </div>
         {% comment %}Rodada 80: vencido e pendente aparecem juntos e separados — o alerta primeiro, porque é o
         que pede ação; embaixo, o que ainda tem prazo, com a data em que vence (ADR-121).{% endcomment %}
@@ -262,8 +265,8 @@
           <div class="alert alert-danger py-2 px-2 small mb-2">
             <ul class="list-unstyled mb-0">
               {% for c in fin.vencidas %}
-                <li class="py-1"><a href="{{ c.url_pagar }}" class="text-decoration-none fw-medium">{{ c.descricao }} · R$ {{ c.saldo|floatformat:2 }}</a>
-                  <span>· venceu {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_de_atraso %}{% if dias %} · {{ dias }} dia{{ dias|pluralize }} de atraso{% endif %}{% endwith %}</span></li>
+                <li class="cobranca-linha"><a href="{{ c.url_pagar }}" class="text-decoration-none fw-medium">{{ c.descricao }} · R$ {{ c.saldo|floatformat:2 }}</a>
+                  <span class="quando">venceu {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_de_atraso %}{% if dias %} · {{ dias }} dia{{ dias|pluralize }} de atraso{% endif %}{% endwith %}</span></li>
               {% endfor %}
             </ul>
           </div>
@@ -271,8 +274,8 @@
         {% if fin.pendentes %}
           <ul class="list-unstyled small mb-0">
             {% for c in fin.pendentes %}
-              <li class="py-1"><a href="{{ c.url_pagar }}" class="text-decoration-none">{{ c.descricao }} · R$ {{ c.saldo|floatformat:2 }}</a>
-                <span class="text-muted">· vence {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_para_vencer %}{% if dias %} · em {{ dias }} dia{{ dias|pluralize }}{% else %} · hoje{% endif %}{% endwith %}</span></li>
+              <li class="cobranca-linha"><a href="{{ c.url_pagar }}" class="text-decoration-none">{{ c.descricao }} · R$ {{ c.saldo|floatformat:2 }}</a>
+                <span class="quando text-muted">vence {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_para_vencer %}{% if dias %} · em {{ dias }} dia{{ dias|pluralize }}{% else %} · hoje{% endif %}{% endwith %}</span></li>
             {% endfor %}
           </ul>
         {% endif %}
@@ -283,16 +286,11 @@
         {% endif %}
 
         <hr class="my-3">
-        <div class="small">
-          <p class="mb-0">
-            <a href="{% url 'pacientes:whatsapp' paciente.pk %}" class="text-decoration-none me-3">
-              <i class="bi bi-whatsapp"></i> Lembretes por WhatsApp</a>
-            <a href="{% url 'pacientes:historico' paciente.pk %}" class="text-decoration-none me-3">
-              <i class="bi bi-shield-check"></i> Histórico de acesso e alterações</a>
-            <a href="{% url 'pacientes:excluir' paciente.pk %}" class="text-danger text-decoration-none">
-              <i class="bi bi-archive"></i> Arquivar ou excluir este paciente</a>
-          </p>
-        </div>
+        <nav class="lista-atalhos" aria-label="Mais sobre este paciente">
+          <a href="{% url 'pacientes:whatsapp' paciente.pk %}"><i class="bi bi-whatsapp"></i> Lembretes por WhatsApp</a>
+          <a href="{% url 'pacientes:historico' paciente.pk %}"><i class="bi bi-shield-check"></i> Histórico de acesso e alterações</a>
+          <a href="{% url 'pacientes:excluir' paciente.pk %}" class="text-danger"><i class="bi bi-archive"></i> Arquivar ou excluir este paciente</a>
+        </nav>
       </div>
     </div>
 
