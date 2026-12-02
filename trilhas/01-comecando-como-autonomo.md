@@ -58,6 +58,11 @@ própria) · Res. CGSIM 58/2020, art. 3º · Res. CGSIM 62/2020, art. 6º · IN 
 
 ## Lição 3 — O INSS: sua aposentadoria
 
+**É obrigatório?** Sim. A psicóloga que atende por conta própria é **segurada obrigatória** da Previdência Social,
+como **contribuinte individual**: a lei inclui nessa categoria "a pessoa física que exerce, por conta própria,
+atividade econômica de natureza urbana" e quem presta serviço eventual a empresas sem vínculo de emprego. Pagar não
+é opcional, e o recolhimento é por iniciativa própria.
+
 **O que é.** Como autônoma, ninguém desconta o INSS por você. Você paga por conta própria, como **contribuinte
 individual**. É isso que garante aposentadoria, auxílio-doença e licença-maternidade.
 
@@ -82,7 +87,7 @@ do mês seguinte ao fim do trimestre.
 **Se não pagar.** O mês sem pagamento não conta para os seus benefícios, e com o tempo você pode perder a condição
 de segurada.
 
-*Fontes: Lei 8.212/1991, arts. 21 (§2º, I) e 30 · Decreto 3.048/1999, art. 216, §15 · tabela de contribuição do INSS
+*Fontes: Lei 8.212/1991, arts. 12, V, g e h, 21 (§2º, I) e 30, II · Decreto 3.048/1999, art. 216, §15 · tabela de contribuição do INSS
 2026 · tabela de códigos de pagamento do INSS · página do plano simplificado (gov.br/inss).*
 
 ---

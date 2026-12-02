@@ -79,6 +79,9 @@ LC 123/2006.*
 
 ## Lição 4 — O que a economia esconde: a aposentadoria
 
+Com CNPJ, o INSS **continua obrigatório**: a sócia que recebe pró-labore também é segurada obrigatória, como
+contribuinte individual (Lei 8.212/1991, art. 12, V, f). O que muda é sobre o que ela contribui.
+
 Parte da "economia" do CNPJ vem de pagar **menos INSS**. Isso tem um preço: como CPF você contribui sobre tudo o que
 declara; como CNPJ, só sobre o pró-labore, que costuma ser menor. **A aposentadoria e os benefícios do INSS
 (auxílio-doença, licença-maternidade) ficam menores.**

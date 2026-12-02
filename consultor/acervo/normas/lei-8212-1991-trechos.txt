@@ -1,0 +1,30 @@
+titulo: Lei nº 8.212, de 24 de julho de 1991 — Lei Orgânica da Seguridade Social — trechos: arts. 12 (contribuinte individual), 21 e 30
+citacao: Lei 8.212/1991 (INSS)
+autoridade: Presidência da República
+publicada_em: 1991-07-25
+fonte_url: https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm
+compilada: sim
+area: IMPOSTO
+observacao: texto compilado do Planalto consultado em 2026-12-02. Entram o art. 12, caput e inciso V (alíneas f, g e h, que cobrem o sócio com remuneração, quem presta serviço eventual a empresas e quem trabalha por conta própria), o art. 21 (alíquotas) e o art. 30, I, b, e II (prazos). Só a redação vigente de cada dispositivo (o Planalto mantém versões antigas sem riscar); tiradas as notas de redação; o "o" sobrescrito escrito como "º".
+---
+LEI Nº 8.212, DE 24 DE JULHO DE 1991.
+Dispõe sobre a organização da Seguridade Social, institui Plano de Custeio, e dá outras providências.
+Art. 12. São segurados obrigatórios da Previdência Social as seguintes pessoas físicas:
+V - como contribuinte individual:
+f) o titular de firma individual urbana ou rural, o diretor não empregado e o membro de conselho de administração de sociedade anônima, o sócio solidário, o sócio de indústria, o sócio gerente e o sócio cotista que recebam remuneração decorrente de seu trabalho em empresa urbana ou rural, e o associado eleito para cargo de direção em cooperativa, associação ou entidade de qualquer natureza ou finalidade, bem como o síndico ou administrador eleito para exercer atividade de direção condominial, desde que recebam remuneração;
+g) quem presta serviço de natureza urbana ou rural, em caráter eventual, a uma ou mais empresas, sem relação de emprego;
+h) a pessoa física que exerce, por conta própria, atividade econômica de natureza urbana, com fins lucrativos ou não;
+Art. 21. A alíquota de contribuição dos segurados contribuinte individual e facultativo será de vinte por cento sobre o respectivo salário-de-contribuição.
+§ 1º Os valores do salário-de-contribuição serão reajustados, a partir da data de entrada em vigor desta Lei, na mesma época e com os mesmos índices que os do reajustamento dos benefícios de prestação continuada da Previdência Social.
+§ 2º No caso de opção pela exclusão do direito ao benefício de aposentadoria por tempo de contribuição, a alíquota de contribuição incidente sobre o limite mínimo mensal do salário de contribuição será de:
+I - 11% (onze por cento), no caso do segurado contribuinte individual, ressalvado o disposto no inciso II, que trabalhe por conta própria, sem relação de trabalho com empresa ou equiparado e do segurado facultativo, observado o disposto na alínea b do inciso II deste parágrafo;
+II - 5% (cinco por cento):
+a) no caso do microempreendedor individual, de que trata o art. 18-A da Lei Complementar nº 123, de 14 de dezembro de 2006; e
+b) do segurado facultativo sem renda própria que se dedique exclusivamente ao trabalho doméstico no âmbito de sua residência, desde que pertencente a família de baixa renda.
+§ 3º O segurado que tenha contribuído na forma do § 2º deste artigo e pretenda contar o tempo de contribuição correspondente para fins de obtenção da aposentadoria por tempo de contribuição ou da contagem recíproca do tempo de contribuição a que se refere o art. 94 da Lei nº 8.213, de 24 de julho de 1991, deverá complementar a contribuição mensal mediante recolhimento, sobre o valor correspondente ao limite mínimo mensal do salário-de-contribuição em vigor na competência a ser complementada, da diferença entre o percentual pago e o de 20% (vinte por cento), acrescido dos juros moratórios de que trata o § 3º do art. 5º da Lei nº 9.430, de 27 de dezembro de 1996.
+§ 4º Considera-se de baixa renda, para os fins do disposto na alínea b do inciso II do § 2º deste artigo, a família inscrita no Cadastro Único para Programas Sociais do Governo Federal - CadÚnico cuja renda mensal seja de até 2 (dois) salários mínimos.
+§ 5º A contribuição complementar a que se refere o § 3º deste artigo será exigida a qualquer tempo, sob pena de indeferimento do benefício.
+Art. 30. A arrecadação e o recolhimento das contribuições ou de outras importâncias devidas à Seguridade Social obedecem às seguintes normas:
+I - a empresa é obrigada a:
+b) recolher os valores arrecadados na forma da alínea a deste inciso, a contribuição a que se refere o inciso IV do art. 22 desta Lei, assim como as contribuições a seu cargo incidentes sobre as remunerações pagas, devidas ou creditadas, a qualquer título, aos segurados empregados, trabalhadores avulsos e contribuintes individuais a seu serviço até o dia 20 (vinte) do mês subsequente ao da competência;
+II - os segurados contribuinte individual e facultativo estão obrigados a recolher sua contribuição por iniciativa própria, até o dia quinze do mês seguinte ao da competência;
