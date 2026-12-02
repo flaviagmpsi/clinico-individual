@@ -237,14 +237,43 @@ class PainelPelaTela(TransactionTestCase):
         """ADR-138: no primeiro painel depois do cadastro aparece o tour; fechado, marca no banco e some."""
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
         primeira = self.client.get(reverse("painel"))
-        self.assertContains(primeira, "modalBoasVindas")
+        self.assertContains(primeira, "tourBoasVindas")
         self.assertContains(primeira, "Boas-vindas ao Polaris")
+        # 2026-12-02: dentro do <main> o tour ficava preso debaixo do véu e a tela travava. Ele tem de morar fora
+        # do <main> e nascer escondido (sem JavaScript, não cobre nada).
+        html = primeira.content.decode()
+        self.assertGreater(html.index('id="tourBoasVindas"'), html.index("</main>"))
+        self.assertNotIn('class="modal', html)
+        self.assertRegex(html, r'id="tourBoasVindas"[^>]*\bhidden\b')
         # Fecha o tour: o front manda este POST.
         self.assertEqual(self.client.post(reverse("contas:boas_vindas_vistas")).status_code, 204)
         self.ana.refresh_from_db()
         self.assertIsNotNone(self.ana.boas_vindas_vistas_em)
         # Não volta.
-        self.assertNotContains(self.client.get(reverse("painel")), "modalBoasVindas")
+        self.assertNotContains(self.client.get(reverse("painel")), "tourBoasVindas")
+
+    def test_tour_tem_6_passos_e_abre_com_tela_real(self):
+        """2026-12-02: o tour caiu para 6 passos, e o primeiro já mostra a tela real do painel."""
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        html = self.client.get(reverse("painel")).content.decode()
+        self.assertEqual(html.count('class="bv-passo"'), 6)
+        primeiro = html[html.index('class="bv-passo"'):]
+        primeiro = primeiro[:primeiro.index('class="bv-passo"', 1)]
+        self.assertIn("img/tour/painel-computador", primeiro)
+        self.assertRegex(html, r'id="tourBoasVindas"[^>]*data-abre-sozinho')
+
+    def test_tour_pode_ser_revisto_em_configuracoes(self):
+        """Quem já viu (ou pulou) o tour o reabre em Configurações, por cima da tela; lá ele não abre sozinho."""
+        self.ana.boas_vindas_vistas_em = timezone.now()
+        self.ana.save(update_fields=["boas_vindas_vistas_em"])
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        html = self.client.get(reverse("contas:configuracoes")).content.decode()
+        self.assertIn("Rever o tutorial", html)
+        self.assertIn("data-abrir-tour", html)
+        self.assertGreater(html.index('id="tourBoasVindas"'), html.index("</main>"))
+        self.assertNotRegex(html, r'id="tourBoasVindas"[^>]*data-abre-sozinho')
+        # e o painel não volta a abri-lo
+        self.assertNotContains(self.client.get(reverse("painel")), "tourBoasVindas")
 
     def test_marcar_boas_vindas_so_por_post(self):
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))

@@ -3606,7 +3606,9 @@ atualizando o sistema de acordo com o feedback".
   A ADR-094 continua inteira por baixo; o que muda é que, com a chave ligada, nada daquilo roda.
 - **A faixa de "rodada aberta" não fecha.** Quem está testando precisa saber que está testando — e que o que
   escreve ali é guardado de verdade e é sigiloso como qualquer prontuário. Um aviso que se fecha é um aviso que
-  não existe depois do primeiro clique.
+  não existe depois do primeiro clique. *Emenda (2026-12-01, pedido da Flávia):* a faixa continua em toda tela e
+  continua sem fechar, mas mora no **pé da página** — no alto ela era a primeira coisa vista e, no celular, ocupava
+  meia tela antes do trabalho.
 - **Recuperação de senha, que não existia.** Sem ela, quem esquecia a senha ficava trancado para sempre e só saía
   com alguém mexendo no banco à mão — numa rodada em que cada pessoa cria a própria conta, isso basta para
   desistir. As quatro telas rodam sob `hamilton_web`, sem escopo, como o login (ADR-046). **A resposta é a mesma
@@ -4616,8 +4618,13 @@ mineração de texto para uso comercial, mas atos oficiais não têm proteção 
    páginas oficiais monitoradas — ao detectar mudança, os trechos afetados ganham **na hora** o selo "pode estar
    desatualizado — em revisão", e o texto novo **só entra com aprovação do curador**, num clique, vendo a diferença;
    calendário de revisão por documento ("revisar até"). Versão antiga não se apaga: ganha data de fim.
-7. **Quem aprova:** a Flávia aprova ética, rede e multiprofissional; **um contador parceiro revisa a área de
-   imposto uma vez por ano, em janeiro** (tabela do IR, INSS, IN da DIRPF) e quando o vigia alertar.
+7. **Quem aprova:** ~~a Flávia aprova ética, rede e multiprofissional; um contador parceiro revisa a área de
+   imposto uma vez por ano, em janeiro~~ — **revisto em 2026-12-01 (Flávia: "eu não consigo corrigir nada porque
+   não tenho acesso às informações; quero que você tenha acesso a esse conhecimento e faça as correções você
+   mesmo"):** o **Claude** confere cada fato em **fonte primária** (lei, resolução, IN, P&R e manuais oficiais,
+   Solução de Consulta, acórdão) e revisa o texto, em todas as áreas. O que a fonte não resolve fica marcado ❓ com a
+   **leitura mais segura** para ensinar, nunca como certeza. Revisão anual da área de imposto em janeiro, e quando o
+   vigia alertar, pelo mesmo caminho. Ver ADR-150, item 2.
 8. **Dados:** app novo `consultor`. O acervo é **global** — conteúdo do Hamilton, igual para todos —, **exceção
    consciente à regra de que todo model herda `TenantOwnedModel`** (ADR-001): não há dado de psicólogo nele.
    Perguntas, respostas e avaliações (👍/👎) são do tenant, com RLS. Teto mensal de perguntas por conta.
@@ -4643,8 +4650,12 @@ em [consultor.md](consultor.md) §6 e §7.
    gerado na hora — e fonte em cada passo. Ao lado de cada lição, a pessoa pergunta ao Consultor o que não entendeu
    (as respostas seguem a ADR-149). Primeiras trilhas: "Começando como autônomo", "CPF ou CNPJ?" e "Abrindo meu
    CNPJ". Rascunhos em [trilhas/](trilhas/).
-2. **Quem escreve:** o Claude faz o rascunho a partir da pesquisa; **a Flávia revisa a linguagem**; **o contador
-   parceiro confere os fatos** antes de publicar. Trilha não publicada não aparece para ninguém.
+2. **Quem escreve:** ~~o Claude faz o rascunho a partir da pesquisa; a Flávia revisa a linguagem; o contador
+   parceiro confere os fatos antes de publicar~~ — **revisto em 2026-12-01 (Flávia):** o **Claude escreve, revisa a
+   linguagem e confere os fatos em fonte primária** antes de publicar; o que for interpretação sem resposta oficial
+   fica marcado na própria trilha ("Pendente") com a leitura mais segura. Trilha não publicada não aparece para
+   ninguém. Primeira conferência feita no mesmo dia: 4 das 5 questões de interpretação resolvidas na fonte e 5 fatos
+   errados corrigidos (registro em [consultor.md](consultor.md) §7).
 3. **Obrigações do mês no painel**, conforme o regime da conta (CPF ou CNPJ, que o Polaris já sabe): "este mês:
    INSS até dia 15, DARF do carnê-leão até o último dia útil", com link para a lição de cada uma. **Sem lembrete
    por WhatsApp** — é só o que aparece na tela.
@@ -4652,9 +4663,47 @@ em [consultor.md](consultor.md) §6 e §7.
    Quando uma regra muda, a lição afetada ganha o selo "em revisão" como qualquer trecho.
 
 **Consequências:**
-- Texto de trilha é trabalho editorial contínuo (revisão anual de imposto em janeiro, junto com o contador).
+- Texto de trilha é trabalho editorial contínuo (revisão anual de imposto em janeiro, pelo Claude, em fonte primária).
 - As obrigações do mês são **genéricas por regime**, não personalizadas pelo que a psicóloga já pagou: o Polaris não
   sabe se o DARF foi pago. O painel diz "vence até", nunca "atrasado".
+
+## ADR-151 — Acervo do Consultor: global, lido por todos e escrito só pela curadoria; busca híbrida que degrada
+
+**Status:** ✅ Aceita — 2026-12-01 (E10, primeira fatia de código; "faça o recomendado")
+
+**Contexto:** a ADR-149 decidiu que o acervo é conteúdo do Polaris, igual para todas as contas, e por isso exceção
+ao `TenantOwnedModel`. Faltava dizer como essa exceção é trancada e como a busca funciona onde não há tudo o que ela
+pede: o PostgreSQL local dos testes (Windows) não tem a extensão `vector`; o Neon tem.
+
+**Decisão:**
+1. **`Documento` e `Trecho` sem dono, com RLS próprio:** policy de leitura para todos (`USING (true)`) e de escrita
+   só com a marca da administradora (`hamilton.administradora = 'sim'`, a mesma da ADR-115). Na requisição, quem
+   põe a marca é o middleware para a superusuária; num comando, `consultor.curadoria.como_curadoria()`. Sem a marca,
+   `UPDATE` e `DELETE` não alcançam linha nenhuma e `INSERT` é recusado: uma injeção de SQL não reescreve uma norma
+   que seria citada a todas as contas.
+2. **Norma cortada por dispositivo** (`consultor/cortes.py`): artigo curto é um trecho; longo vira caput + um trecho
+   por parágrafo; capítulo e seção viram o "onde fica" do trecho; numeração que recomeça (o Código de Ética abre com
+   os 3 artigos da Res. 010/2005) marca os primeiros como "Resolução de aprovação". Citação sai "Res. CFP 06/2019,
+   Art. 9º".
+3. **Texto das normas no repositório** (`consultor/acervo/normas/*.txt`, cabeçalho + texto literal da fonte
+   oficial), carregado por `python manage.py carregar_acervo --publicar`. As trilhas (`trilhas/*.md`) entram pelo
+   mesmo comando como material do time. O diff mostra o que mudou entre versões de uma norma, e banco novo sobe com o
+   mesmo acervo.
+4. **Busca híbrida com fusão por posição (RRF)**: por palavra (`tsvector` gerado pelo banco, português sem acento,
+   ignorando palavra presente em mais de 12% dos trechos, ponderado pelo tamanho) + por sentido (`pgvector`,
+   `text-embedding-3-small`, 1536 dimensões). **A coluna de vetor só é criada onde a extensão existe**; sem ela, ou
+   sem chave de IA, ou com a IA fora do ar, a busca segue só por palavra e diz isso (ADR-012).
+5. **Avaliação versionada** (`consultor/avaliacao.json`, 60 perguntas com fonte esperada + 10 que devem dar "não
+   encontrei"; `python manage.py avaliar_consultor`). Medido em 2026-12-01 sobre 9 documentos (6 normas + 3 trilhas):
+   fonte certa entre as 5 primeiras em **43/60 só por palavra** e **52/60 na híbrida** (vetores calculados fora do
+   banco, com os mesmos textos). A busca sozinha não recusa: o "não encontrei" é da etapa de resposta.
+
+**Consequências:**
+- Superusuária edita o acervo pela tela `/consultor/curadoria/` (404 para quem não é); não existe outra porta.
+- O `build.sh` roda `carregar_acervo --publicar` a cada deploy, com o papel dono: só republica e só gera vetor do
+  que mudou. Sem `OPENAI_API_KEY` no build, os vetores ficam para o próximo deploy com chave e a busca segue por
+  palavra até lá.
+- Os testes locais cobrem a busca por palavra, o RLS e a degradação; o caminho do vetor só roda de verdade no Neon.
 
 ## Impeditivos
 

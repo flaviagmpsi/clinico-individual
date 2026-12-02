@@ -78,15 +78,6 @@ Sem JavaScript ou sob movimento reduzido, nada trava: a estrela fica parada e o 
 {% if user.is_authenticated and not esconder_barra %}{% include "components/_barra.html" %}{% endif %}
 
 <main class="conteudo{% if esconder_barra %} sem-barra{% endif %}">
-  {% comment %}ADR-114: na rodada aberta de testes, a faixa diz isso em toda tela. É deliberado que ela não dê
-  para fechar: quem está testando precisa saber que está testando — e que o que escrever ali é de verdade.{% endcomment %}
-  {% if acesso_liberado and not esconder_barra %}
-    <div class="aviso-de-teste small d-flex align-items-center gap-2 mb-3">
-      <i class="bi bi-cone-striped"></i>
-      <span><strong>Rodada aberta de testes.</strong> O sistema está em construção e muda de uma semana para a
-        outra. O que você escrever aqui é guardado de verdade — e é sigiloso como qualquer prontuário.</span>
-    </div>
-  {% endif %}
   {% comment %}ADR-094: durante o teste grátis, o prazo fica à vista em toda tela — menos na da própria assinatura.{% endcomment %}
   {% if request.assinatura and request.assinatura.em_teste and request.resolver_match.namespace != "assinaturas" and not esconder_barra %}
     {% with dias=request.assinatura.dias_de_teste_restantes %}
@@ -105,6 +96,17 @@ Sem JavaScript ou sob movimento reduzido, nada trava: a estrela fica parada e o 
     {% endfor %}
   {% endif %}
   {% block conteudo %}{% endblock %}
+  {% comment %}ADR-114: na rodada aberta de testes, a faixa diz isso em toda tela. É deliberado que ela não dê
+  para fechar: quem está testando precisa saber que está testando — e que o que escrever ali é de verdade.
+  Mora no **pé** da página, não no alto (pedido da usuária, 2026-12-01): em cima, ela era a primeira coisa da tela e
+  empurrava o trabalho para baixo — no celular, meia tela antes do conteúdo.{% endcomment %}
+  {% if acesso_liberado and not esconder_barra %}
+    <div class="aviso-de-teste small d-flex align-items-center gap-2 mt-4">
+      <i class="bi bi-cone-striped"></i>
+      <span><strong>Rodada aberta de testes.</strong> O sistema está em construção e muda de uma semana para a
+        outra. O que você escrever aqui é guardado de verdade — e é sigiloso como qualquer prontuário.</span>
+    </div>
+  {% endif %}
 </main>
 
 {% comment %}ADR-140: aviso flutuante com Desfazer. Nasce de uma ação de cadastro (guardada na sessão) e aparece na
@@ -128,7 +130,20 @@ tela de origem. O Desfazer é um POST real (funciona sem JavaScript); o aviso so
 </script>
 {% endif %}
 
+{% comment %}O que cobre a tela inteira (o tour de boas-vindas) mora aqui, **fora do `<main>`**. O tema dá
+`z-index: 1` a todo filho do `<body>`; o que fica dentro do `<main>` não consegue subir acima do dock, do topo nem
+de um véu — e um véu por cima trava a tela (2026-12-02).{% endcomment %}
+{% block sobreposicao %}{% endblock %}
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Rede de proteção: um modal do Bootstrap que nascer dentro do <main> fica preso na camada do conteúdo, debaixo do
+// véu que o Bootstrap põe no <body> — a tela trava sem nenhum clique possível (foi o que travou o tour em
+// 2026-12-02). Antes de abrir, ele é levado para o <body>, onde o véu não o cobre.
+document.addEventListener("show.bs.modal", function (ev) {
+  if (ev.target && ev.target.parentElement !== document.body) document.body.appendChild(ev.target);
+});
+</script>
 
 {% comment %}
 Máscaras e busca de CEP. O servidor tira a máscara antes de validar (core/formularios.py), então a tela

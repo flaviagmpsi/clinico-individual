@@ -188,6 +188,16 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
     </div>
   </div>
 
+  {% comment %}2026-12-02: o tour de boas-vindas abre sozinho uma vez só; aqui ele pode ser revisto, por cima desta
+  tela. O botão só aparece com JavaScript (o tour depende dele).{% endcomment %}
+  <div class="card mt-3">
+    <div class="card-header bg-white py-2 fw-semibold">Tutorial</div>
+    <div class="card-body d-flex align-items-center flex-wrap gap-2">
+      <div class="small text-muted flex-grow-1">Os 6 passos que aparecem no primeiro acesso: o que cada parte do Polaris faz.</div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-abrir-tour hidden><i class="bi bi-play-circle"></i> Rever o tutorial</button>
+    </div>
+  </div>
+
   {% comment %}ADR-105: sair da conta é assunto de conta, e a barra lateral deixou de ter essa entrada.{% endcomment %}
   <div class="card mt-3">
     <div class="card-header bg-white py-2 fw-semibold">Sair</div>
@@ -202,3 +212,5 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
   </div>
 </div>
 {% endblock %}
+
+{% block sobreposicao %}{% include "contas/_boas_vindas.html" with abrir_sozinho=False %}{% endblock %}

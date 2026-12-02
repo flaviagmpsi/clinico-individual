@@ -199,9 +199,11 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
           {% comment %}Rodada 80: dois blocos, porque são duas coisas, e com as palavras do usuário (ADR-121).
           **Pendente** é o pagamento que o mês abriu e que ainda tem prazo — entra no dia 1º. **Vencido** é o que
           passou da data sem entrar, e esse é alerta. Num balaio só, o psicólogo cobraria quem está em dia.
+          Os dois nascem **fechados**, como os demais (2026-12-01): abertos, empurravam o resto do painel para fora
+          da tela. O vencido já se destaca fechado — fundo de alerta, ícone e a palavra.
           {% endcomment %}
           {% if pagamentos_vencidos %}
-            <details class="pendencia vencido" open>
+            <details class="pendencia vencido">
               <summary>
                 <span class="quantas">{{ total_pagamentos_vencidos }}</span>
                 <span class="rotulo-alerta"><i class="bi bi-exclamation-triangle-fill"></i>
@@ -220,7 +222,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
           {% endif %}
 
           {% if pagamentos_pendentes %}
-            <details class="pendencia a-receber" open>
+            <details class="pendencia a-receber">
               <summary>
                 <span class="quantas">{{ total_pagamentos_pendentes }}</span>
                 pagamento{{ total_pagamentos_pendentes|pluralize }} pendente{{ total_pagamentos_pendentes|pluralize }}
@@ -351,7 +353,7 @@ trava.{% endcomment %}
 <script>
 // Fecha em JavaScript puro (sem Bootstrap), para nunca travar a tela. O aviso não cobre nada; o sistema fica usável.
 (function () {
-  if (document.getElementById("modalBoasVindas")) return;  // o tour de boas-vindas tem prioridade no 1º acesso
+  if (document.getElementById("tourBoasVindas")) return;  // o tour de boas-vindas tem prioridade no 1º acesso
   var aviso = document.getElementById("avisoAniversario");
   if (!aviso) return;
   var chave = "aniversario-visto-{{ hoje|date:'Y-m-d' }}";
@@ -366,8 +368,11 @@ trava.{% endcomment %}
 </script>
 {% endif %}
 
+{% endblock %}
+
+{% block sobreposicao %}
 {% comment %}ADR-138: tour de boas-vindas. Aparece uma vez, no primeiro painel depois do cadastro; ao fechar,
-marca no banco e não volta. Cada passo tem um mock da tela (conta fictícia, com setas/círculos) — isolado no
-parcial para não inchar o painel.{% endcomment %}
-{% if boas_vindas %}{% include "contas/_boas_vindas.html" %}{% endif %}
+marca no banco e não volta. Mora **fora do `<main>`** (bloco `sobreposicao`): dentro dele, a camada do conteúdo o
+prendia debaixo do véu e a tela travava (2026-12-02; o porquê está no parcial).{% endcomment %}
+{% if boas_vindas %}{% include "contas/_boas_vindas.html" with abrir_sozinho=True %}{% endif %}
 {% endblock %}

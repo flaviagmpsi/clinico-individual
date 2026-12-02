@@ -11,6 +11,11 @@ python manage.py collectstatic --no-input
 # com BYPASSRLS — por isso ele vive numa variável separada e nunca na DATABASE_URL da aplicação (ADR-046).
 DATABASE_URL="${DATABASE_URL_MIGRACAO:-$DATABASE_URL}" python manage.py migrate --no-input
 
+# O acervo do Consultor (ADR-151): as normas e as trilhas do repositório vão para o banco. Só republica e só gera
+# vetor do que mudou, então rodar a cada deploy é barato. Papel dono pelo mesmo motivo da migração: é escrita de
+# conteúdo do Polaris, não de psicólogo.
+DATABASE_URL="${DATABASE_URL_MIGRACAO:-$DATABASE_URL}" python manage.py carregar_acervo --publicar
+
 # O portão da ADR-046, rodado **com a URL da aplicação**: se ela tiver BYPASSRLS, o RLS é decorativo e o deploy
 # para aqui. É verificação de ambiente, e nenhum teste de repositório a substitui.
 python manage.py check --deploy --fail-level ERROR

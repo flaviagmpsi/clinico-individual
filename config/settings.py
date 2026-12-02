@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "documentos",
     "lembretes",
     "estudos",
+    "consultor",
 ]
 
 MIDDLEWARE = [

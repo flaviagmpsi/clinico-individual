@@ -744,7 +744,7 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
 | E1 | Transição e carregamento de tela | UX | Hoje MPA (recarga inteira) + painel lateral que já troca `main` no lugar. Sem SPA. Candidato: View Transitions API cross-document (CSS, sem build) + indicador de carregamento. Dói no cold start do Render (~30s) e na síntese de IA (até 120s). |
 | E2 | Lembretes no quiz de cadastro | Onboarding | Opt-in dos lembretes WhatsApp já no quiz. Reaproveita toggles da ADR-144. Depende do fluxo `contas/quiz.html`. |
 | E3 | Versão celular | UX | ✅ **Feito (2026-11-29).** Auditoria de 17 telas a 390px/360px: zero overflow; design já cumpria o celular. 1 fix: safe-area no `padding-bottom` da `body` (iPhone com entalhe). |
-| E4 | Tutorial/quiz com telas reais | Onboarding | ✅ **Feito (2026-11-30).** 11 passos de recurso com screenshot real do Polaris (conta fictícia saudável `semear_tour` — Marina Alves). Overlay índigo (balão + seta, texto editável fora da imagem); recorte focado no computador, tela inteira no celular. Comando `gerar_prints_tour` regenera os 22 prints. |
+| E4 | Tutorial/quiz com telas reais | Onboarding | ✅ **Feito (2026-11-30).** 11 passos de recurso com screenshot real do Polaris (conta fictícia saudável `semear_tour` — Marina Alves). Overlay índigo (balão + seta, texto editável fora da imagem); recorte focado no computador, tela inteira no celular. Comando `gerar_prints_tour` regenera os prints. **2026-12-02:** o tour travava a tela (modal preso dentro do `<main>`), consertado; o tour caiu para **6 passos**, o 1º já com a tela real do painel, e Configurações ganhou "Rever o tutorial". |
 | E5 | Landing page | Lançamento | Pública, de marketing. Conteúdo depende do posicionamento/preço (vem de E7). |
 | E6 | Relatórios mensal/anual | Indicadores | ✅ **Feito (2026-11-30).** Tela `/relatorio/` (mês/ano, ao vivo) + export **PDF/Word** assinados, sobre `indicadores` (só leitura). Seções: Atendimentos & presença · Agenda & horas · Movimento de pacientes (entradas/saídas com motivo/pico) · Financeiro (mês + tabela anual) · Perfil (idade/gênero/localização, degradando com honestidade). Gênero reaberto **só no cadastro do paciente** (não no link público). |
 | E7 | Assinatura da plataforma | Monetização | Modelo de cobrança (Asaas já parcial no app `assinaturas`). Muitas decisões de negócio. Pré-lançamento. |
@@ -858,6 +858,23 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 6. ~~Fora do escopo v1 (fiscal, rede CAPS/RAPS, jurídico)~~ → **revisto em 2026-12-01 (Flávia):** **imposto, rede CAPS/RAPS e trabalho multiprofissional entram na v1**, com pesquisa e mapa de fontes em [consultor.md](consultor.md). Fronteiras: imposto **explica a regra com fonte**, não calcula o imposto da pessoa; rede **ensina o sistema** (o que é cada serviço, para quem, por que existe, como se liga ao trabalho do psicólogo) e diz **só se existe** o serviço na cidade (CNES, com o mês da fonte), **nunca endereço nem telefone** — manda pesquisar o endereço atual; jurídico fica no que a norma diz, sem orientar caso concreto. **Atualização contínua** em três ritmos (dado do CNES mensal e automático; vigia diário de DOU e páginas oficiais com aprovação do curador; calendário de revisão), desenho em [consultor.md](consultor.md) §4. **Crise/risco:** a pergunta sobre risco recebe as fontes do acervo sobre manejo e, sempre, os contatos de urgência (SAMU 192, CVV 188) — como a própria cartilha do CFP faz.
 7. **Avaliação:** conjunto de ~50 perguntas escritas pela Flávia, com a fonte esperada (e ~10 que **devem** dar "não encontrei"); roda antes de cada mudança de acervo ou de prompt. Mede: fonte certa encontrada, resposta fiel ao trecho, recusa correta.
 8. **Dados e custo:** app novo `consultor`. O **acervo é global** (conteúdo do Hamilton, igual para todos — exceção consciente ao `TenantOwnedModel`, vira ADR); **conversas e 👍/👎 são do tenant**, com RLS. Teto mensal de perguntas por conta, como `IA_SINTESES_POR_MES`.
+
+#### 🛠️ E10 — fatia 1 construída (2026-12-01) → **ADR-151**
+- **Back** ✅ app `consultor`: `Documento` e `Trecho` globais com RLS (lê todo mundo, escreve só a curadoria); corte
+  por artigo/parágrafo (`cortes.py`); busca híbrida palavra + vetor com fusão por posição, degradando para só
+  palavra (`busca.py`); adaptador de vetor (`ia.py`); `carregar_acervo --publicar` (roda no `build.sh`);
+  `avaliar_consultor`. 38 testes.
+- **BD** ✅ `tsvector` gerado em português sem acento + índice GIN; coluna `vetor` (pgvector, HNSW) só onde a
+  extensão existe.
+- **Front** ✅ curadoria em `/consultor/curadoria/` (só superusuária; 404 para os outros): lista, novo, editar,
+  publicar, revogar, cortar de novo, testar a busca.
+- **Acervo carregado:** Código de Ética, Res. CFP 001/2009 (com a 005/2010 incorporada), 06/2019, 09/2024, 31/2022,
+  LGPD (arts. 5º, 7º, 11, 14, 18) e as 3 trilhas. **Avaliação:** 60 perguntas + 10 de recusa; fonte certa entre as 5
+  primeiras em 43/60 só por palavra e 52/60 na híbrida.
+- **Próximas fatias:** (2) tela de perguntas da psicóloga — resposta curta com fonte numerada, cartões de fonte,
+  anonimização por código, verificação das citações por código, "não encontrei" + a quem perguntar, teto mensal;
+  conversas e 👍/👎 do tenant; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.

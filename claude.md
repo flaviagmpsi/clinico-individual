@@ -111,7 +111,7 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   topo com o caminho (ADR-088) e a conta, e o **CRP sempre vem da conta**, nunca fixo; faixa da rodada de testes
-  (ADR-114). No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
+  (ADR-114) **no pé da página**, não no alto. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
 - **Ícones:** os do dock e a estrela são SVG em `_barra.html`; Bootstrap Icons para ícone solto dentro de tela.
@@ -145,7 +145,8 @@ API. É o que permite trocar de provedor ou plugar uma IA existente sem tocar em
 
 ## 4. Estrutura de apps
 
-Onze apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparece.
+A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consultor` é a única exceção consciente ao
+`TenantOwnedModel` (ADR-151): o acervo é conteúdo do Polaris, igual para todas as contas.
 
 | App | É dono de |
 |---|---|
@@ -161,6 +162,7 @@ Onze apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparec
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
 | `estudos` | Caderno de estudo de caso (ADR-148): `NotaDeEstudo` (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos` (só data e id da sessão). **Alimentado só pela psicóloga:** não lê prontuário, contrato nem documento, e não aparece fora da própria aba |
+| `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. Depende só de `core`; **nunca lê paciente, prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.

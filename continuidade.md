@@ -1,0 +1,161 @@
+# Continuidade — onde o Polaris está e como seguir em outra conversa
+
+> **Atualizado em 2026-12-02**, depois do tour de 6 passos (E4) e do conserto do erro ao salvar sessão (E8).
+> **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
+
+Este arquivo existe para que **qualquer conversa nova** (outra janela do Claude, outro computador, o GitHub) retome
+o `clinico-individual` sem depender da memória de uma conversa anterior. Ele não repete o que os artefatos já dizem:
+ele aponta para eles e diz **o que está em andamento e o que vem a seguir**.
+
+---
+
+## 1. Como começar uma conversa nova
+
+Abra a conversa na pasta `clinico-individual` e cole:
+
+```
+Leia continuidade.md e siga de onde paramos. Comece pelo item 1 de "O que fazer a seguir",
+a menos que eu diga outra coisa.
+```
+
+Para retomar um assunto específico, troque a segunda frase. Exemplos: "Quero continuar o Consultor (E10)" ou "Vamos
+voltar ao mapa do caso (E11)".
+
+## 2. Onde está cada coisa
+
+| Arquivo | O que tem |
+|---|---|
+| [claude.md](claude.md) | O contexto para escrever código: stack, regras inegociáveis, apps, armadilhas. **Ler antes de programar.** |
+| [complicacoes.md](complicacoes.md) | As decisões (ADR-001 a ADR-151), com o porquê. Quando discordar do `claude.md`, a ADR vence. |
+| [demandas.md](demandas.md) | User Stories e o roteiro de épicos E1–E11, com o que foi decidido e entregue em cada um. |
+| [perguntas.md](perguntas.md) | O que ainda não foi decidido (P-xx). Tarefa que esbarra num item aberto: perguntar, não decidir. |
+| [documentacao.md](documentacao.md) | Arquitetura e o log de evolução (uma linha por rodada). |
+| [consultor.md](consultor.md) · [trilhas/](trilhas/) | Pesquisa do Consultor (E10) e as trilhas de imposto e burocracia. |
+| [mapa-do-caso.md](mapa-do-caso.md) | Especificação do mapa do caso (E11). |
+| [nfse.md](nfse.md) | NFS-e: a cargo do Paulo, fora do escopo da Flávia. |
+| [WHATSAPP.md](WHATSAPP.md) | Integração com a Meta (lembretes, ADR-144). |
+| [design/](design/) | O visual (ADR-140): `POLARIS_DESIGN.md` e `tokens.css`. |
+| [README.md](README.md) · [DEPLOY.md](DEPLOY.md) | Como rodar os testes e como o deploy funciona. |
+| `.claude/CLAUDE.md` | O papel e o modo de trabalho (Grill-Me). Fica dentro de `.claude/` de propósito: veja o item 3. |
+
+## 3. Como trabalhamos (combinados que valem em toda conversa)
+
+- **A Flávia decide; o Claude investiga, escreve e executa.** Modo Grill-Me: no máximo 3 perguntas por rodada,
+  cada uma com a resposta recomendada (➡️). Quando ela diz "faça o recomendado", segue a recomendação.
+- **Fatos são do Claude, conferidos em fonte primária** (decisão de 2026-12-01, emendas às ADR-149 e ADR-150): lei,
+  resolução, IN, manual oficial, acórdão. A Flávia não revisa nem confere texto técnico. O que a fonte não resolve
+  fica marcado ❓, com a leitura mais segura, e nunca é apresentado como certeza.
+- **Git:** no fim de cada ciclo, `add` + commit descritivo + `push` na `main`. O GitHub é
+  `github.com/flaviagmpsi/clinico-individual`, e o Render faz o deploy sozinho a cada push. O `gh` não está
+  autenticado: nada de abrir PR por ele.
+- **Pode haver outra conversa editando a mesma pasta ao mesmo tempo.** Antes do commit, confira `git status` e
+  `git diff`, e leve **só os seus arquivos e os seus trechos**. Nunca reverta, apague nem faça commit do trabalho de
+  outra conversa.
+- ⚠️ **Nunca crie `CLAUDE.md` na raiz** desta pasta: o Windows não diferencia maiúsculas e ele sobrescreveria o
+  `claude.md`.
+- **Testes nunca rodam contra o Neon** do `.env`. Use o PostgreSQL local (item 7).
+- **Artefatos se editam cirurgicamente:** só o trecho que mudou, nunca o arquivo inteiro reescrito.
+
+## 3b. As três conversas de 2026-12-01 e onde cada uma parou
+
+Três conversas trabalharam ao mesmo tempo nesta pasta. Os links das conversas e da página de revisão só abrem **na
+conta do Claude em que foram criados**. Em outra conta eles não abrem, e não fazem falta: o que importa de cada
+conversa está escrito aqui (as perguntas da página de revisão estão no item 5.3).
+
+| Conversa | O que fez | Onde parou |
+|---|---|---|
+| **IA consultiva continuação** (E10, Consultor) — [abrir](claude://claude.ai/epitaxy/local_0e02a11f-afc5-439a-a838-e35d3a02c62c) | Fatia 1 do Consultor (commit `65a1d48`); trilhas conferidas em fonte primária; a revisão passa ao Claude | Começou o conserto dos testes antigos (item 5.1) e parou sem alterar nada, para escrever este arquivo. Três perguntas da fatia 2 esperam a Flávia (item 5.2) |
+| **Correções Polaris versão mobile** (E3) — [abrir](claude://claude.ai/epitaxy/local_053d5b0d-43f8-4896-9737-ddf4ae7fd74a) | Commit `b1a775d` na `main`: faixa da rodada de testes no pé da página; pendências do painel começam fechadas; na agenda do celular, os controles vão para depois do calendário; a setinha do filtro não cobre mais o texto | Fez o push antes do resultado dos testes das telas alteradas, a pedido da Flávia, e prometeu avisar se algo falhasse. **Confirmar se esses testes passaram** (item 5.4) |
+| **Clínico-individual, Obsidian e IA consultiva** (E11, mapa do caso; foi também onde o E10 começou) — [abrir](claude://claude.ai/epitaxy/local_b4724d80-61b8-4092-be59-119baeb1b40d) | O caderno v1 (app `estudos`) está no branch `mapa-do-caso`. Uniu a decisão de hoje ("o caderno só é alimentado pela psicóloga"); tirou o "Citada em N notas" da tela da sessão; pôs notas fictícias numa conta de teste do banco de **desenvolvimento** | **Nada disso foi para o GitHub ainda:** o merge `0de5006` é só local, e há mudanças sem commit no worktree `.claude/worktrees/mapa-do-caso` (`estudos/`, `atendimentos/`, docs). Ia fazer commit e push no branch depois dos testes. Deixou uma [página de revisão com as telas](https://claude.ai/artifact/4LTeoXWhLnECinNKcm3Xkh) e perguntas para a Flávia (item 5.3) |
+
+## 4. Estado dos épicos
+
+| Épico | Estado |
+|---|---|
+| E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
+| E2 Lembretes no quiz de cadastro | ✅ entregue |
+| E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
+| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações |
+| E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
+| E6 Relatórios mensal e anual | ✅ entregue |
+| E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
+| E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
+| E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
+| E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
+| E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; no GitHub até `e71ff93`), **não unida à `main`**, com trabalho só local e revisão de telas pendentes (item 5.3) |
+
+## 5. O que fazer a seguir (em ordem)
+
+### 5.1 Consertar os testes que já falhavam (item 1 resolvido em 2026-12-02; os demais seguem)
+A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
+1. ✅ **Resolvido em 2026-12-02** (`atendimentos/google_sync.py`, `_depois_do_commit`). Era defeito real do E8 e
+   **quebrava produção**: toda sessão cadastrada era salva, mas a tela respondia com erro, porque a projeção no
+   Google rodava depois do commit, quando o middleware já tinha zerado o escopo. Os 14 erros sumiram. Por trás deles
+   apareceu um teste que procurava `avisoDesfazer` (o nome está sempre no script do `base.html`), também corrigido.
+   Por trás deles apareceu ainda `test_horario_no_cadastro`, que quebrava **toda quarta-feira**: usava "hoje + 20"
+   para uma paciente de terça, e às quartas essa data cai na própria terça, quando a regra começa hoje por decisão
+   (ADR-120, `c0deed5`). O código estava certo; o teste fixa agora o dia da semana e ganhou o caso oposto.
+   `atendimentos` passa inteiro (171 testes).
+2. **`documentos/tests/test_telas.py::ArquivoDoPaciente` (1 erro):** o texto "1 guardado" não aparece na tela de
+   arquivos do paciente. Investigar se mudou o template ou o teste.
+3. **`assinaturas/tests/test_fluxo.py` (16 erros):** o teste cria a conta com a senha `uma-senha-bem-longa-123`, que
+   o `SenhaForteValidator` (ADR-130) recusa. Trocar a senha do teste.
+4. **`indicadores/tests/test_graficos.py::GraficoDeHorarios` (1 falha):** usa "ontem", e no dia 1º ontem cai no mês
+   anterior. Fixar a data.
+
+### 5.2 Consultor (E10), fatia 2: a tela de perguntas da psicóloga
+Resposta curta com fonte numerada e cartões de fonte com o trecho literal. Anonimização da pergunta por código.
+Verificação das citações por código. "Não encontrei" com a indicação de a quem perguntar. Conversas e 👍/👎 com dono.
+Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-149.
+**Três perguntas esperam a Flávia, cada uma com a recomendação:**
+1. Onde o Consultor fica na tela? O dock tem 5 entradas fixas (ADR-105). ➡️ Botão no topo, ao lado da conta, que abre
+   um painel lateral em qualquer tela.
+2. Qual o teto de perguntas por mês por conta? ➡️ 100.
+3. Quando não encontra, ele indica a quem perguntar? ➡️ Sempre: Orientação do CRP para ética, contador para imposto,
+   supervisão para o caso clínico. Nunca completa com conhecimento próprio do modelo.
+
+### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
+1. **Salvar o trabalho que está só no computador:** no worktree `.claude/worktrees/mapa-do-caso`, rodar os testes de
+   `estudos` e `atendimentos` (PostgreSQL local, não o Neon) e fazer commit + push no branch `mapa-do-caso`. O merge
+   `0de5006` e as mudanças sem commit ainda não estão no GitHub.
+2. **A Flávia revisa as telas** na [página de revisão](https://claude.ai/artifact/4LTeoXWhLnECinNKcm3Xkh) e responde.
+   As perguntas que mais pesam:
+   - Tela 2: em "O que aponta para cá", mostrar o texto limpo em vez da marcação crua (`[[Hipóteses]]`, `#plano`)?
+     ➡️ Texto limpo.
+   - Tela 8: editar nota abre página inteira, mas o padrão do Polaris é painel lateral. Para texto longo, qual?
+   - Tela 8: não há "Desfazer" depois de salvar, porque no caderno nada se apaga. Fica assim?
+   - Tela 9: a nota nova deveria vir com algum modelo?
+3. Com as respostas aplicadas e os testes verdes, **unir `mapa-do-caso` à `main`** com o OK da Flávia.
+
+### 5.4 Polaris no celular (E3): confirmar os testes do commit `b1a775d`
+Rodar, no PostgreSQL local, os testes das telas alteradas (`indicadores` / painel, `atendimentos` / agenda e o que
+usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas antigas do item 5.1 não contam.
+
+### 5.5 Fatos que o Claude ainda precisa conferir
+- A LGPD compilada do Planalto traz o art. 5º, VIII e XIX na redação da **Lei 15.352/2026**. Conferir essa lei no DOU.
+- A **Res. CFP 09/2024** do acervo foi copiada à mão da página do DOU. Conferir palavra por palavra.
+- O curso de especialização no livro-caixa continua sem resposta oficial (trilha 01, lição 6).
+
+### 5.6 Fatias seguintes do E10
+(3) trilhas na tela e obrigações do mês no painel (ADR-150) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
+§4) · (5) rede RAPS, trabalho multiprofissional e fichas de leitura no acervo.
+
+## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **E7 / P-92:** preço e modelo de assinatura (com os sócios). Trava a seção de preço do E5.
+- **P-115:** as cartilhas e notas técnicas do CFP podem entrar no acervo com o texto? Hoje entram só como link + ficha.
+- **E8:** criar o projeto no Google Cloud e pôr as credenciais no Render para ligar o Google Agenda de verdade.
+- A lista completa de pendências está em [perguntas.md](perguntas.md) (itens 🔴 e 🟡).
+
+## 7. Ambiente
+- **Produção:** Render, deploy automático a cada push na `main` (veja [DEPLOY.md](DEPLOY.md)). Banco: Neon, com duas
+  URLs, a da aplicação (`hamilton_web`) e a do dono, só para migração e carga do acervo (ADR-046). O `build.sh` roda
+  `migrate` e `carregar_acervo --publicar`.
+- **Testes locais:** PostgreSQL 17 em `C:/Users/Flavia/AppData/Local/Programs/pgsql` (dados em `pgsql17-data`;
+  `pg_ctl -D <dados> start`). Com
+  `DATABASE_URL=postgresql://hamilton_owner:<senha local do README>@127.0.0.1:5432/<nome>` e `DEBUG=True`, rode
+  `python manage.py test <app>`. Ele não tem a extensão de vetores: a busca do Consultor roda só por palavra, e o
+  caminho do vetor se pula sozinho.
+  ⚠️ Com algum teste falhando, `--parallel` cai com "cannot pickle traceback". Rode por app, em série, até o item 5.1
+  ser resolvido.
+- **Branches:** `main` (a que vale) · `mapa-do-caso` (E11, não unido) · `redesign` e `whatsapp-destravado` (antigos).
+- **Segredos:** só no `.env` (fora do Git) e no Environment do Render. Nunca em arquivo versionado.

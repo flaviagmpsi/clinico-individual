@@ -31,17 +31,11 @@ TIRAR_ANIVERSARIO = "() => { const a = document.getElementById('avisoAniversario
 # celular mostra a tela inteira (padrão) rolando o herói à vista.
 PASSOS = [
     dict(chave="painel", url="/", desborrar=True, sel="[data-hoje]", sem_aniversario=True),
-    dict(chave="pendencias", url="/", desborrar=True, sel=".pendencias .card", rolar=".pendencias",
-         sem_aniversario=True),
-    dict(chave="agenda", url="/agenda/", altura=660, sem_aniversario=True),
-    dict(chave="horarios", url="/agenda/horarios/", altura=680, sem_aniversario=True),
+    # A agenda inteira (1360px) encolhida no tour ficava ilegível: recorta só os primeiros dias da semana (`largura`).
+    dict(chave="agenda", url="/agenda/", altura=445, largura=900, sem_aniversario=True),
     dict(chave="pacientes", url="/pacientes/", altura=640, sem_aniversario=True),
     dict(chave="prontuario", url=None, sel="details.assistida", sem_aniversario=True),  # url montada do banco
     dict(chave="financeiro", url="/financeiro/", altura=620, sem_aniversario=True),
-    dict(chave="recibos", url="/financeiro/despesas/", altura=660, sem_aniversario=True),
-    dict(chave="outros_ganhos", url="/financeiro/outros-ganhos/", altura=620, sem_aniversario=True),
-    dict(chave="documentos", url="/documentos/", altura=660, sem_aniversario=True),
-    dict(chave="aniversario", url="/", esperar="#avisoAniversario", sel="#avisoAniversario", pad=2),
 ]
 
 
@@ -128,7 +122,7 @@ class Command(BaseCommand):
         alvo = pg.query_selector(".conteudo") or pg.query_selector("main")
         b = alvo.bounding_box()
         clip = {"x": max(b["x"] - pad, 0), "y": max(b["y"] - pad, 0),
-                "width": min(b["width"] + 2 * pad, 1360), "height": passo.get("altura", 620)}
+                "width": min(b["width"] + 2 * pad, passo.get("largura", 1360)), "height": passo.get("altura", 620)}
         pg.screenshot(path=str(arquivo), clip=clip)
 
     def _capturar_celular(self, pg, passo, arquivo):

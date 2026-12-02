@@ -9,12 +9,17 @@ Mora em `atendimentos` porque conhece `Consulta`. Lê a config em `agenda.Integr
 adaptador `agenda.google_api` (regra 5: `atendimentos` conhece `agenda`, nunca o contrário).
 """
 
-from django.db import transaction
+import logging
+
+from django.db import connection, transaction
 from django.utils import timezone
 
 from agenda.google_api import ErroDoGoogle, Evento, cliente_para
 from agenda.models import IntegracaoGoogle
 from atendimentos.models import Consulta, EventoGoogle
+from core import contexto, db
+
+log = logging.getLogger(__name__)
 
 
 def ao_salvar(consulta: Consulta) -> None:
@@ -23,7 +28,7 @@ def ao_salvar(consulta: Consulta) -> None:
     `on_commit` garante que a consulta já está gravada antes de tocar o Google, e que uma chamada lenta ou fora do ar
     não segura a transação aberta. Sem transação em curso, roda na hora.
     """
-    transaction.on_commit(lambda: projetar(consulta))
+    _depois_do_commit(lambda: projetar(consulta))
 
 
 def ao_excluir(consulta: Consulta) -> None:
@@ -31,7 +36,36 @@ def ao_excluir(consulta: Consulta) -> None:
     mapa = EventoGoogle.objects.filter(consulta=consulta).first()
     evento_id = mapa.evento_id if mapa else ""
     if evento_id:
-        transaction.on_commit(lambda: _apagar_evento_por_id(evento_id))
+        _depois_do_commit(lambda: _apagar_evento_por_id(evento_id))
+
+
+def _depois_do_commit(tarefa) -> None:
+    """Agenda `tarefa` para depois do commit **no escopo do psicólogo de agora**.
+
+    2026-12-02: o `on_commit` puro quebrava toda requisição que salvava uma consulta. A transação da requisição é a do
+    middleware, e ela só faz commit **depois** de o middleware zerar o escopo; o callback rodava sem dono, o
+    `TenantManager` levantava `EscopoNaoDefinido` e a psicóloga via erro numa sessão que tinha sido salva. E, fechada
+    a transação, o banco também já esqueceu o papel e o dono (são `SET LOCAL`). Por isso o dono é guardado agora, e o
+    callback reabre uma transação com papel e escopo próprios. `robust=True`: o Google é best-effort e nunca pode
+    derrubar a resposta de algo que já foi gravado (ADR-012).
+    """
+    psicologo_id = contexto.exigir()
+
+    def rodar():
+        try:
+            with contexto.como(psicologo_id):
+                if connection.in_atomic_block:
+                    # ainda dentro de uma transação com papel e escopo (teste, ou bloco aninhado): só a tarefa
+                    tarefa()
+                    return
+                with transaction.atomic():
+                    db.assumir_papel_da_aplicacao()
+                    db.aplicar_escopo(psicologo_id)
+                    tarefa()
+        except Exception:
+            log.exception("Google Agenda: a projeção depois do commit falhou (psicólogo %s).", psicologo_id)
+
+    transaction.on_commit(rodar, robust=True)
 
 
 def _integracao() -> IntegracaoGoogle | None:

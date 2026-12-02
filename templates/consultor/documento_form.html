@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}{% if documento %}Editar {{ documento.citacao }}{% else %}Novo documento{% endif %}{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="mb-3">
+  <h1 class="mb-0">{% if documento %}Editar {{ documento.citacao }}{% else %}Novo documento do acervo{% endif %}</h1>
+  <div class="text-muted">Cole o texto literal da fonte. Norma é cortada por artigo e parágrafo; o resto, pelos títulos (<code>#</code>, <code>##</code>).</div>
+</div>
+
+<div class="alert alert-light border small">
+  <i class="bi bi-info-circle"></i> Livro e artigo com direito autoral <strong>não entram com o texto</strong>: entram
+  como ficha de leitura escrita pelo time. Lei e resolução entram inteiras (Lei 9.610, art. 8º, IV).
+</div>
+
+<form method="post" class="card">{% csrf_token %}
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-8">{% include "components/_campo.html" with campo=form.titulo %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.citacao %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.tipo %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.area %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.licenca %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.autoridade %}</div>
+      <div class="col-md-8">{% include "components/_campo.html" with campo=form.fonte_url %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.publicado_na_fonte_em %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.revisar_ate %}</div>
+      <div class="col-md-4">{% include "components/_campo.html" with campo=form.observacao %}</div>
+      <div class="col-12">{% include "components/_campo.html" with campo=form.texto %}</div>
+    </div>
+  </div>
+  <div class="card-footer bg-white d-flex gap-2">
+    <button class="btn btn-primary">{% if documento %}Salvar{% else %}Criar rascunho{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% if documento %}{% url 'consultor:documento' documento.pk %}{% else %}{% url 'consultor:acervo' %}{% endif %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

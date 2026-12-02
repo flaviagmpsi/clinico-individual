@@ -24,27 +24,60 @@ fora da clínica cinza-violeta, livre cinza tracejado.
   .mes .cartao small { display: none; }
   .mes .numero { font-variant-numeric: tabular-nums; font-size: .82rem; font-weight: 600; color: var(--suave); }
   .mes .numero.hoje { color: var(--tinta); font-weight: 700; }
+  /* A arrumação da tela: quem fica onde, por faixa. A ordem no HTML é a mesma nas duas. */
+  .agenda-tela { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 8px; align-items: center;
+                 grid-template-areas: "titulo controles acao" "resumo legenda legenda" "cal cal cal"; }
+  .agenda-tela > * { min-width: 0; }
+  .agenda-titulo { grid-area: titulo; }
+  .agenda-acao { grid-area: acao; justify-self: end; white-space: nowrap; }
+  .agenda-controles { grid-area: controles; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .agenda-resumo { grid-area: resumo; }
+  .agenda-legenda { grid-area: legenda; justify-content: flex-end; }
+  .agenda-calendario { grid-area: cal; }
   /* No celular, um dia por vez: as colunas empilham em coluna única, cada dia um bloco (ADR-140 §14). */
   @media (max-width: 767.98px) {
     .calendario, .calendario.mes { grid-template-columns: 1fr !important; }
     .coluna .corpo { min-height: 0; }
+    .agenda-tela { grid-template-columns: 1fr auto; row-gap: 12px;
+                   grid-template-areas: "titulo acao" "resumo resumo" "cal cal" "controles controles" "legenda legenda"; }
+    .agenda-titulo > .text-muted { display: block; font-size: .95rem; margin-top: 2px; }
+    .agenda-periodo { display: block; }
+    /* Os controles, depois do calendário: a visão de ponta a ponta em quatro partes iguais; embaixo, a navegação
+       com o filtro ocupando o resto da linha. Tudo com alvo de toque de 44px. */
+    .agenda-controles { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 8px; }
+    .agenda-visao { grid-column: 1 / -1; display: flex; }
+    .agenda-visao .btn { flex: 1 1 0; }
+    .agenda-controles .btn, .agenda-controles .form-select { min-height: 44px; }
+    .agenda-filtro .form-select { width: 100%; }
+    .agenda-legenda { justify-content: flex-start; }
   }
 </style>
 
 {% include "atendimentos/_abas.html" with aba="agenda" %}
 <div class="mb-3"></div>
-<div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-  <h1 class="h5 mb-0">Agenda
-    <span class="text-muted fw-normal">
-      {% if visao == "mes" %}{{ de|date:"F \d\e Y"|capfirst }}
-      {% elif visao == "dia" %}{{ de|date:"l, d/m/Y"|capfirst }}
-      {% elif visao == "proximos" %}próximos 7 dias <span class="small">· {{ de|date:"d/m" }} a {{ ate|date:"d/m" }}</span>
-      {% else %}{{ de|date:"d/m/Y" }} a {{ ate|date:"d/m/Y" }}{% endif %}
-    </span>
-  </h1>
+{% comment %}
+Uma marcação, duas arrumações (2026-12-01). No computador, o alto da agenda continua sendo a barra de sempre: título,
+visão, navegação, filtro e o botão de cadastrar. No celular, essa barra empilhava quatro blocos de botões antes da
+primeira sessão; lá o alto fica só com o título, o botão de cadastrar e a contagem do período, e os controles descem
+para **depois do calendário**, num bloco arrumado: a visão em quatro partes iguais de ponta a ponta e, embaixo, a
+navegação ao lado do filtro. A legenda desce junto: o cartão já diz a situação em palavra, então ela é consulta, não
+leitura obrigatória. Quem arruma é a grade de `.agenda-tela`; a ordem no HTML não muda o que se vê.
+{% endcomment %}
+<div class="agenda-tela">
+<h1 class="h5 mb-0 agenda-titulo">Agenda
+  <span class="text-muted fw-normal">
+    {% if visao == "mes" %}{{ de|date:"F \d\e Y"|capfirst }}
+    {% elif visao == "dia" %}{{ de|date:"l, d/m/Y"|capfirst }}
+    {% elif visao == "proximos" %}próximos 7 dias <span class="small agenda-periodo"><span class="d-none d-md-inline">· </span>{{ de|date:"d/m" }} a {{ ate|date:"d/m" }}</span>
+    {% else %}{{ de|date:"d/m/Y" }} a {{ ate|date:"d/m/Y" }}{% endif %}
+  </span>
+</h1>
+<a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary agenda-acao"><i class="bi bi-plus-lg"></i> <span><span class="d-none d-md-inline">Cadastrar consulta</span><span class="d-md-none">Consulta</span> avulsa</span></a>
+
+<div class="agenda-controles">
   {% comment %}Rodada 80: "Próximos" é a visão em que a agenda abre — de hoje para a frente. "Semana" continua
   sendo a semana do calendário, de segunda a domingo, que é a grade da rotina (ADR-073).{% endcomment %}
-  <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Visão">
+  <div class="btn-group btn-group-sm agenda-visao" role="group" aria-label="Visão">
     <a href="{{ rota_dia }}" class="btn btn-outline-secondary{% if visao == 'dia' %} active{% endif %}">Dia</a>
     <a href="{{ rota_proximos }}" class="btn btn-outline-secondary{% if visao == 'proximos' %} active{% endif %}"
        title="De hoje em diante">Próximos</a>
@@ -52,11 +85,11 @@ fora da clínica cinza-violeta, livre cinza tracejado.
     <a href="{{ rota_mes }}" class="btn btn-outline-secondary{% if visao == 'mes' %} active{% endif %}">Mês</a>
   </div>
   <div class="btn-group btn-group-sm" role="group" aria-label="Navegar">
-    <a href="{{ rota_anterior }}" class="btn btn-outline-secondary" title="Anterior"><i class="bi bi-chevron-left"></i></a>
+    <a href="{{ rota_anterior }}" class="btn btn-outline-secondary" title="Anterior" aria-label="Anterior"><i class="bi bi-chevron-left"></i></a>
     <a href="{{ rota_hoje }}" class="btn btn-outline-secondary">Hoje</a>
-    <a href="{{ rota_proxima }}" class="btn btn-outline-secondary" title="Próximo"><i class="bi bi-chevron-right"></i></a>
+    <a href="{{ rota_proxima }}" class="btn btn-outline-secondary" title="Próximo" aria-label="Próximo"><i class="bi bi-chevron-right"></i></a>
   </div>
-  <form method="get" class="d-flex align-items-center gap-1 small">
+  <form method="get" class="agenda-filtro m-0">
     <input type="hidden" name="visao" value="{% if visao == 'periodo' %}semana{% else %}{{ visao }}{% endif %}">
     <input type="hidden" name="data" value="{{ de|date:'Y-m-d' }}">
     <select class="form-select form-select-sm" name="situacao" onchange="this.form.submit()" aria-label="Situação">
@@ -66,32 +99,32 @@ fora da clínica cinza-violeta, livre cinza tracejado.
       {% endfor %}
     </select>
   </form>
-  <a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary ms-auto"><i class="bi bi-plus-lg"></i> Cadastrar consulta avulsa</a>
 </div>
 
 {% comment %}ADR-074: sem alerta de pendências aqui — a sessão que passou sem cadastro já aparece no próprio
 calendário, como cartão "pendente"; repetir em cima seria a mesma informação duas vezes.{% endcomment %}
-<div class="d-flex flex-wrap gap-3 align-items-center small text-muted mb-2">
+<div class="agenda-resumo d-flex flex-wrap column-gap-3 row-gap-1 align-items-center small text-muted">
   <span><strong class="text-body">{{ total_sessoes }}</strong> sess{{ total_sessoes|pluralize:"ão,ões" }} no período</span>
   {% if percentual_online is not None %}
     <span><i class="bi bi-camera-video"></i> {{ online }} online ({{ percentual_online }}%)</span>
     <span><i class="bi bi-person"></i> {{ presenciais }} presencia{{ presenciais|pluralize:"l,is" }}</span>
   {% endif %}
-  {% if not situacao %}
-    {% comment %}Cada tipo tem cor própria (pedido da usuária): a legenda mostra todas, com ícone/palavra, nunca só cor.{% endcomment %}
-    <span class="ms-auto d-flex flex-wrap gap-2 align-items-center">
-      <span class="cartao esperada d-inline-block py-0 px-2">prevista</span>
-      <span class="cartao pendente d-inline-block py-0 px-2">pendente</span>
-      <span class="cartao realizada d-inline-block py-0 px-2">presente</span>
-      <span class="cartao faltou d-inline-block py-0 px-2">faltou</span>
-      <span class="cartao remarcada d-inline-block py-0 px-2">remarcada</span>
-      <span class="cartao cancelada d-inline-block py-0 px-2">cancelada</span>
-      <span class="cartao compromisso d-inline-block py-0 px-2">fora da clínica</span>
-      <span class="cartao livre d-inline-block py-0 px-2">livre</span>
-    </span>
-  {% endif %}
 </div>
+{% if not situacao %}
+  {% comment %}Cada tipo tem cor própria (pedido da usuária): a legenda mostra todas, com ícone/palavra, nunca só cor.{% endcomment %}
+  <div class="agenda-legenda d-flex flex-wrap gap-2 align-items-center small" aria-label="Legenda das cores">
+    <span class="cartao esperada d-inline-block py-0 px-2">prevista</span>
+    <span class="cartao pendente d-inline-block py-0 px-2">pendente</span>
+    <span class="cartao realizada d-inline-block py-0 px-2">presente</span>
+    <span class="cartao faltou d-inline-block py-0 px-2">faltou</span>
+    <span class="cartao remarcada d-inline-block py-0 px-2">remarcada</span>
+    <span class="cartao cancelada d-inline-block py-0 px-2">cancelada</span>
+    <span class="cartao compromisso d-inline-block py-0 px-2">fora da clínica</span>
+    <span class="cartao livre d-inline-block py-0 px-2">livre</span>
+  </div>
+{% endif %}
 
+<div class="agenda-calendario">
 {% if visao == "mes" %}
   <div class="calendario mes" style="grid-template-columns: repeat({% if fim_de_semana %}7{% else %}5{% endif %}, minmax(0, 1fr))">
     {% for semana in semanas %}
@@ -134,6 +167,8 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
     {% endfor %}
   </div>
 {% endif %}
+</div>
+</div>
 
 {% include "indicadores/_retrato_da_agenda.html" %}
 {% include "indicadores/_graficos.html" %}
