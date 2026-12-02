@@ -56,6 +56,9 @@ voltar ao mapa do caso (E11)".
   `claude.md`.
 - **Testes nunca rodam contra o Neon** do `.env`. Use o PostgreSQL local (item 7).
 - **Artefatos se editam cirurgicamente:** só o trecho que mudou, nunca o arquivo inteiro reescrito.
+- **O Consultor (E10) é banco de conhecimento, não lembrete** (Flávia, 2026-12-02): serve para a psicóloga tirar
+  dúvidas sobre o fazer psicológico quando ela quiser. Não lembra de prazo nem de obrigação, não aparece no painel e
+  não manda nada por WhatsApp. Não proponha aviso nem notificação nas fatias do E10.
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
 
