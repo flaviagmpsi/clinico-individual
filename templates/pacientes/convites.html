@@ -8,9 +8,9 @@
 ADR-081: a segunda porta do cadastro. O psicólogo gera um link, o paciente preenche, e a resposta espera aqui a
 revisão — só vira paciente quando o psicólogo abre, confere, completa e salva.
 {% endcomment %}
-<div class="d-flex align-items-center mb-2">
+<div class="cabecalho-pagina mb-2">
   <h1 class="h5 mb-0">Links de cadastro</h1>
-  <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar aos pacientes</a>
+  <div class="acoes"><a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Voltar aos pacientes</a></div>
 </div>
 <p class="text-muted small mb-3" style="max-width:760px">
   Gere um link e envie ao paciente: ele mesmo preenche identificação, contato, contato de emergência, endereço e

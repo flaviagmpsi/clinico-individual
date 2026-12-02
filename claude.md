@@ -87,6 +87,9 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
 - **Dois lugares, duas faixas de largura, um template.** Toda tela entrega computador e celular no mesmo HTML, com
   CSS por faixa: **até 767px é celular** (dock embaixo, cadastro em folha que sobe, agenda um dia por vez, alvo de
   toque ≥44px, campo com 16px, nada que dependa de passar o mouse); de 768px em diante, computador (dock na lateral).
+  O **cabeçalho de página** é `.cabecalho-pagina` (título primeiro, botões dentro de `.acoes`): no celular os botões
+  descem para uma linha própria e dividem a largura. As **abas** (`.nav-tabs`) no celular viram uma faixa de colunas
+  iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
   **Situação sempre com ícone E palavra, nunca só cor.**

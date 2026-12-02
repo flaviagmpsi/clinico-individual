@@ -5,9 +5,9 @@
 
 {% block conteudo %}
 <div class="mx-auto" style="max-width:620px">
-  <div class="d-flex align-items-center mb-3">
+  <div class="cabecalho-pagina mb-3">
     <h1 class="h5 mb-0">Lembretes por WhatsApp <span class="text-muted fw-normal">· {{ paciente.nome }}</span></h1>
-    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar à ficha</a>
+    <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
   </div>
 
   {% if not paciente.telefone %}

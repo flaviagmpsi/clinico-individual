@@ -5,7 +5,7 @@
 {% load formatos %}
 
 {% block conteudo %}
-<div class="d-flex align-items-center mb-3">
+<div class="cabecalho-pagina mb-3">
   <div>
     <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
     <div class="text-muted small">
@@ -13,7 +13,7 @@
       cadastrado em {{ paciente.criado_em|date:"d/m/Y" }}
     </div>
   </div>
-  <div class="ms-auto">
+  <div class="acoes">
     <a href="{% url 'pacientes:editar' paciente.pk %}" class="btn btn-sm btn-outline-primary">
       <i class="bi bi-pencil"></i> Editar</a>
     <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Voltar</a>

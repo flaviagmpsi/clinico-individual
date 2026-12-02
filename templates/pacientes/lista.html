@@ -3,14 +3,16 @@
 {% block secao %}Pacientes{% endblock %}
 
 {% block conteudo %}
-<div class="d-flex align-items-center mb-3">
+<div class="cabecalho-pagina mb-3">
   <h1 class="h5 mb-0">Pacientes <span class="text-muted fw-normal">({% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ pacientes|length }}{% endif %})</span></h1>
   {% comment %}ADR-081: duas portas para o mesmo cadastro — o psicólogo escreve, ou o paciente preenche pelo link.{% endcomment %}
-  <a href="{% url 'pacientes:convites' %}" class="btn btn-outline-primary btn-sm ms-auto position-relative">
+  <div class="acoes">
+  <a href="{% url 'pacientes:convites' %}" class="btn btn-outline-primary btn-sm position-relative">
     <i class="bi bi-link-45deg"></i> Link de cadastro
     {% if cadastros_para_revisar %}<span class="badge text-bg-warning ms-1" title="Cadastros respondidos esperando a sua revisão">{{ cadastros_para_revisar }}</span>{% endif %}</a>
-  <a data-painel="largo" href="{% url 'pacientes:novo' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-primary btn-sm ms-2">
+  <a data-painel="largo" href="{% url 'pacientes:novo' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-primary btn-sm">
     <i class="bi bi-plus-lg"></i> Novo paciente</a>
+  </div>
 </div>
 
 {% comment %}ADR-055: encerrado não some — sai da lista padrão e fica numa aba própria.{% endcomment %}

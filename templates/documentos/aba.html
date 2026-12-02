@@ -9,7 +9,7 @@
 ADR-096 e ADR-102: dentro da ficha do paciente esta aba é o **arquivo dele** — o que já foi produzido vem primeiro, e
 o que ele pode produzir vem depois, começando pelo prontuário geral, que deixou de ter aba própria.
 {% endcomment %}
-<div class="d-flex align-items-center mb-3">
+<div class="cabecalho-pagina mb-3">
   <div>
     <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
     {% comment %}ADR-112: a aba passou a ter duas origens, e o contador precisa dizer as duas — senão ele mostra
@@ -18,7 +18,7 @@ o que ele pode produzir vem depois, começando pelo prontuário geral, que deixo
       {{ documentos|length }} produzido{{ documentos|length|pluralize }} aqui{% if rascunhos %}, {{ rascunhos }} em rascunho{% endif %}
       · {{ arquivos|length }} guardado{{ arquivos|length|pluralize }} de fora</div>
   </div>
-  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar à ficha</a>
+  <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
 </div>
 
 {% include "pacientes/_abas.html" with aba="documentos" %}

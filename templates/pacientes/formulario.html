@@ -9,9 +9,9 @@ mão, e raramente o CEP. O que é obrigatório fica no topo; o resto pode espera
 {% endcomment %}
 
 {% block conteudo %}
-<div class="d-flex align-items-center mb-3">
+<div class="cabecalho-pagina mb-3">
   <h1 class="h5 mb-0">{% if object %}Editar {{ object.nome }}{% else %}Novo paciente{% endif %}</h1>
-  <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
+  <div class="acoes"><a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a></div>
 </div>
 
 {% comment %}ADR-081: cadastro que o paciente preencheu pelo link. É o formulário de sempre, já com as respostas

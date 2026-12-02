@@ -9,12 +9,12 @@ ADR-085 e ADR-101: a anamnese é opcional, numa sub-aba da ficha, e o **roteiro 
 sugeridos vêm prontos, e ele acrescenta, arquiva e reordena os seus. Todo campo é de texto livre e nenhum é
 obrigatório. Diferente do registro de sessão, ela se edita.
 {% endcomment %}
-<div class="d-flex align-items-center mb-3">
+<div class="cabecalho-pagina mb-3">
   <div>
     <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
     <div class="text-muted small">Anamnese{% if anamnese %} · atualizada em {{ anamnese.atualizado_em|date:"d/m/Y H:i" }} · {{ anamnese.preenchidos }} de {{ form.blocos|length }} temas preenchidos{% endif %}</div>
   </div>
-  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar à ficha</a>
+  <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
 </div>
 
 {% include "pacientes/_abas.html" with aba="anamnese" %}

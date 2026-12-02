@@ -445,6 +445,13 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   .nav-tabs .nav-link:hover { color: var(--tinta-escura); border-bottom-color: var(--remarcada-borda); }
   .nav-tabs .nav-link.active { color: var(--tinta); border-bottom-color: var(--tinta); background: transparent; font-weight: 600; }
 
+  /* ---------- cabeçalho de página: título (com o apoio embaixo) e as ações ao lado ---------- */
+  /* No celular as ações descem para uma linha própria, embaixo do título, em vez de se empilharem ao lado de um nome
+     longo; duas ou mais dividem a linha em partes iguais, uma só fica do tamanho dela. */
+  .cabecalho-pagina { display: flex; align-items: center; gap: .75rem; }
+  .cabecalho-pagina > :first-child { min-width: 0; }
+  .cabecalho-pagina > .acoes { margin-left: auto; display: flex; align-items: center; gap: .5rem; flex: none; }
+
   /* ---------- segmentado (Online/Presencial, Mês/Ano, tema) ---------- */
   .segmentado { display: inline-flex; background: var(--linha-fina); border-radius: var(--raio-controle); padding: 3px; gap: 2px; }
   .segmentado > * { border: 0; background: transparent; color: var(--suave); font-weight: 600; font-size: .88rem;
@@ -616,6 +623,19 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     .painel-lateral .folha, .painel-lateral.largo .folha { margin: 0; width: 100%; max-width: 100%; max-height: 92vh;
             border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
     .blocos { grid-template-columns: 1fr; }
+    .cabecalho-pagina { flex-wrap: wrap; gap: .75rem; }
+    .cabecalho-pagina > :first-child { flex: 1 1 100%; }
+    .cabecalho-pagina > .acoes { margin-left: 0; width: 100%; }
+    .cabecalho-pagina > .acoes > .btn, .cabecalho-pagina > .acoes > form { flex: 1 1 0; min-height: 44px; }
+    .cabecalho-pagina > .acoes > .btn:only-child { flex: 0 0 auto; }
+    .cabecalho-pagina > .acoes > form > .form-select { max-width: none !important; }
+    /* Abas no celular: uma faixa de colunas iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas. */
+    .nav-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tabs .nav-item { flex: 1 1 0; min-width: 4.5rem; }
+    .nav-tabs .nav-link { width: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 4px; padding: .45rem .25rem; font-size: .8125rem; text-align: center; white-space: nowrap; }
+    .nav-tabs .nav-link .bi { font-size: 1.2rem; line-height: 1; }
     /* Tabela de muitas colunas vira cartões empilhados no celular — sem arrastar de lado. Cada linha é um cartão;
        cada célula mostra o nome da coluna (data-rotulo) à frente do valor. A célula com data-rotulo vazio é o
        título do cartão (o nome), e a sem rótulo (ações) fica solta no rodapé. Desktop não muda. */
