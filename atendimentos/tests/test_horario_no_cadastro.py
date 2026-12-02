@@ -131,14 +131,32 @@ class HorarioNoCadastro(Base):
         # E na aba Horários o trecho passa a mostrar quem o ocupa.
         self.assertContains(self.client.get(reverse("agenda:horarios")), "Paula Nova")
 
-    def test_a_regra_vale_da_primeira_sessao_quando_ela_e_futura(self):
-        primeira = self.hoje + timedelta(days=20)
+    def _futura_num_dia(self, dia_semana):
+        """A primeira data a 20 dias ou mais que cai em `dia_semana`. Fixar o dia da semana é o que importa aqui:
+        a regra só adia o começo quando a primeira sessão cai **noutro** dia (ADR-120). Com "hoje + 20" solto, o
+        teste quebrava toda quarta-feira, porque hoje + 20 caía na própria terça do horário."""
+        base = self.hoje + timedelta(days=20)
+        return base + timedelta(days=(dia_semana - base.weekday()) % 7)
+
+    def test_a_regra_vale_da_primeira_sessao_quando_ela_e_futura_e_noutro_dia(self):
+        primeira = self._futura_num_dia(QUARTA)  # o horário fixo é terça: a quarta é exceção de verdade
         self.client.post(reverse("pacientes:novo"), {
             "nome": "Paula Futura", "uf": "", "data_primeira_sessao": primeira.isoformat(),
             "horario-frequencia": "QUINZENAL", "horario-dia_semana": "1", "horario-hora": "16:00",
             "horario-semanas_do_mes": "1E3"})
         regra = self.regra_de("Paula Futura")
-        self.assertEqual((regra.frequencia, regra.inicio), ("QUINZENAL", primeira))
+        self.assertEqual((regra.frequencia, regra.inicio, regra.primeira_sessao_em), ("QUINZENAL", primeira, primeira))
+
+    def test_primeira_sessao_futura_no_mesmo_dia_nao_adia_a_regra(self):
+        """c0deed5: caindo no dia do horário fixo, a série já prevê a sessão; a regra começa hoje, para o paciente
+        aparecer no painel e na agenda desde já."""
+        primeira = self._futura_num_dia(TERCA)
+        self.client.post(reverse("pacientes:novo"), {
+            "nome": "Paula Futura", "uf": "", "data_primeira_sessao": primeira.isoformat(),
+            "horario-frequencia": "QUINZENAL", "horario-dia_semana": "1", "horario-hora": "16:00",
+            "horario-semanas_do_mes": "1E3"})
+        regra = self.regra_de("Paula Futura")
+        self.assertEqual((regra.frequencia, regra.inicio, regra.primeira_sessao_em), ("QUINZENAL", self.hoje, None))
 
     def test_outro_horario_fora_dos_livres(self):
         resposta = self.cadastrar(frequencia="SEMANAL", dia_semana="4", hora="08:30")

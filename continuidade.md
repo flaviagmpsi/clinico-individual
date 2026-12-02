@@ -92,8 +92,10 @@ A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
    **quebrava produção**: toda sessão cadastrada era salva, mas a tela respondia com erro, porque a projeção no
    Google rodava depois do commit, quando o middleware já tinha zerado o escopo. Os 14 erros sumiram. Por trás deles
    apareceu um teste que procurava `avisoDesfazer` (o nome está sempre no script do `base.html`), também corrigido.
-   **Sobrou 1 falha nova, que depende da data:** `test_horario_no_cadastro::test_a_regra_vale_da_primeira_sessao_quando_ela_e_futura`
-   (quinzenal, ADR-146) espera o início da regra em 22/12 e recebe 02/12 quando rodado em 2026-12-02. Investigar.
+   Por trás deles apareceu ainda `test_horario_no_cadastro`, que quebrava **toda quarta-feira**: usava "hoje + 20"
+   para uma paciente de terça, e às quartas essa data cai na própria terça, quando a regra começa hoje por decisão
+   (ADR-120, `c0deed5`). O código estava certo; o teste fixa agora o dia da semana e ganhou o caso oposto.
+   `atendimentos` passa inteiro (171 testes).
 2. **`documentos/tests/test_telas.py::ArquivoDoPaciente` (1 erro):** o texto "1 guardado" não aparece na tela de
    arquivos do paciente. Investigar se mudou o template ou o teste.
 3. **`assinaturas/tests/test_fluxo.py` (16 erros):** o teste cria a conta com a senha `uma-senha-bem-longa-123`, que
