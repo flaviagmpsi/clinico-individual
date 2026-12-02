@@ -231,9 +231,11 @@ class CadastroPelaTela(BaseTelasAgenda):
                          {"estado": FALTOU, "hora": "09:00", "duracao": "50", "origem": "/"})
         consulta = Consulta.objetos_todos.get(recorrencia=self.regra_joao, data_prevista=self.ontem)
         primeira = self.client.get("/")
-        self.assertContains(primeira, "avisoDesfazer")
+        # Procura o aviso em si (`id=`): o nome "avisoDesfazer" também aparece no script do painel lateral do
+        # base.html, em toda página, e o teste nunca passaria procurando só o nome.
+        self.assertContains(primeira, 'id="avisoDesfazer"')
         self.assertContains(primeira, reverse("atendimentos:excluir", args=[consulta.pk]))
-        self.assertNotContains(self.client.get("/"), "avisoDesfazer")
+        self.assertNotContains(self.client.get("/"), 'id="avisoDesfazer"')
 
     def test_origem_de_fora_e_ignorada(self):
         """Proteção contra redirecionamento aberto: origem que não é caminho local cai no padrão."""
