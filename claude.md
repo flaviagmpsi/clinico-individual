@@ -136,8 +136,8 @@ negociável em código novo:
 - **Nada de matéria-prima guardada.** O áudio não toca o disco e a transcrição não é gravada (ADR-111 revoga a
   R-14). Quem acrescentar um caminho de IA novo mantém isso.
 **Linguagem do CFP (ADR-153):** a IA devolve as quatro partes em JSON e **o código monta** o texto corrido; ela
-generaliza **sem concluir** (episódio não vira padrão), descreve em vez de nomear sintoma, nunca amacia risco e diz
-o que mudou. Os nomes conhecidos incluem o par do casal, contatos e pagador, e a saída passa de novo pela troca.
+generaliza **sem concluir** (episódio não vira padrão), escreve **síntese, não reconto** (sem dia, lugar, objeto,
+valor nem fala quase literal), descreve em vez de nomear sintoma, nunca amacia risco e diz o que mudou. Os nomes conhecidos incluem o par do casal, contatos e pagador, e a saída passa de novo pela troca.
 Mudou o prompt ou o modelo? Rode `manage.py avaliar_redacao` (relatos fictícios, API de verdade).
 E duas de comportamento: o recurso **nasce desligado** por conta (`usa_ia_no_prontuario`), porque mandar conteúdo
 de sessão para fora é decisão de quem atende; e **falha de IA nunca derruba a tela** — o recado é em português, diz

@@ -143,6 +143,15 @@ class PromptDoSistema(SimpleTestCase):
         self.assertIn("NUNCA AMACIAR RISCO", prompt)
         self.assertIn("Generalizar nunca apaga risco", prompt)
 
+    def test_pede_sintese_e_nao_reconto(self):
+        """Res. CFP 01/2009 ("de forma sucinta") e Manual do CFP (2025, p. 17). Na primeira versão da ADR-153 a
+        instrução de tamanho saiu sem querer, e a Flávia achou o registro gerado detalhado demais."""
+        prompt = ia.PROMPT_DO_SISTEMA
+        self.assertIn("de forma sucinta", prompt)
+        self.assertIn("SÍNTESE, NÃO RECONTO", prompt)
+        self.assertIn("Sai a circunstância", prompt)
+        self.assertIn("A única exceção é risco", prompt)
+
     def test_hipotese_sem_a_palavra_e_plano_particular_ficam_de_fora(self):
         """ADR-153, avaliação de 2026-12-02: "levar pra supervisão" entrou no registro como continuidade, e a
         frequência de um pensamento de morte virou "recorrente" quando o relato dizia "às vezes"."""

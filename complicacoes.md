@@ -4855,6 +4855,22 @@ O verificador da avaliação passou a ignorar acento ("psiquiatr" não achava "p
 em duas rodadas seguidas**, com `gpt-6-luna`. Continua valendo: tirar hipótese é instrução ao modelo, não
 garantia de código; a conferência na tela e a confirmação humana são a rede.
 
+**Adendo 2 (2026-12-02) — síntese, não reconto.** A Flávia gerou um registro e achou detalhado demais: "descrições
+longas e exatas do que o paciente relatou". O erro era desta ADR: ao reescrever o prompt, a instrução de tamanho da
+ADR-137 ("de um a três parágrafos curtos") saiu sem nada no lugar, e a regra "mantenha o que aconteceu" puxava a
+circunstância junto. A norma pede o contrário: a Res. CFP 01/2009 fala em contemplar o trabalho "de forma sucinta"
+(Art. 1º, §1º), e o Manual (p. 17) define a evolução como texto-base com as informações principais. Decidido:
+- **Sucinto, não telegráfico**: cada parte em poucas frases, sem limite fixo (a Flávia recusou o teto de 3 a 5 frases).
+- **Sai a circunstância**: dia, horário, lugar, objeto, valor, o motivo miúdo do episódio, a sequência de
+  acontecimentos e o que o paciente disse quase palavra por palavra. Fica o tema no nível geral, o que foi feito e a
+  resposta. O tipo de situação pode ficar em termos gerais ("pedido de ajuda financeira"). **Risco é a exceção** e
+  continua preciso.
+- O guia e o exemplo do prompt foram enxugados no mesmo sentido.
+A avaliação ganhou um teto de palavras (110 por padrão) e um relato longo de ~200 palavras com dia, valor, fala
+literal e sequência, que precisa caber em 100: saiu com 94, sem nenhum desses detalhes. Resultado: 14/14 e 13/14
+em duas rodadas. O que ainda escapa às vezes é circunstância curta ("planos para o fim de semana"), que a
+conferência e a revisão humana pegam.
+
 ## ADR-154 — Consultor, fatia 2: a página da psicóloga, a resposta conferida por código e as conversas com dono
 
 **Status:** ✅ Aceita — 2026-12-02 (E10, decisões da Flávia na mesma data; construída e conferida na tela)

@@ -175,7 +175,8 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 
 ### 5.5b IA de prontuário (ADR-153): o que fica
 - Mudou o prompt ou o modelo (`OPENAI_MODELO`)? Rode `python manage.py avaliar_redacao --mostrar` (relatos
-  fictícios, API de verdade, custa centavos) e compare com os 13/13 de 2026-12-02 (duas rodadas seguidas; 6 casos de hipótese disfarçada).
+  fictícios, API de verdade, custa centavos) e compare com os 14/14 e 13/14 de 2026-12-02 (14 casos: 6 de hipótese disfarçada e 1 de relato longo que precisa
+  virar síntese; o que escapa às vezes é circunstância curta, como "planos para o fim de semana").
 - A anonimização agora tem duas cópias: `prontuarios/ia.anonimizar` (a original, usada aqui) e
   `core/anonimizacao.py` (criada pela conversa do Consultor). Unir as duas, com `prontuarios` importando do `core`,
   quando nenhuma conversa estiver mexendo nesses arquivos.

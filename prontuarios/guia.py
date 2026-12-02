@@ -42,14 +42,14 @@ PONTOS: tuple[Ponto, ...] = (
         "Qual foi a queixa ativa, a situação-problema ou o tema trabalhado hoje?",
         (
             "O assunto que ocupou a sessão: o que a pessoa trouxe ou o que foi retomado de sessões anteriores.",
-            "A situação que motivou o tema, sem nome de ninguém, sem lugar, empresa ou data que identifique: "
-            "diga o papel da pessoa (a parceira, a chefia, um familiar) e o tipo de situação.",
+            "A situação no nível geral: o papel da pessoa (a parceira, a chefia, um familiar) e o tipo de "
+            "situação. Sem nome, lugar, empresa ou data, e sem recontar a história: dia, motivo miúdo e "
+            "sequência dos acontecimentos não entram.",
             "É o tema desta sessão. O motivo geral da terapia e os objetivos ficam na ficha do prontuário.",
         ),
         (
             Exemplo("Ela brigou com a namorada porque a namorada não quis sair no fim de semana.",
-                    "Paciente relata desentendimento recente com a parceira afetiva, relacionado a planos de "
-                    "lazer para o fim de semana."),
+                    "Paciente relata desentendimento recente com a parceira afetiva."),
             Exemplo("O chefe dela, o Marcos, humilhou ela na frente de todo mundo na reunião da empresa.",
                     "Paciente relata situação de constrangimento vivida no ambiente de trabalho, envolvendo a "
                     "chefia."),

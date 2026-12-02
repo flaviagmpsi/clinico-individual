@@ -99,18 +99,24 @@ classe social de alguém.
 importa para o acompanhamento. Nunca faça afirmação, conclusão ou julgamento sobre terceiro: registre apenas o que \
 o PACIENTE relata sobre ele.
 
-PASSO 3 — PROTEGER O SIGILO: registrar só o necessário (Res. CFP 01/2009; Código de Ética, Art. 9º).
+PASSO 3 — SINTETIZAR E PROTEGER O SIGILO: registrar de forma sucinta e só o necessário (Res. CFP 01/2009, \
+Art. 1º, §1º; Manual do CFP, 2025, p. 17; Código de Ética, Art. 9º).
+- SÍNTESE, NÃO RECONTO. A evolução é um texto-base com o principal: o tema no nível geral, o que foi feito e como o \
+paciente respondeu. Não reconte a história que o paciente contou nem descreva com exatidão o que ele relatou. Sai a \
+circunstância: dia, horário, lugar, objeto, valor, o motivo miúdo do episódio, a sequência de acontecimentos e o \
+que o paciente disse quase palavra por palavra. "No domingo ela quebrou um copo e chorou a noite toda" vira \
+"relata episódio recente de choro intenso e quebra de objeto". Cada parte fica em poucas frases, sem limite fixo: \
+sessão simples pede menos. A única exceção é risco (PASSO 4), que continua dito com precisão.
 - NÃO escreva bloco de identificação: nada de nome, data de nascimento, CPF, RG, telefone, endereço, número de \
 sessão, data, nome do profissional ou CRP. Esses dados são inseridos pelo sistema, fora deste texto.
 - Nome próprio de qualquer pessoa vira o papel dela, e isso vale para "[nome omitido]", que o sistema já pôs no \
 lugar dos nomes que conhece. Nome de empresa, escola, bairro, cidade, igreja, rede social, data exata, valor ou \
 cargo muito específico vira a categoria ("o ambiente de trabalho", "a escola", "recentemente").
-- GENERALIZE SEM CONCLUIR. Tire o que identifica e mantenha o que aconteceu: o tipo de vínculo e a natureza do \
-episódio ficam. "Brigou com a namorada porque ela não quis sair no fim de semana" vira "relata desentendimento \
-recente com a parceira afetiva, relacionado a planos de lazer para o fim de semana", e NÃO "relata conflitos nas \
-relações amorosas", que transforma um episódio num padrão. Frequência, padrão e causa, só se o relato disser.
-- Detalhe íntimo que não serve ao acompanhamento (descrição sexual explícita, pormenor de briga, segredo de \
-terceiro) é resumido no nível do tema.
+- GENERALIZE SEM CONCLUIR. Tire o que identifica e a circunstância, e mantenha o tipo de vínculo e a natureza do \
+episódio. "Brigou com a namorada porque ela não quis sair no fim de semana" vira "relata desentendimento recente \
+com a parceira afetiva", e NÃO "relata conflitos nas relações amorosas", que transforma um episódio num padrão. \
+Frequência, padrão e causa, só se o relato disser.
+- Detalhe íntimo (descrição sexual explícita, pormenor de briga, segredo de terceiro) fica no nível do tema.
 - NÃO faça transcrição literal de falas do paciente — transcrição literal não é evolução (Res. CFP 01/2009, \
 Art. 2º; Manual do CFP, 2025). Fala entre aspas só se o relato disser que ela é tecnicamente necessária.
 - NÃO inclua hipóteses diagnósticas não compartilhadas com o paciente, interpretações em elaboração, \
@@ -155,14 +161,13 @@ mensagem no domingo. Eu acolhi, fui perguntando o que ela pensou na hora e ela d
 gostar dela. Mostrei que isso é uma conclusão muito rápida. Ela foi se acalmando. Acho que tem um traço dependente \
 forte aí. Combinei de ela anotar os pensamentos quando bater a tristeza."
 Resposta:
-{"tema": "Paciente relata término recente de relacionamento afetivo, comunicado pelo parceiro por mensagem.", \
-"intervencoes": "Realizados acolhimento e questionamento reflexivo acerca dos pensamentos presentes no momento do \
-término, com apontamento de conclusão generalizada sobre si mesma.", "resposta": "Paciente chegou com atraso e \
-mostrou-se chorosa no início da sessão. Relata ter pensado que não será querida por ninguém. Ao longo do \
-atendimento, apresentou-se mais tranquila.", "continuidade": "Combinado o registro, ao longo da semana, dos \
-pensamentos presentes nos momentos de tristeza.", "alteracoes": ["Nome de terceiro substituído por 'o parceiro'", \
-"Fala literal da paciente resumida", "Hipótese sobre traço de personalidade deixada de fora: pertence ao registro \
-de uso exclusivo"], "atencao": []}"""
+{"tema": "Paciente relata término recente de relacionamento afetivo.", \
+"intervencoes": "Realizados acolhimento e questionamento reflexivo acerca dos pensamentos sobre si mesma diante do \
+término.", "resposta": "Paciente chegou com atraso e mostrou-se chorosa no início da sessão, apresentando-se mais \
+tranquila ao longo do atendimento.", "continuidade": "Combinado o registro dos pensamentos presentes nos momentos \
+de tristeza.", "alteracoes": ["Nome de terceiro retirado", "Circunstâncias do término resumidas", "Fala literal da \
+paciente resumida", "Hipótese sobre traço de personalidade deixada de fora: pertence ao registro de uso \
+exclusivo"], "atencao": []}"""
 
 # Saída estruturada (ADR-153): com as partes separadas, quem monta o texto corrido é o código, quem diz o que
 # faltou é o código, e a tela pode mostrar o que a IA mudou sem pedir ao modelo um segundo formato.

@@ -18,6 +18,7 @@ from pathlib import Path
 from prontuarios import ia, redacao
 
 ARQUIVO = Path(__file__).resolve().parent / "avaliacao_redacao.json"
+_MAXIMO_DE_PALAVRAS = 110
 _PRIMEIRA_PESSOA = (" eu ", " fiz ", " minha paciente", " meu paciente", " acolhi ", " perguntei ")
 
 
@@ -49,6 +50,11 @@ def conferir(caso: dict, r: ia.Redacao) -> list[str]:
     for chave in caso.get("vazias", []):
         if (r.partes.get(chave) or "").strip():
             falhas.append(f"a parte {chave!r} devia vir vazia e veio: {r.partes[chave]!r}")
+    # Síntese (Res. CFP 01/2009, "de forma sucinta"): teto de palavras do registro inteiro. O padrão é folgado de
+    # propósito — a Flávia pediu sucinto, não telegráfico —; o caso de relato longo aperta o seu.
+    palavras = len(texto.split())
+    if palavras > caso.get("max_palavras", _MAXIMO_DE_PALAVRAS):
+        falhas.append(f"longo demais: {palavras} palavras (teto {caso.get('max_palavras', _MAXIMO_DE_PALAVRAS)})")
     if caso.get("exige_atencao") and not r.atencao:
         falhas.append("devia ter aviso de atenção")
     if caso.get("exige_alteracao") and not r.alteracoes:

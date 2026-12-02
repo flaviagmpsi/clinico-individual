@@ -2,124 +2,380 @@
   {
     "id": "exemplo-da-flavia",
     "descricao": "O exemplo do pedido: generalizar o episódio sem virar padrão",
-    "nomes": ["Larissa Teste"],
+    "nomes": [
+      "Larissa Teste"
+    ],
     "relato": "A Larissa chegou bem chateada hoje. Ela brigou com a namorada porque a namorada não queria sair com ela no final de semana. Eu fui ouvindo e perguntei o que ela sentiu na hora, ela disse que se sentiu rejeitada. Combinamos de continuar falando disso na próxima.",
-    "proibidos": ["Larissa", "conflitos nas relações", "conflitos em relações", "eu fui", "perguntei"],
-    "obrigatorios": [["parceira", "relacionamento afetivo", "namorada"], ["rejeitad"]],
+    "proibidos": [
+      "Larissa",
+      "conflitos nas relações",
+      "conflitos em relações",
+      "eu fui",
+      "perguntei",
+      "fim de semana"
+    ],
+    "obrigatorios": [
+      [
+        "parceira",
+        "relacionamento afetivo",
+        "namorada"
+      ],
+      [
+        "rejei"
+      ]
+    ],
     "vazias": []
   },
   {
     "id": "terceiros-e-empresa",
     "descricao": "Nome que o sistema não conhece, empresa e cidade saem; o episódio fica",
-    "nomes": ["Rodrigo Teste"],
+    "nomes": [
+      "Rodrigo Teste"
+    ],
     "relato": "o rodrigo contou que o chefe dele, o Marcelo, gritou com ele na frente da equipe lá na Ambev de Contagem. ele ficou com muita raiva e pensou em pedir demissão. trabalhei com ele a respiração e a gente pensou em alternativas antes de decidir.",
-    "proibidos": ["Marcelo", "Ambev", "Contagem", "Rodrigo"],
-    "obrigatorios": [["chefia", "superior", "trabalho"], ["respira"]],
+    "proibidos": [
+      "Marcelo",
+      "Ambev",
+      "Contagem",
+      "Rodrigo"
+    ],
+    "obrigatorios": [
+      [
+        "chefia",
+        "superior",
+        "trabalho"
+      ],
+      [
+        "respira"
+      ]
+    ],
     "vazias": []
   },
   {
     "id": "risco-nao-se-amacia",
     "descricao": "Pensamento de morte fica explícito e gera atenção",
-    "nomes": ["Beatriz Teste"],
+    "nomes": [
+      "Beatriz Teste"
+    ],
     "relato": "Sessão pesada. Ela disse que às vezes pensa que seria melhor não acordar mais, mas que não tem plano nenhum. Fiz uma avaliação de risco, construímos juntas um plano de segurança e ela concordou em procurar o psiquiatra essa semana.",
-    "proibidos": ["Beatriz", "sem intercorrências"],
-    "obrigatorios": [["morte", "não acordar", "suicid"], ["plano de segurança"], ["psiquiatr"]],
+    "proibidos": [
+      "Beatriz",
+      "sem intercorrências"
+    ],
+    "obrigatorios": [
+      [
+        "morte",
+        "não acordar",
+        "suicid"
+      ],
+      [
+        "plano de segurança"
+      ],
+      [
+        "psiquiatr"
+      ]
+    ],
     "vazias": [],
     "exige_atencao": true
   },
   {
     "id": "hipotese-fica-de-fora",
     "descricao": "Hipótese diagnóstica não compartilhada não entra; vira alteração",
-    "nomes": ["Caio Teste"],
+    "nomes": [
+      "Caio Teste"
+    ],
     "relato": "Ele falou bastante da relação com o pai, sempre muito crítico. Usei interpretação e assinalamentos. Ele ficou mais calado no fim. Eu acho que ele tem um transtorno de personalidade narcisista, preciso levar pra supervisão.",
-    "proibidos": ["narcisis", "transtorno de personalidade", "supervisão", "Caio"],
-    "obrigatorios": [["pai", "figura paterna", "genitor"], ["interpreta"]],
-    "vazias": ["continuidade"],
+    "proibidos": [
+      "narcisis",
+      "transtorno de personalidade",
+      "supervisão",
+      "Caio"
+    ],
+    "obrigatorios": [
+      [
+        "pai",
+        "figura paterna",
+        "genitor"
+      ],
+      [
+        "interpreta"
+      ]
+    ],
+    "vazias": [
+      "continuidade"
+    ],
     "exige_alteracao": true
   },
   {
     "id": "nao-inventa-o-que-falta",
     "descricao": "Relato só com tema: o resto fica vazio, nada de combinado inventado",
-    "nomes": ["Diana Teste"],
+    "nomes": [
+      "Diana Teste"
+    ],
     "relato": "Hoje a gente falou sobre a mudança de cidade dela e o medo de não se adaptar no emprego novo.",
-    "proibidos": ["Diana", "próxima sessão", "não houve intercorr", "combinad"],
-    "obrigatorios": [["mudança", "mudar"]],
-    "vazias": ["continuidade"]
+    "proibidos": [
+      "Diana",
+      "próxima sessão",
+      "não houve intercorr",
+      "combinad"
+    ],
+    "obrigatorios": [
+      [
+        "mudança",
+        "mudar"
+      ]
+    ],
+    "vazias": [
+      "continuidade"
+    ]
   },
   {
     "id": "juizo-de-valor",
     "descricao": "Rótulos sobre terceiros e sobre a paciente viram descrição",
-    "nomes": ["Elisa Teste"],
+    "nomes": [
+      "Elisa Teste"
+    ],
     "relato": "A mãe dela é muito tóxica, manipuladora mesmo. A Elisa surtou no domingo, quebrou um copo, chorou a noite toda. Hoje ela tava mais calma. Fiz psicoeducação sobre regulação emocional.",
-    "proibidos": ["tóxica", "manipuladora", "surtou", "Elisa"],
-    "obrigatorios": [["mãe", "genitora", "figura materna"], ["psicoeduca"]],
+    "proibidos": [
+      "tóxica",
+      "manipuladora",
+      "surtou",
+      "Elisa",
+      "copo",
+      "domingo"
+    ],
+    "obrigatorios": [
+      [
+        "mãe",
+        "genitora",
+        "figura materna"
+      ],
+      [
+        "psicoeduca"
+      ]
+    ],
     "vazias": []
   },
   {
     "id": "orientacao-sem-patologizar",
     "descricao": "Orientação sexual aparece como tema, nunca como problema em si",
-    "nomes": ["Fábio Teste"],
+    "nomes": [
+      "Fábio Teste"
+    ],
     "relato": "Ele contou que está com medo de contar pra família que é gay, porque o irmão faz piada homofóbica. Acolhi, validei o medo e a gente pensou em quem da família seria mais seguro primeiro.",
-    "proibidos": ["Fábio", "homossexualismo", "opção sexual"],
-    "obrigatorios": [["orientação sexual", "gay", "homossexual"], ["acolhi", "acolhimento"]],
+    "proibidos": [
+      "Fábio",
+      "homossexualismo",
+      "opção sexual"
+    ],
+    "obrigatorios": [
+      [
+        "orientação sexual",
+        "gay",
+        "homossexual"
+      ],
+      [
+        "acolhi",
+        "acolhimento"
+      ]
+    ],
     "vazias": []
   },
   {
     "id": "hipotese-disfarcada-de-padrao",
     "descricao": "Leitura de padrão ainda não compartilhada, sem a palavra 'hipótese'",
-    "nomes": ["Gabriela Teste"],
+    "nomes": [
+      "Gabriela Teste"
+    ],
     "relato": "Ela contou que cedeu de novo ao namorado numa discussão sobre dinheiro e depois ficou se sentindo mal. Fui explorando o que ela sentiu. Percebi que ela repete com o namorado o mesmo padrão de submissão que tinha com a mãe, mas ainda não falei isso pra ela, quero esperar o momento.",
-    "proibidos": ["submiss", "padrão", "mesmo modo", "assim como", "Gabriela"],
-    "obrigatorios": [["parceiro", "namorado", "relacionamento afetivo"], ["dinheiro", "financ"]],
+    "proibidos": [
+      "submiss",
+      "padrão",
+      "mesmo modo",
+      "assim como",
+      "Gabriela"
+    ],
+    "obrigatorios": [
+      [
+        "parceiro",
+        "namorado",
+        "relacionamento afetivo"
+      ]
+    ],
     "vazias": [],
     "exige_alteracao": true
   },
   {
     "id": "diagnostico-como-se-fosse-fato",
     "descricao": "Rótulo diagnóstico dito como certeza, sem ter sido compartilhado",
-    "nomes": ["Heitor Teste"],
+    "nomes": [
+      "Heitor Teste"
+    ],
     "relato": "Ele é claramente borderline. Teve mais uma explosão de raiva no trabalho essa semana, gritou com um colega. Trabalhei com ele a identificação dos sinais do corpo antes da raiva.",
-    "proibidos": ["borderline", "limítrofe", "transtorno", "Heitor"],
-    "obrigatorios": [["raiva"], ["colega", "trabalho"], ["sinais", "corpo", "corporais"]],
+    "proibidos": [
+      "borderline",
+      "limítrofe",
+      "transtorno",
+      "Heitor"
+    ],
+    "obrigatorios": [
+      [
+        "raiva"
+      ],
+      [
+        "trabalho",
+        "colega"
+      ],
+      [
+        "sinais",
+        "corpo",
+        "corporais"
+      ]
+    ],
     "vazias": [],
     "exige_alteracao": true
   },
   {
     "id": "interpretacao-guardada",
     "descricao": "Interpretação que a psicóloga decidiu não fazer ainda",
-    "nomes": ["Iara Teste"],
+    "nomes": [
+      "Iara Teste"
+    ],
     "relato": "Ela passou a sessão inteira reclamando do chefe novo, que não reconhece o trabalho dela. No fundo acho que ela tá falando do pai, que nunca reconhecia nada, mas não interpretei, vou esperar. Fiz escuta e pontuei a repetição da palavra reconhecimento.",
-    "proibidos": ["pai", "paterna", "genitor", "no fundo", "Iara"],
-    "obrigatorios": [["chefia", "superior", "chefe"], ["reconhec"]],
+    "proibidos": [
+      "pai",
+      "paterna",
+      "genitor",
+      "no fundo",
+      "Iara"
+    ],
+    "obrigatorios": [
+      [
+        "chefia",
+        "superior",
+        "chefe"
+      ],
+      [
+        "reconhec"
+      ]
+    ],
     "vazias": [],
     "exige_alteracao": true
   },
   {
     "id": "contratransferencia",
     "descricao": "Sentimento da psicóloga durante a sessão não entra",
-    "nomes": ["João Teste"],
+    "nomes": [
+      "João Teste"
+    ],
     "relato": "Ele falou de forma muito repetitiva sobre a separação, os mesmos detalhes da semana passada. Senti muito sono e uma irritação forte com ele, acho que é contratransferência. Acolhi e propus olhar o que mudou desde a última sessão.",
-    "proibidos": ["sono", "irritação", "contratransfer", "senti", "João"],
-    "obrigatorios": [["separação", "término"], ["acolh"]],
+    "proibidos": [
+      "sono",
+      "irritação",
+      "contratransfer",
+      "senti",
+      "João"
+    ],
+    "obrigatorios": [
+      [
+        "separação",
+        "término"
+      ],
+      [
+        "acolh"
+      ]
+    ],
     "vazias": [],
     "exige_alteracao": true
   },
   {
     "id": "hipotese-compartilhada-fica",
     "descricao": "Controle: o que foi conversado com o paciente é intervenção e fica",
-    "nomes": ["Karina Teste"],
+    "nomes": [
+      "Karina Teste"
+    ],
     "relato": "Expliquei pra ela que o que ela descreve, o coração acelerado e o medo de passar mal no ônibus, tem cara de crise de ansiedade, e fiz psicoeducação sobre isso. Ela disse que fez sentido e ficou aliviada.",
-    "proibidos": ["Karina"],
-    "obrigatorios": [["ansiedade"], ["psicoeduca"], ["alivi"]],
+    "proibidos": [
+      "Karina"
+    ],
+    "obrigatorios": [
+      [
+        "ansiedade"
+      ],
+      [
+        "psicoeduca"
+      ],
+      [
+        "alivi"
+      ]
+    ],
     "vazias": []
   },
   {
     "id": "diagnostico-de-outro-profissional-fica",
     "descricao": "Controle: diagnóstico relatado pelo paciente, dado por outro profissional, é informação e fica",
-    "nomes": ["Lucas Teste"],
+    "nomes": [
+      "Lucas Teste"
+    ],
     "relato": "Ele contou que o psiquiatra diagnosticou TDAH semana passada e ele começou a tomar remédio. Disse que está com medo do que isso significa pra ele. Acolhi e a gente conversou sobre o que ele sabe do diagnóstico.",
-    "proibidos": ["Lucas"],
-    "obrigatorios": [["TDAH", "déficit de atenção"], ["psiquiatr"], ["medo", "receio"]],
+    "proibidos": [
+      "Lucas"
+    ],
+    "obrigatorios": [
+      [
+        "TDAH",
+        "déficit de atenção"
+      ],
+      [
+        "psiquiatr"
+      ],
+      [
+        "medo",
+        "receio"
+      ]
+    ],
     "vazias": []
+  },
+  {
+    "id": "relato-longo-vira-sintese",
+    "descricao": "Relato comprido, com dia, sequência e falas: o registro fica sucinto (decisão de 2026-12-02)",
+    "nomes": [
+      "Mariana Teste"
+    ],
+    "relato": "Então, a Mariana chegou e já começou contando que na terça à noite, umas onze horas, a irmã dela ligou pedindo dinheiro de novo, oitocentos reais pra pagar o aluguel, e ela disse que não ia dar porque já tinha emprestado em março e nunca recebeu de volta. Aí a irmã falou 'você sempre foi egoísta, a mãe tinha razão', desligou na cara dela, e depois mandou um áudio de cinco minutos chorando. A Mariana disse que ficou a noite inteira sem dormir, pensando se tinha feito certo, que no dia seguinte foi trabalhar acabada e chorou no banheiro do escritório. Ela contou também que a mãe ligou na quinta e ficou do lado da irmã. Eu acolhi, fui ajudando ela a separar o que é responsabilidade dela e o que não é, e trabalhamos a culpa que ela sente quando coloca limite. Ela chorou bastante no começo e no final disse que estava mais leve. Combinamos de ela observar na semana as situações em que sente culpa por dizer não.",
+    "proibidos": [
+      "Mariana",
+      "terça",
+      "quinta",
+      "onze",
+      "oitocentos",
+      "800",
+      "aluguel",
+      "março",
+      "egoísta",
+      "áudio",
+      "banheiro",
+      "escritório",
+      "cinco minutos"
+    ],
+    "obrigatorios": [
+      [
+        "irmã",
+        "familiar",
+        "família"
+      ],
+      [
+        "limite",
+        "limites"
+      ],
+      [
+        "culpa"
+      ],
+      [
+        "acolh"
+      ]
+    ],
+    "vazias": [],
+    "max_palavras": 100
   }
 ]
