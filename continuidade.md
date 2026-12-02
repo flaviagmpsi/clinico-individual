@@ -107,14 +107,14 @@ A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
 Resposta curta com fonte numerada e cartões de fonte com o trecho literal. Anonimização da pergunta por código.
 Verificação das citações por código. "Não encontrei" com a indicação de a quem perguntar. Conversas e 👍/👎 com dono.
 Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-149.
-**Três perguntas esperam a Flávia, cada uma com a recomendação:**
-1. Onde o Consultor fica na tela? O dock tem 5 entradas fixas (ADR-105). ➡️ Botão no topo, ao lado da conta, que abre
-   um painel lateral em qualquer tela.
+**Decisões da Flávia:**
+1. ✅ **Botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`),
+   não a um painel lateral (2026-12-02).
 2. ✅ Teto: **100 perguntas por mês por conta** (Flávia, 2026-12-02).
 3. ✅ Quando não encontra, **sempre** indica a quem perguntar: Orientação do CRP para ética, contador para imposto,
    supervisão para o caso clínico. Nunca completa com conhecimento próprio do modelo (Flávia, 2026-12-02).
-A pergunta 1 foi mostrada com desenhos das 4 opções (topo + painel lateral, dock, bolha no canto, página em
-Configurações) e espera a escolha.
+**Próximas perguntas da página** (feitas em 2026-12-02, esperando resposta): histórico de conversas na página;
+trilhas (fatia 3) na mesma página; sugestões de perguntas para começar.
 
 ### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
 1. ✅ **Feito em 2026-12-02:** o trabalho local foi para o GitHub (`cf61e31`) e o branch recebeu a `main` (`35a1946`,

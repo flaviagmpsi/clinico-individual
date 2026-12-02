@@ -875,9 +875,9 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   anonimização por código, verificação das citações por código, "não encontrei" + a quem perguntar, teto mensal;
   conversas e 👍/👎 do tenant. **Decidido (Flávia, 2026-12-02, "faça o recomendado"):** teto de **100 perguntas
   por mês por conta**; quando não encontra, **sempre** indica a quem perguntar (Orientação do CRP para ética,
-  contador para imposto, supervisão para o caso clínico), nunca completa com conhecimento do modelo. **Em decisão:**
-  onde fica na tela (opções desenhadas: botão no topo + painel lateral ➡️, 6ª entrada no dock, bolha no canto,
-  página em Configurações); (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  contador para imposto, supervisão para o caso clínico), nunca completa com conhecimento do modelo. **Lugar na tela (Flávia, 2026-12-02):**
+  **botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`) — não
+  painel lateral (recomendação não seguida). O dock segue com 5 entradas (ADR-105); (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
   CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
@@ -928,7 +928,23 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 | EC-16 | Como psicóloga de casal/família, quero ligar a nota de um participante à nota de outro **do mesmo caso**, vendo o nome da pessoa na lista do `[[`; busca, etiquetas e grafo seguem por pessoa | 🎨⚙️ | ✅ | ⚪ | ADR-148, ADR-026 |
 | EC-17 | Como psicóloga, quero **arquivar** uma nota (some da tela, ligações apagadas com rótulo "arquivada") e **restaurar** pela lista "Arquivadas"; não existe apagar de vez | 🎨⚙️🗄️ | ✅ | ⚪ | ADR-148 |
 
-**Fase 2:** quadro do caso (JSON Canvas, exporta `.canvas`) + modelos de quadro e de nota. **Fase 3:** grafo local do paciente.
+~~**Fase 2:** quadro do caso (JSON Canvas, exporta `.canvas`) + modelos de quadro e de nota. **Fase 3:** grafo local do paciente.~~ **Revisto em 2026-12-02 (ADR-152):** quadro e rede passam à frente, com uma terceira vista em texto.
+
+**User Stories — E11 v2: mapa visual (ADR-152; detalhe em [mapa-do-caso.md](mapa-do-caso.md), seções 7 a 9)**
+
+| # | História | Camada | Estado | Código | ADR |
+|---|---|---|---|---|---|
+| EC-20 | Como psicóloga, quero que a aba "Estudo de caso" **abra no quadro**, com a lista de notas numa gaveta lateral, para pensar o caso visualmente | 🎨 | ✅ | ⚪ | ADR-152 |
+| EC-21 | `Quadro`, `Area`, `Cartao` (`Auditado` + `TenantOwnedModel`) e `Seta`, com RLS e testes de isolamento; um quadro principal por paciente e outros com nome | ⚙️🗄️ | ✅ | ⚪ | ADR-152, ADR-001 |
+| EC-22 | Como psicóloga, quero criar cartão com **duplo clique**, escolher o **tipo** (11 tipos + Livre, ícone e palavra) e arrastar o cartão pelo quadro | 🎨⚙️ | ✅ | ⚪ | ADR-152, ADR-140 |
+| EC-23 | Como psicóloga, quero ligar cartões **arrastando da borda**, com rótulo na seta (sugere os já usados), direção e traço de dúvida | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-24 | Como psicóloga, quero começar um quadro **em branco** ou com as áreas de **Formulação** (O que observo · O que penso · Comigo na sala · O que fazer) | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-25 | Como psicóloga, quero **clicar num cartão e ver só as ligações dele**, recolher áreas e ver só títulos com o zoom afastado, para a tela não ficar poluída | 🎨 | ✅ | ⚪ | ADR-152 |
+| EC-26 | Como psicóloga, quero a vista **Rede**, arrumada pelo sistema, com o mais ligado no centro e filtro por tipo | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-27 | Como psicóloga, quero a vista **Texto**, com o mesmo material em texto corrido por áreas, e escrever nela para criar e editar cartões | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-28 | Como psicóloga, quero colar um texto corrido e **transformá-lo em quadro** (parágrafo vira cartão, título vira área, `[[ ]]` vira seta), vendo a prévia antes de gravar | 🎨⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-29 | Como psicóloga, quero exportar o quadro em **JSON Canvas** (`.canvas`), que abre no Obsidian | ⚙️ | ✅ | ⚪ | ADR-152 |
+| EC-30 | A nota da v1 aparece como cartão do tipo "nota", e as `[[ligações]]` dela, como setas na Rede | ⚙️ | ✅ | ⚪ | ADR-152, ADR-148 |
 
 ### ⏸️ E7 — adiado (2026-11-28)
 Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de decidir. Parado até lá. O que já está levantado, pra retomar sem perder:
