@@ -142,8 +142,6 @@ class LigacaoParaSessao(Base):
         nota = self.nota("Hipóteses", f"Desde a [[Sessão {data:%d/%m/%Y}]].")
         with self.como_ana():
             self.assertEqual(servicos.ligacoes_de_saida(nota)[0].consulta, consulta)
-            self.assertEqual(servicos.citacoes_da_consulta(consulta),
-                             [("Hipóteses", reverse("estudos:nota", args=[nota.pk]))])
 
     def test_duas_sessoes_no_mesmo_dia_pedem_a_hora(self):
         manha = self.sessao(self.marcos, dias_atras=2, hora=9)
@@ -283,13 +281,13 @@ class Telas(Base):
                                     {"titulo": "A", "texto": "", "origem": caderno})
         self.assertRedirects(resposta, caderno)
 
-    def test_aba_na_ficha_e_citacao_na_tela_da_sessao(self):
+    def test_aba_na_ficha_e_nada_do_caderno_na_tela_da_sessao(self):
+        # ADR-148 item 11: o caderno só aparece na própria aba; a sessão citada não mostra nada.
         consulta = self.sessao(self.marcos, dias_atras=5)
         self.nota("Hipóteses", f"[[Sessão {timezone.localtime(consulta.inicio):%d/%m/%Y}]]")
         self.entrar(self.ana)
         self.assertContains(self.client.get(reverse("pacientes:detalhe", args=[self.marcos.pk])), "Estudo de caso")
-        self.assertContains(self.client.get(reverse("atendimentos:editar", args=[consulta.pk])),
-                            "Citada em 1 nota de estudo")
+        self.assertNotContains(self.client.get(reverse("atendimentos:editar", args=[consulta.pk])), "Hipóteses")
 
     def test_sugestoes_trazem_notas_e_sessoes(self):
         self.nota("Relação com a mãe")

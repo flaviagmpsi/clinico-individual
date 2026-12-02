@@ -160,7 +160,7 @@ Onze apps. A fronteira é **quem é dono do dado**, nunca em que tela ele aparec
 | `financeiro` | `Pagamento`; `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
-| `estudos` | Caderno de estudo de caso (ADR-148): `NotaDeEstudo` (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos`; aparece na tela da sessão por `atendimentos.encaixes` |
+| `estudos` | Caderno de estudo de caso (ADR-148): `NotaDeEstudo` (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos` (só data e id da sessão). **Alimentado só pela psicóloga:** não lê prontuário, contrato nem documento, e não aparece fora da própria aba |
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.

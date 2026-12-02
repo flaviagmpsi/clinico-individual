@@ -17,7 +17,6 @@ from datetime import date
 
 from django.db import transaction
 from django.db.models import Count, QuerySet
-from django.urls import reverse
 from django.utils import timezone
 
 from atendimentos.models import Consulta
@@ -216,13 +215,6 @@ def ligacoes_de_saida(nota: NotaDeEstudo) -> list[Saida]:
         vistas.add(lig.alvo.casefold())
         resultado.append(Saida(lig.alvo, lig.destino_nota, lig.destino_consulta, lig.ambigua))
     return resultado
-
-
-def citacoes_da_consulta(consulta: Consulta) -> list[tuple[str, str]]:
-    """O encaixe da tela da sessão: as notas de estudo ativas que citam esta sessão (título, endereço)."""
-    notas = (NotaDeEstudo.objects.filter(ligacoes_de_saida__destino_consulta=consulta, arquivada_em__isnull=True)
-             .distinct().order_by("titulo"))
-    return [(n.titulo, reverse("estudos:nota", args=[n.pk])) for n in notas]
 
 
 # ---------------------------------------------------------------- padrões, por código (ADR-148: sem IA)

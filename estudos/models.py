@@ -45,6 +45,15 @@ class NotaDeEstudo(Auditado, TenantOwnedModel):
             raise ValidationError({"titulo": motivo})
         if self.paciente_id:
             exigir_mesmo_dono(self, paciente=self.paciente)
+            self._exigir_titulo_unico()
+
+    def _exigir_titulo_unico(self):
+        # A constraint com `Lower()` depende do idioma do banco: num banco com ctype "C", `lower('MÃE')` não vira
+        # 'mãe' e o repetido passa. A comparação em Python vale em qualquer banco; a constraint fica como segunda camada.
+        chave = self.titulo.casefold()
+        outros = NotaDeEstudo.objects.filter(paciente_id=self.paciente_id).exclude(pk=self.pk)
+        if any(titulo.casefold() == chave for titulo in outros.values_list("titulo", flat=True)):
+            raise ValidationError({"titulo": "Já existe uma nota com este título para este paciente (talvez arquivada)."})
 
     def auditoria_titular(self):
         return self.paciente
