@@ -835,7 +835,7 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   para quem não sabe nada, o que fazer como **CPF** e como **CNPJ** — passo a passo, onde, prazo, custo e multa —,
   além de quando abrir CNPJ e o que muda. Conteúdo pesquisado em [consultor.md](consultor.md) §6 e §7. **Decidido (ADR-150):**
   trilhas guiadas com texto revisado (rascunho do Claude → linguagem da Flávia → fatos do contador) + Consultor ao
-  lado para dúvidas; **obrigações do mês no painel** conforme o regime, **sem lembrete por WhatsApp**. Rascunhos em
+  lado para dúvidas; ~~obrigações do mês no painel~~ (**revogado em 2026-12-02**: o painel não mostra nada de contabilidade). Rascunhos em
   [trilhas/](trilhas/).
 
 #### Plano proposto após pesquisa (2026-12-01)
@@ -893,7 +893,7 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   > Quando não encontra a resposta nas fontes, diz isso e indica a quem perguntar. **Não escreva nome nem detalhe que
   > identifique o paciente.**
   A lista "sabe responder sobre" sai **do acervo publicado** (um tema por documento), para crescer sozinha quando a
-  curadoria publicar algo novo; o resto do texto é fixo; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
+  curadoria publicar algo novo; o resto do texto é fixo; (3) trilhas na tela (ADR-150; as obrigações do mês no painel foram **revogadas** em 2026-12-02); (4) vigia de normas e
   CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
 #### 🛠️ E10 — fatia 2 construída (2026-12-02) → **ADR-154**

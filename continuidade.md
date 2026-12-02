@@ -168,7 +168,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 
 ### 5.6 Fatias seguintes do E10
-(3) trilhas na tela e obrigações do mês no painel (ADR-150) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
+(3) trilhas na tela (ADR-150; **sem** obrigações do mês no painel — revogado pela Flávia em 2026-12-02) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
 §4) · (5) rede RAPS, trabalho multiprofissional e fichas de leitura no acervo.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)

@@ -4645,9 +4645,11 @@ em [consultor.md](consultor.md) §6 e §7.
    fica marcado na própria trilha ("Pendente") com a leitura mais segura. Trilha não publicada não aparece para
    ninguém. Primeira conferência feita no mesmo dia: 4 das 5 questões de interpretação resolvidas na fonte e 5 fatos
    errados corrigidos (registro em [consultor.md](consultor.md) §7).
-3. **Obrigações do mês no painel**, conforme o regime da conta (CPF ou CNPJ, que o Polaris já sabe): "este mês:
+3. ~~**Obrigações do mês no painel**, conforme o regime da conta (CPF ou CNPJ, que o Polaris já sabe): "este mês:
    INSS até dia 15, DARF do carnê-leão até o último dia útil", com link para a lição de cada uma. **Sem lembrete
-   por WhatsApp** — é só o que aparece na tela.
+   por WhatsApp** — é só o que aparece na tela.~~ **Revogado pela Flávia em 2026-12-02:** "não vai ter nada de
+   contabilidade como obrigações do mês no painel". O conhecimento tributário fica só no Consultor (perguntas e
+   trilhas); o painel não mostra prazo de imposto, INSS nem obrigação contábil.
 4. Trilha é acervo: tem fonte, vigência e "revisar até", e entra no vigia e no calendário de revisão da ADR-149.
    Quando uma regra muda, a lição afetada ganha o selo "em revisão" como qualquer trecho.
 
