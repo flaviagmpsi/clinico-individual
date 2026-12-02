@@ -1,0 +1,14 @@
+{% comment %}O campo da pergunta. O aviso de sigilo mora no texto de exemplo (decisão de 2026-12-02); o código ainda
+tira, antes de enviar, todo nome de paciente que a conta tem cadastrado.{% endcomment %}
+<form method="post" action="{% url 'consultor:perguntar' %}" class="m-0">{% csrf_token %}
+  {% if conversa %}<input type="hidden" name="conversa" value="{{ conversa.pk }}">{% endif %}
+  <label class="visually-hidden" for="texto">Sua dúvida</label>
+  <div class="d-flex flex-column flex-sm-row gap-2">
+    <textarea class="form-control" id="texto" name="texto" rows="2" maxlength="{{ tamanho_maximo }}" required
+              placeholder="{% if conversa %}Outra dúvida sobre o mesmo assunto, sem nome de paciente…{% else %}Escreva sua dúvida, sem nome de paciente…{% endif %}"></textarea>
+    <button type="submit" class="btn btn-primary align-self-sm-start text-nowrap">Perguntar</button>
+  </div>
+  {% if teto and restam <= 10 %}
+    <div class="small text-muted mt-2">{% if restam %}Restam {{ restam }} pergunta{{ restam|pluralize }} este mês.{% else %}Você já fez as {{ teto }} perguntas deste mês. O Consultor volta no dia 1º.{% endif %}</div>
+  {% endif %}
+</form>

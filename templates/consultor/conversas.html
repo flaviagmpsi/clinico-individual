@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Suas conversas{% endblock %}
+{% block secao %}Consultor{% endblock %}
+{% block pagina %}<span class="mx-1">›</span>Suas conversas{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="d-flex align-items-baseline gap-2 mb-3">
+      <h1 class="mb-0">Suas conversas</h1>
+      <a href="{% url 'consultor:inicio' %}" class="ms-auto small text-nowrap"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nova conversa</a>
+    </div>
+    {% if conversas %}
+      <div class="card"><div class="list-group list-group-flush">
+        {% for c in conversas %}
+          <div class="list-group-item d-flex align-items-center gap-2 py-2">
+            <a href="{% url 'consultor:conversa' c.pk %}" class="flex-grow-1 text-decoration-none">
+              <span class="d-block">{{ c.titulo }}</span>
+              <span class="small text-muted">{{ c.atualizado_em|date:"d/m/Y" }}</span>
+            </a>
+            <form method="post" action="{% url 'consultor:apagar' c.pk %}" class="m-0">{% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Apagar a conversa {{ c.titulo }}">
+                <i class="bi bi-trash" aria-hidden="true"></i> Apagar</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div></div>
+      <p class="small text-muted mt-2">As perguntas ficam guardadas sem nome de paciente. Apagar uma conversa é para sempre.</p>
+    {% else %}
+      <div class="card"><div class="card-body">
+        <p class="mb-2">Você ainda não perguntou nada ao Consultor.</p>
+        <a href="{% url 'consultor:inicio' %}" class="btn btn-primary btn-sm">Fazer uma pergunta</a>
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

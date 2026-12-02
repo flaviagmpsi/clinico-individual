@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load consultor %}
+{% comment %}
+Uma conversa com o Consultor. Cada resposta mostra as fontes com o trecho literal (ADR-149), congelado como estava
+quando a resposta saiu. Quando não encontra, diz a quem perguntar — sempre (decisão de 2026-12-02).
+{% endcomment %}
+{% block titulo %}Consultor{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="d-flex align-items-baseline gap-2 mb-3">
+      <h1 class="mb-0 h3">{{ conversa.titulo }}</h1>
+      <a href="{% url 'consultor:conversas' %}" class="ms-auto small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
+    </div>
+
+    {% for p in perguntas %}
+    <article class="card mb-3" id="p{{ p.pk }}">
+      <div class="card-body">
+        <p class="fw-semibold mb-1">{{ p.texto }}</p>
+        {% if p.nomes_retirados %}
+          <p class="small text-muted mb-2"><i class="bi bi-shield-lock" aria-hidden="true"></i> Tirei {{ p.nomes_retirados }} nome{{ p.nomes_retirados|pluralize }} antes de enviar.</p>
+        {% endif %}
+
+        {% if p.encontrou %}
+          <div class="mt-2">{{ p.resposta|com_referencias:p.pk }}</div>
+        {% else %}
+          <p class="mt-2 mb-1">Não encontrei a resposta nas fontes do Consultor.</p>
+          <p class="mb-1">Para essa dúvida, procure {{ p.a_quem_perguntar }}.</p>
+        {% endif %}
+        {% if p.aviso %}<p class="small text-muted mb-1">{{ p.aviso }}</p>{% endif %}
+
+        {% if p.fontes %}
+          <div class="small fw-semibold mt-3 mb-2">{% if p.encontrou %}Fontes{% else %}Trechos mais próximos{% endif %}</div>
+          {% for f in p.fontes %}
+            <details class="card mb-2" id="fonte-{{ p.pk }}-{{ f.n }}">
+              <summary class="card-body py-2 small">
+                <span class="fw-semibold">[{{ f.n }}] {{ f.citacao }}</span>
+                {% if f.revogado %}<span class="badge text-bg-secondary ms-1"><i class="bi bi-x-circle" aria-hidden="true"></i> Revogada</span>{% endif %}
+                {% if f.em_revisao %}<span class="badge text-bg-warning ms-1"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão</span>{% endif %}
+              </summary>
+              <div class="card-body pt-0 small">
+                <div class="text-muted mb-1">{{ f.documento }}{% if f.caminho %} · {{ f.caminho }}{% endif %}</div>
+                {{ f.texto|texto_do_acervo }}
+                {% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">Ler na fonte oficial <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
+              </div>
+            </details>
+          {% endfor %}
+        {% endif %}
+
+        {% if p.encontrou %}
+          <p class="small text-muted mt-2 mb-0">Resposta escrita a partir das fontes acima. Leia o trecho antes de agir.</p>
+        {% endif %}
+        {% if p.chamou_a_ia %}
+          <div class="d-flex gap-1 mt-2" role="group" aria-label="Esta resposta ajudou?">
+            <form method="post" action="{% url 'consultor:avaliar' p.pk %}" class="m-0">{% csrf_token %}
+              <input type="hidden" name="valor" value="1">
+              <button type="submit" class="btn btn-sm btn-link p-1" title="Ajudou" aria-label="Ajudou" aria-pressed="{% if p.avaliacao == 1 %}true{% else %}false{% endif %}">
+                <i class="bi bi-hand-thumbs-up{% if p.avaliacao == 1 %}-fill{% endif %}" aria-hidden="true"></i></button>
+            </form>
+            <form method="post" action="{% url 'consultor:avaliar' p.pk %}" class="m-0">{% csrf_token %}
+              <input type="hidden" name="valor" value="-1">
+              <button type="submit" class="btn btn-sm btn-link p-1" title="Não ajudou" aria-label="Não ajudou" aria-pressed="{% if p.avaliacao == -1 %}true{% else %}false{% endif %}">
+                <i class="bi bi-hand-thumbs-down{% if p.avaliacao == -1 %}-fill{% endif %}" aria-hidden="true"></i></button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+
+    <div class="card"><div class="card-body">
+      {% include "consultor/_campo.html" %}
+      <div class="d-flex flex-wrap gap-3 small mt-3">
+        <a href="{% url 'consultor:inicio' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nova conversa</a>
+        <a href="{% url 'consultor:inicio' %}?sobre=1" data-bs-toggle="modal" data-bs-target="#sobreOConsultor">
+          <i class="bi bi-info-circle" aria-hidden="true"></i> Saiba o que o Consultor pode responder</a>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% include "consultor/_sobre.html" %}
+{% endblock %}

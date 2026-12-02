@@ -57,6 +57,13 @@ Sem JavaScript ou sob movimento reduzido, nada trava: a estrela fica parada e o 
   {% endcomment %}
   <div class="ms-auto d-flex align-items-center gap-1">
     {% if user.is_authenticated %}
+      {% comment %}E10: o Consultor mora no topo, em toda tela, e leva à página dele (decisão de 2026-12-02). O dock
+      segue com as 5 entradas do trabalho (ADR-105).{% endcomment %}
+      {% if not esconder_barra %}
+      <a href="{% url 'consultor:inicio' %}" class="quem{% if request.resolver_match.namespace == 'consultor' %} ativo{% endif %}"
+         title="Consultor: dúvidas da profissão" aria-label="Consultor">
+        <i class="bi bi-lightbulb" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Consultor</span></a>
+      {% endif %}
       <a href="{% url 'contas:perfil' %}" class="quem{% if request.resolver_match.url_name == 'perfil' %} ativo{% endif %}"
          title="Meu perfil">
         <i class="bi bi-person-circle"></i>

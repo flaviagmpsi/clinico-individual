@@ -896,6 +896,22 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   curadoria publicar algo novo; o resto do texto é fixo; (3) trilhas na tela + obrigações do mês no painel (ADR-150); (4) vigia de normas e
   CNES (consultor.md §4); (5) rede RAPS, multiprofissional e fichas de leitura no acervo.
 
+#### 🛠️ E10 — fatia 2 construída (2026-12-02) → **ADR-154**
+- **Front** ✅ botão **Consultor** no topo de toda tela (lâmpada; nome escondido no celular) → página `/consultor/`
+  enxuta: campo ("Escreva sua dúvida, sem nome de paciente…"), "Saiba o que o Consultor pode responder" (modal; sem
+  JS, `?sobre=1` na própria página; temas do acervo publicado, trilhas resumidas como "N trilhas de aprendizado";
+  "Não faz"; 6 exemplos clicáveis) e "Veja as trilhas de aprendizado". Conversa: resposta com [n] que levam ao
+  cartão da fonte (trecho literal, documento, selo revogada/em revisão, link da fonte oficial), "Tirei N nomes antes
+  de enviar", "Não encontrei… procure …", 👍/👎 (clicar de novo desfaz), nova pergunta na mesma conversa. "Suas
+  conversas" com apagar. Trilhas só para leitura em `/consultor/trilhas/` (fatia 3 as completa).
+- **Back** ✅ `consultor/respostas.py` (teto → tirar nomes → buscar 8 → redigir em JSON → conferir citações e
+  aspas → renumerar), `ia.redigir` no adaptador, `core/anonimizacao.py`, filtros `com_referencias` e
+  `texto_do_acervo` (escapam antes de marcar). `CONSULTOR_PERGUNTAS_POR_MES=100`.
+- **BD** ✅ `Conversa` e `Pergunta` com dono + RLS (migrações 0004 e 0005); fontes copiadas na pergunta.
+- **Testes** ✅ 60 no app (conferência, nomes, isolamento entre contas, teto, sem IA, apagar, avaliar, trilhas).
+  Conferido na tela, no banco local, com a IA de verdade: pergunta com nome de paciente fictícia → nome tirado,
+  resposta citando a Res. CFP 06/2019, Art. 9º.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

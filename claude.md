@@ -168,7 +168,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `financeiro` | `Pagamento`; `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
-| `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. Depende só de `core`; **nunca lê paciente, prontuário, ficha nem agenda** (ADR-149) |
+| `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. A página da psicóloga (`/consultor/`, botão no topo): `Conversa` e `Pergunta` **com dono** e RLS, resposta conferida por código em `respostas.py` (ADR-154). Depende de `core`; de `pacientes` lê **só os nomes**, para tirá-los da pergunta; **nunca lê prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.

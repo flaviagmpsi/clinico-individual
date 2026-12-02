@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% comment %}As trilhas de aprendizado (ADR-150), só para leitura até a fatia 3.{% endcomment %}
+{% block titulo %}Trilhas de aprendizado{% endblock %}
+{% block secao %}Consultor{% endblock %}
+{% block pagina %}<span class="mx-1">›</span>Trilhas{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <h1 class="mb-1">Trilhas de aprendizado</h1>
+    <p class="text-muted">Para entender do zero a parte burocrática e tributária da profissão, em lições curtas e na ordem.</p>
+    <div class="card"><div class="list-group list-group-flush">
+      {% for t in trilhas %}
+        <a href="{% url 'consultor:trilha' t.pk %}" class="list-group-item list-group-item-action py-3">
+          <span class="d-block fw-semibold">{{ t.citacao }}</span>
+          {% if t.em_revisao %}<span class="small text-muted">Em revisão: pode estar desatualizada</span>{% endif %}
+        </a>
+      {% empty %}
+        <div class="list-group-item">As trilhas ainda não foram publicadas.</div>
+      {% endfor %}
+    </div></div>
+    <a href="{% url 'consultor:inicio' %}" class="small d-inline-block mt-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao Consultor</a>
+  </div>
+</div>
+{% endblock %}

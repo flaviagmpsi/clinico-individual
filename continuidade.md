@@ -83,7 +83,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
-| E10 Consultor (IA de conhecimento) | 🛠️ fatia 1 entregue (acervo, busca, curadoria, avaliação; ADR-151). Faltam as fatias 2 a 5 |
+| E10 Consultor (IA de conhecimento) | 🛠️ fatias 1 e 2 entregues (acervo e busca, ADR-151; página da psicóloga com resposta conferida, ADR-154). Faltam as fatias 3 a 5 |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); v2 em planejamento (item 5.3) |
 
@@ -106,10 +106,12 @@ A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
 4. **`indicadores/tests/test_graficos.py::GraficoDeHorarios` (1 falha):** usa "ontem", e no dia 1º ontem cai no mês
    anterior. Fixar a data.
 
-### 5.2 Consultor (E10), fatia 2: a tela de perguntas da psicóloga
-Resposta curta com fonte numerada e cartões de fonte com o trecho literal. Anonimização da pergunta por código.
-Verificação das citações por código. "Não encontrei" com a indicação de a quem perguntar. Conversas e 👍/👎 com dono.
-Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-149.
+### 5.2 Consultor (E10), fatia 2: ✅ construída em 2026-12-02 (ADR-154)
+Página `/consultor/` com botão no topo, resposta com fonte numerada e trecho literal, nomes tirados por código,
+citações conferidas por código, "não encontrei" com a quem perguntar, conversas e 👍/👎 com dono. 60 testes do app;
+conferida na tela, no banco local, com a IA de verdade. Detalhes em [demandas.md](demandas.md) ("E10 — fatia 2
+construída"). **Próximo do E10:** a fatia 3 (item 5.6). Pendência pequena: `prontuarios/ia.anonimizar` passar a
+importar de `core/anonimizacao.py` quando ninguém estiver mexendo nele.
 **Decisões da Flávia:**
 1. ✅ **Botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`),
    não a um painel lateral (2026-12-02).
@@ -119,7 +121,7 @@ Detalhes em [demandas.md](demandas.md) ("E10 — fatia 1 construída") e na ADR-
 4. ✅ **A página, enxuta** (2026-12-02): só título, campo, Perguntar e dois links — "Saiba o que o Consultor pode
    responder" (quadro por cima, com 6 perguntas de exemplo) e "Veja as trilhas de aprendizado". "Suas conversas" é
    link no canto (histórico com apagar). Aviso "Tirei o nome de 1 paciente antes de enviar" só quando o código tira
-   um nome. Texto completo em [demandas.md](demandas.md). A fatia 2 está especificada; falta o OK para construir.
+   um nome. Texto completo em [demandas.md](demandas.md).
 
 ### 5.3 Mapa do caso (E11): terminar o branch e revisar as telas
 1. ✅ **Feito em 2026-12-02:** o trabalho local foi para o GitHub (`cf61e31`) e o branch recebeu a `main` (`35a1946`,

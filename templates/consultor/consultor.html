@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% comment %}
+E10, fatia 2: a página do Consultor. Enxuta de propósito (pedido de 2026-12-02, "a tela tá muito poluída"): o
+campo e dois links. O que ele sabe responder, os exemplos e as conversas ficam a um clique.
+{% endcomment %}
+{% block titulo %}Consultor{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="d-flex align-items-baseline gap-2 mb-3">
+      <h1 class="mb-0">Consultor</h1>
+      <a href="{% url 'consultor:conversas' %}" class="ms-auto small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
+    </div>
+    <div class="card"><div class="card-body">
+      {% include "consultor/_campo.html" %}
+      <div class="d-flex flex-wrap gap-3 small mt-3">
+        <a href="{% url 'consultor:inicio' %}?sobre=1" data-bs-toggle="modal" data-bs-target="#sobreOConsultor">
+          <i class="bi bi-info-circle" aria-hidden="true"></i> Saiba o que o Consultor pode responder</a>
+        <a href="{% url 'consultor:trilhas' %}"><i class="bi bi-mortarboard" aria-hidden="true"></i> Veja as trilhas de aprendizado</a>
+      </div>
+    </div></div>
+    {% if request.GET.sobre %}
+      <div class="card mt-3"><div class="card-body">
+        <h2 class="h5">O que o Consultor pode responder</h2>
+        {% include "consultor/_sobre_conteudo.html" %}
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% include "consultor/_sobre.html" %}
+{% endblock %}

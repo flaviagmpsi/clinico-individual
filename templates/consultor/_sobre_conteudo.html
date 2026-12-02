@@ -1,0 +1,21 @@
+<p>Responde dúvidas da profissão com base em normas e materiais conferidos, e mostra de onde tirou cada resposta.</p>
+<p class="fw-semibold mb-1">Sabe responder sobre</p>
+<ul class="small">
+  {% for area, citacoes in temas.items %}<li><strong>{{ area }}</strong>: {{ citacoes|join:", " }}</li>{% empty %}<li>O acervo ainda está sendo montado.</li>{% endfor %}
+</ul>
+<p class="fw-semibold mb-1">Não faz</p>
+<ul class="small">
+  <li>Não lê seus pacientes nem seus prontuários.</li>
+  <li>Não dá diagnóstico nem diz o que fazer num caso.</li>
+  <li>Não calcula o seu imposto.</li>
+  <li>Quando não encontra a resposta nas fontes, diz isso e indica a quem perguntar.</li>
+</ul>
+<p class="fw-semibold mb-2">Para começar</p>
+<div class="d-flex flex-column gap-1">
+  {% for exemplo in exemplos %}
+    <form method="post" action="{% url 'consultor:perguntar' %}" class="m-0">{% csrf_token %}
+      <input type="hidden" name="texto" value="{{ exemplo }}">
+      <button type="submit" class="btn btn-sm btn-outline-secondary w-100 text-start">{{ exemplo }}</button>
+    </form>
+  {% endfor %}
+</div>

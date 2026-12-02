@@ -4816,6 +4816,44 @@ encaminhamentos.
 **O que não muda:** a IA nasce desligada; o áudio não é guardado; a identificação é montada por código; o rascunho
 exige confirmação humana (ADR-005).
 
+## ADR-154 — Consultor, fatia 2: a página da psicóloga, a resposta conferida por código e as conversas com dono
+
+**Status:** ✅ Aceita — 2026-12-02 (E10, decisões da Flávia na mesma data; construída e conferida na tela)
+
+**Contexto:** a ADR-149 decidiu que o Consultor só responde com o acervo, com a citação conferida por código; a
+ADR-151 montou o acervo e a busca. Faltava a tela da psicóloga e o caminho da pergunta até a resposta. Decisões da
+Flávia em 2026-12-02: botão no topo que **leva a uma página própria** (não painel lateral); página **enxuta** (campo +
+"Saiba o que o Consultor pode responder" + "Veja as trilhas de aprendizado"); "Suas conversas" com apagar; teto de
+**100 perguntas por mês**; quando não encontra, **sempre** dizer a quem perguntar.
+
+**Decisão:**
+1. **`Conversa` e `Pergunta` têm dono** (`TenantOwnedModel` + RLS de dono, migração 0005). Não são dado clínico — a
+   pergunta é guardada **já sem nomes** — e por isso não herdam `Auditado`; a psicóloga apaga a conversa quando quiser.
+   As fontes ficam **copiadas** na pergunta: se a norma for corrigida ou revogada depois, a resposta antiga continua
+   mostrando o trecho em que se baseou.
+2. **O caminho da pergunta** (`consultor/respostas.py`): teto do mês → tirar os nomes que a conta conhece (pacientes,
+   nomes sociais, responsáveis, contatos de emergência) → buscar 8 trechos → a IA redige em JSON → **conferência por
+   código**: toda referência [n] precisa existir e toda citação entre aspas precisa estar, letra por letra, no trecho;
+   senão a resposta é descartada e vira "não encontrei". As fontes são renumeradas na ordem em que aparecem.
+3. **A quem perguntar sai do assunto que a IA identifica** (campo `tema`: ética → Orientação Técnica do CRP; imposto →
+   contador; clínico → supervisão; sem pista → os três). Escolher pela área do primeiro trecho achado mandava uma
+   dúvida de ética "procurar um contador" (visto na tela). Sem IA, a área do trecho mais próximo é a pista.
+4. **Degradar com honestidade (ADR-012):** sem IA, a psicóloga recebe os 3 trechos mais próximos e o aviso de que a
+   resposta escrita não saiu; nada derruba a tela.
+5. **A busca não vê o marcador "[nome omitido]"**: a palavra "nome" puxava o artigo de "nome completo e CRP" (achado
+   em teste). A IA recebe a pergunta inteira, com o marcador.
+6. **`anonimizar` passa a morar em `core/anonimizacao.py`**, porque o Consultor não pode depender de `prontuarios`. Por
+   ora é cópia do algoritmo do prontuário: `prontuarios/ia.py` estava sendo editado por outra conversa e não foi tocado.
+7. **O Consultor lê de `pacientes` só os nomes**, para tirá-los da pergunta (ADR-149, item 3). Nada mais do paciente.
+8. **Medido e descartado:** dar peso às palavras raras na busca por palavra (IDF) não melhorou o conjunto de avaliação
+   (36–37/60 contra 43/60 da ordenação atual, k = 5). A busca da fatia 1 fica como está.
+
+**Consequências:**
+- Na busca só por palavra (sem a extensão de vetores, como no PostgreSQL local), perguntas escritas com palavras que
+  o acervo não usa recebem "não encontrei" com mais frequência. Em produção a busca é híbrida (52/60).
+- Pendência: `prontuarios/ia.anonimizar` deve passar a importar de `core.anonimizacao`.
+- A curadoria ganha um sinal novo: as perguntas com 👎 e as que deram "não encontrei" mostram onde o acervo falta.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

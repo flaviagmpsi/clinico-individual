@@ -1,8 +1,11 @@
-"""A curadoria do acervo (ADR-149, item 3): tela só da equipe do Polaris, não da psicóloga.
+"""As telas do Consultor: a página da psicóloga (fatia 2) e a curadoria do acervo (fatia 1).
 
-Quem não é da curadoria recebe 404, e não 403 — a psicóloga não precisa saber que esta tela existe. A trava de
-verdade está no banco (RLS da migração 0003); esta é a da porta.
+A curadoria (ADR-149, item 3) é tela só da equipe do Polaris. Quem não é da curadoria recebe 404, e não 403 — a
+psicóloga não precisa saber que ela existe. A trava de verdade está no banco (RLS da migração 0003); esta é a da
+porta.
 """
+
+from collections import OrderedDict
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -11,9 +14,9 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import TemplateView
 
-from consultor import busca, curadoria
+from consultor import busca, curadoria, respostas
 from consultor.forms import DocumentoForm, RevogarForm
-from consultor.models import Documento
+from consultor.models import Conversa, Documento, Pergunta
 
 
 class SoCuradoria(LoginRequiredMixin):
@@ -136,4 +139,146 @@ class BuscarNoAcervo(SoCuradoria, TemplateView):
         incluir_revogados = self.request.GET.get("revogados") == "1"
         contexto.update(pergunta=pergunta, incluir_revogados=incluir_revogados,
                         busca=busca.buscar(pergunta, incluir_revogados=incluir_revogados) if pergunta else None)
+        return contexto
+
+
+# --- A página do Consultor (fatia 2): o que a psicóloga usa ---------------------------------------------------------
+# Decisões de 2026-12-02: botão no topo que leva a esta página; na tela só o campo e dois links; o resto (o que ele
+# sabe responder, exemplos, conversas) fica a um clique. Tudo aqui é da conta logada — o `TenantManager` e o RLS da
+# migração 0005 garantem que uma conta nunca vê a conversa de outra.
+
+
+TAMANHO_MAXIMO_DA_PERGUNTA = 1000
+
+EXEMPLOS = [
+    "Posso divulgar o preço da sessão no Instagram?",
+    "O que pode constar numa declaração de comparecimento?",
+    "Preciso de autorização dos responsáveis para atender um adolescente?",
+    "Ainda preciso do cadastro e-Psi para atender on-line?",
+    "Quando vale a pena abrir um CNPJ?",
+    "O que posso lançar no livro-caixa?",
+]
+
+
+def temas_do_acervo() -> "OrderedDict[str, list[str]]":
+    """O que o Consultor sabe responder, tirado do acervo publicado — cresce sozinho quando a curadoria publica."""
+    temas: OrderedDict[str, list[str]] = OrderedDict()
+    trilhas: dict[str, int] = {}
+    publicados = Documento.objects.filter(situacao=Documento.Situacao.PUBLICADO, revogado_em__isnull=True)
+    for documento in publicados.order_by("area", "citacao"):
+        area = documento.get_area_display()
+        temas.setdefault(area, [])
+        if documento.tipo == Documento.Tipo.MATERIAL:
+            # O título inteiro de cada trilha enchia o quadro (visto na tela): elas entram como uma contagem.
+            trilhas[area] = trilhas.get(area, 0) + 1
+        else:
+            temas[area].append(documento.citacao)
+    for area, quantas in trilhas.items():
+        temas[area].append(f"{quantas} trilha{'s' if quantas > 1 else ''} de aprendizado")
+    return temas
+
+
+class _PaginaDoConsultor(LoginRequiredMixin, TemplateView):
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.update(exemplos=EXEMPLOS, temas=temas_do_acervo(), restam=respostas.restam_no_mes(),
+                        teto=respostas.teto_do_mes(), tamanho_maximo=TAMANHO_MAXIMO_DA_PERGUNTA)
+        return contexto
+
+
+class Consultor(_PaginaDoConsultor):
+    template_name = "consultor/consultor.html"
+
+
+class VerConversa(_PaginaDoConsultor):
+    template_name = "consultor/conversa.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        conversa = get_object_or_404(Conversa, pk=self.kwargs["pk"])
+        contexto.update(conversa=conversa, perguntas=conversa.perguntas.all())
+        return contexto
+
+
+class Perguntar(LoginRequiredMixin, View):
+    def post(self, request):
+        texto = " ".join(request.POST.get("texto", "").split())
+        conversa = None
+        if request.POST.get("conversa"):
+            conversa = get_object_or_404(Conversa, pk=request.POST["conversa"])
+        voltar = redirect("consultor:conversa", pk=conversa.pk) if conversa else redirect("consultor:inicio")
+        if not texto:
+            messages.error(request, "Escreva a sua dúvida antes de perguntar.")
+            return voltar
+        if len(texto) > TAMANHO_MAXIMO_DA_PERGUNTA:
+            messages.error(request, f"A pergunta passou de {TAMANHO_MAXIMO_DA_PERGUNTA} caracteres. "
+                                    "Encurte e pergunte de novo.")
+            return voltar
+        try:
+            pergunta = respostas.perguntar(texto, conversa=conversa)
+        except respostas.TetoAtingido:
+            messages.warning(request, f"Você já fez as {respostas.teto_do_mes()} perguntas deste mês. "
+                                      "O Consultor volta no dia 1º.")
+            return voltar
+        resposta = redirect("consultor:conversa", pk=pergunta.conversa_id)
+        resposta["Location"] += f"#p{pergunta.pk}"
+        return resposta
+
+
+class Conversas(LoginRequiredMixin, TemplateView):
+    template_name = "consultor/conversas.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["conversas"] = Conversa.objects.all()
+        return contexto
+
+
+class ApagarConversa(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        get_object_or_404(Conversa, pk=pk).delete()
+        messages.success(request, "Conversa apagada.")
+        return redirect("consultor:conversas")
+
+
+class AvaliarPergunta(LoginRequiredMixin, View):
+    """👍/👎: clicar de novo no mesmo desfaz. Serve para a curadoria ver onde o acervo falha."""
+
+    def post(self, request, pk):
+        pergunta = get_object_or_404(Pergunta, pk=pk)
+        try:
+            valor = int(request.POST.get("valor", ""))
+        except ValueError:
+            valor = None
+        if valor in Pergunta.Avaliacao.values:
+            pergunta.avaliacao = None if pergunta.avaliacao == valor else valor
+            pergunta.save(update_fields=["avaliacao", "atualizado_em"])
+        resposta = redirect("consultor:conversa", pk=pergunta.conversa_id)
+        resposta["Location"] += f"#p{pergunta.pk}"
+        return resposta
+
+
+def _trilhas():
+    return Documento.objects.filter(
+        tipo=Documento.Tipo.MATERIAL, situacao=Documento.Situacao.PUBLICADO).order_by("citacao")
+
+
+class Trilhas(LoginRequiredMixin, TemplateView):
+    """As trilhas de aprendizado, só para leitura até a fatia 3 (ADR-150)."""
+
+    template_name = "consultor/trilhas.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["trilhas"] = _trilhas()
+        return contexto
+
+
+class Trilha(LoginRequiredMixin, TemplateView):
+    template_name = "consultor/trilha.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        trilha = get_object_or_404(_trilhas(), pk=self.kwargs["pk"])
+        contexto.update(trilha=trilha, trechos=trilha.trechos.all())
         return contexto

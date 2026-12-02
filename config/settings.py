@@ -152,6 +152,9 @@ IA_MINUTOS_MAXIMOS = int(os.getenv("IA_MINUTOS_MAXIMOS", "20"))
 # Teto mensal por conta (ADR-114). A chave é uma só, e quem paga é quem hospeda: sem teto, um laço acidental ou
 # um testador animado viram fatura que só aparece no fim do mês. Zero desliga o teto.
 IA_SINTESES_POR_MES = int(os.getenv("IA_SINTESES_POR_MES", "40"))
+# Teto de perguntas ao Consultor por conta e por mês (E10, decisão de 2026-12-02). Só para um uso fora do comum não
+# virar fatura; cada pergunta custa centavos.
+CONSULTOR_PERGUNTAS_POR_MES = int(os.getenv("CONSULTOR_PERGUNTAS_POR_MES", "100"))
 
 # --- WhatsApp (Meta Cloud API) — lembretes (ADR-144) --------------------------------------------
 # Fica DESLIGADO por padrão. Sem `WHATSAPP_ATIVO=True` + credenciais, o sistema roda em **modo simulado**:

@@ -1,0 +1,13 @@
+{% comment %}"Saiba o que o Consultor pode responder": abre por cima (modal). Sem JavaScript, o link leva a ?sobre=1, que
+mostra o mesmo conteúdo na própria página. A lista de temas sai do acervo publicado e cresce sozinha.{% endcomment %}
+<div class="modal fade" id="sobreOConsultor" tabindex="-1" aria-labelledby="sobreOConsultorTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="sobreOConsultorTitulo">O que o Consultor pode responder</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">{% include "consultor/_sobre_conteudo.html" %}</div>
+    </div>
+  </div>
+</div>

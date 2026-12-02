@@ -5,6 +5,16 @@ from consultor import views
 app_name = "consultor"
 
 urlpatterns = [
+    # A página da psicóloga (fatia 2).
+    path("", views.Consultor.as_view(), name="inicio"),
+    path("perguntar/", views.Perguntar.as_view(), name="perguntar"),
+    path("conversas/", views.Conversas.as_view(), name="conversas"),
+    path("conversa/<int:pk>/", views.VerConversa.as_view(), name="conversa"),
+    path("conversa/<int:pk>/apagar/", views.ApagarConversa.as_view(), name="apagar"),
+    path("pergunta/<int:pk>/avaliar/", views.AvaliarPergunta.as_view(), name="avaliar"),
+    path("trilhas/", views.Trilhas.as_view(), name="trilhas"),
+    path("trilhas/<int:pk>/", views.Trilha.as_view(), name="trilha"),
+    # A curadoria do acervo (fatia 1), só da equipe.
     path("curadoria/", views.Acervo.as_view(), name="acervo"),
     path("curadoria/novo/", views.NovoDocumento.as_view(), name="novo"),
     path("curadoria/buscar/", views.BuscarNoAcervo.as_view(), name="buscar"),

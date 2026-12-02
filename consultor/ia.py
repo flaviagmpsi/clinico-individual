@@ -44,3 +44,36 @@ def vetorizar(textos: list[str]) -> list[list[float]]:
     except Exception as erro:   # rede, cota, chave revogada: para quem chama, tudo é "sem vetor agora"
         raise IAIndisponivel(str(erro)) from erro
     return vetores
+
+
+MODELO_PADRAO = "gpt-4o"
+
+
+def redigir(instrucoes: str, pedido: str) -> str:
+    """Pede ao modelo a resposta, em JSON, a partir da pergunta e dos trechos. Devolve o texto cru do modelo.
+
+    Quem confere se o que voltou se apoia nos trechos é `consultor/respostas.py`, por código — aqui só se fala com
+    o provedor.
+    """
+    if not disponivel():
+        raise IAIndisponivel("Sem chave da OpenAI configurada.")
+    from openai import OpenAI
+
+    cliente = OpenAI(api_key=chave(), timeout=60)
+    chamada = dict(
+        model=getattr(settings, "OPENAI_MODELO", MODELO_PADRAO),
+        messages=[{"role": "system", "content": instrucoes}, {"role": "user", "content": pedido}],
+        response_format={"type": "json_object"},
+    )
+    try:
+        # temperature baixa: a resposta tem de ficar perto da letra do trecho. Modelos que só aceitam o padrão
+        # recusam o parâmetro — aí refazemos sem ele, como o prontuário faz.
+        resposta = cliente.chat.completions.create(**chamada, temperature=0.1)
+    except Exception as erro:
+        if "temperature" not in str(erro).lower():
+            raise IAIndisponivel(str(erro)) from erro
+        try:
+            resposta = cliente.chat.completions.create(**chamada)
+        except Exception as erro:
+            raise IAIndisponivel(str(erro)) from erro
+    return (resposta.choices[0].message.content or "").strip()

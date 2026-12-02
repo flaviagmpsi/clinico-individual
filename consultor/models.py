@@ -15,7 +15,7 @@ O Django não precisa conhecê-las para gravar, e não as conhecer impede que um
 from django.conf import settings
 from django.db import models
 
-from core.models import ValidaAoSalvar
+from core.models import TenantOwnedModel, ValidaAoSalvar
 
 
 class Documento(ValidaAoSalvar):
@@ -130,3 +130,54 @@ class Trecho(ValidaAoSalvar):
     @property
     def citacao(self) -> str:
         return f"{self.documento.citacao}, {self.rotulo}" if self.rotulo else self.documento.citacao
+
+
+# --- O que a psicóloga pergunta (fatia 2) ------------------------------------------------------------------------
+# Daqui para baixo, tudo **tem dono** e RLS de dono (migração 0005): a pergunta é da conta que perguntou, e nenhuma
+# outra conta a vê. Não é dado clínico — a pergunta sai daqui já sem nome de paciente (ADR-149, item 3) —, por isso
+# não herda `Auditado`; e a psicóloga pode apagar a conversa inteira quando quiser.
+
+class Conversa(TenantOwnedModel):
+    """Uma sequência de perguntas sobre o mesmo assunto, que a lista "Suas conversas" mostra."""
+
+    titulo = models.CharField("Título", max_length=120)
+
+    class Meta:
+        verbose_name = "Conversa com o Consultor"
+        verbose_name_plural = "Conversas com o Consultor"
+        ordering = ["-atualizado_em"]
+
+    def __str__(self):
+        return self.titulo
+
+
+class Pergunta(TenantOwnedModel):
+    """Uma pergunta e a resposta que ela recebeu, congeladas como saíram.
+
+    As fontes ficam **copiadas** aqui (`fontes`), e não apontadas: se a curadoria corrigir ou revogar a norma
+    depois, a resposta antiga continua mostrando o trecho em que se baseou, que é o que a psicóloga leu.
+    """
+
+    class Avaliacao(models.IntegerChoices):
+        UTIL = 1, "Útil"
+        NAO_UTIL = -1, "Não ajudou"
+
+    conversa = models.ForeignKey(Conversa, on_delete=models.CASCADE, related_name="perguntas")
+    texto = models.TextField("Pergunta (já sem nomes)")
+    nomes_retirados = models.PositiveSmallIntegerField("Nomes tirados antes de enviar", default=0)
+    encontrou = models.BooleanField("Encontrou resposta nas fontes", default=False)
+    resposta = models.TextField("Resposta", blank=True)
+    fontes = models.JSONField("Fontes citadas", default=list, blank=True)
+    a_quem_perguntar = models.CharField("A quem perguntar", max_length=200, blank=True)
+    aviso = models.CharField("Aviso", max_length=300, blank=True,
+                             help_text="Por que a resposta saiu incompleta (IA fora do ar, busca só por palavra…).")
+    chamou_a_ia = models.BooleanField("Chamou a IA", default=False)
+    avaliacao = models.SmallIntegerField("Avaliação", choices=Avaliacao.choices, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Pergunta ao Consultor"
+        verbose_name_plural = "Perguntas ao Consultor"
+        ordering = ["criado_em", "id"]
+
+    def __str__(self):
+        return self.texto[:80]
