@@ -13,7 +13,8 @@ Não é prontuário, o paciente não vê, e nada se apaga — arquiva. Os "padr�
     <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
     <div class="text-muted small">Estudo de caso · {{ notas|length }} nota{{ notas|length|pluralize }}</div>
   </div>
-  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar à ficha</a>
+  <a href="{% url 'estudos:mapa' paciente.pk %}" class="btn btn-sm btn-primary ms-auto"><i class="bi bi-easel"></i> Voltar ao quadro</a>
+  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a>
 </div>
 
 {% include "pacientes/_abas.html" with aba="estudo" %}

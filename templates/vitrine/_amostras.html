@@ -184,4 +184,33 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
     </ul>
   </section>
 
+  <section>
+    <div class="rotulo mb-2">Mapa do caso (ADR-152)</div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for valor, rotulo, icone in vitrine_tipos_de_cartao %}
+        <span class="mc-selo" data-tipo="{{ valor }}"><i class="bi {{ icone }}"></i> {{ rotulo }}</span>
+      {% endfor %}
+    </div>
+    <div class="mc-area" style="position:relative;height:auto;padding-bottom:16px">
+      <div class="mc-area-topo"><div class="mc-area-titulo">O que penso</div><span class="mc-area-contagem">2 cartões</span>
+        <button type="button" class="mc-icone-botao" aria-label="Recolher"><i class="bi bi-chevron-up"></i></button></div>
+      <div class="d-flex flex-wrap gap-3 px-3">
+        <div class="mc-cartao" data-tipo="hipotese" style="position:relative;width:220px">
+          <div class="mc-tipo"><i class="bi bi-lightbulb"></i> Hipótese</div>
+          <div class="mc-texto">Medo de decepcionar quem tem autoridade.</div>
+        </div>
+        <div class="mc-cartao selecionado" data-tipo="supervisao" style="position:relative;width:220px">
+          <div class="mc-tipo"><i class="bi bi-question-circle"></i> Questão para a supervisão</div>
+          <div class="mc-texto">Como sustentar o desconforto sem tranquilizar?</div>
+          <a class="mc-longo" href="#"><i class="bi bi-file-text"></i> Texto longo</a>
+        </div>
+      </div>
+    </div>
+    <div class="mc-tipos-escolha mt-3">
+      <label class="mc-tipo-opcao" data-tipo="relato"><input type="radio"><i class="bi bi-eye"></i> Relato ou observação</label>
+      <label class="mc-tipo-opcao" data-tipo="intervencao"><input type="radio" checked><i class="bi bi-compass"></i> Possibilidade de intervenção</label>
+    </div>
+    <div class="mc-chips mt-3"><button type="button" aria-pressed="true">sustenta</button><button type="button">contradiz</button><button type="button">fundamenta</button></div>
+  </section>
+
 </div>

@@ -319,6 +319,15 @@ def exportar_zip(paciente: Paciente) -> tuple[bytes, list[NotaDeEstudo]]:
             "Registro pessoal de estudo de caso: **não faz parte do prontuário** e é sigiloso. "
             "Guarde com o mesmo cuidado do prontuário.\n"))
         for nota in notas:
-            nome = _FORA_DE_NOME_DE_ARQUIVO.sub("-", nota.titulo) + ".md"
-            pasta.writestr(("Arquivadas/" if nota.arquivada else "") + nome, nota.texto)
+            pasta.writestr(nome_de_arquivo(nota), nota.texto)
+        # Os quadros vão junto, no formato do Canvas do Obsidian, apontando para as notas desta mesma pasta.
+        from estudos import quadro as mapa  # import tardio: `quadro` importa este módulo
+        for quadro in mapa.quadros(paciente):
+            nome = _FORA_DE_NOME_DE_ARQUIVO.sub("-", quadro.nome)
+            pasta.writestr(f"Quadros/{nome} ({quadro.pk}).canvas", mapa.json_canvas(quadro))
     return memoria.getvalue(), notas
+
+
+def nome_de_arquivo(nota: NotaDeEstudo) -> str:
+    """Onde a nota fica na pasta exportada; o `.canvas` aponta para este mesmo caminho."""
+    return ("Arquivadas/" if nota.arquivada else "") + _FORA_DE_NOME_DE_ARQUIVO.sub("-", nota.titulo) + ".md"

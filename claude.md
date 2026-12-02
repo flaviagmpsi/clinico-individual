@@ -81,7 +81,7 @@ conta do topo, apoio dos títulos de página) usa `--suave-fundo` para seguir le
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
 **Variável primeiro, componente depois, tela nunca:** tela nova monta os componentes do `_tema.html` (botão, campo,
-cartão, selo, lista, painel lateral, aviso, **opção grande** — o cartão de escolha de "Como foi a sessão?", ADR-142)
+cartão, selo, lista, painel lateral, aviso, **opção grande** — o cartão de escolha de "Como foi a sessão?", ADR-142; e os do **mapa do caso** — `.mc-cartao`, `.mc-area`, `.mc-selo` e `.mc-tipo-opcao` com a cor do tipo em `--mc-<tipo>`, ADR-152)
 e **não declara cor, fonte, raio nem sombra**. Componente que faltar
 nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
 - **Dois lugares, duas faixas de largura, um template.** Toda tela entrega computador e celular no mesmo HTML, com
@@ -161,7 +161,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `financeiro` | `Pagamento`; `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
 | `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
-| `estudos` | Caderno de estudo de caso (ADR-148): `NotaDeEstudo` (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos` (só data e id da sessão). **Alimentado só pela psicóloga:** não lê prontuário, contrato nem documento, e não aparece fora da própria aba |
+| `estudos` | Mapa do caso (ADR-148, ADR-152): `Quadro`, `Area`, `Cartao` e `Seta` (auditados; cartão arquiva e nunca apaga; mover não entra na trilha) mostrados como **Quadro · Rede · Texto**, conversíveis por código em `estudos/quadro.py`; `NotaDeEstudo` é o texto longo de um cartão (auditada, arquiva e nunca apaga), `Ligacao` e `EtiquetaDaNota` (índices derivados do texto). **Não é prontuário, o paciente não vê, sem IA.** Depende de `pacientes` e `atendimentos` (só data e id da sessão). **Alimentado só pela psicóloga:** não lê prontuário, contrato nem documento, e não aparece fora da própria aba |
 | `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. Depende só de `core`; **nunca lê paciente, prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência

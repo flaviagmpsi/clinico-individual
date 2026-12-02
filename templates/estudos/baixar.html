@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Baixar · Estudo de caso{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · Baixar o quadro{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+ADR-152, item 12: a vista Texto baixa em PDF e DOCX para levar à supervisão, com as iniciais do paciente por
+padrão. O arquivo é só para a própria psicóloga (ADR-039) e o download entra na trilha de auditoria.
+{% endcomment %}
+<h1 class="h5 mb-1">Baixar o quadro</h1>
+<p class="text-muted small mb-3">{{ quadro.nome }} · <i class="bi bi-lock"></i> o arquivo é seu; guarde com o mesmo cuidado do prontuário.</p>
+
+<fieldset class="mb-3">
+  <legend class="form-label">Como o paciente aparece no arquivo</legend>
+  <label class="opcao-grande mb-2">
+    <input type="radio" name="mc-nome" value="iniciais" checked
+           onchange="document.querySelectorAll('[data-arquivo]').forEach(function(a){a.href=a.dataset.arquivo;})">
+    <i class="bi bi-person-lock fs-5" aria-hidden="true"></i>
+    <span><strong>Iniciais: {{ iniciais }}</strong><br><span class="small text-muted">Recomendado para levar à supervisão</span></span>
+  </label>
+  <label class="opcao-grande">
+    <input type="radio" name="mc-nome" value="inteiro"
+           onchange="document.querySelectorAll('[data-arquivo]').forEach(function(a){a.href=a.dataset.arquivo+'?nome=inteiro';})">
+    <i class="bi bi-person fs-5" aria-hidden="true"></i>
+    <span><strong>Nome inteiro</strong><br><span class="small text-muted">Para guardar com você</span></span>
+  </label>
+  <p class="form-text small mt-2"><i class="bi bi-exclamation-circle"></i> Com iniciais, o nome do paciente é trocado também dentro dos cartões.
+    Outros nomes que você escreveu (família, colegas, lugares) saem como estão: leia o arquivo antes de enviar.</p>
+</fieldset>
+
+<div class="d-grid gap-2 mb-3">
+  <a class="btn btn-primary" download href="{% url 'estudos:baixar_arquivo' quadro.pk 'pdf' %}" data-arquivo="{% url 'estudos:baixar_arquivo' quadro.pk 'pdf' %}">
+    <i class="bi bi-file-earmark-pdf"></i> Texto em PDF</a>
+  <a class="btn btn-outline-secondary" download href="{% url 'estudos:baixar_arquivo' quadro.pk 'docx' %}" data-arquivo="{% url 'estudos:baixar_arquivo' quadro.pk 'docx' %}">
+    <i class="bi bi-file-earmark-word"></i> Texto em Word (DOCX)</a>
+</div>
+
+<h2 class="h6">Para o Obsidian</h2>
+<p class="small text-muted">O quadro no formato aberto do Canvas do Obsidian. Os cartões guardam o texto como você escreveu, com o nome que estiver nele.</p>
+<a class="btn btn-outline-secondary btn-sm" download href="{% url 'estudos:baixar_arquivo' quadro.pk 'canvas' %}"><i class="bi bi-diagram-3"></i> Quadro (.canvas)</a>
+
+<div class="mt-4"><a href="{{ origem }}" class="btn btn-outline-secondary">Cancelar</a></div>
+{% endblock %}

@@ -24,6 +24,12 @@ class Vitrine(LoginRequiredMixin, TemplateView):
 
     template_name = "vitrine.html"
 
+    def get_context_data(self, **kwargs):
+        # Os tipos de cartão do mapa do caso vêm da fonte única (`estudos.quadro`), não de uma lista copiada aqui.
+        from estudos.quadro import tipos
+        return {**super().get_context_data(**kwargs),
+                "vitrine_tipos_de_cartao": [(t["valor"], t["rotulo"], t["icone"]) for t in tipos()]}
+
 
 class Painel(LoginRequiredMixin, TemplateView):
     template_name = "painel.html"

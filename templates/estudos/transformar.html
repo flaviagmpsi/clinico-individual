@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Texto em quadro · Estudo de caso{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · Texto em quadro{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+ADR-152, item 3: um texto corrido vira cartões, por código e sem IA. Mostra a prévia e só grava quando a psicóloga
+confirma. Abre no painel lateral; o painel envia o primeiro formulário, por isso a confirmação é um campo
+escondido (`confirmar`), e mexer no texto depois da prévia volta a pedir prévia.
+{% endcomment %}
+<h1 class="h5 mb-1">Transformar texto em quadro</h1>
+<p class="text-muted small mb-3">{{ quadro.nome }} · os cartões entram embaixo do que já está no quadro; nada do que existe muda.</p>
+
+<form method="post" action="{% url 'estudos:transformar' quadro.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="confirmar" value="{% if previa %}1{% endif %}">
+  <label class="form-label" for="mc-transformar">Cole ou escreva o texto</label>
+  <textarea id="mc-transformar" name="texto" class="form-control campo-nota" rows="10" required
+            oninput="this.form.confirmar.value='';var g=this.form.querySelector('[data-gravar]');if(g){g.disabled=true;}"
+            placeholder="# O que observo&#10;&#10;Relato: chega sempre antes do horário.&#10;&#10;# O que penso&#10;&#10;Hipótese: medo de decepcionar quem tem autoridade.&#10;Sustenta → chega sempre antes do horário">{{ texto }}</textarea>
+  <details class="small text-muted mt-2">
+    <summary>Como o texto vira quadro</summary>
+    <ul class="mt-2 mb-0">
+      <li>Cada parágrafo (separado por uma linha em branco) vira um cartão.</li>
+      <li>Uma linha que começa com <code>#</code> vira uma área: <code># O que penso</code>.</li>
+      <li>Começar com o nome de um tipo dá o tipo ao cartão: <code>Hipótese:</code>, <code>Relato:</code>, <code>Supervisão:</code>, <code>Intervenção:</code>… Sem isso, fica <em>Livre</em>.</li>
+      <li>Uma linha no fim do parágrafo como <code>Sustenta → começo de outro cartão</code> vira seta; <code>[[começo de outro cartão]]</code> no meio do texto também.</li>
+      <li>O texto que a vista Texto copia e baixa já vem nesse formato: dá para ir e voltar.</li>
+    </ul>
+  </details>
+
+  {% if previa %}
+    <h2 class="h6 mt-4">Prévia: {{ previa.cartoes|length }} cart{{ previa.cartoes|length|pluralize:"ão,ões" }}{% if previa.areas %}, {{ previa.areas|length }} área{{ previa.areas|length|pluralize }}{% endif %}, {{ previa.setas|length }} seta{{ previa.setas|length|pluralize }}</h2>
+    {% for area in previa.areas %}
+      <div class="border rounded p-2 mb-2">
+        <div class="fw-semibold mb-1" style="font-family:var(--f-titulo)">{% if area.titulo %}{{ area.titulo }}{% else %}Sem área{% endif %}</div>
+        {% for c in area.cartoes %}
+          <div class="py-1" data-tipo="{{ c.tipo }}">
+            <span class="mc-selo">{{ c.tipo_rotulo }}</span> {{ c.texto|truncatechars:160 }}
+            {% for s in c.setas %}
+              <div class="small {% if s.destino is None %}text-danger{% else %}text-muted{% endif %} ms-3">
+                ↳ {% if s.rotulo %}{{ s.rotulo }}{% else %}liga a{% endif %} → {{ s.alvo }}{% if s.duvida %} (dúvida){% endif %}{% if s.destino is None %} · <strong>não achei esse cartão</strong>; a seta não será criada{% endif %}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <p class="small text-muted">Nada para transformar.</p>
+    {% endfor %}
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if previa and previa.cartoes %}
+      <button type="submit" class="btn btn-primary" data-gravar>Pôr no quadro</button>
+      <button type="button" class="btn btn-outline-secondary" onclick="this.form.confirmar.value='';this.form.requestSubmit();">Ver a prévia de novo</button>
+    {% else %}
+      <button type="submit" class="btn btn-primary">Ver a prévia</button>
+    {% endif %}
+    <a href="{{ origem }}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

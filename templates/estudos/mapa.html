@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block titulo %}Estudo de caso · {{ paciente.nome }}{% endblock %}
+{% block secao %}Pacientes{% endblock %}
+{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · Estudo de caso{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+E11 / ADR-152: o mapa do caso. Três vistas do mesmo material — Quadro (a psicóloga arruma), Rede (o sistema arruma)
+e Texto (corrido, por áreas). Só a psicóloga vê; não é prontuário; nada se apaga, arquiva. Sem IA.
+{% endcomment %}
+<div class="cabecalho-pagina">
+  <div>
+    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
+    <div class="text-muted small">Estudo de caso{% if quadro %} · {{ quadro.nome }}{% endif %}</div>
+  </div>
+  <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
+</div>
+
+{% include "pacientes/_abas.html" with aba="estudo" %}
+<div class="card border-top-0 rounded-top-0">
+  <div class="card-body">
+{% if not quadro %}
+    <div class="mx-auto" style="max-width:640px">
+      <h2 class="h4" style="font-family:var(--f-titulo)">Comece o mapa do caso</h2>
+      <p class="text-muted">Um quadro para pensar o caso: cartões com o que você observa, pensa e pretende fazer, ligados por setas.
+        Você vê o mesmo material como <strong>quadro</strong>, como <strong>rede</strong> ou como <strong>texto corrido</strong>.
+        Só você vê, e não entra no prontuário.</p>
+      <form method="post" action="{% url 'estudos:quadro_novo' paciente.pk %}" class="d-grid gap-2">{% csrf_token %}
+        <label class="opcao-grande">
+          <input type="radio" name="modelo" value="formulacao" required>
+          <i class="bi bi-grid-1x2 fs-4" aria-hidden="true"></i>
+          <span><strong>Formulação</strong><br><span class="small text-muted">Quatro áreas para começar: O que observo · O que penso · Comigo na sala · O que fazer</span></span>
+        </label>
+        <label class="opcao-grande">
+          <input type="radio" name="modelo" value="branco" required>
+          <i class="bi bi-square fs-4" aria-hidden="true"></i>
+          <span><strong>Em branco</strong><br><span class="small text-muted">Um quadro vazio, para arrumar do seu jeito</span></span>
+        </label>
+        <div><button type="submit" class="btn btn-primary mt-2">Criar o quadro</button></div>
+      </form>
+      {% if total_de_notas %}
+        <p class="small text-muted mt-3 mb-0"><i class="bi bi-journal-text"></i> Suas {{ total_de_notas }} nota{{ total_de_notas|pluralize }} deste paciente
+          fica{{ total_de_notas|pluralize:"m" }} na gaveta do quadro e pode{{ total_de_notas|pluralize:"m" }} ir para ele quando você quiser.
+          <a href="{% url 'estudos:caderno' paciente.pk %}">Ver as notas</a></p>
+      {% endif %}
+    </div>
+{% else %}
+    {% csrf_token %}
+    <div class="mc-barra">
+      <div class="segmentado" role="group" aria-label="Como ver o mapa">
+        <button type="button" data-vista="quadro" aria-pressed="true"><i class="bi bi-easel" aria-hidden="true"></i> Quadro</button>
+        <button type="button" data-vista="rede" aria-pressed="false"><i class="bi bi-share" aria-hidden="true"></i> Rede</button>
+        <button type="button" data-vista="texto" aria-pressed="false"><i class="bi bi-text-paragraph" aria-hidden="true"></i> Texto</button>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" data-acao="novo-cartao"><i class="bi bi-plus-lg"></i> Cartão</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-acao="nova-area" data-so-quadro><i class="bi bi-bounding-box"></i> Área</button>
+      <div class="dropdown">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+          <i class="bi bi-funnel"></i> <span data-filtro-rotulo>Tipos</span></button>
+        <div class="dropdown-menu p-2" style="min-width:260px">
+          <div class="small text-muted px-2 pb-1">Mostrar em destaque</div>
+          {% for t in tipos %}
+            <label class="dropdown-item d-flex align-items-center gap-2 m-0" data-tipo="{{ t.valor }}">
+              <input type="checkbox" class="form-check-input m-0" data-filtro="{{ t.valor }}" checked>
+              <i class="bi {{ t.icone }}" style="color:var(--mc-cor)" aria-hidden="true"></i> {{ t.rotulo }}</label>
+          {% endfor %}
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item" data-acao="filtro-todos">Mostrar todos</button>
+          <button type="button" class="dropdown-item" data-acao="filtro-supervisao">Só o que levo à supervisão</button>
+        </div>
+      </div>
+      <div class="ms-auto d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-acao="gaveta" aria-expanded="false"><i class="bi bi-journal-text"></i> Notas</button>
+        <a class="btn btn-sm btn-outline-secondary" data-painel="largo" href="{% url 'estudos:transformar' quadro.pk %}"><i class="bi bi-magic"></i> Texto em quadro</a>
+        <a class="btn btn-sm btn-outline-secondary" data-painel href="{% url 'estudos:baixar' quadro.pk %}"><i class="bi bi-download"></i> Baixar</a>
+        <div class="dropdown">
+          <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Quadros deste paciente">
+            <i class="bi bi-collection"></i> {% if quadros|length > 1 %}{{ quadros|length }} quadros{% else %}Quadros{% endif %}</button>
+          <div class="dropdown-menu dropdown-menu-end p-2" style="min-width:300px">
+            {% for q in quadros %}
+              <a class="dropdown-item d-flex align-items-center gap-2{% if q.pk == quadro.pk %} active{% endif %}" href="{% url 'estudos:mapa' paciente.pk %}{% if not q.principal %}?quadro={{ q.pk }}{% endif %}">
+                {{ q.nome }}{% if q.principal %}<span class="small text-muted ms-auto">principal</span>{% endif %}</a>
+            {% endfor %}
+            <div class="dropdown-divider"></div>
+            <form method="post" action="{% url 'estudos:quadro_renomear' quadro.pk %}" class="px-2 pb-2">{% csrf_token %}
+              <label class="form-label" for="mc-renomear">Nome deste quadro</label>
+              <div class="d-flex gap-2"><input id="mc-renomear" name="nome" class="form-control form-control-sm" value="{{ quadro.nome }}" maxlength="80" required>
+                <button class="btn btn-sm btn-outline-secondary">Salvar</button></div>
+            </form>
+            <form method="post" action="{% url 'estudos:quadro_novo' paciente.pk %}" class="px-2 pt-2 border-top">{% csrf_token %}
+              <label class="form-label" for="mc-novo-quadro">Novo quadro</label>
+              <input id="mc-novo-quadro" name="nome" class="form-control form-control-sm mb-2" placeholder="Ex.: Revisão após 6 meses" maxlength="80" required>
+              <div class="d-flex gap-3 small mb-2">
+                <label class="form-check m-0"><input class="form-check-input" type="radio" name="modelo" value="formulacao" checked> Formulação</label>
+                <label class="form-check m-0"><input class="form-check-input" type="radio" name="modelo" value="branco"> Em branco</label>
+              </div>
+              <button class="btn btn-sm btn-primary">Criar quadro</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mc-palco" id="mc-quadro" tabindex="0" aria-label="Quadro do caso. Dois cliques no vazio criam um cartão.">
+      <div class="mc-mundo">
+        <svg class="mc-setas" aria-hidden="true">
+          <defs>
+            <marker id="mc-ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mc-ponta" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="mc-ponta-ativa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mc-ponta-ativa" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <g data-camada="setas"></g>
+        </svg>
+        <div data-camada="areas"></div>
+        <div data-camada="cartoes"></div>
+      </div>
+      <div class="mc-flutua mc-dica" data-dica>Dois cliques no vazio: novo cartão · arraste a bolinha do cartão até outro para ligar · roda do mouse: zoom</div>
+      <div class="mc-flutua mc-zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="-" aria-label="Afastar"><i class="bi bi-dash-lg"></i></button>
+        <button type="button" data-zoom="1" aria-label="Voltar a 100%"><span data-zoom-valor>100%</span></button>
+        <button type="button" data-zoom="+" aria-label="Aproximar"><i class="bi bi-plus-lg"></i></button>
+        <button type="button" data-zoom="ajustar" aria-label="Mostrar tudo"><i class="bi bi-arrows-fullscreen"></i></button>
+      </div>
+    </div>
+
+    <div class="mc-palco" id="mc-rede" hidden tabindex="0" aria-label="Rede do caso: o que tem mais ligações fica no centro.">
+      <svg width="100%" height="100%" aria-hidden="true"><g data-camada="rede"></g></svg>
+      <div class="mc-flutua mc-zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="-" aria-label="Afastar"><i class="bi bi-dash-lg"></i></button>
+        <button type="button" data-zoom="+" aria-label="Aproximar"><i class="bi bi-plus-lg"></i></button>
+        <button type="button" data-zoom="ajustar" aria-label="Mostrar tudo"><i class="bi bi-arrows-fullscreen"></i></button>
+      </div>
+    </div>
+
+    <div id="mc-texto" hidden>
+      <div class="mc-documento">
+        <p class="small text-muted mb-0"><i class="bi bi-info-circle"></i> O mesmo material do quadro, em texto corrido: cada área é um título e cada cartão, um parágrafo,
+          na ordem em que o quadro se lê. Escreva direto aqui: o que mudar aparece no quadro.</p>
+        <div data-camada="texto"></div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-acao="copiar"><i class="bi bi-clipboard"></i> Copiar o texto</button>
+          <a class="btn btn-sm btn-outline-secondary" data-painel href="{% url 'estudos:baixar' quadro.pk %}"><i class="bi bi-download"></i> Baixar para a supervisão</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="small text-muted mt-2 mb-0"><i class="bi bi-lock"></i> Só você vê · não entra no prontuário · cartão arquivado continua guardado</p>
+    {{ dados|json_script:"mc-dados" }}
+    <script>
+    {% include "estudos/_mapa.js" %}
+    </script>
+{% endif %}
+  </div>
+</div>
+{% endblock %}
