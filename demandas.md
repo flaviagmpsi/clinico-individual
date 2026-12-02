@@ -912,6 +912,20 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   Conferido na tela, no banco local, com a IA de verdade: pergunta com nome de paciente fictícia → nome tirado,
   resposta citando a Res. CFP 06/2019, Art. 9º.
 
+#### 🛠️ E10 — fatia 3 construída (2026-12-02): as trilhas como lições (ADR-150)
+- **Front** ✅ `/consultor/trilhas/`: as trilhas na ordem dos arquivos (Começando como autônoma → CPF ou CNPJ? →
+  Abrindo meu CNPJ), com "N lições · M lidas". Sumário de cada trilha com ✓ nas lidas, "Começar" / "Continuar: lição
+  N" (a primeira não lida) e "Recomeçar do zero". **Uma lição por vez**, com "Lição N de M", "Anterior" e "Próxima"
+  (POST que marca como lida; na última, "Concluir a trilha"), selo "Em revisão" e **"Pergunte ao Consultor sobre esta
+  lição"**, que abre o Consultor com a pergunta começada (`?pergunta=`).
+- **Back** ✅ `consultor/trilhas.py`: a lição é montada do **texto original** da trilha, cortada nos títulos `## `
+  — os trechos da busca perdem as linhas em branco e os parágrafos grudavam (visto na tela).
+- **BD** ✅ `LeituraDeTrilha` com dono + RLS (migrações 0006 e 0007): guarda os **títulos** das lições lidas, para uma
+  lição nova no meio não bagunçar a leitura. Só serve para continuar: não gera aviso nem lembrete (o Consultor é
+  banco de conhecimento, decisão de 2026-12-02).
+- **Testes** ✅ 69 no app (9 novos: lições por título, parágrafos separados, próxima/concluir/recomeçar, 404,
+  isolamento entre contas, pergunta começada). Conferido na tela, no banco local.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

@@ -181,3 +181,24 @@ class Pergunta(TenantOwnedModel):
 
     def __str__(self):
         return self.texto[:80]
+
+
+class LeituraDeTrilha(TenantOwnedModel):
+    """Quais lições de uma trilha a conta já leu, para ela continuar de onde parou (fatia 3).
+
+    Só isso: não gera aviso nem lembrete (o Consultor é banco de conhecimento, decisão de 2026-12-02). Os títulos das
+    lições, e não os números, para uma lição nova inserida no meio não bagunçar o que já foi lido.
+    """
+
+    documento = models.ForeignKey(Documento, on_delete=models.CASCADE, related_name="leituras")
+    lidas = models.JSONField("Lições lidas", default=list, blank=True)
+
+    class Meta:
+        verbose_name = "Leitura de trilha"
+        verbose_name_plural = "Leituras de trilha"
+        constraints = [
+            models.UniqueConstraint(fields=["psicologo", "documento"], name="consultor_uma_leitura_por_trilha"),
+        ]
+
+    def __str__(self):
+        return f"{self.documento} ({len(self.lidas)} lidas)"

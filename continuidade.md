@@ -86,7 +86,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
 | E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
-| E10 Consultor (IA de conhecimento) | 🛠️ fatias 1 e 2 entregues (acervo e busca, ADR-151; página da psicóloga com resposta conferida, ADR-154). Faltam as fatias 3 a 5 |
+| E10 Consultor (IA de conhecimento) | 🛠️ fatias 1 a 3 entregues (acervo e busca, ADR-151; página da psicóloga com resposta conferida, ADR-154; trilhas como lições, ADR-150). Faltam as fatias 4 e 5 |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); v2 em planejamento (item 5.3) |
 
@@ -171,7 +171,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 
 ### 5.6 Fatias seguintes do E10
-(3) trilhas na tela (ADR-150; **sem** obrigações do mês no painel — revogado pela Flávia em 2026-12-02) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
+~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · (4) vigia de normas e do CNES ([consultor.md](consultor.md)
 §4) · (5) rede RAPS, trabalho multiprofissional e fichas de leitura no acervo.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)

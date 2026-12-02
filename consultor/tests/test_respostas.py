@@ -227,5 +227,5 @@ class Pagina(TransactionTestCase):
                 licenca=Documento.Licenca.PROPRIO, texto="## Lição 1\nTexto **forte**.",
                 situacao=Documento.Situacao.PUBLICADO)
         resposta = self.client.get(reverse("consultor:trilhas"))
-        self.assertContains(resposta, "Trilha: Começando como autônoma")
+        self.assertContains(resposta, "Começando como autônoma")
         self.assertNotContains(resposta, "Código de Ética")

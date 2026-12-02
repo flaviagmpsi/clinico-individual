@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% comment %}As trilhas de aprendizado (ADR-150), só para leitura até a fatia 3.{% endcomment %}
+{% comment %}As trilhas de aprendizado (ADR-150, fatia 3): para entender do zero, no ritmo da psicóloga.{% endcomment %}
 {% block titulo %}Trilhas de aprendizado{% endblock %}
 {% block secao %}Consultor{% endblock %}
 {% block pagina %}<span class="mx-1">›</span>Trilhas{% endblock %}
@@ -8,12 +8,16 @@
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
     <h1 class="mb-1">Trilhas de aprendizado</h1>
-    <p class="text-muted">Para entender do zero a parte burocrática e tributária da profissão, em lições curtas e na ordem.</p>
+    <p class="text-muted">A parte burocrática e tributária da profissão, do zero, em lições curtas e na ordem.</p>
     <div class="card"><div class="list-group list-group-flush">
-      {% for t in trilhas %}
-        <a href="{% url 'consultor:trilha' t.pk %}" class="list-group-item list-group-item-action py-3">
-          <span class="d-block fw-semibold">{{ t.citacao }}</span>
-          {% if t.em_revisao %}<span class="small text-muted">Em revisão: pode estar desatualizada</span>{% endif %}
+      {% for item in itens %}
+        <a href="{% url 'consultor:trilha' item.trilha.pk %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+          <span class="flex-grow-1">
+            <span class="d-block fw-semibold">{{ item.trilha.titulo|cut:"Trilha: " }}</span>
+            <span class="small text-muted">{{ item.total }} lições{% if item.lidas %} · {% if item.lidas == item.total %}<i class="bi bi-check-circle" aria-hidden="true"></i> lida{% else %}{{ item.lidas }} lida{{ item.lidas|pluralize }}{% endif %}{% endif %}</span>
+          </span>
+          {% if item.trilha.em_revisao %}<span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão</span>{% endif %}
+          <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
         </a>
       {% empty %}
         <div class="list-group-item">As trilhas ainda não foram publicadas.</div>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load consultor %}
+{% comment %}Uma lição por vez (fatia 3). "Próxima" marca esta como lida (POST) e segue; "Anterior" só volta.
+"Pergunte sobre esta lição" abre o Consultor com a pergunta começada.{% endcomment %}
+{% block titulo %}{{ licao.titulo }}{% endblock %}
+{% block secao %}Consultor{% endblock %}
+{% block pagina %}<span class="mx-1">›</span><a href="{% url 'consultor:trilha' trilha.pk %}">{{ trilha.titulo|cut:"Trilha: " }}</a>{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="small text-muted mb-1">Lição {{ licao.numero }} de {{ total }}{% if lida %} · <i class="bi bi-check-circle" aria-hidden="true"></i> lida{% endif %}</div>
+    <h1 class="h3 mb-3">{{ licao.titulo }}</h1>
+    {% if trilha.em_revisao %}<p><span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão: alguma regra pode ter mudado</span></p>{% endif %}
+
+    <div class="card"><div class="card-body">
+      {{ licao.texto|texto_do_acervo }}
+    </div></div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+      {% if anterior %}
+        <a href="{% url 'consultor:licao' trilha.pk anterior.numero %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior</a>
+      {% endif %}
+      <form method="post" action="{% url 'consultor:concluir' trilha.pk licao.numero %}" class="m-0 ms-auto">{% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+          {% if proxima %}Próxima <i class="bi bi-arrow-right" aria-hidden="true"></i>{% else %}Concluir a trilha{% endif %}</button>
+      </form>
+    </div>
+
+    <p class="small mt-3">
+      <a href="{% url 'consultor:inicio' %}?pergunta={{ "Sobre a lição “"|add:licao.titulo|add:"”: "|urlencode }}">
+        <i class="bi bi-chat-left-text" aria-hidden="true"></i> Ficou alguma dúvida? Pergunte ao Consultor sobre esta lição</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import TemplateView
 
-from consultor import busca, curadoria, respostas
+from consultor import busca, curadoria, respostas, trilhas
 from consultor.forms import DocumentoForm, RevogarForm
 from consultor.models import Conversa, Documento, Pergunta
 
@@ -181,8 +181,11 @@ def temas_do_acervo() -> "OrderedDict[str, list[str]]":
 class _PaginaDoConsultor(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
+        # "Pergunte sobre esta lição" chega com o começo da pergunta na URL; ela completa e envia.
+        pergunta_inicial = self.request.GET.get("pergunta", "")[:300]
         contexto.update(exemplos=EXEMPLOS, temas=temas_do_acervo(), restam=respostas.restam_no_mes(),
-                        teto=respostas.teto_do_mes(), tamanho_maximo=TAMANHO_MAXIMO_DA_PERGUNTA)
+                        teto=respostas.teto_do_mes(), tamanho_maximo=TAMANHO_MAXIMO_DA_PERGUNTA,
+                        pergunta_inicial=pergunta_inicial)
         return contexto
 
 
@@ -258,27 +261,78 @@ class AvaliarPergunta(LoginRequiredMixin, View):
         return resposta
 
 
-def _trilhas():
-    return Documento.objects.filter(
-        tipo=Documento.Tipo.MATERIAL, situacao=Documento.Situacao.PUBLICADO).order_by("citacao")
-
+# --- As trilhas como lições (fatia 3, ADR-150) -----------------------------------------------------------------------
+# Conteúdo para ler no ritmo da psicóloga. "Onde você parou" é só para ela continuar; nada aqui avisa nem lembra
+# (o Consultor é banco de conhecimento, decisão de 2026-12-02).
 
 class Trilhas(LoginRequiredMixin, TemplateView):
-    """As trilhas de aprendizado, só para leitura até a fatia 3 (ADR-150)."""
-
     template_name = "consultor/trilhas.html"
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto["trilhas"] = _trilhas()
+        itens = []
+        for trilha in trilhas.publicadas():
+            todas = trilhas.licoes(trilha)
+            ja_lidas = trilhas.lidas(trilha)
+            itens.append({"trilha": trilha, "total": len(todas),
+                          "lidas": sum(1 for licao in todas if licao.titulo in ja_lidas)})
+        contexto["itens"] = itens
         return contexto
 
 
+def _trilha_e_licoes(pk):
+    trilha = get_object_or_404(trilhas.publicadas(), pk=pk)
+    return trilha, trilhas.licoes(trilha)
+
+
 class Trilha(LoginRequiredMixin, TemplateView):
+    """O sumário da trilha: as lições, as que já foram lidas e por onde continuar."""
+
     template_name = "consultor/trilha.html"
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        trilha = get_object_or_404(_trilhas(), pk=self.kwargs["pk"])
-        contexto.update(trilha=trilha, trechos=trilha.trechos.all())
+        trilha, todas = _trilha_e_licoes(self.kwargs["pk"])
+        ja_lidas = trilhas.lidas(trilha)
+        contexto.update(trilha=trilha, licoes=todas, ja_lidas=ja_lidas,
+                        quantas_lidas=sum(1 for licao in todas if licao.titulo in ja_lidas),
+                        continuar=trilhas.proxima_para_ler(todas, ja_lidas))
         return contexto
+
+
+class Licao(LoginRequiredMixin, TemplateView):
+    template_name = "consultor/licao.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        trilha, todas = _trilha_e_licoes(self.kwargs["pk"])
+        numero = self.kwargs["numero"]
+        if not 1 <= numero <= len(todas):
+            raise Http404
+        licao = todas[numero - 1]
+        contexto.update(trilha=trilha, licao=licao, total=len(todas),
+                        anterior=todas[numero - 2] if numero > 1 else None,
+                        proxima=todas[numero] if numero < len(todas) else None,
+                        lida=licao.titulo in trilhas.lidas(trilha))
+        return contexto
+
+
+class ConcluirLicao(LoginRequiredMixin, View):
+    """"Próxima" e "Concluir a trilha": marca a lição como lida e segue. POST, para não haver escrita por GET."""
+
+    def post(self, request, pk, numero):
+        trilha, todas = _trilha_e_licoes(pk)
+        if not 1 <= numero <= len(todas):
+            raise Http404
+        trilhas.marcar_lida(trilha, todas[numero - 1])
+        if numero < len(todas):
+            return redirect("consultor:licao", pk=pk, numero=numero + 1)
+        messages.success(request, "Trilha concluída. Quando quiser rever, as lições continuam aqui.")
+        return redirect("consultor:trilha", pk=pk)
+
+
+class RecomecarTrilha(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        trilha, _ = _trilha_e_licoes(pk)
+        trilhas.recomecar(trilha)
+        return redirect("consultor:trilha", pk=pk)

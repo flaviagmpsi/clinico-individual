@@ -1,23 +1,44 @@
 {% extends "base.html" %}
-{% load consultor %}
-{% block titulo %}{{ trilha.citacao }}{% endblock %}
+{% comment %}O sumário de uma trilha: as lições, as que ela já leu e por onde continuar. Nada aqui avisa ou cobra.{% endcomment %}
+{% block titulo %}{{ trilha.titulo|cut:"Trilha: " }}{% endblock %}
 {% block secao %}Consultor{% endblock %}
 {% block pagina %}<span class="mx-1">›</span><a href="{% url 'consultor:trilhas' %}">Trilhas</a>{% endblock %}
 
 {% block conteudo %}
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
-    <h1 class="mb-1">{{ trilha.citacao }}</h1>
-    {% if trilha.em_revisao %}<p><span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão: pode estar desatualizada</span></p>{% endif %}
-    <div class="card"><div class="card-body">
-      {% for t in trechos %}
-        <section class="mb-4">
-          {% if t.rotulo %}<h2 class="h5">{{ t.rotulo }}</h2>{% endif %}
-          {{ t.texto|texto_do_acervo }}
-        </section>
-      {% endfor %}
-    </div></div>
-    <p class="small text-muted mt-2">Ficou alguma dúvida? <a href="{% url 'consultor:inicio' %}">Pergunte ao Consultor</a>.</p>
+    <h1 class="mb-1">{{ trilha.titulo|cut:"Trilha: " }}</h1>
+    <p class="text-muted mb-3">{{ licoes|length }} lições{% if quantas_lidas %} · {{ quantas_lidas }} lida{{ quantas_lidas|pluralize }}{% endif %}</p>
+    {% if trilha.em_revisao %}<p><span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão: alguma regra desta trilha pode ter mudado</span></p>{% endif %}
+
+    {% if licoes %}
+      <div class="mb-3">
+        {% if continuar %}
+          <a href="{% url 'consultor:licao' trilha.pk continuar.numero %}" class="btn btn-primary">
+            {% if quantas_lidas %}Continuar: lição {{ continuar.numero }}{% else %}Começar{% endif %}</a>
+        {% else %}
+          <span class="me-2"><i class="bi bi-check-circle" aria-hidden="true"></i> Você leu a trilha inteira.</span>
+        {% endif %}
+      </div>
+      <div class="card"><div class="list-group list-group-flush">
+        {% for licao in licoes %}
+          <a href="{% url 'consultor:licao' trilha.pk licao.numero %}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2">
+            {% if licao.titulo in ja_lidas %}
+              <i class="bi bi-check-circle" aria-hidden="true"></i><span class="visually-hidden">Lida:</span>
+            {% else %}
+              <i class="bi bi-circle text-muted" aria-hidden="true"></i>
+            {% endif %}
+            <span>{{ licao.titulo }}</span>
+          </a>
+        {% endfor %}
+      </div></div>
+      {% if quantas_lidas %}
+        <form method="post" action="{% url 'consultor:recomecar' trilha.pk %}" class="mt-2">{% csrf_token %}
+          <button type="submit" class="btn btn-link btn-sm p-0">Recomeçar do zero</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    <a href="{% url 'consultor:trilhas' %}" class="small d-inline-block mt-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Todas as trilhas</a>
   </div>
 </div>
 {% endblock %}
