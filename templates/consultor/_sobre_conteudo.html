@@ -13,7 +13,7 @@
 <p class="fw-semibold mb-2">Para começar</p>
 <div class="d-flex flex-column gap-1">
   {% for exemplo in exemplos %}
-    <form method="post" action="{% url 'consultor:perguntar' %}" class="m-0">{% csrf_token %}
+    <form method="post" action="{% url 'consultor:perguntar' %}" class="m-0" data-exemplo>{% csrf_token %}
       <input type="hidden" name="texto" value="{{ exemplo }}">
       <button type="submit" class="btn btn-sm btn-outline-secondary w-100 text-start">{{ exemplo }}</button>
     </form>

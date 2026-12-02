@@ -1,6 +1,6 @@
 {% comment %}O campo da pergunta. O aviso de sigilo mora no texto de exemplo (decisão de 2026-12-02); o código ainda
 tira, antes de enviar, todo nome de paciente que a conta tem cadastrado.{% endcomment %}
-<form method="post" action="{% url 'consultor:perguntar' %}" class="m-0">{% csrf_token %}
+<form method="post" action="{% url 'consultor:perguntar' %}" class="m-0" id="formPergunta">{% csrf_token %}
   {% if conversa %}<input type="hidden" name="conversa" value="{{ conversa.pk }}">{% endif %}
   <label class="visually-hidden" for="texto">Sua dúvida</label>
   <div class="d-flex flex-column flex-sm-row gap-2">

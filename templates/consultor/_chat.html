@@ -1,0 +1,118 @@
+{% comment %}
+A conversa como conversa (pedido da Flávia, 2026-12-02: "ficar recarregando a página a cada pergunta é péssimo"):
+a pergunta aparece na hora, "Pensando…" fica no lugar da resposta, e a resposta entra sem recarregar. Enter envia,
+Shift+Enter quebra a linha. Os exemplos do "Saiba…" e os 👍/👎 também vão sem recarregar.
+Sem JavaScript, tudo continua funcionando como formulário comum (a página recarrega, mas nada se perde).
+{% endcomment %}
+<script>
+(function () {
+  var form = document.getElementById("formPergunta");
+  var caixa = document.getElementById("conversa");
+  if (!form || !caixa || !window.fetch || !window.FormData) return;
+  var campo = form.querySelector("textarea");
+  var botao = form.querySelector("button[type=submit]");
+  var suave = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function rolarAte(el) { el.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" }); }
+
+  function deHtml(html) {
+    var molde = document.createElement("template");
+    molde.innerHTML = html.trim();
+    return molde.content.firstElementChild;
+  }
+
+  function guardarConversa(id, url) {
+    var oculto = form.querySelector("input[name=conversa]");
+    if (!oculto) {
+      oculto = document.createElement("input");
+      oculto.type = "hidden";
+      oculto.name = "conversa";
+      form.appendChild(oculto);
+    }
+    oculto.value = id;
+    if (url && window.history && history.replaceState) history.replaceState(null, "", url);
+    campo.placeholder = "Outra dúvida sobre o mesmo assunto, sem nome de paciente…";
+  }
+
+  function esperando(texto) {
+    var card = document.createElement("article");
+    card.className = "card mb-3";
+    card.setAttribute("aria-busy", "true");
+    card.innerHTML = '<div class="card-body"><p class="fw-semibold mb-2"></p>' +
+      '<div class="d-flex align-items-center gap-2 text-muted small" role="status">' +
+      '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' +
+      '<span>Pensando… procurando nas fontes. Pode levar alguns segundos.</span></div></div>';
+    card.querySelector("p").textContent = texto;
+    return card;
+  }
+
+  function mostrarErro(card, texto, recado) {
+    card.removeAttribute("aria-busy");
+    var corpo = card.querySelector(".card-body");
+    corpo.innerHTML = '<p class="fw-semibold mb-2"></p><p class="mb-0 text-danger" role="alert"></p>';
+    corpo.querySelector("p").textContent = texto;
+    corpo.querySelector(".text-danger").textContent = recado;
+  }
+
+  form.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    var texto = campo.value.trim();
+    if (!texto || botao.disabled) return;
+    var dados = new FormData(form);   // antes de limpar o campo
+    var card = esperando(texto);
+    caixa.appendChild(card);
+    rolarAte(card);
+    campo.value = "";
+    campo.disabled = true;
+    botao.disabled = true;
+    fetch(form.action, { method: "POST", body: dados, headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" })
+      .then(function (resposta) { return resposta.json(); })
+      .then(function (r) {
+        if (r.html) {
+          var novo = deHtml(r.html);
+          card.replaceWith(novo);
+          rolarAte(novo);
+          if (r.conversa) guardarConversa(r.conversa, r.url);
+        } else {
+          mostrarErro(card, texto, r.erro || "Não consegui responder agora. Tente de novo em instantes.");
+          campo.value = texto;
+        }
+      })
+      .catch(function () {
+        mostrarErro(card, texto, "Não consegui falar com o Polaris agora. Confira a internet e tente de novo.");
+        campo.value = texto;
+      })
+      .finally(function () {
+        campo.disabled = false;
+        botao.disabled = false;
+        campo.focus();
+      });
+  });
+
+  campo.addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter" && !evento.shiftKey && !evento.isComposing) {
+      evento.preventDefault();
+      if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
+  });
+
+  document.addEventListener("submit", function (evento) {
+    var alvo = evento.target;
+    if (alvo.matches("form[data-exemplo]")) {
+      // Exemplo do "Saiba…": vira pergunta da conversa, sem sair da página.
+      evento.preventDefault();
+      var modal = alvo.closest(".modal");
+      if (modal && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modal).hide();
+      campo.value = alvo.querySelector("input[name=texto]").value;
+      if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    } else if (alvo.matches("form[data-avaliar]")) {
+      evento.preventDefault();
+      var artigo = alvo.closest("article");
+      fetch(alvo.action, { method: "POST", body: new FormData(alvo), headers: { "X-Requested-With": "fetch" }, credentials: "same-origin" })
+        .then(function (resposta) { return resposta.json(); })
+        .then(function (r) { if (r.html && artigo) artigo.replaceWith(deHtml(r.html)); })
+        .catch(function () {});
+    }
+  }, true);
+})();
+</script>

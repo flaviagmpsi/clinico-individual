@@ -937,6 +937,22 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 - **Avaliação** ✅ 77 perguntas (17 novas de rede e trabalho em equipe): híbrida 67/77 entre os 8 trechos da IA.
 - **Testes** ✅ 71 no app.
 
+#### 🔧 E10 — conversa de verdade (2026-12-02, reclamação da Flávia: "fica recarregando a página" e "não sabe responder")
+- **Sem recarregar:** a pergunta vai por fetch (`_chat.html`), aparece na hora com "Pensando…" e a resposta entra no
+  lugar; Enter envia, Shift+Enter quebra a linha; exemplos do "Saiba…" e 👍/👎 também. Sem JavaScript, segue como
+  formulário.
+- **Memória da conversa:** as 3 últimas perguntas e respostas vão para a IA (só para entender a de agora) e a busca
+  junta a pergunta sozinha com a pergunta + a anterior — "E se eu abrir CNPJ?" passou a ser entendida, e a troca de
+  assunto não puxa o tema velho.
+- **Resposta parcial:** quando as fontes cobrem só uma parte, a IA responde essa parte e diz o que fica de fora, em
+  vez de "não encontrei".
+- **Erro vira recado:** qualquer falha ao responder aparece na conversa ("Não consegui responder agora…") e fica no
+  registro com `CONSULTOR_PERGUNTA_FALHOU`; nunca página quebrada. O erro que a Flávia viu na pergunta do INSS não se
+  reproduziu no banco local (a pergunta responde certo); o registro do Render vai mostrar a causa se voltar.
+- Conferido com a IA de verdade numa conversa de 7 perguntas (INSS, valor, CNPJ, Instagram, depoimento, recibo,
+  adolescente): todas responderam com fonte. Lacuna: depoimento de paciente — a Nota Técnica CFP 1/2022 não está no
+  acervo. 94 testes.
+
 #### 🛠️ E10 — fatia 4 construída (2026-12-02): o vigia e a rede na cidade → **ADR-156**
 - **Back** ✅ `consultor/cnes.py` (FTP do DATASUS + `pyreaddbc`, municípios do IBGE, importação de 4 estados por
   chamada), `consultor/vigia.py` (fontes oficiais por impressão digital, calendário, fila "A revisar"),

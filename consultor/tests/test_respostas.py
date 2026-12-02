@@ -255,3 +255,53 @@ class Caput(TransactionTestCase):
                                                    area=Documento.Area.REDE, autoridade="PR", publicar_ja=True)
         todos = list(documento.trechos.order_by("ordem"))
         self.assertEqual(len(respostas.com_caput(todos)), len(todos))
+
+
+@override_settings(CONSULTOR_PERGUNTAS_POR_MES=100)
+class Chat(TransactionTestCase):
+    """A conversa sem recarregar (pedido de 2026-12-02), a memória da conversa e o erro que vira recado."""
+
+    def setUp(self):
+        with curadoria.como_curadoria():
+            curadoria.guardar_norma(citacao="Código de Ética", titulo="Código de Ética Profissional do Psicólogo",
+                                    texto=CODIGO, area=Documento.Area.ETICA, autoridade="CFP", publicar_ja=True)
+        self.ana = criar("ana.chat@t.com", "7501")
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+
+    def enviar(self, texto, **extra):
+        return self.client.post(reverse("consultor:perguntar"), {"texto": texto, **extra},
+                                HTTP_X_REQUESTED_WITH="fetch")
+
+    @mock.patch("consultor.ia.disponivel", return_value=True)
+    @mock.patch("consultor.ia.redigir", return_value='{"encontrou": true, "tema": "etica", "resposta": "Guarde sigilo [1]."}')
+    def test_chat_recebe_o_bloco_da_resposta_em_json(self, *_):
+        dados = self.enviar("Como fica o sigilo profissional?").json()
+        self.assertIn("Guarde sigilo", dados["html"])
+        self.assertIn("Como fica o sigilo profissional?", dados["html"])
+        self.assertEqual(dados["url"], reverse("consultor:conversa", args=[dados["conversa"]]))
+
+    @mock.patch("consultor.ia.disponivel", return_value=True)
+    @mock.patch("consultor.ia.redigir", return_value='{"encontrou": true, "tema": "etica", "resposta": "Guarde sigilo [1]."}')
+    def test_a_pergunta_seguinte_leva_a_conversa_junto(self, redigir, _):
+        conversa = self.enviar("Como fica o sigilo profissional?").json()["conversa"]
+        self.enviar("E com adolescente?", conversa=conversa)
+        pedido = redigir.call_args.args[1]
+        self.assertIn("Conversa até aqui", pedido)
+        self.assertIn("Como fica o sigilo profissional?", pedido)
+        self.assertIn("Pergunta: E com adolescente?", pedido)
+
+    def test_instrucao_aceita_resposta_parcial(self):
+        self.assertIn("responda essa parte", respostas.INSTRUCOES)
+
+    @mock.patch("consultor.respostas.perguntar", side_effect=RuntimeError("quebrou"))
+    def test_falha_vira_recado_e_nunca_pagina_quebrada(self, _):
+        with self.assertLogs("consultor.views", level="ERROR"):
+            dados = self.enviar("Qualquer coisa?").json()
+        self.assertIn("Não consegui responder agora", dados["erro"])
+        with self.assertLogs("consultor.views", level="ERROR"):
+            resposta = self.client.post(reverse("consultor:perguntar"), {"texto": "Qualquer coisa?"}, follow=True)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Não consegui responder agora")
+
+    def test_pergunta_vazia_no_chat(self):
+        self.assertIn("Escreva a sua dúvida", self.enviar("  ").json()["erro"])

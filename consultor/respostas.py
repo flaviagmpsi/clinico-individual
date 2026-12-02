@@ -54,7 +54,8 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
 1. Use apenas o que os trechos dizem. Nunca complete com conhecimento próprio, nem para dar exemplo.
 2. Toda frase que afirma algo termina com o número do trecho em que se apoia, entre colchetes: [1] ou [2][3].
 3. Se reproduzir palavras exatas de um trecho, ponha-as entre aspas e copie-as sem mudar nenhuma letra.
-4. Se os trechos não respondem à pergunta, devolva "encontrou": false e "resposta": "". Não tente aproximar.
+4. Se os trechos respondem só a uma parte da pergunta, responda essa parte e diga, numa frase sem número, o que os
+   trechos não cobrem. Só devolva "encontrou": false e "resposta": "" quando nenhum trecho ajudar em nada.
 5. Não dê diagnóstico, não diga qual conduta clínica adotar com um paciente e não calcule o imposto de ninguém.
    Se a pergunta pedir isso, diga só o que os trechos estabelecem como regra.
 6. Português do Brasil, direto, sem introdução nem despedida, em até 120 palavras. Trate a leitora por "você".
@@ -62,6 +63,8 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
 8. Diga também de que assunto é a pergunta, no campo "tema": "etica" (ética, sigilo, CRP, documentos, prontuário,
    atendimento on-line, dados pessoais), "imposto" (imposto, INSS, CNPJ, burocracia), "clinico" (como conduzir um
    caso, técnica, diagnóstico) ou "outro".
+9. Pode vir junto a "Conversa até aqui". Use-a só para entender a pergunta atual (por exemplo, "e se eu for CNPJ?"
+   continua o assunto anterior). As afirmações da resposta continuam vindo só dos trechos.
 
 Devolva só JSON, neste formato: {"encontrou": true, "tema": "etica", "resposta": "texto com as referências [1]"}"""
 
@@ -151,8 +154,14 @@ def tema_da_resposta(bruto: str) -> str | None:
     return str(dados.get("tema") or "outro") if isinstance(dados, dict) else None
 
 
-def _pedido(pergunta: str, trechos) -> str:
-    blocos = [f"Pergunta: {pergunta}", "", "Trechos:"]
+def _pedido(pergunta: str, trechos, historico=()) -> str:
+    blocos = []
+    if historico:
+        blocos.append("Conversa até aqui (só para entender a pergunta atual):")
+        for anterior, resposta in historico:
+            blocos.append(f"- Pergunta: {anterior}\n  Resposta: {resposta or '(não encontrada nas fontes)'}")
+        blocos.append("")
+    blocos += [f"Pergunta: {pergunta}", "", "Trechos:"]
     for numero, trecho in enumerate(trechos, 1):
         onde = f" ({trecho.caminho})" if trecho.caminho else ""
         blocos.append(f"[{numero}] {trecho.citacao}{onde}\n{trecho.texto}")
@@ -222,12 +231,35 @@ def com_caput(trechos: list) -> list:
     return resultado
 
 
-def redigir(pergunta_limpa: str) -> Redacao:
-    """A resposta para uma pergunta **já sem nomes**. Nunca levanta exceção por causa da IA."""
+def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
+    """Os trechos para a pergunta de agora, sabendo da anterior.
+
+    Duas buscas, juntas por posição: a pergunta sozinha e a pergunta com a anterior. "E se eu abrir CNPJ?" só se
+    entende com a anterior; mas, quando o assunto muda (de INSS para Instagram), somar a anterior puxava trechos do
+    assunto velho e a resposta não saía (visto em teste, 2026-12-02). Juntando as duas listas, o trecho que aparece
+    nas duas sobe, e o da pergunta de agora nunca some.
+    """
+    def ids_e_trechos(consulta):
+        achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA).resultados
+        return [r.trecho.pk for r in achados], {r.trecho.pk: r.trecho for r in achados}
+
+    sozinha, trechos = ids_e_trechos(pergunta_limpa)
+    if not historico:
+        return [trechos[i] for i in sozinha]
+    junto, mais = ids_e_trechos(f"{historico[-1][0]} {pergunta_limpa}")
+    trechos.update(mais)
+    return [trechos[i] for i, _ in busca.fundir(sozinha, junto)[:TRECHOS_PARA_A_IA]]
+
+
+def redigir(pergunta_limpa: str, historico=()) -> Redacao:
+    """A resposta para uma pergunta **já sem nomes**. Nunca levanta exceção por causa da IA.
+
+    `historico` são as últimas (pergunta, resposta) da mesma conversa — já sem nomes, como foram guardadas. Sem ele,
+    "e se eu for CNPJ?" chegava sozinho e não achava nada (reclamação da Flávia, 2026-12-02).
+    """
     # A busca não vê o "[nome omitido]": a palavra "nome" dele puxava para cima o artigo que fala de "nome
     # completo e CRP" (achado no teste). A IA recebe a pergunta inteira, com o marcador, para entender a frase.
-    achados = busca.buscar(pergunta_limpa.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA)
-    trechos = com_caput([resultado.trecho for resultado in achados.resultados])
+    trechos = com_caput(_buscar_na_conversa(pergunta_limpa, historico))
     if not trechos:
         return Redacao(encontrou=False, a_quem_perguntar=_a_quem([]))
 
@@ -238,7 +270,7 @@ def redigir(pergunta_limpa: str) -> Redacao:
             aviso="A resposta escrita não está disponível agora. Estes são os trechos do acervo mais próximos da "
                   "sua pergunta — leia a fonte.")
     try:
-        bruto = ia.redigir(INSTRUCOES, _pedido(pergunta_limpa, trechos))
+        bruto = ia.redigir(INSTRUCOES, _pedido(pergunta_limpa, trechos, historico))
     except ia.IAIndisponivel:
         return Redacao(
             encontrou=False, a_quem_perguntar=_a_quem(trechos),
@@ -255,12 +287,24 @@ def redigir(pergunta_limpa: str) -> Redacao:
     return Redacao(encontrou=True, resposta=resposta, fontes=fontes, chamou_a_ia=True)
 
 
+TURNOS_DE_MEMORIA = 3
+_TAMANHO_DA_MEMORIA = 400
+
+
+def historico_da(conversa: Conversa | None) -> list[tuple[str, str]]:
+    """As últimas perguntas e respostas da conversa, sem os números de fonte, para a IA entender a continuação."""
+    if conversa is None:
+        return []
+    ultimas = list(conversa.perguntas.order_by("-criado_em", "-id")[:TURNOS_DE_MEMORIA])[::-1]
+    return [(p.texto, _REFERENCIA.sub("", p.resposta)[:_TAMANHO_DA_MEMORIA].strip()) for p in ultimas]
+
+
 def perguntar(texto: str, *, conversa: Conversa | None = None) -> Pergunta:
     """Registra a pergunta da conta do contexto e a responde. Levanta `TetoAtingido` se o mês acabou."""
     if teto_do_mes() and perguntas_no_mes() >= teto_do_mes():
         raise TetoAtingido
     limpo, quantos = tirar_nomes(" ".join(texto.split()), nomes_da_conta())
-    redacao = redigir(limpo)
+    redacao = redigir(limpo, historico_da(conversa))
     # Por código, e com a pergunta já sem nomes: a IA não escreve o que existe na cidade (`rede_local.py`).
     quadro_da_cidade = rede_local.montar(limpo)
     if conversa is None:

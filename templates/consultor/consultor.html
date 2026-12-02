@@ -13,6 +13,7 @@ campo e dois links. O que ele sabe responder, os exemplos e as conversas ficam a
       <h1 class="mb-0">Consultor</h1>
       <a href="{% url 'consultor:conversas' %}" class="ms-auto small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
     </div>
+    <div id="conversa"></div>
     <div class="card"><div class="card-body">
       {% include "consultor/_campo.html" %}
       <div class="d-flex flex-wrap gap-3 small mt-3">
@@ -30,4 +31,5 @@ campo e dois links. O que ele sabe responder, os exemplos e as conversas ficam a
   </div>
 </div>
 {% include "consultor/_sobre.html" %}
+{% include "consultor/_chat.html" %}
 {% endblock %}

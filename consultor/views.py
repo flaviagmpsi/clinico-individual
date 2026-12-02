@@ -12,9 +12,12 @@ from collections import OrderedDict
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
 from django.db.models import Max
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
@@ -229,26 +232,53 @@ class VerConversa(_PaginaDoConsultor):
         return contexto
 
 
+def _e_do_chat(request) -> bool:
+    """A página manda a pergunta por fetch (`_chat.html`) e quer JSON; sem JavaScript, é formulário comum."""
+    return request.headers.get("X-Requested-With") == "fetch"
+
+
+def _bloco_da_pergunta(request, pergunta) -> str:
+    return render_to_string("consultor/_pergunta.html", {"p": pergunta}, request=request)
+
+
 class Perguntar(LoginRequiredMixin, View):
+    """Recebe a pergunta. No chat devolve o bloco da resposta em JSON; sem JavaScript, volta para a conversa."""
+
     def post(self, request):
+        chat = _e_do_chat(request)
         texto = " ".join(request.POST.get("texto", "").split())
         conversa = None
         if request.POST.get("conversa"):
             conversa = get_object_or_404(Conversa, pk=request.POST["conversa"])
         voltar = redirect("consultor:conversa", pk=conversa.pk) if conversa else redirect("consultor:inicio")
+
+        def recado(nivel, texto_do_recado):
+            if chat:
+                return JsonResponse({"erro": texto_do_recado})
+            getattr(messages, nivel)(request, texto_do_recado)
+            return voltar
+
         if not texto:
-            messages.error(request, "Escreva a sua dúvida antes de perguntar.")
-            return voltar
+            return recado("error", "Escreva a sua dúvida antes de perguntar.")
         if len(texto) > TAMANHO_MAXIMO_DA_PERGUNTA:
-            messages.error(request, f"A pergunta passou de {TAMANHO_MAXIMO_DA_PERGUNTA} caracteres. "
-                                    "Encurte e pergunte de novo.")
-            return voltar
+            return recado("error", f"A pergunta passou de {TAMANHO_MAXIMO_DA_PERGUNTA} caracteres. "
+                                   "Encurte e pergunte de novo.")
         try:
-            pergunta = respostas.perguntar(texto, conversa=conversa)
+            # Ponto de salvamento próprio: uma falha aqui dentro não pode estragar a transação da requisição.
+            with transaction.atomic():
+                pergunta = respostas.perguntar(texto, conversa=conversa)
         except respostas.TetoAtingido:
-            messages.warning(request, f"Você já fez as {respostas.teto_do_mes()} perguntas deste mês. "
-                                      "O Consultor volta no dia 1º.")
-            return voltar
+            return recado("warning", f"Você já fez as {respostas.teto_do_mes()} perguntas deste mês. "
+                                     "O Consultor volta no dia 1º.")
+        except Exception:
+            # Nada de página quebrada (a Flávia viu o site "bugar" numa pergunta, 2026-12-02): recado na conversa
+            # e o erro no registro do servidor, com marcador para achar.
+            _log.exception("CONSULTOR_PERGUNTA_FALHOU")
+            return recado("error", "Não consegui responder agora. Tente de novo em instantes; se continuar, "
+                                   "avise a equipe do Polaris.")
+        if chat:
+            return JsonResponse({"html": _bloco_da_pergunta(request, pergunta), "conversa": pergunta.conversa_id,
+                                 "url": reverse("consultor:conversa", args=[pergunta.conversa_id])})
         resposta = redirect("consultor:conversa", pk=pergunta.conversa_id)
         resposta["Location"] += f"#p{pergunta.pk}"
         return resposta
@@ -282,6 +312,8 @@ class AvaliarPergunta(LoginRequiredMixin, View):
         if valor in Pergunta.Avaliacao.values:
             pergunta.avaliacao = None if pergunta.avaliacao == valor else valor
             pergunta.save(update_fields=["avaliacao", "atualizado_em"])
+        if _e_do_chat(request):
+            return JsonResponse({"html": _bloco_da_pergunta(request, pergunta)})
         resposta = redirect("consultor:conversa", pk=pergunta.conversa_id)
         resposta["Location"] += f"#p{pergunta.pk}"
         return resposta
