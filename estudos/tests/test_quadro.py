@@ -363,6 +363,14 @@ class Telas(ComQuadro):
         self.assertEqual(erro.status_code, 400)
         self.assertIn("Escreva alguma coisa", erro.json()["erro"])
 
+    def test_sem_sessao_a_chamada_recusa_com_403_e_nao_grava(self):
+        # O quadro reconhece o 403 e avisa "Sua sessão terminou" com o botão de entrar de novo.
+        resposta = self.client.post(reverse("estudos:cartao_novo", args=[self.quadro.pk]),
+                                    json.dumps({"texto": "Não deve entrar"}), content_type="application/json")
+        self.assertEqual(resposta.status_code, 403)
+        with self.como_ana():
+            self.assertFalse(Cartao.objects.filter(texto="Não deve entrar").exists())
+
     def test_transformar_mostra_previa_e_so_grava_ao_confirmar(self):
         self.entrar(self.ana)
         rota = reverse("estudos:transformar", args=[self.quadro.pk])

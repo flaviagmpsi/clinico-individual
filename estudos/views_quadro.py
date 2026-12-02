@@ -8,11 +8,12 @@ devolve o estado novo: a tela nunca guarda nada que o servidor não tenha confir
 import json
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, resolve_url
 from django.urls import reverse
 from django.utils import timezone
 from django.views import View
@@ -53,6 +54,7 @@ class Mapa(LoginRequiredMixin, TemplateView):
             "rotulos": mapa.rotulos_usados(quadro),
             "gaveta": mapa.gaveta(paciente),
             "urls": _urls(quadro),
+            "csrf_cookie": settings.CSRF_COOKIE_NAME,
         }
         return contexto
 
@@ -75,6 +77,7 @@ def _urls(quadro: Quadro) -> dict:
         "nota": reverse("estudos:nota", args=[0]),
         "nota_editar": reverse("estudos:editar", args=[0]),
         "caderno": reverse("estudos:caderno", args=[quadro.paciente_id]),
+        "entrar": resolve_url(settings.LOGIN_URL),
     }
 
 

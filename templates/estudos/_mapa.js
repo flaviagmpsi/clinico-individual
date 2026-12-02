@@ -23,7 +23,14 @@
   var camadaRede = rede.querySelector('[data-camada="rede"]');
   var texto = document.getElementById("mc-texto");
   var camadaTexto = texto.querySelector('[data-camada="texto"]');
-  var csrf = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+  var csrfDaPagina = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+  // A chave mais nova vem do cookie: entrar de novo em outra aba troca a chave, e a desta página ficaria velha.
+  function csrf() {
+    var nome = (D.csrf_cookie || "csrftoken") + "=";
+    var achado = document.cookie.split(";").map(function (c) { return c.trim(); })
+      .filter(function (c) { return c.indexOf(nome) === 0; })[0];
+    return achado ? decodeURIComponent(achado.slice(nome.length)) : csrfDaPagina;
+  }
   var NS = "http://www.w3.org/2000/svg";
 
   // As setas passam por cima das áreas e por baixo dos cartões: dentro de uma área, ainda dá para clicar nelas.
@@ -69,9 +76,12 @@
   function chamar(endereco, dados, opcoes) {
     return fetch(endereco, {
       method: "POST", credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() },
       body: JSON.stringify(dados || {})
     }).then(function (r) {
+      // 403 sem JSON é a sessão que terminou (saiu da conta, ou a proteção contra envio forjado recusou o pedido).
+      // Nada do que já estava no quadro se perdeu; só este gesto não foi gravado.
+      if (r.status === 401 || r.status === 403) { var e = new Error(); e.sessao = true; throw e; }
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok || j.erro) throw new Error(j.erro || "");
         return j;
@@ -82,23 +92,30 @@
       if (j.estado) { E = j.estado; atualizar(opcoes || {}); }
       return j;
     }).catch(function (erro) {
-      aviso(erro.message || "Não foi possível salvar. Confira a conexão e tente de novo.", true);
+      if (erro.sessao) {
+        var volta = location.pathname + location.search + location.hash;
+        aviso("Sua sessão terminou, e este último passo não foi salvo. O resto do quadro está guardado.", true,
+              function () { location.href = D.urls.entrar + "?next=" + encodeURIComponent(volta); }, "Entrar de novo", true);
+      } else {
+        aviso(erro.message || "Não foi possível salvar. Confira a conexão e tente de novo.", true);
+      }
       atualizar({ semTexto: true });
       return null;
     });
   }
 
-  function aviso(mensagem, erro, desfazer) {
+  function aviso(mensagem, erro, acao, rotuloDaAcao, fica) {
     var antigo = document.getElementById("mc-aviso");
     if (antigo) antigo.remove();
     var a = el("div", { "class": "aviso-flutuante", id: "mc-aviso", role: erro ? "alert" : "status" },
                [icone(erro ? "bi-exclamation-triangle" : "bi-check-circle"), el("span", {}, mensagem)]);
-    if (desfazer) {
-      var b = el("button", { type: "button", "class": "desfazer ms-auto" }, "Desfazer");
-      b.addEventListener("click", function () { a.remove(); desfazer(); });
+    if (acao) {
+      var b = el("button", { type: "button", "class": "desfazer ms-auto" }, rotuloDaAcao || "Desfazer");
+      b.addEventListener("click", function () { a.remove(); acao(); });
       a.appendChild(b);
     }
     document.body.appendChild(a);
+    if (fica) return;  // o aviso de sessão não some sozinho: sem ele, a pessoa não sabe por que nada grava
     var t = setTimeout(function () { a.remove(); }, erro ? 9000 : 6000);
     a.addEventListener("mouseenter", function () { clearTimeout(t); });
   }

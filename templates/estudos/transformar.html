@@ -18,9 +18,18 @@ escondido (`confirmar`), e mexer no texto depois da prévia volta a pedir prévi
   <label class="form-label" for="mc-transformar">Cole ou escreva o texto</label>
   <textarea id="mc-transformar" name="texto" class="form-control campo-nota" rows="10" required
             oninput="this.form.confirmar.value='';var g=this.form.querySelector('[data-gravar]');if(g){g.disabled=true;}"
-            placeholder="# O que observo&#10;&#10;Relato: chega sempre antes do horário.&#10;&#10;# O que penso&#10;&#10;Hipótese: medo de decepcionar quem tem autoridade.&#10;Sustenta → chega sempre antes do horário">{{ texto }}</textarea>
+            placeholder="Cole aqui o seu texto, ou escreva. Cada parágrafo vira um cartão.">{{ texto }}</textarea>
+  {% comment %}O exemplo fica aqui, e não dentro do campo: cinza dentro do campo parecia texto já escrito.{% endcomment %}
   <details class="small text-muted mt-2">
     <summary>Como o texto vira quadro</summary>
+    <pre class="folha-estudo mt-2 mb-2 p-2 border rounded" style="white-space:pre-wrap"># O que observo
+
+Relato: chega sempre antes do horário.
+
+# O que penso
+
+Hipótese: medo de decepcionar quem tem autoridade.
+Sustenta → chega sempre antes do horário</pre>
     <ul class="mt-2 mb-0">
       <li>Cada parágrafo (separado por uma linha em branco) vira um cartão.</li>
       <li>Uma linha que começa com <code>#</code> vira uma área: <code># O que penso</code>.</li>
