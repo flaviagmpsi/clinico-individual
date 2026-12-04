@@ -11,6 +11,7 @@ from datetime import datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from atendimentos import servicos
@@ -85,3 +86,59 @@ class RemarcarECancelarAntes(Base):
             ontem = timezone.make_aware(datetime.combine(self.hoje - timedelta(days=1), time(9)))
             consulta = servicos.cadastrar_avulsa(self.caso, estado=E.REALIZADA, inicio=ontem)
         self.assertEqual(consulta.estado, E.REALIZADA)
+
+
+class AgendaMostraSoODestino(Base):
+    """ADR-158: remarcou com data nova, a agenda mostra só o horário novo — nunca a mesma sessão duas vezes.
+
+    Decisão da Flávia: "quando a remarcação acontecer, o horário original suma da agenda daquela semana [...] e
+    apareça só o novo horário remarcado".
+    """
+
+    def cartoes(self, de, ate, situacao=""):
+        return [(tipo, item) for dia in servicos.calendario(de, ate, situacao=situacao)
+                for tipo, item, _ in dia.cartoes if tipo != "livre"]
+
+    def test_o_horario_original_some_e_o_novo_aparece(self):
+        dia = self.futura()
+        with contexto.como(self.ana.pk):
+            remarcada = servicos.cadastrar_prevista(
+                self.regra, dia, estado=E.REMARCADA, remarcada_para=self.destino(dia))
+            cartoes = self.cartoes(dia, dia + timedelta(days=6))
+        self.assertEqual([tipo for tipo, _ in cartoes], ["remarcada"])
+        self.assertEqual(cartoes[0][1].origem, remarcada)
+
+    def test_depois_de_cadastrada_a_sessao_nova_continua_um_cartao_so(self):
+        dia = self.futura()
+        with contexto.como(self.ana.pk):
+            remarcada = servicos.cadastrar_prevista(
+                self.regra, dia, estado=E.REMARCADA, remarcada_para=self.destino(dia))
+            nova = servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=remarcada.remarcada_para)
+            cartoes = self.cartoes(dia, dia + timedelta(days=6))
+        self.assertEqual(cartoes, [("consulta", nova)])
+
+    def test_sem_data_nova_o_horario_original_e_o_unico_rastro_e_fica(self):
+        dia = self.futura()
+        with contexto.como(self.ana.pk):
+            remarcada = servicos.cadastrar_prevista(self.regra, dia, estado=E.REMARCADA)
+            cartoes = self.cartoes(dia, dia + timedelta(days=6))
+        self.assertEqual(cartoes, [("consulta", remarcada)])
+
+    def test_o_filtro_remarcada_ainda_mostra_a_original(self):
+        dia = self.futura()
+        with contexto.como(self.ana.pk):
+            remarcada = servicos.cadastrar_prevista(
+                self.regra, dia, estado=E.REMARCADA, remarcada_para=self.destino(dia))
+            cartoes = self.cartoes(dia, dia + timedelta(days=6), situacao=E.REMARCADA)
+        self.assertEqual(cartoes, [("consulta", remarcada)])
+
+    def test_do_cartao_novo_se_chega_a_original_para_mudar_ou_desfazer(self):
+        """O horário velho saiu da agenda: a tela da sessão nova é o caminho até ele."""
+        dia = self.futura()
+        with contexto.como(self.ana.pk):
+            remarcada = servicos.cadastrar_prevista(
+                self.regra, dia, estado=E.REMARCADA, remarcada_para=self.destino(dia))
+        self.client.force_login(self.ana)
+        resposta = self.client.get(reverse("atendimentos:cadastrar_remarcada", args=[remarcada.pk]))
+        self.assertContains(resposta, reverse("atendimentos:editar", args=[remarcada.pk]))
+        self.assertContains(resposta, "Mudar a data ou desfazer a remarcação")

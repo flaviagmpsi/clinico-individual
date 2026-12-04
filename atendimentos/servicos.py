@@ -293,6 +293,11 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) ->
             .select_related("caso", "recorrencia").prefetch_related("caso__pacientes")
         )
         consultas = list(achadas.filter(estado=situacao) if situacao else achadas)
+        # ADR-158: a remarcada com data nova aparece só no destino. Dois cartões da mesma sessão, um no horário
+        # velho e outro no novo, faziam a psicóloga ver duas sessões na semana. Sem data nova, o horário velho é
+        # o único rastro e fica. O filtro "Remarcada" pergunta justamente pelas originais e as mostra.
+        if situacao != Consulta.Estado.REMARCADA:
+            consultas = [c for c in consultas if not (c.estado == Consulta.Estado.REMARCADA and c.remarcada_para)]
     esperadas = []
     if situacao in ("", PREVISTA):
         esperadas = ([("prevista", s) for s in sessoes_previstas(de, ate)]

@@ -4990,6 +4990,26 @@ e o Consultor não é lembrete).
   sendo carregados.
 - O Diário Oficial (INLABS) entra quando houver a conta.
 
+## ADR-158 — A sessão remarcada aparece só no horário novo (revisa a ADR-068 na agenda)
+
+**Status:** ✅ Aceita — 2026-12-04.
+
+**Decisão da Flávia:** "quando eu remarco uma sessão, fica aparecendo na agenda tanto a sessão original quanto a sessão
+com o novo horário [...] o ideal é que quando a remarcação acontecer, o horário original suma da agenda daquela semana
+[...] e apareça só o novo horário remarcado". Dois cartões da mesma sessão faziam a psicóloga ver duas sessões.
+
+**Decisões de arquitetura:**
+- Nada muda no banco: a consulta remarcada continua gravada no horário original (ADR-068), porque é ela que guarda a
+  data nova, a cobrança (não cobra) e a trilha. Muda só o que o `calendario` desenha: a consulta `REMARCADA` **com
+  data nova** sai da agenda, e fica o cartão do destino ("remarcada de dd/mm").
+- **Sem data nova combinada**, o horário original é o único rastro da remarcação e continua na agenda.
+- O filtro de situação **"Remarcada"** pergunta justamente pelas originais e continua mostrando-as.
+- Como o cartão velho saiu, a tela da sessão nova (`cadastrar_remarcada`) ganha o link **"Mudar a data ou desfazer a
+  remarcação"**, que abre a original no painel.
+- O horário original fica livre na grade, como já ficava: remarcada não ocupa horário (ADR-024).
+
+**Testes:** `atendimentos/tests/test_remarcar_antes.py::AgendaMostraSoODestino`.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

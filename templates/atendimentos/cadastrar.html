@@ -13,6 +13,8 @@
   <div class="alert alert-info py-2 small" style="max-width:640px">
     Sessão remarcada de <strong>{{ origem.inicio|date:"d/m/Y H:i" }}</strong>, de {{ origem.caso }}.
     Confirme o que aconteceu neste novo horário.
+    {% comment %}ADR-158: o horário velho saiu da agenda; daqui se chega a ele para trocar a data ou desfazer.{% endcomment %}
+    <a data-painel href="{% url 'atendimentos:editar' origem.pk %}?origem={{ origem_url|urlencode }}">Mudar a data ou desfazer a remarcação</a>.
   </div>
 {% endif %}
 
