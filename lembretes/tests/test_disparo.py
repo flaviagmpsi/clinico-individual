@@ -112,6 +112,32 @@ class RotaDoCron(TransactionTestCase):
         segundo = self.client.post(self.rota, HTTP_X_CRON_SEGREDO="segredo-do-cron")
         self.assertEqual(segundo.json()["lembrete_compromisso"], 0)
 
+    def test_sessao_remarcada_recebe_lembrete_no_horario_novo(self):
+        # O caso da Alice (2026-12-03): a sessão remarcada para outro dia não recebia lembrete nenhum. A data original
+        # sai da previsão por já estar cadastrada (como remarcada), e o horário novo não é previsão nem avulsa marcada.
+        self.ana.whatsapp_agenda_manha = False
+        agora = timezone.localtime()
+        novo_horario = agora + timedelta(hours=1, minutes=30)
+        with contexto.como(self.ana.pk):
+            self.ana.save()
+            caso = cadastrar_paciente(Paciente(nome="Lia Prado", telefone="31999990003"))
+            paciente = caso.pacientes.first()
+            paciente.whatsapp_lembrete_sessao = True
+            paciente.whatsapp_consentimento_em = timezone.localdate()
+            paciente.whatsapp_antecedencia_horas = 2  # 1h30 até o horário novo cai dentro da janela
+            paciente.save()
+            cadastrar_avulsa(caso, estado="REMARCADA", inicio=agora - timedelta(days=1),
+                             remarcada_para=novo_horario)
+
+        with self.assertLogs("lembretes.whatsapp", level="INFO") as logs:
+            primeiro = self.client.post(self.rota, HTTP_X_CRON_SEGREDO="segredo-do-cron")
+        self.assertEqual(primeiro.json()["lembrete_compromisso"], 1)
+        # A mensagem leva o dia e a hora **novos**, não os da sessão original.
+        self.assertTrue(any(novo_horario.strftime("%d/%m") in linha and novo_horario.strftime("%H:%M") in linha
+                            for linha in logs.output))
+        segundo = self.client.post(self.rota, HTTP_X_CRON_SEGREDO="segredo-do-cron")
+        self.assertEqual(segundo.json()["lembrete_compromisso"], 0)
+
     def test_sem_consentimento_nao_manda_lembrete_de_sessao(self):
         self.ana.whatsapp_agenda_manha = False
         inicio = timezone.localtime() + timedelta(hours=1, minutes=30)

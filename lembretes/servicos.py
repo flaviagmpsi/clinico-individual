@@ -180,6 +180,8 @@ def _lembretes_de_sessao(psicologo, agora) -> int:
             if envio.ok:
                 _registrar(assunto, envio)
                 enviados += 1
+            else:
+                logger.warning("lembrete_compromisso não saiu para o paciente %s: %s", paciente.pk, envio.erro)
     return enviados
 
 
