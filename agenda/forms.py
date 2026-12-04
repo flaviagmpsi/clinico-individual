@@ -3,7 +3,7 @@
 from django import forms
 from django.utils import timezone
 
-from agenda.models import Compromisso, HorarioDisponivel
+from agenda.models import Compromisso, HorarioDisponivel, Pausa
 
 
 class HorarioDisponivelForm(forms.ModelForm):
@@ -48,4 +48,24 @@ class CompromissoForm(forms.ModelForm):
         fim, inicio = dados.get("fim"), dados.get("inicio")
         if fim and inicio and fim < inicio:
             self.add_error("fim", "A data de término não pode ser anterior à de início.")
+        return dados
+
+
+class PausaForm(forms.ModelForm):
+    """Férias e folgas (ADR-157): de quando a quando a agenda não prevê nada."""
+
+    class Meta:
+        model = Pausa
+        fields = ["descricao", "inicio", "fim"]
+        widgets = {
+            "descricao": forms.TextInput(attrs={"class": "form-control", "placeholder": "Férias"}),
+            "inicio": forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
+            "fim": forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def clean(self):
+        dados = super().clean()
+        inicio, fim = dados.get("inicio"), dados.get("fim")
+        if inicio and fim and fim < inicio:
+            self.add_error("fim", "O último dia precisa ser o primeiro ou depois dele.")
         return dados

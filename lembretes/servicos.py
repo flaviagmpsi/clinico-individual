@@ -18,8 +18,9 @@ from datetime import datetime, time, timedelta
 from django.conf import settings
 from django.utils import timezone
 
+from agenda.pausas import pausa_em
 from atendimentos.models import Consulta
-from atendimentos.servicos import sessoes_previstas
+from atendimentos.servicos import sessoes_previstas, sessoes_remarcadas
 from contas.models import Psicologo
 from core import contexto, db
 from financeiro.servicos import cobrancas_em_aberto
@@ -84,6 +85,8 @@ def _agenda_da_manha(psicologo, agora) -> bool:
     """Resumo da agenda de hoje, uma vez por dia, a partir do horário configurado. Dia vazio não vira WhatsApp."""
     if not psicologo.whatsapp_agenda_manha:
         return False
+    if pausa_em(timezone.localdate(agora)):  # ADR-157: de férias, a psicóloga não recebe a agenda do dia
+        return False
     if timezone.localtime(agora).time() < psicologo.whatsapp_agenda_manha_hora:
         return False
     assunto = f"agenda_do_dia:{timezone.localdate(agora).isoformat()}"
@@ -109,6 +112,8 @@ def _agenda_da_manha(psicologo, agora) -> bool:
 def _pendencias_da_semana(psicologo, agora) -> bool:
     """Resumo das pendências, uma vez por semana, no dia e horário configurados. Semana limpa não vira WhatsApp."""
     if not psicologo.whatsapp_pendencias_semana:
+        return False
+    if pausa_em(timezone.localdate(agora)):  # ADR-157: nem o resumo das pendências, enquanto durar a pausa
         return False
     local = timezone.localtime(agora)
     if local.weekday() != psicologo.whatsapp_pendencias_dia or local.time() < psicologo.whatsapp_pendencias_hora:
@@ -141,13 +146,17 @@ def _meia_noite(dia):
 def _lembretes_de_sessao(psicologo, agora) -> int:
     """Lembrete de confirmação ao paciente, X horas antes de cada sessão (RF07). Um por sessão (idempotente).
 
-    As sessões vêm da frequência (`sessoes_previstas`) e das avulsas marcadas como futuras (estado AGENDADA). Cada
-    participante do caso com **opt-in, consentimento e telefone** recebe (RF10). Dispara quando `agora` cai na janela
-    do lembrete `[inicio - antecedência, + margem)` — o que também honra o "não retroativo" (RF09).
+    As sessões vêm de três lugares, os mesmos que a agenda mostra como "vai acontecer": a frequência
+    (`sessoes_previstas`), as avulsas marcadas como futuras (estado AGENDADA) e o horário novo das remarcadas
+    (`sessoes_remarcadas`, ADR-068). Sem o terceiro, a remarcada ficava sem lembrete: a data original sai da previsão
+    por já estar cadastrada, e a nova não estava em lugar nenhum. Cada participante do caso com **opt-in,
+    consentimento e telefone** recebe (RF10). Dispara quando `agora` cai na janela do lembrete
+    `[inicio - antecedência, + margem)` — o que também honra o "não retroativo" (RF09).
     """
     hoje = timezone.localdate(agora)
     fim = hoje + timedelta(days=8)  # cobre a maior antecedência (168h = 7 dias)
     ocorrencias = [(s.inicio, s.caso, s.modalidade) for s in sessoes_previstas(hoje, fim)]
+    ocorrencias += [(s.inicio, s.caso, s.modalidade) for s in sessoes_remarcadas(hoje, fim)]
     futuras = (Consulta.objects.filter(estado=Consulta.Estado.AGENDADA, inicio__gt=agora, inicio__lt=_meia_noite(fim))
                .select_related("caso").prefetch_related("caso__pacientes"))
     ocorrencias += [(c.inicio, c.caso, c.modalidade) for c in futuras]

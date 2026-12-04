@@ -15,7 +15,7 @@ e na tela (ADR-121).
 from calendar import monthrange
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -23,7 +23,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from atendimentos.models import Consulta
-from financeiro.models import MensalidadeQuitada, Pagamento
+from financeiro.models import AjusteDeMensalidade, MensalidadeQuitada, Pagamento
 from pacientes.models import Caso, CondicaoCobranca
 
 MENSALIDADE = "MENSALIDADE"
@@ -69,6 +69,9 @@ class Cobranca:
     consulta: Consulta | None = None
     # ADR-133: mês dado como quitado à mão — o saldo restante não é dívida (ex.: primeira mensalidade pela metade).
     quitada_manualmente: bool = False
+    # ADR-157: o mês teve o valor trocado por um período (férias); `combinado` guarda o de sempre, para a tela dizer.
+    ajustada: bool = False
+    combinado: Decimal | None = None
 
     @property
     def pago(self) -> Decimal:
@@ -175,6 +178,7 @@ class Carga:
     consultas: list
     mensais: dict  # (caso_id, primeiro dia do mês) -> pagamentos daquela mensalidade
     quitadas: set = field(default_factory=set)  # (caso_id, primeiro dia do mês) dados como quitados à mão (ADR-133)
+    ajustes: dict = field(default_factory=dict)  # (caso_id, primeiro dia do mês) -> valor ajustado (ADR-157)
 
     def caso(self, pk: int):
         return next((caso for caso in self.casos if caso.pk == pk), None)
@@ -202,7 +206,11 @@ def carregar(de: date, ate: date, *, caso: Caso | None = None) -> Carga:
     quitadas_qs = MensalidadeQuitada.objects.filter(mes_referencia__gte=de.replace(day=1), mes_referencia__lte=ate)
     quitadas = {(q.caso_id, q.mes_referencia)
                 for q in (quitadas_qs.filter(caso=caso) if caso is not None else quitadas_qs)}
-    return Carga(casos=casos, consultas=consultas, mensais=mensais, quitadas=quitadas)
+    # ADR-157: o valor de um mês trocado por um período (férias). Lido junto, como as quitações.
+    ajustes_qs = AjusteDeMensalidade.objects.filter(mes_referencia__gte=de.replace(day=1), mes_referencia__lte=ate)
+    ajustes = {(a.caso_id, a.mes_referencia): a.valor
+               for a in (ajustes_qs.filter(caso=caso) if caso is not None else ajustes_qs)}
+    return Carga(casos=casos, consultas=consultas, mensais=mensais, quitadas=quitadas, ajustes=ajustes)
 
 
 def mensalidade(caso: Caso, ano: int, mes: int, *, carga: Carga | None = None) -> Cobranca | None:
@@ -221,8 +229,16 @@ def mensalidade(caso: Caso, ano: int, mes: int, *, carga: Carga | None = None) -
                   else list(Pagamento.objects.filter(caso=caso, mes_referencia=inicio)))
     quitada_manual = ((caso.pk, inicio) in carga.quitadas if carga is not None
                       else MensalidadeQuitada.objects.filter(caso=caso, mes_referencia=inicio).exists())
-    return Cobranca(caso=caso, tipo=MENSALIDADE, vencimento=condicao.vencimento_em(ano, mes), devido=condicao.valor,
-                    pagamentos=pagamentos, mes=inicio, quitada_manualmente=quitada_manual)
+    if carga is not None:
+        ajustado = carga.ajustes.get((caso.pk, inicio))
+    else:
+        ajustado = (AjusteDeMensalidade.objects.filter(caso=caso, mes_referencia=inicio)
+                    .values_list("valor", flat=True).first())
+    # ADR-157: o mês ajustado vale o que a psicóloga decidiu — inclusive zero, que nasce quitado e não vira aviso.
+    devido = condicao.valor if ajustado is None else ajustado
+    return Cobranca(caso=caso, tipo=MENSALIDADE, vencimento=condicao.vencimento_em(ano, mes), devido=devido,
+                    pagamentos=pagamentos, mes=inicio, quitada_manualmente=quitada_manual,
+                    ajustada=ajustado is not None, combinado=condicao.valor)
 
 
 def sessao(consulta: Consulta) -> Cobranca | None:
@@ -405,3 +421,95 @@ def reabrir_mensalidade(caso: Caso, ano: int, mes: int) -> None:
 def excluir_pagamento(pagamento: Pagamento) -> None:
     """Registro feito por engano. A cobrança volta a ficar pendente, se já venceu."""
     pagamento.delete()
+
+
+# --- Ajuste temporário da mensalidade (ADR-157) -----------------------------------------------------------------
+
+_CENTAVO = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class MesDoAjuste:
+    """Um mês atingido pelo período, com a conta que a tela mostra antes de a psicóloga confirmar."""
+
+    mes: date
+    combinado: Decimal
+    sessoes_no_mes: int
+    sessoes_no_periodo: int
+    sugerido: Decimal
+    mes_inteiro: bool
+
+    @property
+    def rotulo(self) -> str:
+        return f"{_MESES[self.mes.month - 1]}/{self.mes.year}"
+
+    @property
+    def sem_frequencia(self) -> bool:
+        """Paciente sem horário fixo: não há sessão prevista para contar, e a sugestão é só o combinado."""
+        return self.sessoes_no_mes == 0 and not self.mes_inteiro
+
+    @property
+    def explicacao(self) -> str:
+        if self.mes_inteiro:
+            return "o mês inteiro fica no período"
+        if self.sem_frequencia:
+            return "sem horário fixo não dá para contar as sessões: ajuste à mão, se combinou desconto"
+        if not self.sessoes_no_periodo:
+            return f"nenhuma das {self.sessoes_no_mes} sessões do mês cai no período"
+        fora = self.sessoes_no_mes - self.sessoes_no_periodo
+        return f"{fora} de {self.sessoes_no_mes} sessões ficam fora do período"
+
+
+def _meses_entre(de: date, ate: date) -> list[date]:
+    meses, mes = [], de.replace(day=1)
+    while mes <= ate:
+        meses.append(mes)
+        mes = mes_seguinte(mes)
+    return meses
+
+
+def meses_do_ajuste(caso: Caso, de: date, ate: date) -> list[MesDoAjuste]:
+    """Cada mês de mensalidade que o período toca, com o valor sugerido para "não recebo neste período".
+
+    A sugestão é proporcional às sessões que a frequência previa no mês e que caem no período — a conta que a
+    psicóloga faria de cabeça. As sessões vêm da regra **sem** descontar a pausa: é justamente a pausa que se mede.
+    Mês sem mensalidade (quem paga por sessão, ou mês antes de combinar) fica de fora: ali não há o que ajustar.
+    """
+    if ate < de:
+        raise ValidationError("O fim do período precisa ser no início ou depois dele.")
+    regras = list(caso.recorrencias.all())
+    meses = []
+    for mes in _meses_entre(de, ate):
+        fim_do_mes = ultimo_dia(mes.year, mes.month)
+        condicao = caso.condicao_vigente(fim_do_mes)
+        if condicao is None or condicao.modalidade != CondicaoCobranca.Modalidade.MENSAL:
+            continue
+        datas = sorted({dia for regra in regras for dia in regra.ocorrencias(mes, fim_do_mes)})
+        no_periodo = [dia for dia in datas if de <= dia <= ate]
+        mes_inteiro = de <= mes and fim_do_mes <= ate
+        if mes_inteiro:
+            sugerido = Decimal("0")
+        elif datas:
+            sugerido = (condicao.valor * (len(datas) - len(no_periodo)) / len(datas)).quantize(
+                _CENTAVO, rounding=ROUND_HALF_UP)
+        else:
+            sugerido = condicao.valor
+        meses.append(MesDoAjuste(mes, condicao.valor, len(datas), len(no_periodo), sugerido, mes_inteiro))
+    return meses
+
+
+@transaction.atomic
+def gravar_ajuste(caso: Caso, de: date, ate: date, valores: dict) -> list[AjusteDeMensalidade]:
+    """Grava o valor de cada mês (`{primeiro dia do mês: valor}`), trocando o ajuste que o mês já tivesse."""
+    gravados = []
+    for mes, valor in sorted(valores.items()):
+        AjusteDeMensalidade.objects.filter(caso=caso, mes_referencia=mes).delete()
+        gravados.append(AjusteDeMensalidade.objects.create(
+            caso=caso, mes_referencia=mes, valor=valor, periodo_inicio=de, periodo_fim=ate))
+    return gravados
+
+
+@transaction.atomic
+def desfazer_ajuste(ajuste: AjusteDeMensalidade) -> None:
+    """Volta o mês ao valor combinado. O que já foi pago fica onde está."""
+    ajuste.delete()

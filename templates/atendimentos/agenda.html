@@ -136,6 +136,7 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
           <div class="corpo{% if not dia %} bg-light{% endif %}">
             {% if dia %}
               <div class="numero{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"j" }}</div>
+              {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none text-truncate"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}
               {% comment %}`visiveis` já exclui o horário livre. Percorrer `cartoes` e pular por dentro fazia o
               contador subir com o que não era desenhado, e escondia sessão de verdade atrás de um "+1".{% endcomment %}
               {% for tipo, item, hora in dia.visiveis %}
@@ -157,10 +158,12 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
       <div class="coluna">
         <div class="cabecalho{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"l" }} · {{ dia.dia|date:"d/m" }}</div>
         <div class="corpo">
+          {% comment %}ADR-157: o dia das férias diz que é férias, e não oferece horário livre.{% endcomment %}
+          {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none align-self-start"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}
           {% for tipo, item, hora in dia.cartoes %}
             {% include "atendimentos/_cartao.html" with tipo=tipo item=item hora=hora %}
           {% empty %}
-            <div class="text-muted small text-center py-3">—</div>
+            {% if not dia.pausa %}<div class="text-muted small text-center py-3">—</div>{% endif %}
           {% endfor %}
         </div>
       </div>

@@ -279,6 +279,12 @@
             {% endfor %}
           </ul>
         {% endif %}
+        {% if fin.ajustes %}
+          {% comment %}ADR-157: a mensalidade trocada por um período (férias) — diz de onde veio o valor.{% endcomment %}
+          <div class="small mb-2"><i class="bi bi-sun"></i> Ajuste temporário:
+            {% for a in fin.ajustes %}{{ a.mes_referencia|date:"M/Y" }} R$ {{ a.valor|floatformat:2 }}{% if not forloop.last %} · {% endif %}{% endfor %}
+            <span class="text-muted">— depois volta ao combinado</span></div>
+        {% endif %}
         {% if fin.estado == "em_dia" %}
           <div class="text-muted small">Nada em aberto: tudo o que já venceu está quitado.</div>
         {% elif fin.estado == "sem_cobranca" %}
@@ -288,6 +294,7 @@
         <hr class="my-3">
         <nav class="lista-atalhos" aria-label="Mais sobre este paciente">
           <a href="{% url 'pacientes:whatsapp' paciente.pk %}"><i class="bi bi-whatsapp"></i> Lembretes por WhatsApp</a>
+          {% if fin.mensal %}<a href="{% url 'financeiro:ajuste' caso.pk %}"><i class="bi bi-sun"></i> Ajuste temporário da mensalidade</a>{% endif %}
           <a href="{% url 'pacientes:historico' paciente.pk %}"><i class="bi bi-shield-check"></i> Histórico de acesso e alterações</a>
           <a href="{% url 'pacientes:excluir' paciente.pk %}" class="text-danger"><i class="bi bi-archive"></i> Arquivar ou excluir este paciente</a>
         </nav>

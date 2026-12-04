@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from django.utils import timezone
 
 from agenda.models import Compromisso
+from agenda.pausas import dias_em_pausa
 
 
 def _momento(dia: date, hora) -> datetime:
@@ -51,7 +52,10 @@ class CompromissoNoDia:
 def do_periodo(de: date, ate: date) -> list[CompromissoNoDia]:
     """Todos os compromissos que acontecem entre `de` e `ate`, inclusive, em ordem de horário."""
     candidatos = Compromisso.objects.filter(inicio__lte=ate).exclude(fim__lte=de)
-    ocorrencias = [CompromissoNoDia(c, dia) for c in candidatos for dia in c.ocorrencias(de, ate)]
+    # A supervisão e o atendimento da ONG também param nas férias (ADR-157): a pausa é da agenda inteira.
+    em_pausa = dias_em_pausa(de, ate)
+    ocorrencias = [CompromissoNoDia(c, dia) for c in candidatos for dia in c.ocorrencias(de, ate)
+                   if dia not in em_pausa]
     return sorted(ocorrencias, key=lambda item: item.inicio)
 
 

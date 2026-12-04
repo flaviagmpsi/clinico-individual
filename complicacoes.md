@@ -4990,6 +4990,52 @@ e o Consultor não é lembrete).
   sendo carregados.
 - O Diário Oficial (INLABS) entra quando houver a conta.
 
+## ADR-157 — Férias e folgas: a agenda em pausa, sem apagar nada; a mensalidade ajusta-se à mão, por período (resolve a P-47)
+
+**Status:** ✅ Aceita — 2026-12-02 (grill-me de 3 rodadas). Ideia da Alice, psicóloga: *"colocar o sistema em pausa
+durante as férias, porque senão vai ficar apitando confirmação para os meus pacientes"*.
+
+**Decisões da Flávia:**
+1. **Pausa da conta inteira**, cadastrada à mão (nome, primeiro e último dia). Feriado não entra sozinho — muita gente
+   atende em feriado; quem folga cadastra uma pausa de um dia. Pausa por paciente fica para depois.
+2. **Nos dias da pausa nada é previsto:** a agenda fica limpa, nenhuma confirmação sai ao paciente, nada fica "a
+   cadastrar", e param também a agenda da manhã e as pendências da semana da psicóloga e os compromissos fora da
+   clínica. No dia seguinte ao último, tudo volta sozinho — nunca houve nada apagado (a prevista é cálculo, ADR-060).
+3. **Nada vira "cancelada"** (Flávia: *"isso estraga a estatística do psicólogo"*). A prevista some do cálculo; a avulsa
+   marcada com antecedência (`AGENDADA`) aparece numa lista ao salvar a pausa, com "tirar da agenda" já marcado, e sai
+   **excluída como plano**, não cancelada. Desmarcada, ela fica, com lembrete. Com prontuário ou pagamento, não sai.
+4. **O Polaris não mexe na cobrança sozinho** (*"tem psicólogo que recebe nas férias, tem psicólogo que não"*). Ganha a
+   **alteração temporária**: a psicóloga escolhe o período e diz se **recebe ou não**. Não recebendo, a tela sugere o
+   valor de cada mês atingido **pela proporção das sessões que caem no período** (férias de 20/12 a 10/01, terça,
+   R$ 800: dezembro 3 de 5 → R$ 480) e ela confirma ou troca. Mês inteiro no período sugere zero; zero nasce quitado
+   e não gera aviso de pagamento. Depois do período, volta sozinho ao combinado.
+5. **Quem paga por sessão:** nas férias não há sessão, então nada a cobrar; a sessão atendida nas férias é cobrada
+   normalmente.
+6. **Pausa que já terminou não muda nem se apaga** — os dias dela voltariam como pendências de sessões que nunca
+   existiram. Futura se edita e apaga à vontade; em andamento, só o último dia muda ("Voltei hoje" encerra ontem).
+   A pausa não bloqueia nada: atender alguém nas férias é cadastrar a sessão normalmente.
+
+**Modelagem:**
+- `agenda.Pausa` (descrição, início, fim, inclusivos; sem sobreposição; RLS na `0012`). `agenda.pausas.dias_em_pausa`
+  devolve o conjunto de dias; `sessoes_previstas`, `sessoes_remarcadas` e `compromissos.do_periodo` filtram por ele,
+  e o `calendario` marca o dia (`DiaDoCalendario.pausa`) e não oferece horário livre. Como painel, lembretes e
+  previsão financeira já liam `sessoes_previstas`, todos herdaram a pausa sem mudança.
+- A tela mora em `atendimentos` (`/agenda/ferias/`, aba "Férias"), porque mostra consulta e paciente — `agenda` não
+  os conhece (regra 5). A criação no passado é permitida: quem esqueceu de cadastrar as férias limpa assim as
+  pendências que elas deixaram.
+- `financeiro.AjusteDeMensalidade` (caso, mês, valor, e o período que o motivou; um por caso e mês; RLS na `0012`).
+  Não mexe na `CondicaoCobranca` (ADR-002): `mensalidade()` usa o valor do mês ajustado, e a `Carga` o lê junto das
+  quitações. Tela em `/financeiro/ajuste/<caso>/`, com atalho na ficha (só para quem paga por mês) e na tela de
+  férias, que lista quem paga por mês nas datas com o link já preenchido.
+
+**Fora desta ADR:** avisar os pacientes das férias pelo WhatsApp (exigiria modelo novo na Meta e reabre a ADR-039);
+pausa por paciente; feriados automáticos.
+
+**Testes:** `atendimentos/tests/test_pausa.py` (previsão, pendência, remarcada, compromisso, calendário, marcadas
+tiradas sem cancelamento, trava, telas com isolamento, lembretes ao paciente e à psicóloga) e
+`financeiro/tests/test_ajuste.py` (proporção 3/5 e 3/4, mês inteiro, sem horário fixo, por sessão, volta sozinho,
+zero quitado, tela e isolamento).
+
 ## ADR-158 — A sessão remarcada aparece só no horário novo (revisa a ADR-068 na agenda)
 
 **Status:** ✅ Aceita — 2026-12-04.

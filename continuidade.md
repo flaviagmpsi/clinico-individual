@@ -1,7 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-02**, depois do tour de 6 passos (E4), do conserto do erro ao salvar sessão (E8) e da IA
-> de prontuário na linguagem do CFP (ADR-153).
+> **Atualizado em 2026-12-04**, depois de férias e folgas (ADR-157); antes, o tour de 6 passos (E4), o conserto do
+> erro ao salvar sessão (E8) e a IA de prontuário na linguagem do CFP (ADR-153).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
 
 Este arquivo existe para que **qualquer conversa nova** (outra janela do Claude, outro computador, o GitHub) retome
@@ -89,6 +89,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
+| Férias e folgas (fora dos épicos, ideia da Alice) | ✅ 2026-12-04 (ADR-157, resolve a P-47): aba **Férias** na agenda; nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica a cadastrar, e tudo volta sozinho depois. Avulsa marcada sai só com o sim, sem virar cancelamento. **Ajuste temporário da mensalidade** por período, com a conta proporcional às sessões. Conferido na tela (banco local `pausa_dev`, conta `ana@exemplo.com` do `semear`). Falta a Flávia ver no Render |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)

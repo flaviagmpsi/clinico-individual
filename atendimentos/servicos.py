@@ -16,6 +16,7 @@ outra (regra 5 de dependência). Tudo aqui roda no escopo do psicólogo corrente
 E o fim do atendimento: o **desfecho** encerra a frequência, e **retomar** reabre (ADR-049, ADR-055).
 """
 
+from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
@@ -26,11 +27,12 @@ from django.db.models import Max, Q
 from django.utils import timezone
 
 from agenda import compromissos
-from agenda.models import HorarioDisponivel, Recorrencia
+from agenda.models import HorarioDisponivel, Pausa, Recorrencia
+from agenda.pausas import dias_em_pausa
 from atendimentos import google_sync
 from atendimentos.models import Consulta, Desfecho
 from core import contexto
-from pacientes.models import Caso, Paciente
+from pacientes.models import Caso, CondicaoCobranca, Paciente
 
 HORIZONTE_DE_CONFLITO_SEMANAS = 52
 AVULSO = "AVULSO"  # não é valor de `Recorrencia`: é a ausência de regra (ADR-053)
@@ -95,7 +97,10 @@ class SessaoPrevista:
 
 
 def sessoes_previstas(de: date, ate: date, *, caso: Caso | None = None) -> list[SessaoPrevista]:
-    """As sessões que a frequência prevê entre `de` e `ate`, inclusive, e que ninguém cadastrou."""
+    """As sessões que a frequência prevê entre `de` e `ate`, inclusive, e que ninguém cadastrou.
+
+    Os dias de pausa (férias, ADR-157) não preveem nada: a sessão não some do banco porque nunca esteve lá.
+    """
     regras = Recorrencia.objects.filter(inicio__lte=ate).filter(Q(fim__isnull=True) | Q(fim__gt=de))
     if caso is not None:
         regras = regras.filter(caso=caso)
@@ -104,11 +109,12 @@ def sessoes_previstas(de: date, ate: date, *, caso: Caso | None = None) -> list[
         Consulta.objects.filter(recorrencia__in=regras, data_prevista__gte=de, data_prevista__lte=ate)
         .values_list("recorrencia_id", "data_prevista")
     )
+    em_pausa = dias_em_pausa(de, ate)
     previstas = [
         SessaoPrevista(regra, dia)
         for regra in regras
         for dia in regra.ocorrencias(de, ate)
-        if (regra.pk, dia) not in cadastradas
+        if (regra.pk, dia) not in cadastradas and dia not in em_pausa
     ]
     return sorted(previstas, key=lambda sessao: sessao.inicio)
 
@@ -171,7 +177,10 @@ def sessoes_remarcadas(de: date, ate: date, *, caso: Caso | None = None) -> list
         Consulta.objects.filter(inicio__in=[c.remarcada_para for c in consultas])
         .values_list("caso_id", "inicio")
     )
-    esperadas = [SessaoRemarcada(c) for c in consultas if (c.caso_id, c.remarcada_para) not in cadastradas]
+    # A remarcada para dentro das férias é expectativa, como a prevista: a pausa a tira da agenda (ADR-157).
+    em_pausa = dias_em_pausa(de, ate)
+    esperadas = [SessaoRemarcada(c) for c in consultas
+                 if (c.caso_id, c.remarcada_para) not in cadastradas and timezone.localtime(c.remarcada_para).date() not in em_pausa]
     return sorted(esperadas, key=lambda sessao: sessao.inicio)
 
 
@@ -253,6 +262,7 @@ class DiaDoCalendario:
 
     dia: date
     cartoes: list
+    pausa: Pausa | None = None  # ADR-157: o dia cai nas férias — a coluna diz isso e não oferece horário livre
 
     @property
     def sessoes(self) -> list:
@@ -312,15 +322,18 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) ->
         for bloco in HorarioDisponivel.objects.all():
             blocos_por_dia.setdefault(bloco.dia_semana, []).append(bloco)
 
+    pausas = list(Pausa.objects.filter(inicio__lte=ate, fim__gte=de))
     dias = []
     for n in range((ate - de).days + 1):
         dia = de + timedelta(days=n)
+        pausa = next((p for p in pausas if p.contem(dia)), None)
         do_dia = [par for par in itens if timezone.localtime(par[1].inicio).date() == dia]
         ocupados = [item for tipo, item in do_dia if tipo != "consulta" or item.ocupa_horario]
-        livres = horarios_livres(dia, ocupados, blocos_por_dia.get(dia.weekday(), []), duracao)
+        # Nas férias não há horário livre a oferecer: a grade continua declarada, mas ninguém atende.
+        livres = [] if pausa else horarios_livres(dia, ocupados, blocos_por_dia.get(dia.weekday(), []), duracao)
         cartoes = [(tipo, item, hora_curta(item.inicio)) for tipo, item in do_dia]
         cartoes += [("livre", livre, hora_curta(livre.inicio)) for livre in livres]
-        dias.append(DiaDoCalendario(dia, sorted(cartoes, key=lambda cartao: cartao[1].inicio)))
+        dias.append(DiaDoCalendario(dia, sorted(cartoes, key=lambda cartao: cartao[1].inicio), pausa))
     return dias
 
 
@@ -645,3 +658,105 @@ def retomar(caso: Caso, *, hoje: date | None = None) -> Desfecho:
     desfecho.retomado_em = max(hoje, desfecho.data)
     desfecho.save(update_fields=["retomado_em"])
     return desfecho
+
+
+# --- Pausa: férias e folgas (ADR-157) ---------------------------------------------------------------------------
+#
+# Mora aqui, e não em `agenda`, pelo mesmo motivo de `calendario`: a pausa é de `agenda`, mas o que ela atinge —
+# consulta marcada, paciente que paga por mês — é de `atendimentos` e de `pacientes`, e a seta só desce.
+
+def marcadas_no_periodo(de: date, ate: date, *, exceto: Pausa | None = None) -> list[Consulta]:
+    """As sessões avulsas marcadas com antecedência (AGENDADA) que caem no período — as que a pausa não some sozinha.
+
+    A prevista é cálculo e some; esta é registro, e só sai com a psicóloga dizendo (a tela já vem com "tirar"
+    marcado). Tirar é excluir o plano, não cancelar: cancelamento entraria na estatística como algo que aconteceu.
+    """
+    return list(
+        Consulta.objects.filter(estado=Consulta.Estado.AGENDADA,
+                                inicio__gte=momento(de, time.min),
+                                inicio__lt=momento(ate + timedelta(days=1), time.min))
+        .select_related("caso").prefetch_related("caso__pacientes").order_by("inicio")
+    )
+
+
+def mensalistas_no_periodo(de: date, ate: date) -> list[Caso]:
+    """Os atendimentos que pagam por mês em algum mês que o período toca — os que o atalho do ajuste lista.
+
+    O Polaris não mexe na mensalidade sozinho (ADR-157): só mostra quem foi atingido, para a psicóloga decidir.
+    """
+    meses, mes = [], de.replace(day=1)
+    while mes <= ate:
+        meses.append(mes)
+        mes = date(mes.year + (mes.month == 12), mes.month % 12 + 1, 1)
+    casos = Caso.objects.prefetch_related("condicoes", "pacientes", "desfechos")
+    atingidos = []
+    for caso in casos:
+        if caso.desfecho_aberto() is not None:
+            continue
+        for inicio_do_mes in meses:
+            fim_do_mes = inicio_do_mes.replace(day=monthrange(inicio_do_mes.year, inicio_do_mes.month)[1])
+            condicao = caso.condicao_vigente(fim_do_mes)
+            if condicao is not None and condicao.modalidade == CondicaoCobranca.Modalidade.MENSAL:
+                atingidos.append(caso)
+                break
+    return sorted(atingidos, key=str)
+
+
+def _tirar_da_agenda(consultas: list[Consulta]) -> list[Consulta]:
+    """Exclui as marcadas escolhidas. Devolve as que ficaram — com prontuário ou pagamento não se excluem."""
+    ficaram = []
+    for consulta in consultas:
+        try:
+            excluir_consulta(consulta)
+        except ValidationError:
+            ficaram.append(consulta)
+    return ficaram
+
+
+@transaction.atomic
+def salvar_pausa(pausa: Pausa, *, tirar: list[Consulta] = (), hoje: date | None = None) -> list[Consulta]:
+    """Cria ou altera uma pausa e tira da agenda as marcadas escolhidas. Devolve as que não puderam sair.
+
+    Criar no passado é permitido — quem esqueceu de cadastrar as férias limpa assim as pendências que elas
+    deixaram. Alterar segue a trava do modelo: terminada não muda; em andamento, só o fim e o nome.
+    """
+    hoje = hoje or timezone.localdate()
+    if pausa.pk:
+        _recusar_alteracao(pausa, hoje)
+    pausa.save()
+    return _tirar_da_agenda([c for c in tirar if pausa.contem(timezone.localtime(c.inicio).date())])
+
+
+def _recusar_alteracao(pausa: Pausa, hoje: date) -> None:
+    antes = Pausa.objects.get(pk=pausa.pk)
+    if antes.terminou(hoje):
+        raise ValidationError("Pausa que já terminou não muda: os dias dela voltariam como sessões a cadastrar.")
+    if antes.comecou(hoje):
+        if pausa.inicio != antes.inicio:
+            raise ValidationError("A pausa já começou: o primeiro dia não muda. Para voltar antes, mude o último dia.")
+        if pausa.fim < hoje - timedelta(days=1):
+            raise ValidationError("O último dia pode ser ontem, no mínimo: os dias que já passaram de férias ficam.")
+
+
+@transaction.atomic
+def voltar_antes(pausa: Pausa, hoje: date | None = None) -> Pausa | None:
+    """"Voltei": a agenda volta hoje. A pausa termina ontem — ou some, se ainda nem tinha passado um dia."""
+    hoje = hoje or timezone.localdate()
+    if pausa.terminou(hoje):
+        raise ValidationError("Esta pausa já terminou.")
+    if pausa.inicio >= hoje:
+        pausa.delete()
+        return None
+    pausa.fim = hoje - timedelta(days=1)
+    pausa.save()
+    return pausa
+
+
+@transaction.atomic
+def apagar_pausa(pausa: Pausa, hoje: date | None = None) -> None:
+    """Só a que ainda não começou. A que começou encurta (`voltar_antes`); a que terminou fica."""
+    hoje = hoje or timezone.localdate()
+    if pausa.comecou(hoje):
+        raise ValidationError("A pausa já começou e não se apaga: os dias que passaram voltariam como pendência. "
+                              "Use “Voltei” para encerrá-la hoje.")
+    pausa.delete()

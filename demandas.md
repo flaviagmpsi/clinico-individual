@@ -306,7 +306,8 @@ em atendimento de casal. Ver **P-70**, resolvida em parte.
 | A-08 | Casal não dispara colisão: é uma consulta com dois participantes | ⚙️ | ✅ | 🟢 | ADR-026 |
 | A-09 | Grade de horários declarada pelo psicólogo, com ocupação **derivada** — sem manutenção dupla. Fora da grade **avisa**, não bloqueia | 🎨⚙️ | ✅ | 🟢 | ADR-029, ADR-056 |
 | A-10 | Tela de horários como mapa da semana: o que está ocupado, por quem, e o que sobrou | 🎨 | ✅ | 🟢 | ADR-029 |
-| A-11 | Férias, feriados e pausas em bloco | — | ⏸️ | ⚪ | P-47 |
+| A-11 | **Férias e folgas**: período sem atendimento em que nada é previsto, lembrado nem fica pendente, e que volta sozinho; avulsas marcadas saem só com o sim da psicóloga, sem virar cancelamento | 🎨⚙️🗄️ | ✅ | 🟢 | ADR-157 |
+| A-26 | **Ajuste temporário da mensalidade**: por período, a psicóloga diz se recebe; não recebendo, cada mês vem com a conta proporcional às sessões do período, editável, e volta ao combinado depois | 🎨⚙️🗄️ | ✅ | 🟢 | ADR-157 |
 | A-17 | **Filtro de período** na agenda, com filtro por situação junto | 🎨⚙️ | ✅ | 🟢 | ADR-065 |
 | A-18 | **Percentual de online × presencial** entre as sessões da agenda | 🎨⚙️ | ✅ | 🟢 | ADR-065 |
 | A-19 | **Remarcada diz para quando**: a data nova entra na agenda esperando cadastro | 🎨⚙️🗄️ | ✅ | 🟢 | ADR-068 |

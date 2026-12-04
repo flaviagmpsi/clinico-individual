@@ -10,7 +10,9 @@ from decimal import Decimal
 from django import template
 from django.utils import timezone
 
+from financeiro.models import AjusteDeMensalidade
 from financeiro.servicos import cobrancas_em_aberto
+from pacientes.models import CondicaoCobranca
 from indicadores.estatisticas import presenca_do_paciente
 from indicadores.periodo import MESES_POR_EXTENSO, Periodo
 
@@ -44,14 +46,18 @@ def situacao_financeira(caso):
     porque o atraso é o que pede ação. Uma leitura só do banco para as duas listas.
     """
     vazio = {"estado": "sem_cobranca", "vencidas": [], "pendentes": [],
-             "total": Decimal("0"), "total_pendente": Decimal("0")}
+             "total": Decimal("0"), "total_pendente": Decimal("0"), "ajustes": [], "mensal": False}
     if caso is None:
         return vazio
+    # ADR-157: o ajuste temporário (férias) aparece na ficha enquanto vale, e o atalho só para quem paga por mês.
+    vazio = {**vazio, "mensal": any(c.modalidade == CondicaoCobranca.Modalidade.MENSAL for c in caso.condicoes.all()),
+             "ajustes": list(AjusteDeMensalidade.objects.filter(
+                 caso=caso, mes_referencia__gte=timezone.localdate().replace(day=1)))}
     abertas = cobrancas_em_aberto(caso=caso)
     vencidas = [c for c in abertas if c.vencida()]
     pendentes = [c for c in abertas if c.pendente()]
     if vencidas or pendentes:
-        return {"estado": "vencido" if vencidas else "pendente",
+        return {**vazio, "estado": "vencido" if vencidas else "pendente",
                 "vencidas": vencidas, "pendentes": pendentes,
                 "total": _soma(vencidas), "total_pendente": _soma(pendentes)}
     combinou = caso.condicoes.exists() or caso.pagamentos.exists()

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from atendimentos import views, views_google
+from atendimentos import views, views_google, views_pausas
 
 app_name = "atendimentos"
 
@@ -13,6 +13,11 @@ urlpatterns = [
     path("google/desconectar/", views_google.desconectar, name="google_desconectar"),
     path("google/sincronizar/", views_google.sincronizar, name="google_sincronizar"),
     path("google/privacidade/", views_google.privacidade, name="google_privacidade"),
+    # ADR-157: férias e folgas — a agenda em pausa.
+    path("ferias/", views_pausas.Ferias.as_view(), name="ferias"),
+    path("ferias/<int:pk>/", views_pausas.Ferias.as_view(), name="ferias_editar"),
+    path("ferias/<int:pk>/voltei/", views_pausas.VolteiAntes.as_view(), name="ferias_voltei"),
+    path("ferias/<int:pk>/apagar/", views_pausas.ApagarPausa.as_view(), name="ferias_apagar"),
     path("consultas/nova/", views.CadastrarAvulsa.as_view(), name="nova"),
     path("previstas/<int:regra_pk>/<str:data>/", views.CadastrarPrevista.as_view(), name="cadastrar_prevista"),
     path("remarcadas/<int:pk>/", views.CadastrarRemarcada.as_view(), name="cadastrar_remarcada"),

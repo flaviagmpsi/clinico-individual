@@ -376,3 +376,62 @@ class HorarioDisponivel(TenantOwnedModel):
         )
         if sobreposto:
             raise ValidationError(f"Este bloco se sobrepõe a outro já declarado: {sobreposto}.")
+
+
+class Pausa(TenantOwnedModel):
+    """Um período em que o psicólogo não atende — férias, licença, uma folga em feriado (ADR-157).
+
+    **Não apaga nada e não cria nada.** A sessão prevista é cálculo (ADR-060); durante a pausa, o cálculo
+    simplesmente pula os dias dela. Por isso a agenda "volta sozinha" quando a pausa acaba: nunca houve o que
+    religar. O que é registro — consulta cadastrada — não é tocado; a tela de férias oferece tirar da agenda as
+    marcadas com antecedência, uma a uma, e a psicóloga decide.
+
+    **Pausa que já terminou não se apaga nem se edita.** Os dias dela deixariam de estar em pausa, e as sessões
+    que a frequência previa voltariam como pendência "a cadastrar" — sessões que nunca existiram. Pausa futura se
+    edita à vontade; em andamento, só o fim muda (voltar antes).
+    """
+
+    descricao = models.CharField("O que é", max_length=80, default="Férias",
+                                 help_text="Como aparece na agenda. Por exemplo: Férias, Licença, Feriado.")
+    inicio = models.DateField("Primeiro dia")
+    fim = models.DateField("Último dia", help_text="O último dia sem atendimento. No dia seguinte, a agenda volta.")
+
+    class Meta:
+        verbose_name = "Pausa na agenda"
+        verbose_name_plural = "Pausas na agenda"
+        ordering = ["inicio"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(fim__gte=models.F("inicio")), name="pausa_fim_nao_antes_do_inicio"),
+        ]
+
+    def __str__(self) -> str:
+        if self.inicio == self.fim:
+            return f"{self.descricao} em {self.inicio:%d/%m/%Y}"
+        return f"{self.descricao} de {self.inicio:%d/%m/%Y} a {self.fim:%d/%m/%Y}"
+
+    def clean(self):
+        super().clean()
+        if self.inicio is None or self.fim is None:
+            return
+        if self.fim < self.inicio:
+            raise ValidationError({"fim": "O último dia precisa ser o primeiro ou depois dele."})
+        # Duas pausas que se cruzam não fazem mal ao cálculo, mas confundem a tela e a edição: qual delas o
+        # "voltei antes" encurta? Encostadas ("até 31/12" e "a partir de 01/01") são aceitas.
+        cruzada = (Pausa.objects.exclude(pk=self.pk)
+                   .filter(inicio__lte=self.fim, fim__gte=self.inicio).first())
+        if cruzada:
+            raise ValidationError(f"Estas datas se cruzam com outra pausa: {cruzada}.")
+
+    def contem(self, dia: date) -> bool:
+        return self.inicio <= dia <= self.fim
+
+    @property
+    def volta_em(self) -> date:
+        """O primeiro dia de agenda normal depois da pausa."""
+        return self.fim + timedelta(days=1)
+
+    def terminou(self, hoje: date) -> bool:
+        return self.fim < hoje
+
+    def comecou(self, hoje: date) -> bool:
+        return self.inicio <= hoje

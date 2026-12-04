@@ -251,3 +251,42 @@ class MensalidadeQuitada(TenantOwnedModel):
         exigir_mesmo_dono(self, caso=self.caso if self.caso_id else None)
         if self.mes_referencia and self.mes_referencia.day != 1:
             raise ValidationError({"mes_referencia": "O mês é guardado pelo primeiro dia."})
+
+
+class AjusteDeMensalidade(TenantOwnedModel):
+    """O valor de **um mês** de mensalidade trocado por um período — as férias, por exemplo (ADR-157).
+
+    A psicóloga decide se recebe nas férias; o Polaris não decide por ela, porque cada uma combina de um jeito.
+    Quando ela diz que não recebe, a tela sugere o valor de cada mês atingido pela proporção das sessões que
+    caíram no período, e ela confirma ou troca. Gravado é o valor final de cada mês, junto do período que o
+    motivou — para a ficha dizer de onde ele veio.
+
+    **Volta sozinho:** é uma linha por mês. O mês seguinte não tem ajuste, e a mensalidade volta a ser a combinada
+    sem ninguém lembrar. Não mexe na condição de cobrança (ADR-002), que continua dizendo o combinado.
+    """
+
+    caso = models.ForeignKey(Caso, on_delete=models.CASCADE, related_name="ajustes_de_mensalidade")
+    mes_referencia = models.DateField("Mês", help_text="Primeiro dia do mês da mensalidade.")
+    valor = models.DecimalField("Valor neste mês", max_digits=10, decimal_places=2,
+                                validators=[MinValueValidator(Decimal("0"))])
+    periodo_inicio = models.DateField("Período de")
+    periodo_fim = models.DateField("Período até")
+
+    class Meta:
+        verbose_name = "Ajuste temporário de mensalidade"
+        verbose_name_plural = "Ajustes temporários de mensalidade"
+        ordering = ["mes_referencia"]
+        constraints = [
+            models.UniqueConstraint(fields=["caso", "mes_referencia"], name="um_ajuste_por_caso_por_mes"),
+            models.CheckConstraint(condition=models.Q(periodo_fim__gte=models.F("periodo_inicio")),
+                                   name="ajuste_periodo_fim_nao_antes_do_inicio"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.caso} · {self.mes_referencia:%m/%Y} · R$ {self.valor}"
+
+    def clean(self):
+        super().clean()
+        exigir_mesmo_dono(self, caso=self.caso if self.caso_id else None)
+        if self.mes_referencia and self.mes_referencia.day != 1:
+            raise ValidationError({"mes_referencia": "O mês é guardado pelo primeiro dia."})

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from financeiro import views, views_despesas, views_fator_r, views_receitas
+from financeiro import views, views_ajuste, views_despesas, views_fator_r, views_receitas
 
 app_name = "financeiro"
 
@@ -12,6 +12,9 @@ urlpatterns = [
     path("sessao/<int:consulta_pk>/", views.PagarSessao.as_view(), name="pagar_sessao"),
     path("mensalidade/<int:caso_pk>/<int:ano>/<int:mes>/quitar/", views.QuitarMensalidade.as_view(), name="quitar_mensalidade"),
     path("mensalidade/<int:caso_pk>/<int:ano>/<int:mes>/reabrir/", views.ReabrirMensalidade.as_view(), name="reabrir_mensalidade"),
+    # ADR-157: o valor da mensalidade trocado por um período (férias). Volta sozinho depois.
+    path("ajuste/<int:caso_pk>/", views_ajuste.AjusteTemporario.as_view(), name="ajuste"),
+    path("ajuste/desfazer/<int:pk>/", views_ajuste.DesfazerAjuste.as_view(), name="ajuste_desfazer"),
     path("pagamentos/<int:pk>/editar/", views.EditarPagamento.as_view(), name="editar_pagamento"),
     path("pagamentos/<int:pk>/excluir/", views.ExcluirPagamento.as_view(), name="excluir"),
     path("despesas/", views_despesas.Despesas.as_view(), name="despesas"),

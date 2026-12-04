@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block titulo %}Férias e folgas{% endblock %}
+{% block secao %}Agenda{% endblock %}
+{% block pagina %}<span class="separa">›</span>Férias e folgas{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+ADR-157: a agenda em pausa. Nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica "a cadastrar"; no
+dia seguinte ao último, tudo volta sozinho, porque nunca houve nada apagado. A cobrança não muda aqui: a lista de
+quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas férias é a psicóloga.
+{% endcomment %}
+{% include "atendimentos/_abas.html" with aba="ferias" %}
+<div class="mb-3"></div>
+<div class="cabecalho-pagina mb-2">
+  <h1 class="h5 mb-0">Férias e folgas</h1>
+</div>
+<p class="text-muted small mb-3" style="max-width:760px">
+  Cadastre os dias em que você não atende. Neles a agenda fica limpa, os pacientes não recebem confirmação e nada
+  aparece como sessão a cadastrar. No dia seguinte ao último, tudo volta sozinho. A cobrança não muda: se você não
+  recebe nas férias, ajuste cada paciente que paga por mês.
+</p>
+
+<div class="row g-3">
+  <div class="col-lg-5 order-lg-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="cabeca-secao">
+          <span class="titulo">{% if editando %}Alterar {{ editando.descricao|lower }}{% else %}Nova pausa{% endif %}</span>
+          {% if editando %}<a href="{% url 'atendimentos:ferias' %}" class="ir">cancelar</a>{% endif %}
+        </div>
+        {% if travada %}
+          <p class="small text-muted mb-0">Esta pausa já terminou e não muda mais: se ela saísse, os dias dela
+            voltariam como sessões a cadastrar.</p>
+        {% else %}
+        <form method="post" action="{% if editando %}{% url 'atendimentos:ferias_editar' editando.pk %}{% else %}{% url 'atendimentos:ferias' %}{% endif %}" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <div class="mb-3">{% include "components/_campo.html" with campo=form.descricao %}</div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              {% if so_o_fim %}
+                <label class="form-label small mb-1">Primeiro dia</label>
+                <input type="hidden" name="inicio" value="{{ editando.inicio|date:'Y-m-d' }}">
+                <div class="form-control-plaintext">{{ editando.inicio|date:"d/m/Y" }}</div>
+                <div class="form-text small">Já começou: só o último dia muda.</div>
+              {% else %}
+                {% include "components/_campo.html" with campo=form.inicio %}
+              {% endif %}
+            </div>
+            <div class="col-sm-6">{% include "components/_campo.html" with campo=form.fim %}</div>
+          </div>
+
+          {% if marcadas %}
+            {% comment %}A volta do formulário: sessões marcadas com antecedência nas datas. A prevista some sozinha;
+            esta é registro, e sai só com o sim da psicóloga. Tirar é excluir o plano — não vira cancelamento, que
+            entraria na estatística como algo que aconteceu.{% endcomment %}
+            <input type="hidden" name="revisado" value="1">
+            <div class="alert alert-light border small">
+              <div class="mb-2">Você tinha marcado {{ marcadas|length }} sess{{ marcadas|length|pluralize:"ão,ões" }}
+                nessas datas:</div>
+              {% for c in marcadas %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="tirar" value="{{ c.pk }}" id="tirar-{{ c.pk }}" checked>
+                  <label class="form-check-label" for="tirar-{{ c.pk }}">{{ c.inicio|date:"l, d/m" }} às {{ c.inicio|time:"H:i" }} · {{ c.caso }}</label>
+                </div>
+              {% endfor %}
+              <div class="form-text small mt-2">As marcadas saem da agenda sem virar cancelamento. Desmarque a que
+                vai acontecer mesmo assim: ela continua, com lembrete.</div>
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary">{% if marcadas %}Confirmar{% else %}Salvar{% endif %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7 order-lg-1">
+    <div class="card">
+      <div class="card-body">
+        <div class="cabeca-secao"><span class="titulo">Agora e as próximas</span></div>
+        {% for item in ativas %}
+          {% with p=item.pausa %}
+          <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="fw-semibold">{{ p.descricao }}</span>
+              {% if p.inicio <= hoje %}<span class="badge text-bg-primary"><i class="bi bi-sun"></i> Em andamento</span>
+              {% else %}<span class="badge text-bg-light border"><i class="bi bi-calendar-event"></i> Marcada</span>{% endif %}
+            </div>
+            <div class="small" style="font-variant-numeric: tabular-nums">
+              {% if p.inicio == p.fim %}{{ p.inicio|date:"l, d/m/Y" }}{% else %}{{ p.inicio|date:"d/m/Y" }} a {{ p.fim|date:"d/m/Y" }}{% endif %}
+              · a agenda volta em {{ p.volta_em|date:"d/m" }}
+            </div>
+            {% if item.mensalistas %}
+              <div class="small mt-2">
+                <div class="text-muted mb-1">Pagam por mês nessas datas — a mensalidade continua a mesma até você ajustar:</div>
+                <ul class="list-unstyled mb-0">
+                  {% for caso in item.mensalistas %}
+                    <li class="py-1">{{ caso }} · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a href="{% url 'atendimentos:ferias_editar' p.pk %}" class="btn btn-sm btn-outline-secondary">Alterar</a>
+              {% if p.inicio <= hoje %}
+                <form method="post" action="{% url 'atendimentos:ferias_voltei' p.pk %}" class="m-0">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Voltei hoje</button></form>
+              {% else %}
+                <form method="post" action="{% url 'atendimentos:ferias_apagar' p.pk %}" class="m-0">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Apagar</button></form>
+              {% endif %}
+            </div>
+          </div>
+          {% endwith %}
+        {% empty %}
+          <p class="small text-muted mb-0">Nenhuma pausa marcada. A agenda segue a frequência de cada paciente.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if terminadas %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="cabeca-secao"><span class="titulo">Já passaram</span></div>
+        <ul class="list-unstyled small mb-0" style="font-variant-numeric: tabular-nums">
+          {% for p in terminadas %}<li class="py-1">{{ p }}</li>{% endfor %}
+        </ul>
+        <div class="form-text small">Pausa que terminou não muda: os dias dela voltariam como sessões a cadastrar.</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
