@@ -662,6 +662,8 @@ Há **duas** contas de mensagens chamadas "Sofia" no portfólio — arrumar depo
 - **RF13.** Aviso de pagamento: no **dia do vencimento**, com a opção ativa, envia `aviso_pagamento` ao paciente
   (idempotente por cobrança).
 - **RF14.** **Agenda da manhã** e **pendências da semana**: enviadas nos horários configurados, **sem nome de paciente**.
+  O resumo de pendências sai **também com a semana em dia** (zero e zero): calado, quem o ligou não sabia se
+  funcionava (2026-12-04). A agenda da manhã continua sem sair em dia sem sessão.
 - **RF15.** Um **cron externo** chama a cada ~15 min uma **rota protegida** (segredo compartilhado) que apura o que
   está na hora e dispara.
 - **RF16.** Envio proativo sempre por **modelo aprovado**; **webhook** (`/whatsapp/webhook/`) valida `hub.verify_token`

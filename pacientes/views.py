@@ -22,6 +22,7 @@ from django.db.models import Count, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from core import auditoria
@@ -291,6 +292,22 @@ class ExcluirPaciente(LoginRequiredMixin, DeleteView):
         return redirect(self.success_url)
 
 
+def _tem_horario_na_agenda(paciente) -> bool:
+    """O lembrete de sessão sai da agenda: frequência, sessão marcada ou remarcada para a frente (ADR-144).
+
+    Sem nenhum dos três o sistema não sabe quando a próxima sessão acontece, e o lembrete ligado nunca sai, em
+    silêncio (2026-12-04). A tela diz isso em vez de calar (princípio 2, degradar com honestidade). Os estados vão por nome, não por import: `atendimentos` depende deste app, não o contrário.
+    """
+    agora = timezone.now()
+    for caso in paciente.casos.all():
+        if caso.regra_aberta() is not None:
+            return True
+        if caso.consultas.filter(Q(estado="AGENDADA", inicio__gt=agora)
+                                 | Q(estado="REMARCADA", remarcada_para__gt=agora)).exists():
+            return True
+    return False
+
+
 class EditarWhatsappPaciente(LoginRequiredMixin, UpdateView):
     """Lembretes por WhatsApp de um paciente (ADR-144): opt-in de sessão e de pagamento, antecedência e o
     consentimento — sem o qual nada é enviado."""
@@ -298,6 +315,11 @@ class EditarWhatsappPaciente(LoginRequiredMixin, UpdateView):
     model = Paciente
     form_class = WhatsappDoPacienteForm
     template_name = "pacientes/whatsapp.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["sem_horario"] = not _tem_horario_na_agenda(self.object)
+        return contexto
 
     def form_valid(self, form):
         resposta = super().form_valid(form)

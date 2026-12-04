@@ -16,6 +16,13 @@
       nenhum lembrete pode ser enviado — adicione o telefone na ficha.
     </div>
   {% endif %}
+  {% if sem_horario and paciente.whatsapp_lembrete_sessao %}
+    <div class="alert alert-warning py-2 small">
+      <i class="bi bi-calendar-x"></i> Este paciente não tem frequência nem sessão marcada na agenda. O lembrete sai
+      a partir do horário da sessão: sem ele, não há quando avisar. Defina a frequência na ficha ou marque a próxima
+      sessão na agenda.
+    </div>
+  {% endif %}
 
   <form method="post" class="card" novalidate>
     {% csrf_token %}

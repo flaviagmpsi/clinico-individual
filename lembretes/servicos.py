@@ -110,7 +110,12 @@ def _agenda_da_manha(psicologo, agora) -> bool:
 
 
 def _pendencias_da_semana(psicologo, agora) -> bool:
-    """Resumo das pendências, uma vez por semana, no dia e horário configurados. Semana limpa não vira WhatsApp."""
+    """Resumo das pendências, uma vez por semana, no dia e horário configurados (RF14).
+
+    Sai **também com a semana em dia** ("0 prontuários e 0 cobranças"). Antes, a semana limpa não virava WhatsApp, e
+    quem ligou o resumo passava semanas sem receber nada, sem ter como saber se estava funcionando (Alice,
+    2026-12-04). Saber que está tudo em dia também é o resumo.
+    """
     if not psicologo.whatsapp_pendencias_semana:
         return False
     if pausa_em(timezone.localdate(agora)):  # ADR-157: nem o resumo das pendências, enquanto durar a pausa
@@ -124,8 +129,6 @@ def _pendencias_da_semana(psicologo, agora) -> bool:
     painel = montar_painel(agora)
     prontuarios = len(painel.pendencias.prontuarios)
     cobrancas = len(painel.pendencias.pagamentos) + len(painel.pendencias.pendentes)
-    if not prontuarios and not cobrancas:
-        return False
     envio = meta.enviar_modelo(psicologo.telefone, "pendencias_da_semana",
                                [_primeiro_nome(psicologo), prontuarios, cobrancas])
     if envio.ok:
