@@ -152,22 +152,29 @@ def _lembretes_de_sessao(psicologo, agora) -> int:
     por já estar cadastrada, e a nova não estava em lugar nenhum. Cada participante do caso com **opt-in,
     consentimento e telefone** recebe (RF10). Dispara quando `agora` cai na janela do lembrete
     `[inicio - antecedência, + margem)` — o que também honra o "não retroativo" (RF09).
+
+    **A remarcada é a exceção do RF09** (Flávia, 2026-12-04): a janela dela vai até a sessão começar. Remarcar com
+    menos antecedência que a configurada ("amanhã" virou "hoje à tarde") faria a janela já ter passado quando a
+    remarcação é registrada, e a sessão nova ficaria sem lembrete. Assim, ela sai no primeiro disparo depois de
+    registrada a remarcação, desde que a sessão nova ainda não tenha começado. A chave leva dia e hora da sessão,
+    então o lembrete que já saiu para a original nunca bloqueia o da nova.
     """
     hoje = timezone.localdate(agora)
     fim = hoje + timedelta(days=8)  # cobre a maior antecedência (168h = 7 dias)
-    ocorrencias = [(s.inicio, s.caso, s.modalidade) for s in sessoes_previstas(hoje, fim)]
-    ocorrencias += [(s.inicio, s.caso, s.modalidade) for s in sessoes_remarcadas(hoje, fim)]
+    ocorrencias = [(s.inicio, s.caso, s.modalidade, False) for s in sessoes_previstas(hoje, fim)]
+    ocorrencias += [(s.inicio, s.caso, s.modalidade, True) for s in sessoes_remarcadas(hoje, fim)]
     futuras = (Consulta.objects.filter(estado=Consulta.Estado.AGENDADA, inicio__gt=agora, inicio__lt=_meia_noite(fim))
                .select_related("caso").prefetch_related("caso__pacientes"))
-    ocorrencias += [(c.inicio, c.caso, c.modalidade) for c in futuras]
+    ocorrencias += [(c.inicio, c.caso, c.modalidade, False) for c in futuras]
 
     enviados = 0
-    for inicio, caso, modalidade in ocorrencias:
+    for inicio, caso, modalidade, remarcada in ocorrencias:
         for paciente in caso.pacientes.all():
             if not (paciente.whatsapp_lembrete_sessao and paciente.whatsapp_consentimento_em and paciente.telefone):
                 continue
             momento = inicio - timedelta(hours=paciente.whatsapp_antecedencia_horas)
-            if not (momento <= agora < momento + _MARGEM_LEMBRETE and agora < inicio):
+            limite = inicio if remarcada else min(momento + _MARGEM_LEMBRETE, inicio)
+            if not (momento <= agora < limite):
                 continue
             assunto = f"sessao:{paciente.pk}:{timezone.localtime(inicio).strftime('%Y%m%d%H%M')}"
             if _ja_saiu(assunto):

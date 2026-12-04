@@ -651,6 +651,9 @@ Há **duas** contas de mensagens chamadas "Sofia" no portfólio — arrumar depo
   configurada, com [Sim]/[Não].
 - **RF08.** **Idempotência:** registra que enviou o lembrete daquela sessão e **não reenvia**.
 - **RF09.** Sessão criada/editada **depois** da hora do lembrete → **não** envia retroativo.
+  **Exceção, a sessão remarcada** (Flávia, 2026-12-04): o lembrete passa da sessão original para o horário novo, e
+  sai no primeiro disparo depois de registrada a remarcação se a hora do lembrete já tiver passado, desde que a sessão
+  nova ainda não tenha começado. A original não recebe mais nada; na remarcada de remarcada, só o último horário.
 - **RF10.** **Casal/família:** envia a cada participante com opt-in e telefone; cada resposta gera um aviso ao psicólogo.
 - **RF11.** **Sim →** envia `paciente_confirmou` ao psicólogo **e** "Agradecemos sua confirmação!" ao paciente.
   **Não →** envia `paciente_nao_vem` ao psicólogo **e** a mensagem de remarcação ao paciente.
