@@ -17,8 +17,10 @@ from datetime import datetime
 from django.conf import settings
 
 CALENDARIO_NOME = "Polaris — Atendimentos"
-# Escrita no calendário: criar o calendário dedicado e seus eventos (ADR-020). Nada de leitura da agenda pessoal (v2).
-ESCOPOS = ["https://www.googleapis.com/auth/calendar"]
+# Só o calendário que o Polaris cria e os eventos dele (ADR-020). O escopo `calendar` inteiro daria acesso à agenda
+# pessoal toda e cairia na verificação de escopo sensível do Google; `calendar.app.created` é o mínimo que faz o
+# trabalho. Quem um dia quiser ler a agenda pessoal (v2) pede outro escopo, sob demanda.
+ESCOPOS = ["https://www.googleapis.com/auth/calendar.app.created"]
 _TOKEN_URI = "https://oauth2.googleapis.com/token"
 
 
