@@ -161,6 +161,12 @@ class SessaoRemarcada:
         return self.inicio <= (agora or timezone.now())
 
 
+def so_no_destino(consulta: Consulta) -> bool:
+    """A remarcada com data nova aparece só no horário novo (ADR-158), em toda agenda: a aba, o painel e o resumo
+    do dia por WhatsApp. Sem data nova, o horário velho é o único rastro e fica."""
+    return consulta.estado == Consulta.Estado.REMARCADA and consulta.remarcada_para is not None
+
+
 def sessoes_remarcadas(de: date, ate: date, *, caso: Caso | None = None) -> list[SessaoRemarcada]:
     """As sessões remarcadas **para** este período e que ainda não foram cadastradas."""
     consultas = (
@@ -307,7 +313,7 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) ->
         # velho e outro no novo, faziam a psicóloga ver duas sessões na semana. Sem data nova, o horário velho é
         # o único rastro e fica. O filtro "Remarcada" pergunta justamente pelas originais e as mostra.
         if situacao != Consulta.Estado.REMARCADA:
-            consultas = [c for c in consultas if not (c.estado == Consulta.Estado.REMARCADA and c.remarcada_para)]
+            consultas = [c for c in consultas if not so_no_destino(c)]
     esperadas = []
     if situacao in ("", PREVISTA):
         esperadas = ([("prevista", s) for s in sessoes_previstas(de, ate)]

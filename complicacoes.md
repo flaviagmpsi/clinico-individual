@@ -5053,8 +5053,13 @@ com o novo horário [...] o ideal é que quando a remarcação acontecer, o hor�
 - Como o cartão velho saiu, a tela da sessão nova (`cadastrar_remarcada`) ganha o link **"Mudar a data ou desfazer a
   remarcação"**, que abre a original no painel.
 - O horário original fica livre na grade, como já ficava: remarcada não ocupa horário (ADR-024).
+- **Adendo (2026-12-08):** a regra valia só na aba Agenda, e a Flávia viu a sessão duplicada na agenda de hoje do
+  **painel**. A regra mora agora numa função só, `atendimentos.servicos.so_no_destino`, usada pelo `calendario` e por
+  `indicadores.servicos._itens_de_hoje`. Isso vale também para o **resumo da agenda do dia por WhatsApp**, que conta os
+  horários do painel e contava a mesma sessão duas vezes. Agenda nova que listar consultas usa a mesma função.
 
-**Testes:** `atendimentos/tests/test_remarcar_antes.py::AgendaMostraSoODestino`.
+**Testes:** `atendimentos/tests/test_remarcar_antes.py::AgendaMostraSoODestino` e
+`indicadores/tests/test_painel.py::AgendaDeHoje` (os três casos de remarcada).
 
 ## Impeditivos
 

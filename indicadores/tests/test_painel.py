@@ -133,6 +133,27 @@ class AgendaDeHoje(BasePainel):
         self.assertEqual(timezone.localtime(item.inicio).hour, 15)
         self.assertIsNotNone(item.espera.origem)
 
+    def test_remarcada_dentro_do_dia_aparece_uma_vez_so_no_horario_novo(self):
+        """ADR-158: a Flávia viu a mesma sessão duas vezes no painel — no horário original e no novo."""
+        with contexto.como(self.ana.pk):
+            agenda.cadastrar_avulsa(self.caso_marcos, estado=REMARCADA, inicio=momento(setembro(20), 9),
+                                    remarcada_para=momento(setembro(20), 15), agora=AGORA)
+        [item] = self.painel().hoje_itens
+        self.assertEqual((timezone.localtime(item.inicio).hour, item.cadastrada), (15, False))
+
+    def test_remarcada_de_hoje_para_outro_dia_sai_de_hoje(self):
+        with contexto.como(self.ana.pk):
+            agenda.cadastrar_avulsa(self.caso_marcos, estado=REMARCADA, inicio=momento(setembro(20), 9),
+                                    remarcada_para=momento(setembro(22), 9), agora=AGORA)
+        self.assertEqual(self.painel().hoje_itens, [])
+
+    def test_remarcada_sem_data_nova_continua_no_horario_original(self):
+        with contexto.como(self.ana.pk):
+            consulta = agenda.cadastrar_avulsa(self.caso_marcos, estado=REMARCADA,
+                                               inicio=momento(setembro(20), 9), agora=AGORA)
+        [item] = self.painel().hoje_itens
+        self.assertEqual(item.consulta, consulta)
+
     def test_o_dia_e_so_o_dia(self):
         """A sessão de 15/09 sem cadastro não entra na agenda de hoje — é pendência, e mora no bloco dela."""
         self.assertEqual(self.painel().hoje_itens, [])

@@ -20,7 +20,7 @@ from django.utils import timezone
 
 from atendimentos.models import Consulta
 from atendimentos.servicos import (agendadas_vencidas, sessoes_pendentes, sessoes_previstas,
-                                   sessoes_remarcadas)
+                                   sessoes_remarcadas, so_no_destino)
 from financeiro.despesas import previsto_por_mes
 from financeiro.receitas_externas import receitas_do_mes, recebimentos_pendentes
 from financeiro.servicos import (carregar, cobrancas_do_mes, cobrancas_em_aberto, recibos_pendentes,
@@ -111,6 +111,8 @@ def _itens_de_hoje(agora: datetime, hoje: date) -> list[ItemDoDia]:
         .select_related("caso").prefetch_related("caso__pacientes")
     )
     for consulta in cadastradas:
+        if so_no_destino(consulta):  # ADR-158: a remarcada aparece só no horário novo, como na aba Agenda
+            continue
         itens.append(ItemDoDia(inicio=consulta.inicio, caso=consulta.caso, modalidade=consulta.modalidade,
                                situacao=consulta.get_estado_display(), consulta=consulta))
     for sessao in sessoes_previstas(hoje, hoje) + sessoes_remarcadas(hoje, hoje):
