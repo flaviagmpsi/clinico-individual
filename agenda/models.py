@@ -18,6 +18,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from core.cifra import TextoCifrado
 from core.models import TenantOwnedModel, exigir_mesmo_dono
 from pacientes.models import Caso
 
@@ -296,7 +297,7 @@ class IntegracaoGoogle(TenantOwnedModel):
     sensível, e o padrão não escancara. Uma por psicólogo. Vive em `agenda` e **não** conhece `Consulta` (regra 5);
     quem projeta consulta→evento é `atendimentos.google_sync`.
 
-    ⚠️ O `refresh_token` é credencial. v1 guarda no banco; encriptar em repouso é follow-up registrado.
+    O `refresh_token` é credencial: fica **cifrado em repouso** (`core.cifra`, ADR-159), e o model o entrega decifrado.
     """
 
     class Privacidade(models.TextChoices):
@@ -305,7 +306,7 @@ class IntegracaoGoogle(TenantOwnedModel):
         NEUTRO = "NEUTRO", 'Só "Atendimento", sem nome'
 
     conectado = models.BooleanField("Conectado", default=False)
-    refresh_token = models.TextField("Refresh token do OAuth", blank=True)
+    refresh_token = TextoCifrado("Refresh token do OAuth", blank=True)
     calendario_id = models.CharField("Calendário dedicado", max_length=255, blank=True)
     privacidade = models.CharField("Nome do paciente no evento", max_length=20, choices=Privacidade.choices,
                                    default=Privacidade.PRIMEIRO_NOME)

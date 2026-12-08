@@ -5088,14 +5088,18 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
   caminho de dado (fornecedor novo, o que vai para a IA, prazo de guarda) muda a política na mesma entrega.
 
 **Compromissos assumidos ao aceitar a Política de Dados do Google, e o que ainda falta para cumpri-los:**
-- 🔴 A chave de cada psicóloga (`IntegracaoGoogle.refresh_token`) fica **sem criptografia** no banco. Precisa ser
-  cifrada antes de abrir o Google Agenda para clientes.
+- ✅ ~~A chave de cada psicóloga fica sem criptografia~~ — **cifrada em repouso desde 2026-12-08**:
+  `IntegracaoGoogle.refresh_token` é um `core.cifra.TextoCifrado` (Fernet, chave derivada do `SECRET_KEY` com rótulo
+  próprio), e a migração `agenda/0013` cifrou as linhas que já existiam, declarando-se administradora (ADR-115) para
+  atravessar o `FORCE ROW LEVEL SECURITY`. Trocar o `SECRET_KEY` torna as chaves ilegíveis: o campo devolve vazio, a
+  sincronia falha com aviso e a psicóloga conecta de novo. Credencial de terceiro nova usa o mesmo campo.
 - 🟡 A política não nomeia o responsável (razão social e CNPJ): depende do modelo de negócio (E7).
 - 🟡 O descarte em 90 dias e os avisos que a política descreve (ADR-038) ainda não estão construídos; precisam estar
   antes da primeira cobrança de verdade.
 - 🟡 Revisão da política por advogado antes de abrir para clientes.
 
-**Testes:** `core/tests/test_privacidade.py` (abre sem login, declara o Uso Limitado, a entrada leva a ela) e
+**Testes:** `core/tests/test_privacidade.py` (abre sem login, declara o Uso Limitado, a entrada leva a ela),
+`core/tests/test_cifra.py` (o banco guarda ilegível, o model entrega legível, `SECRET_KEY` trocado vira vazio) e
 `atendimentos/tests/test_google_sync.py`.
 
 ## Impeditivos

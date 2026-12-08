@@ -89,7 +89,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
-| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. Falta o primeiro teste de conexão de verdade e cifrar a chave de cada psicóloga (item 5.7) |
+| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7) |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
@@ -196,8 +196,8 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 1. **Primeiro teste de verdade:** a Flávia entra no Polaris de produção, vai em Agenda › Google, clica em Conectar e
    autoriza com uma conta Google. Conferir que o calendário "Polaris — Atendimentos" aparece e que uma sessão futura
    vira evento. Se a tela ainda disser "modo simulado", as variáveis não entraram no Render.
-2. 🔴 **Cifrar `IntegracaoGoogle.refresh_token`** em repouso, antes de oferecer o recurso a clientes (compromisso da
-   Política de Dados do Google). Mudança só de código, com testes.
+2. ✅ **Feito em 2026-12-08:** `IntegracaoGoogle.refresh_token` cifrado em repouso (`core/cifra.py`, migração
+   `agenda/0013`, ADR-159). Não troque o `SECRET_KEY` do Render sem saber que todas terão de reconectar o Google.
 3. O descarte em 90 dias e os avisos da ADR-038, que a política de privacidade já descreve: construir junto com a
    cobrança de verdade (E7), antes da primeira cobrança.
 

@@ -153,6 +153,8 @@ versão congelada na confirmação, trilha de auditoria de quem escreveu o quê 
 e por quanto tempo se guarda. **Quem mudar um caminho de dado** (fornecedor novo, o que vai para a IA, escopo do
 Google, prazo de guarda) **muda `templates/privacidade.html` na mesma entrega.** Escopo novo do Google que seja
 sensível obriga a verificação do app (4 a 6 semanas); o atual não é.
+**Credencial de terceiro guardada no banco** (chave de OAuth, token de API de outra pessoa) é `core.cifra.TextoCifrado`,
+nunca `TextField` puro. A chave da cifra vem do `SECRET_KEY`: trocá-lo torna ilegível o que foi cifrado antes.
 
 ### 3.4 A IA fica atrás de um adaptador
 O domínio conhece "transformar relato em prontuário". Não conhece provedor, modelo nem chave de
