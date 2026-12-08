@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+from django.views.generic import RedirectView, TemplateView
 
 from contas.views import Sair
 from core.saude import saude
@@ -26,6 +26,10 @@ urlpatterns = [
     # Pública e sem login: o link que o psicólogo manda ao paciente (ADR-081). Fora de `pacientes/` de
     # propósito — o endereço que o paciente vê não diz nada sobre a estrutura do sistema.
     path("cadastro/<str:token>/", CadastroPeloPaciente.as_view(), name="cadastro_pelo_paciente"),
+    # Pública e sem login: a política de privacidade. O Google exige o link para publicar o app do Google Agenda
+    # (E8), e quem nunca entrou precisa conseguir lê-la. Não toca o banco.
+    path("privacidade/", TemplateView.as_view(template_name="privacidade.html",
+                                              extra_context={"esconder_barra": True}), name="privacidade"),
     path("conta/", include("contas.urls")),
     path("assinatura/", include("assinaturas.urls")),
     path("agenda/", include("atendimentos.urls")),

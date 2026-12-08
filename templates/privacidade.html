@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% comment %}
+A política de privacidade do Polaris: pública, sem login (o Google exige o link para publicar o app do Google
+Agenda, e a LGPD pede que a pessoa saiba antes). Cada frase aqui descreve o que o código **faz hoje**: quem mudar um
+caminho de dado (um fornecedor novo, o que vai para a IA, quanto tempo se guarda) muda este texto na mesma entrega.
+{% endcomment %}
+{% block titulo %}Política de privacidade{% endblock %}
+{% block secao %}Política de privacidade{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <h1 class="mb-1">Política de privacidade</h1>
+    <p class="text-muted">Atualizada em 8 de dezembro de 2026.</p>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Em poucas palavras</h2>
+      <ul class="mb-0">
+        <li>O Polaris é um sistema de gestão para psicólogas e psicólogos clínicos. Só a profissional tem login; o paciente nunca tem acesso ao sistema.</li>
+        <li>O que a psicóloga guarda aqui é dela e dos pacientes dela. <strong>Nenhuma conta enxerga o dado de outra</strong>, nem por erro: o isolamento é feito no próprio banco de dados.</li>
+        <li>Não vendemos dado nenhum, não usamos para publicidade e não usamos conteúdo clínico para análise ou estatística.</li>
+        <li>Quando algo sai do Polaris (para a inteligência artificial, o WhatsApp ou o Google Agenda), é porque a psicóloga ligou o recurso, e dizemos abaixo exatamente o que vai.</li>
+      </ul>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Quem responde por quê</h2>
+      <p>Pela Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018):</p>
+      <ul class="mb-0">
+        <li><strong>Dados dos pacientes:</strong> quem decide o que fazer com eles é a psicóloga (a <em>controladora</em>). O Polaris guarda e processa esses dados por ordem dela (é o <em>operador</em>).</li>
+        <li><strong>Dados da conta da psicóloga</strong> (cadastro, login, preferências): o Polaris é o controlador.</li>
+      </ul>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Que dados guardamos</h2>
+      <ul class="mb-0">
+        <li><strong>Da psicóloga:</strong> nome, e-mail, telefone, CPF, CRP, dados fiscais que ela queira informar e preferências de uso. A senha é guardada só de forma cifrada; ninguém consegue lê-la.</li>
+        <li><strong>Dos pacientes</strong>, lançados pela psicóloga ou pelo próprio paciente pelo link de cadastro que ela envia: dados de identificação e contato, responsável legal, quem paga e contatos de emergência.</li>
+        <li><strong>Clínicos:</strong> registros de sessão, prontuário, anamnese, documentos e arquivos anexados.</li>
+        <li><strong>Administrativos e financeiros:</strong> agenda, sessões, valores, pagamentos e despesas.</li>
+        <li><strong>Registro de acesso:</strong> quem criou, alterou, viu ou exportou cada dado clínico, e quando. Ele guarda o nome dos campos, nunca o conteúdo, e serve à defesa da própria psicóloga.</li>
+      </ul>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Onde os dados ficam</h2>
+      <p>O banco de dados fica na Neon (PostgreSQL), em servidores nos Estados Unidos (região da Virgínia), e o sistema roda no Render, também nos Estados Unidos (Ohio). Por isso há <strong>transferência internacional de dados</strong>, nos termos do art. 33 da LGPD.</p>
+      <p class="mb-0">Toda conexão com o Polaris é cifrada (HTTPS). Cada conta é separada das outras por regras do próprio banco de dados, que recusam qualquer leitura fora da conta de quem está logada.</p>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">O que sai do Polaris, e para quem</h2>
+
+      <h3 class="h5 mt-3">Escrita assistida do registro de sessão (OpenAI)</h3>
+      <p>Vem <strong>desligada</strong> e só funciona se a psicóloga ligar. Quando ela grava um áudio ou escreve o relato da sessão:</p>
+      <ul>
+        <li>o <strong>áudio vai inteiro</strong> para a OpenAI, nos Estados Unidos, para virar texto. Se a psicóloga disser um nome no áudio, esse nome vai junto;</li>
+        <li>antes de o texto seguir para a redação, o Polaris <strong>troca por "[nome omitido]" todo nome que conhece</strong> (paciente, par do casal, contatos e quem paga);</li>
+        <li>dado de identificação (nome, CPF, nascimento, endereço, CRP) <strong>nunca</strong> é enviado: o documento final monta essas partes a partir do banco, sem passar pela IA;</li>
+        <li>o Polaris <strong>não guarda o áudio nem a transcrição</strong>. Fica só o texto que a psicóloga revisa e confirma.</li>
+      </ul>
+      <p>Pela política da OpenAI para uso por API, esse conteúdo não é usado para treinar os modelos dela.</p>
+
+      <h3 class="h5 mt-3">Consultor (OpenAI)</h3>
+      <p>A pergunta que a psicóloga faz ao Consultor vai para a OpenAI <strong>sem os nomes dos pacientes</strong>, que o Polaris tira antes. O Consultor não lê prontuário, ficha nem agenda.</p>
+
+      <h3 class="h5 mt-3">Lembretes por WhatsApp (Meta)</h3>
+      <p>Só com o recurso ligado. Os lembretes vão pelo número do Polaris, e <strong>nunca levam conteúdo clínico</strong>:</p>
+      <ul>
+        <li>ao paciente, só se a psicóloga marcar que ele consentiu: o nome da psicóloga e o dia e a hora do atendimento, ou o aviso de um pagamento;</li>
+        <li>à psicóloga: a agenda do dia e as pendências sem nome de paciente, e a confirmação de presença com o primeiro nome.</li>
+      </ul>
+
+      <h3 class="h5 mt-3">Google Agenda</h3>
+      <p>Só se a psicóloga conectar a conta Google dela. O Polaris cria nela um calendário próprio, "Polaris — Atendimentos", e põe ali as sessões futuras. O título do evento traz o primeiro nome, o nome completo ou só "Atendimento", como ela escolher.</p>
+      <ul>
+        <li>A permissão pedida ao Google só alcança <strong>o calendário que o próprio Polaris cria</strong>. O Polaris não vê nem altera os outros calendários e compromissos dela.</li>
+        <li>Para manter os eventos em dia, o Polaris guarda a chave de acesso que o Google entrega na conexão. Ao desconectar, o Polaris apaga essa chave; a psicóloga também pode revogá-la a qualquer momento na própria conta Google.</li>
+        <li>O uso e a transferência, para qualquer outro aplicativo, de informações recebidas das APIs do Google seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</li>
+      </ul>
+
+      <h3 class="h5 mt-3">E-mail</h3>
+      <p class="mb-0">Usamos um serviço de envio de e-mail para a recuperação de senha. Vai o endereço da psicóloga e o link de troca, nada mais.</p>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Cookies</h2>
+      <p class="mb-0">Só os necessários para funcionar: o que mantém a sessão aberta depois do login e o que protege os formulários contra envio forjado. Não há cookie de publicidade nem de estatística. As fontes e os ícones da tela vêm do Google Fonts e do jsDelivr, que, como todo site que entrega arquivos, recebem o endereço de internet de quem abre a página.</p>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Quanto tempo guardamos</h2>
+      <ul class="mb-0">
+        <li>Enquanto a conta estiver ativa, os dados ficam até a psicóloga apagá-los.</li>
+        <li>Se a conta for cancelada ou deixar de ser paga, ela fica <strong>30 dias só para leitura</strong> (dá para ver e baixar tudo) e depois <strong>mais 60 dias arquivada</strong>, só para baixar o pacote de exportação. Passados os 90 dias, tudo é apagado de vez, cópias de segurança incluídas.</li>
+        <li>A psicóloga tem a obrigação de guardar os prontuários por no mínimo 5 anos (Resolução CFP 001/2009). Por isso avisamos várias vezes antes de apagar, e ela pode baixar tudo em PDF ou DOCX a qualquer momento.</li>
+      </ul>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Seus direitos</h2>
+      <p>A LGPD garante saber quais dados existem sobre você, corrigi-los, pedir que sejam apagados, saber com quem foram compartilhados e revogar um consentimento.</p>
+      <ul class="mb-0">
+        <li><strong>Se você é psicóloga usuária do Polaris</strong>, a maior parte disso está nas suas telas (perfil, configurações, exportação). Para o resto, escreva para nós.</li>
+        <li><strong>Se você é paciente</strong>, fale com a sua psicóloga: é ela quem decide sobre os seus dados. Ela pode precisar manter o prontuário pelo prazo que o Conselho Federal de Psicologia exige, mesmo que você peça a exclusão. Se não conseguir falar com ela, escreva para nós e encaminhamos.</li>
+      </ul>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h3">Mudanças e contato</h2>
+      <p>Quando esta política mudar, a data no alto da página muda junto, e avisamos as usuárias no próprio Polaris quando a mudança for importante.</p>
+      <p class="mb-0">Dúvidas, pedidos sobre os seus dados ou o contato do encarregado de proteção de dados: <a href="mailto:polaris.allos@gmail.com">polaris.allos@gmail.com</a>.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
