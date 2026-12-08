@@ -82,7 +82,12 @@ def _registrar(assunto: str, envio: meta.Envio) -> None:
 
 
 def _agenda_da_manha(psicologo, agora) -> bool:
-    """Resumo da agenda de hoje, uma vez por dia, a partir do horário configurado. Dia vazio não vira WhatsApp."""
+    """Resumo da agenda de hoje, uma vez por dia, a partir do horário configurado. Dia vazio não vira WhatsApp.
+
+    Leva a agenda **como ela vai acontecer** na hora em que sai (Flávia, 2026-12-08): a remarcada conta só no
+    horário novo, se for hoje (ADR-158, pela agenda do painel), e o que não vai acontecer — remarcada sem data nova,
+    cancelada — não conta. Remarcada depois de o resumo sair não gera outro: é um por dia.
+    """
     if not psicologo.whatsapp_agenda_manha:
         return False
     if pausa_em(timezone.localdate(agora)):  # ADR-157: de férias, a psicóloga não recebe a agenda do dia
@@ -92,13 +97,13 @@ def _agenda_da_manha(psicologo, agora) -> bool:
     assunto = f"agenda_do_dia:{timezone.localdate(agora).isoformat()}"
     if _ja_saiu(assunto):
         return False
-    painel = montar_painel(agora)
-    if not painel.hoje_itens:
+    sessoes = [item for item in montar_painel(agora).hoje_itens if _vai_acontecer(item)]
+    if not sessoes:
         return False
     # Todos os horários do dia, sem nome de paciente (ADR-144: o WhatsApp nunca leva conteúdo clínico). Ordenados —
     # "%H:%M" com zero à esquerda ordena na ordem do relógio.
-    horarios = sorted(timezone.localtime(item.inicio).strftime("%H:%M") for item in painel.hoje_itens)
-    n = len(painel.hoje_itens)
+    horarios = sorted(timezone.localtime(item.inicio).strftime("%H:%M") for item in sessoes)
+    n = len(sessoes)
     contagem = "1 sessão" if n == 1 else f"{n} sessões"
     envio = meta.enviar_modelo(psicologo.telefone, "resumo_da_agenda",
                                [_primeiro_nome(psicologo), contagem, _horarios_em_texto(horarios)])
@@ -107,6 +112,15 @@ def _agenda_da_manha(psicologo, agora) -> bool:
         return True
     logger.warning("agenda_do_dia não saiu para o psicólogo %s: %s", psicologo.pk, envio.erro)
     return False
+
+
+# A agenda do painel mostra estas com a situação ao lado, para a psicóloga ver o que mudou; o resumo conta sessões que
+# vão acontecer, e estas não vão.
+_NAO_ACONTECEM = {Consulta.Estado.REMARCADA, Consulta.Estado.CANCELADA_CLIENTE, Consulta.Estado.CANCELADA_PROFISSIONAL}
+
+
+def _vai_acontecer(item) -> bool:
+    return item.consulta is None or item.consulta.estado not in _NAO_ACONTECEM
 
 
 def _pendencias_da_semana(psicologo, agora) -> bool:

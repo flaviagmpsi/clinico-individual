@@ -667,6 +667,8 @@ Há **duas** contas de mensagens chamadas "Sofia" no portfólio — arrumar depo
 - **RF14.** **Agenda da manhã** e **pendências da semana**: enviadas nos horários configurados, **sem nome de paciente**.
   O resumo de pendências sai **também com a semana em dia** (zero e zero): calado, quem o ligou não sabia se
   funcionava (2026-12-04). A agenda da manhã continua sem sair em dia sem sessão.
+  A agenda da manhã leva o dia **como vai acontecer** na hora em que sai (2026-12-08): a remarcada conta só no
+  horário novo, se for hoje; remarcada sem data nova e cancelada não contam. Remarcada depois do envio não gera outro.
 - **RF15.** Um **cron externo** chama a cada ~15 min uma **rota protegida** (segredo compartilhado) que apura o que
   está na hora e dispara.
 - **RF16.** Envio proativo sempre por **modelo aprovado**; **webhook** (`/whatsapp/webhook/`) valida `hub.verify_token`
