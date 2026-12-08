@@ -654,6 +654,9 @@ Há **duas** contas de mensagens chamadas "Sofia" no portfólio — arrumar depo
   **Exceção, a sessão remarcada** (Flávia, 2026-12-04): o lembrete passa da sessão original para o horário novo, e
   sai no primeiro disparo depois de registrada a remarcação se a hora do lembrete já tiver passado, desde que a sessão
   nova ainda não tenha começado. A original não recebe mais nada; na remarcada de remarcada, só o último horário.
+  **Exceção, o lembrete ligado tarde** (Flávia, 2026-12-08): ligado, ou com a antecedência mudada, depois da hora do
+  aviso de uma sessão, o lembrete sai no disparo seguinte, se a sessão ainda não começou
+  (`Paciente.whatsapp_lembrete_ajustado_em`).
 - **RF10.** **Casal/família:** envia a cada participante com opt-in e telefone; cada resposta gera um aviso ao psicólogo.
 - **RF11.** **Sim →** envia `paciente_confirmou` ao psicólogo **e** "Agradecemos sua confirmação!" ao paciente.
   **Não →** envia `paciente_nao_vem` ao psicólogo **e** a mensagem de remarcação ao paciente.

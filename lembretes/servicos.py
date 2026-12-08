@@ -161,6 +161,10 @@ def _lembretes_de_sessao(psicologo, agora) -> int:
     remarcação é registrada, e a sessão nova ficaria sem lembrete. Assim, ela sai no primeiro disparo depois de
     registrada a remarcação, desde que a sessão nova ainda não tenha começado. A chave leva dia e hora da sessão,
     então o lembrete que já saiu para a original nunca bloqueia o da nova.
+
+    **Lembrete ligado tarde** (Flávia, 2026-12-08), mesma regra: se a psicóloga ligou o lembrete (ou mudou a
+    antecedência) depois da hora do aviso de uma sessão, ele sai no primeiro disparo seguinte, desde que a sessão
+    ainda não tenha começado. Antes, essa sessão ficava sem lembrete, e parecia que ligar não tinha funcionado.
     """
     hoje = timezone.localdate(agora)
     fim = hoje + timedelta(days=8)  # cobre a maior antecedência (168h = 7 dias)
@@ -176,7 +180,9 @@ def _lembretes_de_sessao(psicologo, agora) -> int:
             if not (paciente.whatsapp_lembrete_sessao and paciente.whatsapp_consentimento_em and paciente.telefone):
                 continue
             momento = inicio - timedelta(hours=paciente.whatsapp_antecedencia_horas)
-            limite = inicio if remarcada else min(momento + _MARGEM_LEMBRETE, inicio)
+            ligado_tarde = (paciente.whatsapp_lembrete_ajustado_em is not None
+                            and paciente.whatsapp_lembrete_ajustado_em > momento)
+            limite = inicio if (remarcada or ligado_tarde) else min(momento + _MARGEM_LEMBRETE, inicio)
             if not (momento <= agora < limite):
                 continue
             assunto = f"sessao:{paciente.pk}:{timezone.localtime(inicio).strftime('%Y%m%d%H%M')}"

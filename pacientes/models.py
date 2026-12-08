@@ -119,6 +119,10 @@ class Paciente(Auditado, TenantOwnedModel):
     whatsapp_consentimento_em = models.DateField(
         "Consentimento para WhatsApp em", null=True, blank=True,
         help_text="Data em que o paciente consentiu receber lembretes por WhatsApp.")
+    # Quando o lembrete de sessão foi ligado ou teve a antecedência mudada. Quem liga depois da hora do aviso da
+    # próxima sessão não fica sem ele: o lembrete sai no disparo seguinte, se a sessão ainda não começou (Flávia,
+    # 2026-12-08). Vazio: ligado antes de existir este campo, vale a janela comum.
+    whatsapp_lembrete_ajustado_em = models.DateTimeField("Lembrete de sessão ajustado em", null=True, blank=True)
 
     class Meta:
         verbose_name = "Paciente"

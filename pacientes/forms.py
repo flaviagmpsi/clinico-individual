@@ -338,6 +338,9 @@ class WhatsappDoPacienteForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["consentimento"].initial = self.instance.whatsapp_consentimento_em is not None
 
+    # O que, mudado, pode fazer a hora do aviso da próxima sessão já ter passado.
+    _AJUSTAM_O_LEMBRETE = {"consentimento", "whatsapp_lembrete_sessao", "whatsapp_antecedencia_horas"}
+
     def save(self, commit=True):
         from django.utils import timezone
         paciente = super().save(commit=False)
@@ -348,6 +351,8 @@ class WhatsappDoPacienteForm(forms.ModelForm):
             paciente.whatsapp_consentimento_em = None
             paciente.whatsapp_lembrete_sessao = False
             paciente.whatsapp_aviso_pagamento = False
+        if paciente.whatsapp_lembrete_sessao and self._AJUSTAM_O_LEMBRETE & set(self.changed_data):
+            paciente.whatsapp_lembrete_ajustado_em = timezone.now()
         if commit:
             paciente.save()
         return paciente
