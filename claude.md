@@ -148,6 +148,12 @@ A Res. CFP 001/2009, Art. 4º, §2º o define como meio de prova em processo dis
 versão congelada na confirmação, trilha de auditoria de quem escreveu o quê e quando, e
 **rascunho obrigatório** — texto de IA nunca vira registro oficial sem confirmação humana explícita.
 
+### 3.3b A política de privacidade diz o que o código faz (ADR-159)
+`/privacidade/` é pública e descreve cada caminho de dado: onde fica, o que vai para a OpenAI, o WhatsApp e o Google,
+e por quanto tempo se guarda. **Quem mudar um caminho de dado** (fornecedor novo, o que vai para a IA, escopo do
+Google, prazo de guarda) **muda `templates/privacidade.html` na mesma entrega.** Escopo novo do Google que seja
+sensível obriga a verificação do app (4 a 6 semanas); o atual não é.
+
 ### 3.4 A IA fica atrás de um adaptador
 O domínio conhece "transformar relato em prontuário". Não conhece provedor, modelo nem chave de
 API. É o que permite trocar de provedor ou plugar uma IA existente sem tocar em regra de negócio.
@@ -164,7 +170,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core` | `TenantOwnedModel`, `TenantManager`, middleware de RLS, trilha de auditoria. **Nenhum domínio** |
 | `contas` | `User`, `Psicologo` (CRP, CPF, regime PF/PJ, padrões, dados fiscais opcionais). Raiz do tenant |
 | `pacientes` | `Paciente`, `Caso`, `ResponsavelLegal`, `Pagador`, `ContatoDeEmergencia`, `ConviteDeCadastro` (link de cadastro, ADR-081) |
-| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); integração Google Agenda **depois** (ADR-051) |
+| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `IntegracaoGoogle` (Google Agenda de mão única, no ar desde a ADR-159: escopo `calendar.app.created` e nada além) |
 | `atendimentos` | `Consulta`, `Desfecho` |
 | `prontuarios` | `Relato`, `Prontuario`, versões, `FichaDoProntuario` (demanda e encerramento, só-acréscimo — ADR-079), exportação. **A aba é só dos registros de sessão** (ADR-080) |
 | `documentos` | `Documento` (contrato, anexo de avaliação, cópia emitida), IA de documentos, e a tela do **prontuário geral** do paciente, montado com os registros de sessão (ADR-080) |

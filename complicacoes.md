@@ -5061,6 +5061,43 @@ com o novo horário [...] o ideal é que quando a remarcação acontecer, o hor�
 **Testes:** `atendimentos/tests/test_remarcar_antes.py::AgendaMostraSoODestino` e
 `indicadores/tests/test_painel.py::AgendaDeHoje` (os três casos de remarcada).
 
+## ADR-159 — Google Agenda no ar: só o calendário do Polaris, app publicado sem verificação, conta própria do Polaris e política de privacidade pública (resolve a P-72)
+
+**Status:** ✅ Aceita — 2026-12-08.
+
+**Decisões da Flávia:** "queria que voce fizesse tudo por mim"; criar uma conta Google **do Polaris** para ser a dona
+do projeto (e, depois, de todos os serviços); aceitar os Termos do Google Cloud e a Política de Dados do Usuário das
+APIs do Google; escrever e publicar a política de privacidade e liberar o app.
+
+**Decisões de arquitetura:**
+- **Escopo `calendar.app.created`, não `calendar`.** O Polaris só cria o próprio calendário ("Polaris — Atendimentos")
+  e mexe nos eventos dele (ADR-020), e esse escopo cobre exatamente isso. O Google Cloud o classifica como **não
+  sensível** (conferido na tela Data Access do projeto). Com isso a verificação de 4 a 6 semanas (P-72, ADR-051)
+  **deixa de existir**, e a psicóloga dá uma permissão que não alcança a agenda pessoal dela. Quem um dia quiser ler a
+  agenda pessoal (v2) pede outro escopo, sob demanda, e aí sim passa pela verificação.
+- **Projeto `polaris-517117`** na conta `polaris.allos@gmail.com`: API do Google Calendar ligada, tela de permissão
+  "Polaris" (externa), cliente OAuth "Polaris - producao" (aplicativo da Web) com retorno em
+  `https://hamilton-zdsf.onrender.com/agenda/google/callback/` e `http://localhost:8000/agenda/google/callback/`.
+  O app está **em produção** no Google (sem logo, um domínio, só escopo não sensível: não exige verificação).
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_AGENDA_ATIVO=True` estão no Environment do Render, colocados
+  pela Flávia (o segredo nunca passou pelo Claude).
+- **Política de privacidade pública em `/privacidade/`**, sem login, com link na entrada. O Google exige o link para
+  publicar; a LGPD pede que a pessoa saiba antes. Ela descreve o que o código faz **hoje**: dados nos EUA (Neon na
+  Virgínia, Render em Ohio), o áudio inteiro indo à OpenAI para transcrição (o aviso que `prontuarios/ia.py` pedia),
+  WhatsApp, Google Agenda com a declaração de **Uso Limitado** e a guarda da ADR-038. **Regra:** quem mudar um
+  caminho de dado (fornecedor novo, o que vai para a IA, prazo de guarda) muda a política na mesma entrega.
+
+**Compromissos assumidos ao aceitar a Política de Dados do Google, e o que ainda falta para cumpri-los:**
+- 🔴 A chave de cada psicóloga (`IntegracaoGoogle.refresh_token`) fica **sem criptografia** no banco. Precisa ser
+  cifrada antes de abrir o Google Agenda para clientes.
+- 🟡 A política não nomeia o responsável (razão social e CNPJ): depende do modelo de negócio (E7).
+- 🟡 O descarte em 90 dias e os avisos que a política descreve (ADR-038) ainda não estão construídos; precisam estar
+  antes da primeira cobrança de verdade.
+- 🟡 Revisão da política por advogado antes de abrir para clientes.
+
+**Testes:** `core/tests/test_privacidade.py` (abre sem login, declara o Uso Limitado, a entrada leva a ela) e
+`atendimentos/tests/test_google_sync.py`.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

@@ -1,6 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-04**, depois de férias e folgas (ADR-157); antes, o tour de 6 passos (E4), o conserto do
+> **Atualizado em 2026-12-08**, com o Google Agenda no ar e a política de privacidade pública (ADR-159); antes, férias
+> e folgas (ADR-157), o tour de 6 passos (E4), o conserto do
 > erro ao salvar sessão (E8) e a IA de prontuário na linguagem do CFP (ADR-153).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
 
@@ -88,7 +89,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
-| E8 Google Agenda | ✅ código entregue; falta a Flávia configurar o Google Cloud. O defeito que dava erro ao salvar sessão foi resolvido em 2026-12-02 |
+| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. Falta o primeiro teste de conexão de verdade e cifrar a chave de cada psicóloga (item 5.7) |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
@@ -191,13 +192,26 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 ### 5.6 Fatias seguintes do E10
 ~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · ~~(4) vigia de normas e do CNES~~ ✅ construída em 2026-12-02 (ADR-156) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
 
+### 5.7 Google Agenda (E8): o que falta depois de ligado (ADR-159)
+1. **Primeiro teste de verdade:** a Flávia entra no Polaris de produção, vai em Agenda › Google, clica em Conectar e
+   autoriza com uma conta Google. Conferir que o calendário "Polaris — Atendimentos" aparece e que uma sessão futura
+   vira evento. Se a tela ainda disser "modo simulado", as variáveis não entraram no Render.
+2. 🔴 **Cifrar `IntegracaoGoogle.refresh_token`** em repouso, antes de oferecer o recurso a clientes (compromisso da
+   Política de Dados do Google). Mudança só de código, com testes.
+3. O descarte em 90 dias e os avisos da ADR-038, que a política de privacidade já descreve: construir junto com a
+   cobrança de verdade (E7), antes da primeira cobrança.
+
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
   `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
   não confere as fontes nem importa o CNES. O Diário Oficial (INLABS) entra se ela criar uma conta lá.
 - **E7 / P-92:** preço e modelo de assinatura (com os sócios). Trava a seção de preço do E5.
 - **P-115:** as cartilhas e notas técnicas do CFP podem entrar no acervo com o texto? Hoje entram só como link + ficha.
-- **E8:** criar o projeto no Google Cloud e pôr as credenciais no Render para ligar o Google Agenda de verdade.
+- **Conta Google do Polaris (`polaris.allos@gmail.com`):** decidido em 2026-12-08 que ela vira a dona de todos os
+  serviços. Já é dona do Google Cloud. Falta pôr ela como administradora de Render, Neon, GitHub, Meta/WhatsApp e
+  OpenAI (convite, sem refazer nada; o Claude confere o passo a passo de cada serviço na hora).
+- **Política de privacidade (ADR-159):** dizer quem é o responsável (razão social e CNPJ, depende do E7) e levar a
+  um advogado antes de abrir para clientes.
 - A lista completa de pendências está em [perguntas.md](perguntas.md) (itens 🔴 e 🟡).
 
 ## 7. Ambiente
