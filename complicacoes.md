@@ -4871,6 +4871,17 @@ literal e sequência, que precisa caber em 100: saiu com 94, sem nenhum desses d
 em duas rodadas. O que ainda escapa às vezes é circunstância curta ("planos para o fim de semana"), que a
 conferência e a revisão humana pegam.
 
+**Adendo 3 (2026-12-09) — áudio sem fala não vira relato.** Relato da Flávia: a IA "não gerava o registro e havia
+um texto esquisito na caixa". Causa, reproduzida com áudio fictício: com o microfone mudo (ou o dispositivo errado),
+o Whisper não devolve vazio, inventa uma legenda de vídeo — 5 s de silêncio voltaram como "Legendas pela comunidade
+Amara.org". A frase ia para a caixa do relato, e a síntese, sem nada a registrar, recusava. Três camadas:
+- **Na tela**, o volume é medido enquanto se grava (`AudioContext`); gravação muda nem é enviada, e o aviso diz para
+  conferir o microfone. Medido também com som: silêncio dá pico 0, um tom dá 39; o corte é 2.
+- **Na transcrição**, `ia.sem_alucinacao` tira as frases conhecidas (Amara.org, "obrigado por assistir", "inscreva-se
+  no canal"); se só havia isso, volta vazio e a tela pede para conferir o microfone.
+- **Na síntese**, o mesmo filtro roda antes de chamar o modelo, para a frase que já estava na caixa ou que foi somada
+  ao texto digitado: ela nunca sai para a OpenAI, e a recusa explica o microfone.
+
 ## ADR-154 — Consultor, fatia 2: a página da psicóloga, a resposta conferida por código e as conversas com dono
 
 **Status:** ✅ Aceita — 2026-12-02 (E10, decisões da Flávia na mesma data; construída e conferida na tela)

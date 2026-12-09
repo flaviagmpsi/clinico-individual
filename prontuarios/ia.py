@@ -334,7 +334,25 @@ def transcrever(arquivo, *, nome: str = "sessao.webm") -> str:
         )
     except Exception as erro:                       # a biblioteca tem uma árvore de erros grande; a tela só precisa
         raise IAIndisponivel(_recado(erro)) from erro   # saber que não deu e por quê, em português
-    return (getattr(resposta, "text", "") or "").strip()
+    return sem_alucinacao(getattr(resposta, "text", "") or "")
+
+
+# Quando o áudio não tem fala (microfone no mudo, dispositivo errado), o Whisper não devolve vazio: escreve uma
+# frase das legendas de vídeo com que foi treinado. Visto em 2026-12-09 com 5 s de silêncio: "Legendas pela
+# comunidade Amara.org". A frase caía no relato, a síntese não achava nada para registrar e recusava — e a
+# psicóloga ficava com um texto sem sentido na caixa e sem registro. Nenhuma destas frases é relato de sessão.
+_ALUCINACOES_DA_TRANSCRICAO = re.compile(
+    r"[^.!?\n]*\bamara\.org\b[^.!?\n]*[.!?]*"
+    r"|\bobrigad[oa]s? por (?:assistir|terem? assistido)\b[^.!?\n]*[.!?]*"
+    r"|\binscreva-se no (?:meu |nosso )?canal\b[^.!?\n]*[.!?]*",
+    re.IGNORECASE)
+
+
+def sem_alucinacao(texto: str) -> str:
+    """Tira do texto transcrito as frases que o Whisper inventa sobre áudio sem fala. Vazio se só havia isso."""
+    limpo = _ALUCINACOES_DA_TRANSCRICAO.sub("", texto or "")
+    linhas = (" ".join(linha.split()) for linha in limpo.splitlines())
+    return "\n".join(linha for linha in linhas if linha).strip()
 
 
 # --- síntese -----------------------------------------------------------------------------------------------------
@@ -391,9 +409,11 @@ def ler_resposta(conteudo: str) -> Redacao:
 
 def sintetizar(relato: str, *, contexto: Contexto | None = None) -> Redacao:
     """O registro de evolução separado em partes, a partir do relato **já anonimizado**."""
-    relato = (relato or "").strip()
+    # A frase inventada pode já estar na caixa (gravada antes desta correção, ou somada ao que foi digitado).
+    relato = sem_alucinacao(relato)
     if not relato:
-        raise IAIndisponivel("Não há relato para transformar em registro.")
+        raise IAIndisponivel("Não há relato para transformar em registro. Se você gravou, o áudio chegou sem "
+                             "fala: confira o microfone e grave de novo — ou escreva o relato à mão.")
     if not disponivel():
         raise IAIndisponivel("A escrita assistida precisa de uma chave da OpenAI configurada.")
 

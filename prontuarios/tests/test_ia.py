@@ -211,6 +211,46 @@ class SemChave(SimpleTestCase):
 
 
 @override_settings(OPENAI_API_KEY="sk-de-mentira")
+class AudioSemFala(SimpleTestCase):
+    """Microfone mudo: o Whisper inventa uma legenda, e ela não pode virar relato (visto em 2026-12-09)."""
+
+    def _transcrever(self, texto_da_api):
+        cliente = MagicMock()
+        cliente.audio.transcriptions.create.return_value = MagicMock(text=texto_da_api)
+        with patch("prontuarios.ia._cliente", return_value=cliente):
+            return ia.transcrever(b"bytes de audio", nome="a.webm")
+
+    def test_a_legenda_inventada_sobre_silencio_vira_vazio(self):
+        self.assertEqual(self._transcrever("Legendas pela comunidade Amara.org"), "")
+        self.assertEqual(self._transcrever(" Obrigado por assistir! "), "")
+
+    def test_a_fala_de_verdade_fica_e_so_a_legenda_sai(self):
+        texto = self._transcrever("Paciente chegou ansiosa. Legendas pela comunidade Amara.org")
+        self.assertEqual(texto, "Paciente chegou ansiosa.")
+
+    def test_palavra_parecida_nao_e_confundida_com_a_legenda(self):
+        texto = "Ela agradeceu e disse que vai assistir à aula. Fiz acolhimento."
+        self.assertEqual(ia.sem_alucinacao(texto), texto)
+
+    def test_gerar_com_so_a_legenda_na_caixa_recusa_sem_chamar_a_ia_e_explica_o_microfone(self):
+        cliente = MagicMock()
+        with patch("prontuarios.ia._cliente", return_value=cliente):
+            with self.assertRaises(ia.IAIndisponivel) as erro:
+                ia.sintetizar("Legendas pela comunidade Amara.org")
+        self.assertIn("microfone", str(erro.exception))
+        cliente.chat.completions.create.assert_not_called()
+
+    def test_a_legenda_somada_ao_relato_digitado_nao_vai_para_a_ia(self):
+        cliente = MagicMock()
+        cliente.chat.completions.create.return_value.choices[0].message.content = "corpo do registro"
+        with patch("prontuarios.ia._cliente", return_value=cliente):
+            ia.sintetizar("Fiz acolhimento.\n\nLegendas pela comunidade Amara.org")
+        enviado = cliente.chat.completions.create.call_args.kwargs["messages"][1]["content"]
+        self.assertIn("Fiz acolhimento.", enviado)
+        self.assertNotIn("Amara", enviado)
+
+
+@override_settings(OPENAI_API_KEY="sk-de-mentira")
 class FallbackDeTemperature(SimpleTestCase):
     """Modelos mais novos (ex.: gpt-6-luna) só aceitam temperature=1 — o sistema refaz sem ela, não derruba a tela."""
 

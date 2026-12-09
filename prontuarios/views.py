@@ -152,7 +152,9 @@ class TranscreverRelato(_ComIA):
         _, paciente = self.alvo()
         texto = redacao.transcrever_sessao(audio, paciente, request.user, nome=audio.name or "sessao.webm")
         if not texto:
-            return self.recusar("Não consegui entender o áudio. Grave de novo, mais perto do microfone.")
+            return self.recusar("Não ouvi fala nenhuma na gravação. Confira se o microfone não está no mudo e se "
+                                "o navegador está usando o microfone certo, e grave de novo — ou escreva o relato "
+                                "à mão.")
         return JsonResponse({"texto": texto})
 
 

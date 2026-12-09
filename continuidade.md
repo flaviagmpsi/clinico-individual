@@ -186,6 +186,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 - A anonimização agora tem duas cópias: `prontuarios/ia.anonimizar` (a original, usada aqui) e
   `core/anonimizacao.py` (criada pela conversa do Consultor). Unir as duas, com `prontuarios` importando do `core`,
   quando nenhuma conversa estiver mexendo nesses arquivos.
+- 2026-12-09: "texto esquisito e não gera" era áudio mudo que o Whisper transcreve como "Legendas pela comunidade
+  Amara.org" (adendo 3 da ADR-153). Corrigido e no ar; falta só a Flávia gravar um relato de verdade na tela e
+  confirmar. Se acontecer de novo, a tela agora diz "a gravação ficou muda": é o microfone (mudo ou o errado).
 - Para ver a tela: o banco local `consultor_dev` tem a conta fictícia `guia.registro@exemplo.com` (senha no script
   `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 

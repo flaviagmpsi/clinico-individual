@@ -164,6 +164,31 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
 
   let gravador = null, pedacos = [], desde = 0, relogio = null;
 
+  // Microfone no mudo ou o dispositivo errado gravam silêncio, e o Whisper "transcreve" silêncio com uma frase
+  // inventada ("Legendas pela comunidade Amara.org"). Medir o volume durante a gravação deixa avisar na hora, sem
+  // mandar áudio vazio para fora. Se o navegador não deixar medir, não se mede — e o servidor ainda filtra a frase.
+  const medirVolume = (fluxo) => {
+    try {
+      const Contexto = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Contexto();
+      const analisador = ctx.createAnalyser();
+      ctx.createMediaStreamSource(fluxo).connect(analisador);
+      const amostras = new Uint8Array(analisador.fftSize);
+      const medidor = { pico: 0, medidas: 0 };
+      medidor.ler = () => {
+        if (ctx.state !== 'running') return;   // contexto suspenso devolve silêncio falso
+        analisador.getByteTimeDomainData(amostras);
+        for (const v of amostras) medidor.pico = Math.max(medidor.pico, Math.abs(v - 128));
+        medidor.medidas += 1;
+      };
+      medidor.ficouMudo = () => medidor.medidas > 3 && medidor.pico < 2;
+      medidor.fechar = () => ctx.close().catch(() => {});
+      return medidor;
+    } catch (e) {
+      return null;
+    }
+  };
+
   // O link leva ao guia e o abre: âncora sozinha rolaria até um <details> fechado.
   const linkDoGuia = bloco.querySelector('[data-abrir-guia]');
   if (linkDoGuia) linkDoGuia.addEventListener('click', () => { document.getElementById('guia-registro').open = true; });
@@ -204,6 +229,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     try {
       const fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
       gravador = new MediaRecorder(fluxo);
+      const medidor = medirVolume(fluxo);
       pedacos = [];
       gravador.ondataavailable = (e) => { if (e.data.size) pedacos.push(e.data); };
       gravador.onstop = async () => {
@@ -214,7 +240,13 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
         botaoGravar.classList.replace('btn-danger', 'btn-outline-primary');
         const audio = new Blob(pedacos, { type: gravador.mimeType || 'audio/webm' });
         pedacos = [];
+        if (medidor) medidor.fechar();
         if (!audio.size) { avisar('A gravação saiu vazia.'); return; }
+        if (medidor && medidor.ficouMudo()) {
+          avisar('A gravação ficou muda: o microfone não captou som nenhum. Confira se ele não está no mudo e se o '
+                 + 'navegador está usando o microfone certo, e grave de novo — ou escreva o relato à mão.');
+          return;
+        }
         ocupado(true, 'Transcrevendo…');
         const dados = new FormData();
         dados.append('audio', audio, 'sessao.webm');
@@ -235,10 +267,11 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
       rotulo.textContent = 'Parar';
       botaoGravar.classList.replace('btn-outline-primary', 'btn-danger');
       relogio = setInterval(() => {
+        if (medidor) medidor.ler();
         const s = Math.floor((Date.now() - desde) / 1000);
         estado.textContent = `Gravando… ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
         if (s >= MAXIMO_EM_MINUTOS * 60) { gravador.stop(); avisar(`A gravação parou no limite de ${MAXIMO_EM_MINUTOS} minutos.`); }
-      }, 500);
+      }, 250);
     } catch (e) {
       avisar('O navegador não deixou usar o microfone. Autorize o acesso e tente de novo — ou escreva o relato à mão.');
     }
