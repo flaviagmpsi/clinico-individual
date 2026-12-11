@@ -209,6 +209,19 @@ class SemChave(SimpleTestCase):
         self.assertIn("recusada", ia._recado(Exception("invalid_api_key")))
         self.assertIn("à mão", ia._recado(Exception("qualquer outra coisa")))
 
+    def test_o_recado_generico_traz_a_causa_e_a_grava_no_log(self):
+        # Sem isso, a falha no ar só dizia "não consegui falar com a OpenAI", e a causa sumia (2026-12-11).
+        class NotFoundError(Exception):
+            status_code, code = 404, "model_not_found"
+
+        with self.assertLogs("prontuarios.ia", level="WARNING") as log:
+            recado = ia._recado(NotFoundError("The model `gpt-x` does not exist"))
+        self.assertIn("OPENAI_MODELO", recado)
+        self.assertIn("NotFoundError 404 model_not_found", recado)
+        self.assertIn("does not exist", log.output[0])
+        with self.assertLogs("prontuarios.ia", level="WARNING"):
+            self.assertIn("[ConnectionError]", ia._recado(ConnectionError("Connection error.")))
+
 
 @override_settings(OPENAI_API_KEY="sk-de-mentira")
 class AudioSemFala(SimpleTestCase):

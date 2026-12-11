@@ -26,6 +26,7 @@ vez de um modelo local, foi decidido com o custo em vista, e precisa estar dito 
 """
 
 import json
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -33,6 +34,8 @@ from dataclasses import dataclass
 from django.conf import settings
 
 from prontuarios import guia
+
+logger = logging.getLogger(__name__)
 
 # --- o que se pede ao psicólogo ---------------------------------------------------------------------------------
 # Quatro pontos, um áudio só. O texto mora em `guia.py`, junto com o como-dizer de cada ponto (ADR-153); aqui fica
@@ -455,11 +458,23 @@ def _completar(chamada: dict):
                 opcionais["response_format"] = {"type": "json_object"}
             else:
                 raise IAIndisponivel(_recado(erro)) from erro
-    raise IAIndisponivel("Não consegui falar com a OpenAI agora. O registro escrito à mão continua funcionando.")
+            ultimo_erro = erro
+    raise IAIndisponivel(_recado(ultimo_erro)) from ultimo_erro
+
+
+def _detalhe_tecnico(erro: Exception) -> str:
+    """Tipo, status e código do erro — o bastante para achar a causa, e nada do que a psicóloga escreveu."""
+    partes = [type(erro).__name__, str(getattr(erro, "status_code", "") or ""), str(getattr(erro, "code", "") or "")]
+    return " ".join(p for p in partes if p)
 
 
 def _recado(erro: Exception) -> str:
-    """Traduz a falha da OpenAI para algo que o psicólogo entenda e possa resolver."""
+    """Traduz a falha da OpenAI para algo que o psicólogo entenda e possa resolver.
+
+    O erro original vai para o log do servidor: sem isso, o recado genérico escondia a causa e a falha no ar não
+    tinha como ser diagnosticada (visto em 2026-12-11). A mensagem da OpenAI descreve a chamada, não o relato.
+    """
+    logger.warning("Falha na OpenAI (%s): %s", _detalhe_tecnico(erro), str(erro)[:500])
     texto = str(erro).lower()
     if "insufficient_quota" in texto or "exceeded your current quota" in texto:
         return "A conta da OpenAI está sem crédito. O registro escrito à mão continua funcionando."
@@ -467,4 +482,10 @@ def _recado(erro: Exception) -> str:
         return "A chave da OpenAI foi recusada. Confira a configuração do sistema."
     if "rate limit" in texto or "429" in texto:
         return "A OpenAI está limitando as chamadas agora. Tente de novo em um minuto."
-    return "Não consegui falar com a OpenAI agora. O registro escrito à mão continua funcionando."
+    if "model_not_found" in texto or "does not exist" in texto or "do not have access" in texto:
+        return ("O modelo de IA configurado no servidor não existe ou a chave não tem acesso a ele "
+                f"(OPENAI_MODELO). O registro escrito à mão continua funcionando. [{_detalhe_tecnico(erro)}]")
+    if "timed out" in texto or "timeout" in type(erro).__name__.lower():
+        return "A OpenAI demorou demais para responder. Tente de novo — ou escreva o registro à mão."
+    return ("Não consegui falar com a OpenAI agora. O registro escrito à mão continua funcionando. "
+            f"[{_detalhe_tecnico(erro)}]")
