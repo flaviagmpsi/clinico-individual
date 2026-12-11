@@ -222,8 +222,20 @@ class Contexto:
         return " ".join(partes)
 
 
+def _limpo(valor: str) -> str:
+    """Tira o que o painel de variáveis deixa grudado num valor colado: aspas, espaço, quebra de linha, caractere
+    invisível. Chave e nome de modelo nunca têm nada disso, e qualquer um deles derrubava a chamada com o recado
+    genérico — o caractere invisível nem chega a sair da máquina (2026-12-11)."""
+    valor = "".join(c for c in (valor or "") if c.isprintable() and not c.isspace())
+    return valor.strip("\"'")
+
+
 def chave() -> str:
-    return (getattr(settings, "OPENAI_API_KEY", "") or "").strip()
+    return _limpo(getattr(settings, "OPENAI_API_KEY", ""))
+
+
+def _modelo() -> str:
+    return _limpo(getattr(settings, "OPENAI_MODELO", "")) or _MODELO_PADRAO
 
 
 def disponivel() -> bool:
@@ -234,7 +246,9 @@ def disponivel() -> bool:
 def _cliente():
     from openai import OpenAI   # importado aqui: quem não usa IA não paga o custo de carregar a biblioteca
 
-    return OpenAI(api_key=chave())
+    # O tempo de espera fica abaixo dos 120 s do gunicorn: se a OpenAI travar, a psicóloga recebe o recado em
+    # português, em vez de o servidor matar a requisição no meio.
+    return OpenAI(api_key=chave(), timeout=100, max_retries=1)
 
 
 # --- anonimização, feita por código -----------------------------------------------------------------------------
@@ -331,7 +345,7 @@ def transcrever(arquivo, *, nome: str = "sessao.webm") -> str:
         raise IAIndisponivel("O áudio passou de 25 MB. Grave um relato mais curto — bastam alguns minutos.")
     try:
         resposta = _cliente().audio.transcriptions.create(
-            model=getattr(settings, "OPENAI_MODELO_DE_AUDIO", "whisper-1"),
+            model=_limpo(getattr(settings, "OPENAI_MODELO_DE_AUDIO", "")) or "whisper-1",
             file=(nome, dados),
             language="pt",
         )
@@ -425,7 +439,7 @@ def sintetizar(relato: str, *, contexto: Contexto | None = None) -> Redacao:
               "Relato do profissional sobre a sessão (transcrito da fala, já sem os nomes que o sistema conhece):",
               relato]
     chamada = dict(
-        model=getattr(settings, "OPENAI_MODELO", _MODELO_PADRAO),
+        model=_modelo(),
         messages=[{"role": "system", "content": PROMPT_DO_SISTEMA},
                   {"role": "user", "content": "\n".join(p for p in pedido if p is not None)}],
     )
@@ -446,12 +460,18 @@ def _completar(chamada: dict):
     "modo JSON" simples. Qualquer outra recusa vira recado em português.
     """
     opcionais = {"temperature": 0.2, "response_format": _FORMATO_ESTRUTURADO}
-    for _ in range(3):
+    chamada = dict(chamada)
+    for _ in range(4):
         try:
             return _cliente().chat.completions.create(**chamada, **opcionais)
         except Exception as erro:
             texto = str(erro).lower()
-            if "temperature" in texto and "temperature" in opcionais:
+            if _erro_de_modelo(texto) and chamada.get("model") != _MODELO_PADRAO:
+                # Modelo do painel escrito errado ou fora do alcance da chave: o registro sai pelo modelo padrão,
+                # e o log avisa para corrigir o painel.
+                logger.warning("Modelo %r recusado; usando %s.", chamada.get("model"), _MODELO_PADRAO)
+                chamada["model"] = _MODELO_PADRAO
+            elif "temperature" in texto and "temperature" in opcionais:
                 del opcionais["temperature"]
             elif (("response_format" in texto or "json_schema" in texto)
                   and opcionais.get("response_format") is _FORMATO_ESTRUTURADO):
@@ -460,6 +480,11 @@ def _completar(chamada: dict):
                 raise IAIndisponivel(_recado(erro)) from erro
             ultimo_erro = erro
     raise IAIndisponivel(_recado(ultimo_erro)) from ultimo_erro
+
+
+def _erro_de_modelo(texto: str) -> bool:
+    return any(sinal in texto for sinal in ("model_not_found", "does not exist", "do not have access",
+                                            "invalid model", "invalid_model"))
 
 
 def _detalhe_tecnico(erro: Exception) -> str:
@@ -482,7 +507,7 @@ def _recado(erro: Exception) -> str:
         return "A chave da OpenAI foi recusada. Confira a configuração do sistema."
     if "rate limit" in texto or "429" in texto:
         return "A OpenAI está limitando as chamadas agora. Tente de novo em um minuto."
-    if "model_not_found" in texto or "does not exist" in texto or "do not have access" in texto:
+    if _erro_de_modelo(texto):
         return ("O modelo de IA configurado no servidor não existe ou a chave não tem acesso a ele "
                 f"(OPENAI_MODELO). O registro escrito à mão continua funcionando. [{_detalhe_tecnico(erro)}]")
     if "timed out" in texto or "timeout" in type(erro).__name__.lower():

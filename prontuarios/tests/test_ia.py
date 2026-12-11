@@ -222,6 +222,35 @@ class SemChave(SimpleTestCase):
         with self.assertLogs("prontuarios.ia", level="WARNING"):
             self.assertIn("[ConnectionError]", ia._recado(ConnectionError("Connection error.")))
 
+    def test_chave_e_modelo_colados_com_sujeira_sao_limpos(self):
+        # Cada uma destas sujeiras derrubava a chamada com o recado genérico (2026-12-11).
+        for sujo in ('"sk-abc123"', " sk-abc123\n", "sk-abc\n123", "sk-abc123​", "﻿sk-abc123"):
+            with self.subTest(sujo=repr(sujo)), override_settings(OPENAI_API_KEY=sujo):
+                self.assertEqual(ia.chave(), "sk-abc123")
+        with override_settings(OPENAI_MODELO="gpt-4o "):
+            self.assertEqual(ia._modelo(), "gpt-4o")
+        with override_settings(OPENAI_MODELO=""):
+            self.assertEqual(ia._modelo(), ia._MODELO_PADRAO)
+
+    def test_modelo_recusado_cai_para_o_padrao(self):
+        class NotFoundError(Exception):
+            pass
+
+        pedidos = []
+
+        def criar(**kw):
+            pedidos.append(kw["model"])
+            if kw["model"] != ia._MODELO_PADRAO:
+                raise NotFoundError("The model `gpt-4.0` does not exist or you do not have access to it.")
+            return "resposta"
+
+        cliente = type("C", (), {})()
+        cliente.chat = type("Chat", (), {})()
+        cliente.chat.completions = type("Comp", (), {"create": staticmethod(criar)})()
+        with patch.object(ia, "_cliente", return_value=cliente), self.assertLogs("prontuarios.ia", "WARNING"):
+            self.assertEqual(ia._completar({"model": "gpt-4.0", "messages": []}), "resposta")
+        self.assertEqual(pedidos, ["gpt-4.0", ia._MODELO_PADRAO])
+
 
 @override_settings(OPENAI_API_KEY="sk-de-mentira")
 class AudioSemFala(SimpleTestCase):
