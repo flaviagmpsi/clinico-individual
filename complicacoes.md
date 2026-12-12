@@ -5113,6 +5113,95 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
 `core/tests/test_cifra.py` (o banco guarda ilegível, o model entrega legível, `SECRET_KEY` trocado vira vazio) e
 `atendimentos/tests/test_google_sync.py`.
 
+---
+
+## ADR-160 — Google Agenda nos dois sentidos: o Polaris manda a agenda inteira e, se a psicóloga quiser, traz a dela (revisa a ADR-020 e a ADR-159)
+
+**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). Ainda não construída.
+
+**Contexto:** a Flávia quer que a agenda do Polaris seja "o mais real possível, não apenas a agenda da clínica": a
+consulta médica ou a reunião que a psicóloga põe no Google aparece no Polaris, e as sessões e compromissos fora da
+clínica aparecem no Google. Se ela marcar uma sessão às 15h em cima do médico de que não se lembrava, o Polaris
+avisa. Ela liga e desliga isso quando quiser, numa chave na aba Agenda, e a tela explica a permissão do Google.
+
+**Fato encontrado no código (lacuna do que está no ar):** `atendimentos/google_sync.py` só projeta `Consulta` com
+estado `AGENDADA`, que é a **avulsa marcada antes** (ADR-139). As sessões da frequência são cálculo (ADR-060) e
+**não vão** ao Google, nem os compromissos fora da clínica (`agenda.Compromisso`, ADR-122). Na prática a maior parte
+da agenda não chega ao celular. O teste da seção 5.7 da continuidade não pegaria isso.
+
+**Fatos do Google (conferidos em 2026-12-12):**
+- Ler o **título** de um evento exige `calendar.events.readonly` (ou uma das irmãs), classificado como **sensível**:
+  o Google analisa antes de liberar (estimativa dele: até 10 dias úteis, com vídeo de demonstração, justificativa de
+  cada escopo e política de privacidade). Nenhum escopo de Calendar é "restrito", então **não** há auditoria de
+  segurança anual.
+- Até a verificação sair, quem pede o escopo vê a tela **"O Google não verificou este app"** antes da permissão, e o
+  app fica limitado a **100 pessoas novas no total, sem reposição**.
+- A verificação exige **domínio próprio** confirmado no Search Console por registro de DNS. `onrender.com` está na
+  Public Suffix List, e o Search Console não aceita propriedade de domínio sobre sufixo público:
+  `hamilton-zdsf.onrender.com` não serve. Ver P-121.
+- Ler os eventos do **próprio** calendário do Polaris cabe no escopo que já temos (`calendar.app.created`, não
+  sensível). Apagar ou mudar evento da agenda pessoal exigiria escopo de escrita, também sensível.
+
+**Decisões da Flávia:**
+1. **O Polaris mostra o título** do compromisso do Google ("Médico", "Reunião"), não só "Ocupado".
+2. **No conflito, o Polaris avisa e não apaga nada do Google.** O aviso mostra o compromisso e oferece "mudar a
+   sessão", "abrir o Google Agenda nesse dia" (para ela tirar o outro lá) e **"salvar mesmo assim"**. Os dois ficam
+   marcados como em conflito na agenda até um deles sair. Não bloqueia, porque o Polaris não sabe se o médico foi
+   desmarcado por telefone (mesma lógica da ADR-056; a colisão entre dois itens do próprio Polaris continua
+   bloqueando, ADR-024).
+3. **Duas chaves na aba Agenda, independentes:** "Mandar minha agenda do Polaris para o Google" e "Trazer meus
+   compromissos do Google para o Polaris". Cada uma pede a **própria** permissão ao Google, na hora de ligar, com a
+   explicação antes.
+4. **Ela escolhe quais agendas do Google entram**, com a principal já marcada. Evento de **dia inteiro** (feriado,
+   viagem, aniversário) aparece no alto do dia e **não conta como conflito**.
+5. **Sessão arrastada no Google:** o Polaris percebe e pergunta "Você mudou a sessão da Marina para 16h no Google.
+   Trazer para o Polaris?". Em sessão da frequência, pergunta também se é **só essa semana** (vira remarcação, ADR-158)
+   ou **daqui em diante** (muda a frequência, ADR-053). Nunca aceita sozinho; o Polaris segue fonte da verdade da
+   sessão (ADR-020). Resolve a P-42 no lado que faltava.
+6. **Compromisso do Google ocupa tempo:** sai das **vagas livres** oferecidas no cadastro de paciente novo e aparece
+   no mapa da semana, mas **não entra nas horas trabalhadas**.
+7. **Desligar "Mandar" apaga o calendário "Polaris — Atendimentos"** da conta Google dela, com aviso na tela antes.
+   Hoje ele fica lá parado, tocando alarme de sessão cancelada e guardando nome de paciente sem motivo.
+8. **O domínio próprio** fica com a Flávia (P-121). Não trava a construção: até lá a leitura funciona com a tela de
+   aviso do Google, dentro do limite de 100 pessoas.
+
+**Decisões de arquitetura (do Claude):**
+- **Mandar a agenda inteira:** cada `Recorrencia` vira **um evento recorrente** no Google (RRULE semanal, quinzenal
+  com âncora, ou mensal por ordinal para a quinzenal por semanas do mês da ADR-146); `Pausa` e sessão remarcada viram
+  **exceções** do evento (EXDATE / instância alterada); `Compromisso` vai do mesmo jeito; a avulsa prevista segue como
+  hoje. Nada disso materializa sessão no banco (ADR-060 continua). Mapa novo regra→evento em `atendimentos`
+  (a `Recorrencia` mora em `agenda`, mas quem projeta é `atendimentos.google_sync`, regra 5).
+- **O título do Google nunca é gravado.** É lido do Google quando a agenda abre (ou quando se salva uma sessão) e vive
+  só na resposta: nenhuma tabela, nenhum log, nenhuma trilha. "Consulta médica" é dado de saúde da própria psicóloga, e
+  título de reunião costuma ter nome de terceiro. O banco guarda só a configuração: quais agendas ela escolheu (ids) e
+  a chave, cifrada (ADR-159). Desligar "Trazer" apaga a chave e a lista; não há mais nada a limpar.
+- **Escopos, pedidos só ao ligar "Trazer"** (autorização incremental, `include_granted_scopes`):
+  `calendar.events.readonly` (eventos das agendas que ela vê, inclusive as compartilhadas com ela) e
+  `calendar.calendarlist.readonly` (a lista para ela escolher). Conferir a classificação na tela Data Access do projeto
+  antes de construir. "Mandar" continua só com `calendar.app.created`.
+- **Sem eco:** o calendário "Polaris — Atendimentos" nunca entra na leitura, nem se ela o marcar; senão cada sessão
+  apareceria duas vezes.
+- **Conflito checado ao salvar:** na avulsa, o horário dela; na frequência nova ou alterada, as **próximas 8 semanas**
+  (o aviso lista as datas que batem).
+- **Sessão arrastada no Google:** detectada pela leitura do próprio calendário do Polaris (`updatedMin`/`syncToken`)
+  quando a agenda abre; sem worker (ADR-018).
+- **Falha do Google nunca derruba a agenda** (ADR-012): sem leitura, a agenda mostra só o Polaris, com o recado
+  "Não consegui ler seu Google agora" e o motivo.
+- **Política de privacidade** (ADR-159, regra 3.3b): a entrega que ligar "Trazer" muda `templates/privacidade.html` no
+  mesmo commit — o que é lido, que nada é guardado, como desligar — e o Uso Limitado continua declarado.
+
+**Fatias:**
+1. **Mandar tudo** (sem permissão nova, sem verificação): frequências, compromissos e exceções no Google; chave
+   "Mandar" que apaga o calendário ao desligar; pergunta da sessão arrastada.
+2. **Trazer** (escopo sensível): chave "Trazer" com a explicação da permissão e da tela de aviso do Google, escolha das
+   agendas, compromissos do Google na agenda e no mapa, vagas, aviso de conflito, política de privacidade.
+3. **Verificação do Google:** domínio (P-121), Search Console, vídeo, justificativa. Trabalho da Flávia com o passo a
+   passo do Claude.
+
+**Testes:** RRULE de cada frequência (incluindo a da ADR-146) e as exceções de pausa e remarcada; desligar "Mandar"
+apaga o calendário; o calendário do Polaris nunca é lido de volta; nenhuma tabela recebe título do Google; conflito
+avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a agenda.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

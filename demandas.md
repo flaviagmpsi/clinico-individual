@@ -822,6 +822,49 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
   - **Testes:** 12 em `atendimentos/tests/test_google_sync.py` (lógica pura + fluxo com fake + hooks + best-effort).
   - **Config que a Flávia faz p/ ligar de verdade:** projeto no Google Cloud + OAuth client (app web) com redirect `…/agenda/google/callback/` + escopo `calendar`; tela de consentimento em verificação (escopo sensível); `GOOGLE_AGENDA_ATIVO=True` + `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no Render. ⚠️ Pendente: encriptar `refresh_token`; timeout curto na chamada real.
 
+### ✅ E8 v2 — Google Agenda nos dois sentidos, decidido (grill 2026-12-12) → **ADR-160**
+A agenda do Polaris passa a ser a vida inteira da psicóloga, não só a clínica. Ainda não construído.
+
+**Fatia 1 — Mandar tudo** (sem permissão nova, sem verificação do Google)
+- **US-E8-01** Como psicóloga, quero que minhas sessões da frequência apareçam no Google como evento que se repete,
+  para ter o alarme do celular também na sessão fixa, não só na avulsa.
+  - **Back:** projetar cada `Recorrencia` aberta como evento recorrente (RRULE semanal, quinzenal com âncora, mensal
+    por ordinal da ADR-146); `Pausa` e sessão remarcada viram exceção; mudar a frequência encerra o evento antigo
+    numa data e cria outro; desfecho encerra o evento. Best-effort depois do commit, como hoje.
+  - **BD:** mapa regra→evento em `atendimentos` (com RLS); nada de sessão materializada.
+- **US-E8-02** Como psicóloga, quero que meus compromissos fora da clínica (supervisão, ONG, reunião) também vão
+  para o Google. — **Back:** projetar `agenda.Compromisso` (único ou recorrente) pelo mesmo caminho.
+- **US-E8-03** Como psicóloga, quero uma chave "Mandar minha agenda do Polaris para o Google" na aba Agenda e, ao
+  desligar, que o calendário "Polaris — Atendimentos" saia da minha conta Google. — **Front:** a chave com aviso
+  antes de desligar. **Back:** desligar apaga o calendário e a chave cifrada.
+- **US-E8-04** Como psicóloga, se eu arrastar uma sessão no Google, quero que o Polaris me pergunte se traz a mudança
+  (só essa semana = remarcação; daqui em diante = mudar a frequência), sem mudar nada sozinho.
+  - **Back:** ler as mudanças do próprio calendário do Polaris (`updatedMin`/`syncToken`) quando a agenda abre.
+  - **Front:** aviso no topo da agenda com "Trazer para o Polaris" / "Manter como está no Polaris".
+
+**Fatia 2 — Trazer** (escopo sensível: tela de aviso do Google até a verificação)
+- **US-E8-05** Como psicóloga, quero uma chave "Trazer meus compromissos do Google para o Polaris" que me explique,
+  antes, a permissão que o Google vai pedir e a tela "O Google não verificou este app" enquanto ela existir.
+  - **Back:** autorização incremental com `calendar.events.readonly` + `calendar.calendarlist.readonly`; desligar
+    apaga a chave e a lista de agendas escolhidas.
+- **US-E8-06** Como psicóloga, quero escolher quais agendas do Google entram (a principal vem marcada), para não
+  trazer aniversários e feriados de todo mundo. — **BD:** só os ids das agendas escolhidas. O calendário do Polaris
+  nunca aparece na lista.
+- **US-E8-07** Como psicóloga, quero ver na agenda do Polaris os compromissos do Google com o título, e os de dia
+  inteiro no alto do dia. — **Back:** leitura na hora, **sem gravar título em lugar nenhum**; falha do Google mostra
+  só o Polaris, com recado. **Front:** item com cara própria (de onde veio: Google), sem cor de situação de sessão.
+- **US-E8-08** Como psicóloga, quero que o Polaris me avise quando eu marcar sessão ou frequência em cima de um
+  compromisso do Google, com "mudar a sessão", "abrir o Google Agenda nesse dia" e "salvar mesmo assim", e que os dois
+  fiquem marcados como em conflito até um sair. — **Back:** avulsa checa o horário; frequência checa as próximas
+  8 semanas. Dia inteiro não conta.
+- **US-E8-09** Como psicóloga, quero que meus compromissos do Google tirem o horário das vagas oferecidas ao
+  cadastrar paciente novo e apareçam no mapa da semana, sem contar como hora trabalhada.
+- **US-E8-10** Política de privacidade (`templates/privacidade.html`) diz o que é lido, que nada é guardado e como
+  desligar — no mesmo commit da fatia 2.
+
+**Fatia 3 — Verificação do Google** (Flávia, com o passo a passo do Claude): domínio próprio (P-121), Search Console,
+vídeo de demonstração, justificativa dos escopos.
+
 ### ✅ E9 — decidido (grill 2026-11-28)
 - **Fronteira com o contador:** Polaris = ferramenta de **receita + inteligência** (faturamento, pró-labore/Fator R, lembrete de nota); **não** vira sistema contábil nem substitui o contador.
 - **Coração do financeiro PJ: calculadora de Fator R / pró-labore** — usa o faturamento que o Polaris já tem pra dizer, por mês, o pró-labore mínimo pra ficar no **Anexo III (6%)** e não no **V (15,5%)**.

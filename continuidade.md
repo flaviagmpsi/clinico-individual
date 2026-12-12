@@ -1,6 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-08**, com o Google Agenda no ar e a política de privacidade pública (ADR-159); antes, férias
+> **Atualizado em 2026-12-12**, com o Google Agenda nos dois sentidos decidido (ADR-160, ainda não construído);
+> antes, o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
 > e folgas (ADR-157), o tour de 6 passos (E4), o conserto do
 > erro ao salvar sessão (E8) e a IA de prontuário na linguagem do CFP (ADR-153).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
@@ -89,7 +90,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
-| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7) |
+| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7). **2026-12-12: v2 nos dois sentidos decidida (ADR-160), não construída** — e achada a lacuna do que está no ar: só a avulsa prevista vai ao Google, a sessão da frequência não (item 5.7) |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
@@ -203,6 +204,14 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    `agenda/0013`, ADR-159). Não troque o `SECRET_KEY` do Render sem saber que todas terão de reconectar o Google.
 3. O descarte em 90 dias e os avisos da ADR-038, que a política de privacidade já descreve: construir junto com a
    cobrança de verdade (E7), antes da primeira cobrança.
+4. **v2 nos dois sentidos (ADR-160, histórias US-E8-01 a 10 em `demandas.md`), a construir em três fatias:**
+   (1) **Mandar tudo** — frequências como evento recorrente, compromissos, exceções de férias e remarcação, chave
+   "Mandar" que apaga o calendário ao desligar, pergunta da sessão arrastada no Google. Não pede permissão nova; é por
+   onde começar, e conserta a lacuna (hoje só a avulsa prevista vai ao Google; o teste do item 1 deve usar uma
+   avulsa até a fatia 1 sair). (2) **Trazer** — escopo sensível, título lido na hora e **nunca gravado**, escolha das
+   agendas, aviso de conflito que deixa salvar, vagas; muda `privacidade.html` no mesmo commit. Antes de construir,
+   conferir na tela Data Access do projeto `polaris-517117` a classificação de `calendar.events.readonly` e
+   `calendar.calendarlist.readonly`. (3) **Verificação do Google**, que espera o domínio (P-121).
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
@@ -213,6 +222,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 - **Conta Google do Polaris (`polaris.allos@gmail.com`):** decidido em 2026-12-08 que ela vira a dona de todos os
   serviços. Já é dona do Google Cloud. Falta pôr ela como administradora de Render, Neon, GitHub, Meta/WhatsApp e
   OpenAI (convite, sem refazer nada; o Claude confere o passo a passo de cada serviço na hora).
+- **P-121, domínio próprio do Polaris:** a Flávia está pensando no nome (2026-12-12). Sem ele não há verificação do
+  Google, e a chave "Trazer do Google" (ADR-160) fica com a tela de aviso e o limite de 100 pessoas. O Claude confere
+  se o nome está livre e faz o passo a passo.
 - **Política de privacidade (ADR-159):** dizer quem é o responsável (razão social e CNPJ, depende do E7) e levar a
   um advogado antes de abrir para clientes.
 - A lista completa de pendências está em [perguntas.md](perguntas.md) (itens 🔴 e 🟡).

@@ -172,7 +172,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core` | `TenantOwnedModel`, `TenantManager`, middleware de RLS, trilha de auditoria. **Nenhum domínio** |
 | `contas` | `User`, `Psicologo` (CRP, CPF, regime PF/PJ, padrões, dados fiscais opcionais). Raiz do tenant |
 | `pacientes` | `Paciente`, `Caso`, `ResponsavelLegal`, `Pagador`, `ContatoDeEmergencia`, `ConviteDeCadastro` (link de cadastro, ADR-081) |
-| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `IntegracaoGoogle` (Google Agenda de mão única, no ar desde a ADR-159: escopo `calendar.app.created` e nada além) |
+| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `IntegracaoGoogle` (Google Agenda: no ar só mandando, ADR-159; **decidido nos dois sentidos, ADR-160** — duas chaves, "Mandar" com `calendar.app.created` e "Trazer" com escopo sensível; **título do Google nunca é gravado**, o calendário do Polaris nunca é lido de volta) |
 | `atendimentos` | `Consulta`, `Desfecho` |
 | `prontuarios` | `Relato`, `Prontuario`, versões, `FichaDoProntuario` (demanda e encerramento, só-acréscimo — ADR-079), exportação. **A aba é só dos registros de sessão** (ADR-080) |
 | `documentos` | `Documento` (contrato, anexo de avaliação, cópia emitida), IA de documentos, e a tela do **prontuário geral** do paciente, montado com os registros de sessão (ADR-080) |
