@@ -152,6 +152,8 @@ class ResponsavelLegalForm(LimpaMascara, forms.ModelForm):
             "guarda": forms.Select(attrs=_SELECT),
             "detem_guarda": forms.CheckboxInput(attrs=_CHECK),
         }
+        # O texto do model cita a decisão de origem, que só interessa a quem programa; na tela vai sem ela.
+        help_texts = {"detem_guarda": "Em guarda unilateral, só quem a detém autoriza o atendimento."}
 
 
 class CasoColetivoForm(forms.Form):
@@ -260,7 +262,7 @@ class PacienteForm(LimpaMascara, forms.ModelForm):
             "nome_social": "Opcional. Como a pessoa prefere ser chamada.",
             "genero": "Opcional. Como a pessoa se identifica — usado no perfil do relatório.",
             "medicamento": "Registro do relato do paciente — o psicólogo não prescreve.",
-            "modalidade": "Proposta a cada sessão deste paciente, e ajustável sessão a sessão (ADR-065).",
+            "modalidade": "Proposta a cada sessão deste paciente, e ajustável sessão a sessão.",
         }
 
     def __init__(self, *args, **kwargs):

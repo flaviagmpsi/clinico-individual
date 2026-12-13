@@ -223,7 +223,7 @@ class Telas(TransactionTestCase):
         resposta = self.client.get(lista, {"mes": "2026-08"})
         self.assertContains(resposta, "Paga")
         self.assertNotContains(resposta, "Em atraso")
-        self.assertContains(self.client.get(reverse("financeiro:fluxo"), {"mes": "2026-08"}), "1200,00")
+        self.assertContains(self.client.get(reverse("financeiro:fluxo"), {"mes": "2026-08"}), "R$ 1.200,00")
         self.client.post(reverse("financeiro:despesa_desfazer", args=[self.aluguel.pk]), {"mes": "2026-08"})
         self.assertFalse(BaixaDeDespesa.objetos_todos.filter(despesa=self.aluguel).exists())
 

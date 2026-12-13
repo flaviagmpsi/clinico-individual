@@ -1,3 +1,4 @@
+{% load formatos %}
 {% comment %}
 ADR-103: o resultado previsto — do mês e do ano — no financeiro, que é onde ele é lido. Era a aba de Estatísticas.
 Os cards falam do período escolhido; o gráfico é sempre do ano, com o mês em destaque quando há um (ADR-087).
@@ -11,17 +12,17 @@ Os cards falam do período escolhido; o gráfico é sempre do ano, com o mês em
     <div class="row g-3 mb-3">
       <div class="col-md-4 col-12">
         <div class="rotulo">Receitas</div>
-        <div class="h4 mb-0 text-success">R$ {{ previsto.receitas|floatformat:2 }}</div>
+        <div class="h4 mb-0 text-success">{{ previsto.receitas|reais }}</div>
         <div class="small text-muted">recebidas e a receber</div>
       </div>
       <div class="col-md-4 col-6">
         <div class="rotulo">Despesas</div>
-        <div class="h4 mb-0 text-danger">R$ {{ previsto.despesas|floatformat:2 }}</div>
+        <div class="h4 mb-0 text-danger">{{ previsto.despesas|reais }}</div>
         <div class="small text-muted">pagas e a pagar</div>
       </div>
       <div class="col-md-4 col-6">
         <div class="rotulo">Resultado</div>
-        <div class="h4 mb-0 {% if previsto.resultado < 0 %}text-danger{% endif %}">R$ {{ previsto.resultado|floatformat:2 }}</div>
+        <div class="h4 mb-0 {% if previsto.resultado < 0 %}text-danger{% endif %}">{{ previsto.resultado|reais }}</div>
         <div class="small text-muted">se tudo o que está previsto se cumprir</div>
       </div>
     </div>

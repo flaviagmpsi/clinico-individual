@@ -137,6 +137,8 @@ class PerfilForm(EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
             "tipo_vencimento_mensalidade": forms.Select(attrs={"class": "form-select"}),
             "dia_vencimento_mensalidade": forms.NumberInput(attrs={"class": "form-control", "min": 1, "max": 31}),
         }
+        # O texto do model cita a decisão de origem, que só interessa a quem programa; na tela vai sem ela.
+        help_texts = {"tipo_vencimento_mensalidade": "Dia fixo (todo dia 10) ou dia útil (todo 5º dia útil)."}
 
     def clean(self):
         dados = super().clean()

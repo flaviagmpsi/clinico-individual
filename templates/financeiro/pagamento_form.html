@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}{% if editando %}Editar pagamento{% else %}Registrar pagamento{% endif %}{% endblock %}
 {% block secao %}Financeiro{% endblock %}
 {% block pagina %}<span class="separa">›</span>{% if editando %}Editar{% else %}Registrar{% endif %} pagamento{% endblock %}
@@ -17,7 +18,7 @@
 {% if not editando %}
 <div class="alert alert-light border py-2 small" style="max-width:640px">
   <strong>{{ cobranca.descricao }}</strong> · vence {{ cobranca.vencimento|date:"d/m/Y" }} ·
-  devido R$ {{ cobranca.devido|floatformat:2 }} · já pago R$ {{ cobranca.pago|floatformat:2 }}.
+  devido {{ cobranca.devido|reais }} · já pago {{ cobranca.pago|reais }}.
   Pagando menos, o restante fica pendente; pagando a mais, fica registrado como está.
 </div>
 {% endif %}

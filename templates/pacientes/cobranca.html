@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Cobrança · {{ paciente.nome }}{% endblock %}
 {% block secao %}Pacientes{% endblock %}
 {% block pagina %}<span class="separa">›</span>Cobrança{% endblock %}
@@ -17,7 +18,7 @@ estar escrito antes de gravar — não descoberto depois, na cobrança.
 <div class="alert {% if vigente %}alert-info{% else %}alert-secondary{% endif %} py-2 small" style="max-width:720px">
   {% if vigente %}
     <i class="bi bi-calendar-event"></i>
-    Hoje vale <strong>{{ vigente.get_modalidade_display|lower }}, R$ {{ vigente.valor }}</strong>.
+    Hoje vale <strong>{{ vigente.get_modalidade_display|lower }}, {{ vigente.valor|reais }}</strong>.
     Uma mudança aqui <strong>não vale na hora</strong>: a cobrança atual continua até
     <strong>{{ fim_da_atual|date:"d/m/Y" }}</strong>, e a nova começa em
     <strong>{{ inicio|date:"d/m/Y" }}</strong>. O que já foi cobrado não é alterado.
@@ -29,7 +30,7 @@ estar escrito antes de gravar — não descoberto depois, na cobrança.
 {% if agendada %}
   <div class="alert alert-warning py-2 small" style="max-width:720px">
     Já existe uma mudança agendada para {{ agendada.vigente_desde|date:"d/m/Y" }}
-    ({{ agendada.get_modalidade_display|lower }}, R$ {{ agendada.valor }}). Salvar aqui a substitui —
+    ({{ agendada.get_modalidade_display|lower }}, {{ agendada.valor|reais }}). Salvar aqui a substitui —
     ela ainda não começou a valer, então nada depende dela.
   </div>
 {% endif %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Assinatura{% endblock %}
 {% block secao %}Assinatura{% endblock %}
 
@@ -36,7 +37,7 @@ cobrança (o modelo não guarda — ADR-012).
         <div class="small text-muted mb-1">Já decidi</div>
         <h2 class="h6">Assinar agora</h2>
         <ul class="small text-muted ps-3 mb-3">
-          <li>{% if valor_mensal %}<span class="valor">R$ {{ valor_mensal }}</span> por mês.{% else %}Cobrança mensal.{% endif %}</li>
+          <li>{% if valor_mensal %}<span class="valor">{{ valor_mensal|reais }}</span> por mês.{% else %}Cobrança mensal.{% endif %}</li>
           <li>Cartão de crédito ou PIX Automático: cobra sozinho, sem boleto para lembrar.</li>
           <li>Cancela quando quiser, e leva todos os seus registros.</li>
         </ul>
@@ -61,7 +62,7 @@ cobrança (o modelo não guarda — ADR-012).
       <dd class="m-0 py-2 border-top">{{ assinatura.get_meio_display }}</dd>
       {% if valor_mensal %}
       <dt class="fw-normal text-muted py-2 border-top" style="font-size:.9rem">Valor</dt>
-      <dd class="m-0 py-2 border-top"><span class="valor">R$ {{ valor_mensal }}</span> por mês</dd>
+      <dd class="m-0 py-2 border-top"><span class="valor">{{ valor_mensal|reais }}</span> por mês</dd>
       {% endif %}
     </dl>
     <div class="text-muted small">Cancela quando quiser, e leva todos os seus registros.</div>
@@ -102,7 +103,7 @@ cobrança (o modelo não guarda — ADR-012).
     </span>
     <p class="mb-3" style="max-width:440px; margin-inline:auto">Foi até {{ assinatura.teste_termina_em|date:"d/m/Y" }}.
       Tudo o que você cadastrou continua guardado: assine para voltar de onde parou.</p>
-    {% if valor_mensal %}<div class="mb-3"><span class="valor">R$ {{ valor_mensal }}</span> por mês</div>{% endif %}
+    {% if valor_mensal %}<div class="mb-3"><span class="valor">{{ valor_mensal|reais }}</span> por mês</div>{% endif %}
     <a href="{% url 'assinaturas:pagamento' %}" class="btn btn-primary w-100" style="max-width:360px">Assinar agora</a>
     <div class="form-text small mt-2">Cartão de crédito ou PIX Automático.</div>
   </div></div>

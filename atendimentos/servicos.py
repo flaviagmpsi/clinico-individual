@@ -432,7 +432,7 @@ def definir_frequencia(
     hoje = hoje or timezone.localdate()
     a_partir_de = a_partir_de or hoje
     if a_partir_de < hoje:
-        raise ValidationError("A mudança vale de hoje em diante — o passado não é reescrito (ADR-022).")
+        raise ValidationError("A mudança vale de hoje em diante — o passado não é reescrito.")
 
     atual = caso.regra_aberta()
     if atual is not None:

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Ajuste temporário · {{ caso }}{% endblock %}
 {% block secao %}Financeiro{% endblock %}
 {% block pagina %}<span class="separa">›</span>Ajuste temporário{% endblock %}
@@ -17,7 +18,7 @@ editável. Nenhuma opção vem marcada: receber ou não nas férias é decisão 
 <div style="max-width:720px">
   <p class="small text-muted">
     Troque o valor da mensalidade só durante um período. Depois dele, volta sozinho ao combinado
-    {% if condicao %}(<strong class="text-body">{{ condicao.get_modalidade_display|lower }}, R$ {{ condicao.valor|floatformat:2 }}</strong>){% endif %}.
+    {% if condicao %}(<strong class="text-body">{{ condicao.get_modalidade_display|lower }}, {{ condicao.valor|reais }}</strong>){% endif %}.
     O que já foi pago continua registrado.
   </p>
 
@@ -70,7 +71,7 @@ editável. Nenhuma opção vem marcada: receber ou não nas férias é decisão 
           <div class="row g-2 align-items-center py-2{% if not forloop.last %} border-bottom{% endif %}">
             <div class="col-sm-7">
               <div class="fw-medium">{{ m.rotulo|capfirst }}</div>
-              <div class="small text-muted">{{ m.explicacao|capfirst }} · combinado R$ {{ m.combinado|floatformat:2 }}</div>
+              <div class="small text-muted">{{ m.explicacao|capfirst }} · combinado {{ m.combinado|reais }}</div>
             </div>
             <div class="col-sm-5">
               <label class="visually-hidden" for="{{ campo }}">Valor de {{ m.rotulo }}</label>
@@ -98,7 +99,7 @@ editável. Nenhuma opção vem marcada: receber ou não nas férias é decisão 
       <ul class="list-unstyled small mb-0">
         {% for a in ajustes %}
           <li class="d-flex align-items-center gap-2 py-1">
-            <span style="font-variant-numeric: tabular-nums">{{ a.mes_referencia|date:"F/Y"|capfirst }}: R$ {{ a.valor|floatformat:2 }}
+            <span style="font-variant-numeric: tabular-nums">{{ a.mes_referencia|date:"F/Y"|capfirst }}: {{ a.valor|reais }}
               <span class="text-muted">· período de {{ a.periodo_inicio|date:"d/m" }} a {{ a.periodo_fim|date:"d/m/Y" }}</span></span>
             <form method="post" action="{% url 'financeiro:ajuste_desfazer' a.pk %}" class="ms-auto m-0">{% csrf_token %}
               <button type="submit" class="btn btn-sm btn-outline-secondary">Voltar ao combinado</button></form>

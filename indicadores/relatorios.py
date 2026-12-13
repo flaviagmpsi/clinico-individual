@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from atendimentos.models import Desfecho
 from core import exportacao
+from core.formatos import reais
 from indicadores import estatisticas
 from indicadores.periodo import MESES_POR_EXTENSO, Periodo
 from pacientes.models import Paciente
@@ -223,11 +224,7 @@ def montar(periodo: Periodo, agora: datetime | None = None) -> Relatorio:
 # --- Exportação: a folha que `core.exportacao` transforma em PDF/DOCX -------------------------------------------------
 
 def _dinheiro(valor: Decimal) -> str:
-    """"R$ 4.700,00" — ponto de milhar e vírgula decimal, à mão para não depender de locale no servidor."""
-    inteiro, centavos = divmod(int(round(valor * 100)), 100)
-    negativo = inteiro < 0 or valor < 0
-    milhar = f"{abs(inteiro):,}".replace(",", ".")
-    return f"{'-' if negativo and (inteiro or centavos) else ''}R$ {milhar},{abs(centavos):02d}"
+    return reais(valor)
 
 
 def _bloco_atendimentos(r: Relatorio) -> str:

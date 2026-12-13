@@ -26,6 +26,7 @@ from django.views.generic import FormView, TemplateView
 from agenda.grade import fora_da_grade
 from agenda.models import IntegracaoGoogle, Recorrencia
 from atendimentos import servicos
+from core.formatos import reais
 from indicadores import estatisticas, horas, periodo
 from atendimentos.forms import (
     CadastroAvulsaForm,
@@ -333,7 +334,7 @@ def _cobranca_combinada(caso: Caso, dia: date) -> str:
     if condicao is None:
         return ("Ainda não há valor combinado com este paciente, então esta sessão não gera cobrança. "
                 "Combine o valor na ficha dele para o financeiro acompanhar.")
-    valor = f"R$ {condicao.valor:.2f}".replace(".", ",")
+    valor = reais(condicao.valor)
     if condicao.modalidade == CondicaoCobranca.Modalidade.MENSAL:
         return f"Mensalidade de {valor}: esta sessão já está na mensalidade do mês e não gera cobrança nova."
     return f"Valor combinado: {valor} por sessão. Sendo cobrada, ela entra no financeiro como pagamento pendente."

@@ -1,19 +1,5 @@
 {% extends "base.html" %}
-{% block titulo %}Meus horários
-<script>
-  // O compromisso de uma vez só não tem dia da semana nem data de término: quem manda é a data dele.
-  document.addEventListener("DOMContentLoaded", () => {
-    const escolha = document.querySelector('[data-frequencia]');
-    if (!escolha) return;
-    const ajustar = () => {
-      const unico = escolha.value === "UNICO";
-      document.querySelectorAll("[data-so-repete]").forEach((parte) => { parte.hidden = unico; });
-    };
-    escolha.addEventListener("change", ajustar);
-    ajustar();
-  });
-</script>
-{% endblock %}
+{% block titulo %}Meus horários{% endblock %}
 {% block secao %}Agenda{% endblock %}
 {% block pagina %}<span class="separa">›</span>Meus horários{% endblock %}
 
@@ -220,4 +206,17 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
     </div>
   </div>
 </div>
+<script>
+  // O compromisso de uma vez só não tem dia da semana nem data de término: quem manda é a data dele.
+  document.addEventListener("DOMContentLoaded", () => {
+    const escolha = document.querySelector('[data-frequencia]');
+    if (!escolha) return;
+    const ajustar = () => {
+      const unico = escolha.value === "UNICO";
+      document.querySelectorAll("[data-so-repete]").forEach((parte) => { parte.hidden = unico; });
+    };
+    escolha.addEventListener("change", ajustar);
+    ajustar();
+  });
+</script>
 {% endblock %}

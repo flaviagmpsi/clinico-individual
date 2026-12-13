@@ -20,7 +20,7 @@ def _campo_situacao() -> forms.ChoiceField:
     return forms.ChoiceField(
         label="O que aconteceu", choices=Consulta.Estado.choices, widget=forms.RadioSelect(attrs=_RADIO),
         help_text="Presente e falta sem aviso cobram; cancelamento pelo profissional e remarcação não. Na "
-                  "remarcada, cadastre a sessão nova quando ela acontecer (ADR-065).")
+                  "remarcada, cadastre a sessão nova quando ela acontecer.")
 
 
 def _campo_cobrar() -> forms.BooleanField:
@@ -36,7 +36,7 @@ def _campo_valor() -> forms.DecimalField:
         widget=forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
                                       "data-mascara": "valor", "placeholder": "0,00"}),
         help_text="Vazio: vale o combinado com o paciente. Preencha para cobrar esta sessão à parte — a extra "
-                  "de quem paga mensalidade, ou a de quem ainda não tem valor combinado (ADR-070).")
+                  "de quem paga mensalidade, ou a de quem ainda não tem valor combinado.")
 
 
 def _campo_modalidade() -> forms.ChoiceField:
@@ -155,7 +155,7 @@ class FrequenciaForm(forms.Form):
         widget=forms.NumberInput(attrs={**_TEXTO, "step": 5}))
     a_partir_de = forms.DateField(
         label="Vale a partir de", widget=forms.DateInput(attrs={**_TEXTO, "type": "date"}, format="%Y-%m-%d"),
-        help_text="Sessões anteriores a esta data não mudam (ADR-022).")
+        help_text="Sessões anteriores a esta data não mudam.")
     # ADR-147: ao trocar o horário/semanas, as sessões que o horário antigo só previa e que nunca foram
     # cadastradas não aconteceram — some da pendência. Só tem efeito quando há essas sessões (a tela as mostra).
     descartar_pendentes = forms.BooleanField(

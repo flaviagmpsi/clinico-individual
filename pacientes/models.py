@@ -19,6 +19,7 @@ from django.db import models
 from core.auditoria import Auditado
 from core.calendario import MAIOR_DIA_UTIL, TipoDia, data_no_mes, descrever_dia
 from core.enderecos import codigo_postal_de_fora, no_brasil, telefone_de_qualquer_pais
+from core.formatos import reais
 from core.models import TenantOwnedModel
 
 # Formato exato, e não só "dígitos": `^\d*$` aceitava CPF "1". Todos admitem vazio porque os
@@ -372,7 +373,7 @@ class CondicaoCobranca(TenantOwnedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.get_modalidade_display()} R$ {self.valor} desde {self.vigente_desde:%d/%m/%Y}"
+        return f"{self.get_modalidade_display()} {reais(self.valor)} desde {self.vigente_desde:%d/%m/%Y}"
 
     def clean(self):
         super().clean()

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Despesas{% endblock %}
 {% block secao %}Financeiro{% endblock %}
 {% block pagina %}<span class="separa">›</span>Despesas{% endblock %}
@@ -13,17 +14,17 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
 
 <div class="row g-3 mb-3">
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Despesas do mês</div><div class="h4 mb-0">R$ {{ total|floatformat:2 }}</div>
+    <div class="rotulo">Despesas do mês</div><div class="h4 mb-0">{{ total|reais }}</div>
   </div></div></div>
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Pagas</div><div class="h4 mb-0">R$ {{ pago|floatformat:2 }}</div>
+    <div class="rotulo">Pagas</div><div class="h4 mb-0">{{ pago|reais }}</div>
   </div></div></div>
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">A pagar</div><div class="h4 mb-0">R$ {{ a_pagar|floatformat:2 }}</div>
+    <div class="rotulo">A pagar</div><div class="h4 mb-0">{{ a_pagar|reais }}</div>
   </div></div></div>
   {% comment %}ADR-099: o que a Receita aceita no livro-caixa, separado do que saiu do caixa.{% endcomment %}
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Entra no carnê-leão</div><div class="h4 mb-0">R$ {{ dedutivel|floatformat:2 }}</div>
+    <div class="rotulo">Entra no carnê-leão</div><div class="h4 mb-0">{{ dedutivel|reais }}</div>
     <div class="small text-muted">Do total do mês. A dedução é limitada ao que você recebeu.</div>
   </div></div></div>
 </div>
@@ -49,7 +50,7 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
           </td>
           {% endwith %}
           <td class="text-muted" data-rotulo="Vence">{{ o.vencimento|date:"d/m" }}</td>
-          <td class="text-end text-nowrap" data-rotulo="Valor">R$ {{ o.valor|floatformat:2 }}</td>
+          <td class="text-end text-nowrap" data-rotulo="Valor">{{ o.valor|reais }}</td>
           <td data-rotulo="Situação">
             {% if o.paga %}<span class="badge text-bg-success">Paga</span> <span class="text-muted">em {{ o.baixa.pago_em|date:"d/m" }}</span>
             {% elif o.vencimento < hoje %}<span class="badge text-bg-warning">Em atraso</span>

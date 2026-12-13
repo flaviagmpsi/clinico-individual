@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Painel{% endblock %}
 {% block secao %}Painel{% endblock %}
 
@@ -142,8 +143,8 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
                   aria-label="Mostrar o valor" aria-pressed="false"><i class="bi bi-eye-slash"></i></button>
         </div>
         <div data-receita-valor class="receita-oculta">
-          <div class="h3 mb-0">R$ {{ resumo.recebido|floatformat:2 }} <span class="fs-6 text-muted fw-normal">recebido</span></div>
-          <div class="small text-muted">a receber R$ {{ resumo.a_receber|floatformat:2 }} (previsto)</div>
+          <div class="h3 mb-0">{{ resumo.recebido|reais }} <span class="fs-6 text-muted fw-normal">recebido</span></div>
+          <div class="small text-muted">a receber {{ resumo.a_receber|reais }} (previsto)</div>
         </div>
       </div></div></div>
     </div>
@@ -215,7 +216,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
                 <li class="pend-linha"><span class="pend-texto"><a data-painel href="{{ c.url_pagar }}?origem={{ request.get_full_path|urlencode }}" class="text-decoration-none fw-medium">{{ c.caso }}</a>
                   <span class="text-muted">{{ c.descricao|lower }} ·</span>
                   <span class="atraso">venceu {{ c.vencimento|date:"d/m" }}{% with dias=c.dias_de_atraso %}{% if dias %} · {{ dias }} dia{{ dias|pluralize }} de atraso{% endif %}{% endwith %}</span></span>
-                  <span class="valor">R$ {{ c.saldo|floatformat:2 }}</span></li>
+                  <span class="valor">{{ c.saldo|reais }}</span></li>
               {% endfor %}
               </ul>
             </details>
@@ -232,7 +233,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               {% for c in pagamentos_pendentes %}
                 <li class="pend-linha"><span class="pend-texto"><a data-painel href="{{ c.url_pagar }}?origem={{ request.get_full_path|urlencode }}" class="text-decoration-none fw-medium">{{ c.caso }}</a>
                   <span class="text-muted">{{ c.descricao|lower }} · vence {{ c.vencimento|date:"d/m" }}{% with dias=c.dias_para_vencer %}{% if dias %} · em {{ dias }} dia{{ dias|pluralize }}{% else %} · hoje{% endif %}{% endwith %}</span></span>
-                  <span class="valor">R$ {{ c.saldo|floatformat:2 }}</span></li>
+                  <span class="valor">{{ c.saldo|reais }}</span></li>
               {% endfor %}
               </ul>
             </details>
@@ -266,7 +267,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               <ul class="list-unstyled small mb-1 mt-1">
               {% for r in recibos_pendentes %}
                 <li><a href="{{ r.url_editar }}" class="text-decoration-none fw-medium">{{ r.caso }}</a>
-                  <span class="text-muted">{{ r.descricao|lower }} · pago {{ r.pagamento.data|date:"d/m" }} · R$ {{ r.pagamento.valor|floatformat:2 }}</span></li>
+                  <span class="text-muted">{{ r.descricao|lower }} · pago {{ r.pagamento.data|date:"d/m" }} · {{ r.pagamento.valor|reais }}</span></li>
               {% endfor %}
               </ul>
             </details>
@@ -285,7 +286,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               {% for o in ganhos_externos %}
                 <li class="pend-linha"><span class="pend-texto"><a href="{% url 'financeiro:outros_ganhos' %}?mes={{ o.mes|date:'Y-m' }}" class="text-decoration-none fw-medium">{{ o.receita.descricao }}</a>
                   <span class="text-muted ms-1">{% if o.atrasada %}venceu {{ o.vencimento|date:"d/m" }}{% else %}até {{ o.vencimento|date:"d/m" }}{% endif %}</span></span>
-                  <span class="valor">R$ {{ o.valor|floatformat:2 }}</span></li>
+                  <span class="valor">{{ o.valor|reais }}</span></li>
               {% endfor %}
               </ul>
             </details>

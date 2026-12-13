@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Outros ganhos{% endblock %}
 {% block secao %}Financeiro{% endblock %}
 {% block pagina %}<span class="separa">›</span>Outros ganhos{% endblock %}
@@ -14,14 +15,14 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
 
 <div class="row g-3 mb-3">
   <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Ganhos do mês</div><div class="h4 mb-0">R$ {{ total|floatformat:2 }}</div>
+    <div class="rotulo">Ganhos do mês</div><div class="h4 mb-0">{{ total|reais }}</div>
     <div class="small text-muted">Fora da clínica. A receita dos pacientes fica na aba Receitas.</div>
   </div></div></div>
   <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Recebido</div><div class="h4 mb-0">R$ {{ recebido|floatformat:2 }}</div>
+    <div class="rotulo">Recebido</div><div class="h4 mb-0">{{ recebido|reais }}</div>
   </div></div></div>
   <div class="col-6 col-lg-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">A receber</div><div class="h4 mb-0">R$ {{ a_receber|floatformat:2 }}</div>
+    <div class="rotulo">A receber</div><div class="h4 mb-0">{{ a_receber|reais }}</div>
   </div></div></div>
 </div>
 
@@ -43,7 +44,7 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
           </td>
           <td class="text-muted" data-rotulo="Forma">{{ o.receita.get_forma_display }}</td>
           <td class="text-muted" data-rotulo="Previsto">{{ o.vencimento|date:"d/m" }}</td>
-          <td class="text-end text-nowrap" data-rotulo="Valor">R$ {{ o.valor|floatformat:2 }}</td>
+          <td class="text-end text-nowrap" data-rotulo="Valor">{{ o.valor|reais }}</td>
           <td data-rotulo="Situação">
             {% if o.recebida %}<span class="badge text-bg-success">Recebido</span> <span class="text-muted">em {{ o.recebimento.recebido_em|date:"d/m" }}</span>
             {% elif o.vencimento < hoje %}<span class="badge text-bg-warning">Em atraso</span>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Consulta · {{ consulta.caso }}{% endblock %}
 {% block secao %}Agenda{% endblock %}
 {% block pagina %}<span class="separa">›</span>Sessão{% endblock %}
@@ -11,7 +12,7 @@
 
 <div class="alert alert-light border py-2 small" style="max-width:640px">
   {% if consulta.avulsa %}Consulta avulsa{% else %}Da frequência ({{ consulta.recorrencia }}){% endif %} ·
-  {{ consulta.duracao }} minutos · {% if consulta.cobrada %}cobrada{% if consulta.valor %} por R$ {{ consulta.valor|floatformat:2 }} (valor desta sessão){% endif %}{% else %}não cobrada{% endif %}.
+  {{ consulta.duracao }} minutos · {% if consulta.cobrada %}cobrada{% if consulta.valor %} por {{ consulta.valor|reais }} (valor desta sessão){% endif %}{% else %}não cobrada{% endif %}.
   Para mudar a data, exclua este cadastro e cadastre de novo.
   {% if consulta.remarcada_para %}
     <div class="mt-1">Remarcada para <strong>{{ consulta.remarcada_para|date:"d/m/Y H:i" }}</strong> —

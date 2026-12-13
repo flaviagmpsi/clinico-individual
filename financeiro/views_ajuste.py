@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
+from core.formatos import reais
 from financeiro import servicos
 from financeiro.models import AjusteDeMensalidade
 from financeiro.views import _origem, _origem_de
@@ -102,7 +103,7 @@ class AjusteTemporario(LoginRequiredMixin, TemplateView):
             servicos.gravar_ajuste(caso, de, ate, valores)
         except ValidationError as erro:
             return self.render_to_response(self.get_context_data(erro=erro.messages[0]))
-        resumo = "; ".join(f"{servicos._MESES[m.month - 1]}: R$ {v:.2f}".replace(".", ",") for m, v in valores.items())
+        resumo = "; ".join(f"{servicos._MESES[m.month - 1]}: {reais(v)}" for m, v in valores.items())
         messages.success(request, f"Mensalidade ajustada para {caso} ({resumo}). Depois do período, volta ao combinado.")
         return redirect(_origem(request) or _ficha(caso))
 

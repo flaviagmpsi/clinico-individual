@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load formatos %}
 {% block titulo %}Financeiro{% endblock %}
 {% block secao %}Financeiro{% endblock %}
 
@@ -16,14 +17,14 @@
 
 <div class="row g-3 mb-3">
   <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Devido no mês</div><div class="h4 mb-0">R$ {{ devido|floatformat:2 }}</div>
+    <div class="rotulo">Devido no mês</div><div class="h4 mb-0">{{ devido|reais }}</div>
   </div></div></div>
   <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Pago</div><div class="h4 mb-0">R$ {{ pago|floatformat:2 }}</div>
+    <div class="rotulo">Pago</div><div class="h4 mb-0">{{ pago|reais }}</div>
     <div class="small text-muted">Referente às cobranças deste mês.</div>
   </div></div></div>
   <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Falta receber</div><div class="h4 mb-0">R$ {{ saldo|floatformat:2 }}</div>
+    <div class="rotulo">Falta receber</div><div class="h4 mb-0">{{ saldo|reais }}</div>
   </div></div></div>
 </div>
 
@@ -33,11 +34,11 @@ este resumo soma os dois. Só aparece para quem tem algum ganho de fora no mês.
 <div class="card mb-3 border-success-subtle">
   <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3 small">
     <span class="fw-semibold"><i class="bi bi-briefcase"></i> Outros ganhos do mês</span>
-    <span class="text-muted">recebido <span class="valor">R$ {{ recebido_externo|floatformat:2 }}</span> · a receber <span class="valor">R$ {{ a_receber_externo|floatformat:2 }}</span></span>
+    <span class="text-muted">recebido <span class="valor">{{ recebido_externo|reais }}</span> · a receber <span class="valor">{{ a_receber_externo|reais }}</span></span>
     <a href="{% url 'financeiro:outros_ganhos' %}?mes={{ inicio|date:'Y-m' }}" class="text-decoration-none">ver</a>
     <span class="ms-auto">Receita total do mês (clínica + fora):
-      <strong class="valor">R$ {{ receita_total_mes|floatformat:2 }}</strong>
-      <span class="text-muted">· recebido <span class="valor">R$ {{ recebido_total|floatformat:2 }}</span></span></span>
+      <strong class="valor">{{ receita_total_mes|reais }}</strong>
+      <span class="text-muted">· recebido <span class="valor">{{ recebido_total|reais }}</span></span></span>
   </div>
 </div>
 {% endif %}
@@ -69,16 +70,16 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
           <td class="fw-medium" data-rotulo="">{{ c.caso }}</td>
           <td data-rotulo="Cobrança">{{ c.descricao }}</td>
           <td class="text-muted valor" data-rotulo="Vence">{{ c.vencimento|date:"d/m" }}</td>
-          <td class="text-end text-nowrap valor" data-rotulo="Pago / devido">R$ {{ c.pago|floatformat:2 }} / R$ {{ c.devido|floatformat:2 }}</td>
+          <td class="text-end text-nowrap valor" data-rotulo="Pago / devido">{{ c.pago|reais }} / {{ c.devido|reais }}</td>
           <td data-rotulo="Situação">
             {% if c.quitada_manualmente %}<span class="badge text-bg-success">Quitado à mão</span>
             {% elif c.quitada %}<span class="badge text-bg-success">Pago</span>
-            {% elif c.vencimento <= hoje %}<span class="badge text-bg-warning">Pendente</span>{% if c.pago %} <span class="text-muted">falta R$ {{ c.saldo|floatformat:2 }}</span>{% endif %}
+            {% elif c.vencimento <= hoje %}<span class="badge text-bg-warning">Pendente</span>{% if c.pago %} <span class="text-muted">falta {{ c.saldo|reais }}</span>{% endif %}
             {% else %}<span class="badge text-bg-light border">A vencer</span>{% endif %}
           </td>
           <td class="text-muted" data-rotulo="Pagamento">
             {% for p in c.pagamentos %}
-              <div><span class="valor">{{ p.data|date:"d/m" }}</span> · {{ p.get_forma_display }}{% if c.pagamentos|length > 1 %} · <span class="valor">R$ {{ p.valor|floatformat:2 }}</span>{% endif %}{% if p.observacao %} · <span title="{{ p.observacao }}">{{ p.observacao|truncatechars:40 }}</span>{% endif %}</div>
+              <div><span class="valor">{{ p.data|date:"d/m" }}</span> · {{ p.get_forma_display }}{% if c.pagamentos|length > 1 %} · <span class="valor">{{ p.valor|reais }}</span>{% endif %}{% if p.observacao %} · <span title="{{ p.observacao }}">{{ p.observacao|truncatechars:40 }}</span>{% endif %}</div>
             {% empty %}—{% endfor %}
           </td>
           <td class="text-end text-nowrap">
@@ -94,15 +95,15 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
                   <button type="submit" class="dropdown-item">Reabrir cobrança (o saldo volta a contar)</button></form></li>
                 {% elif c.e_mensalidade and not c.quitada %}
                 <li><form method="post" action="{{ c.url_quitar }}" class="m-0"
-                          onsubmit="return confirm('Dar {{ c.descricao|lower }} como quitada? O saldo de R$ {{ c.saldo|floatformat:2 }} sai da pendência e o que já foi pago continua no faturamento. Use quando o combinado deste mês já foi pago por inteiro.')">
+                          onsubmit="return confirm('Dar {{ c.descricao|lower }} como quitada? O saldo de {{ c.saldo|reais }} sai da pendência e o que já foi pago continua no faturamento. Use quando o combinado deste mês já foi pago por inteiro.')">
                   {% csrf_token %}
                   <button type="submit" class="dropdown-item">Dar o mês como quitado</button></form></li>
                 {% endif %}
                 {% for p in c.pagamentos %}
                 <li><form method="post" action="{% url 'financeiro:excluir' p.pk %}" class="m-0"
-                          onsubmit="return confirm('Excluir o pagamento de R$ {{ p.valor|floatformat:2 }} de {{ p.data|date:"d/m/Y" }}? A cobrança volta a ficar em aberto.')">
+                          onsubmit="return confirm('Excluir o pagamento de {{ p.valor|reais }} de {{ p.data|date:"d/m/Y" }}? A cobrança volta a ficar em aberto.')">
                   {% csrf_token %}
-                  <button type="submit" class="dropdown-item text-danger">Excluir pagamento de {{ p.data|date:"d/m" }} · R$ {{ p.valor|floatformat:2 }}</button></form></li>
+                  <button type="submit" class="dropdown-item text-danger">Excluir pagamento de {{ p.data|date:"d/m" }} · {{ p.valor|reais }}</button></form></li>
                 {% endfor %}
               </ul>
             </div>
@@ -122,7 +123,7 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
   {% if de_outros_meses %}
     <div class="card-footer small text-muted">
       Neste mês também entrou dinheiro de cobranças de outros meses:
-      {% for mes, valor in de_outros_meses %}<a href="?mes={{ mes|date:'Y-m' }}" class="text-decoration-none">{{ mes|date:"F"|lower }} · <span class="valor">R$ {{ valor|floatformat:2 }}</span></a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+      {% for mes, valor in de_outros_meses %}<a href="?mes={{ mes|date:'Y-m' }}" class="text-decoration-none">{{ mes|date:"F"|lower }} · <span class="valor">{{ valor|reais }}</span></a>{% if not forloop.last %}, {% endif %}{% endfor %}.
       Cada pagamento aparece na cobrança a que se refere.
     </div>
   {% endif %}
@@ -139,7 +140,7 @@ cobrança de mês anterior ainda em aberto — e só essa aparece à parte, sem 
   </div>
   <ul class="list-unstyled mb-0 card-body py-2 small">
   {% for c in vencidas_anteriores %}
-    <li class="py-1"><a href="{{ c.url_pagar }}" class="text-decoration-none">{{ c.caso }} · {{ c.descricao }} · R$ {{ c.saldo|floatformat:2 }}</a>
+    <li class="py-1"><a href="{{ c.url_pagar }}" class="text-decoration-none">{{ c.caso }} · {{ c.descricao }} · {{ c.saldo|reais }}</a>
       <span class="text-muted">· venceu {{ c.vencimento|date:"d/m/Y" }}</span></li>
   {% endfor %}
   </ul>

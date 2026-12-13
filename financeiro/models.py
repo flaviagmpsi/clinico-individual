@@ -16,6 +16,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from atendimentos.models import Consulta
+from core.formatos import reais
 from core.models import TenantOwnedModel, exigir_mesmo_dono
 from financeiro import carne_leao
 from pacientes.models import Caso
@@ -58,7 +59,7 @@ class Pagamento(TenantOwnedModel):
         ]
 
     def __str__(self) -> str:
-        return f"R$ {self.valor} em {self.data:%d/%m/%Y} · {self.caso}"
+        return f"{reais(self.valor)} em {self.data:%d/%m/%Y} · {self.caso}"
 
     def clean(self):
         super().clean()
@@ -104,7 +105,7 @@ class Despesa(TenantOwnedModel):
         ordering = ["vencimento", "descricao"]
 
     def __str__(self) -> str:
-        return f"{self.descricao} · R$ {self.valor}"
+        return f"{self.descricao} · {reais(self.valor)}"
 
     @property
     def categoria_do_carne_leao(self) -> carne_leao.Categoria:
@@ -185,7 +186,7 @@ class ReceitaExterna(TenantOwnedModel):
         ordering = ["vencimento", "descricao"]
 
     def __str__(self) -> str:
-        return f"{self.descricao} · R$ {self.valor}"
+        return f"{self.descricao} · {reais(self.valor)}"
 
     def clean(self):
         super().clean()
@@ -283,7 +284,7 @@ class AjusteDeMensalidade(TenantOwnedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.caso} · {self.mes_referencia:%m/%Y} · R$ {self.valor}"
+        return f"{self.caso} · {self.mes_referencia:%m/%Y} · {reais(self.valor)}"
 
     def clean(self):
         super().clean()
