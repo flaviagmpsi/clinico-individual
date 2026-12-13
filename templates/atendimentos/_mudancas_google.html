@@ -1,0 +1,27 @@
+{% comment %}
+ADR-160, decisão 5: o que a psicóloga mexeu direto no calendário do Polaris no Google. O Polaris não muda nada
+sozinho; cada mudança pergunta o que vale. Usado na agenda (pedido depois de a tela abrir) e na tela do Google.
+{% endcomment %}
+{% if mudancas %}
+<div class="alert alert-info" role="status">
+  <div class="fw-semibold"><i class="bi bi-google" aria-hidden="true"></i>
+    {% if mudancas|length == 1 %}Você mudou uma sessão direto no Google{% else %}Você mudou {{ mudancas|length }} sessões direto no Google{% endif %}</div>
+  <p class="small mb-2">O Polaris não muda nada sozinho. Diga qual horário vale.</p>
+  {% for m in mudancas %}
+    <div class="pt-2 mt-2 border-top">
+      <div class="small"><strong>{{ m.quem }}</strong>{% if m.tipo == "serie" %}, toda a frequência{% endif %}:
+        <span class="text-nowrap">{{ m.antes|date:"D d/m H:i" }}</span> →
+        <strong class="text-nowrap">{{ m.depois|date:"D d/m H:i" }}</strong></div>
+      <form method="post" action="{% url 'atendimentos:google_mudanca' %}" class="d-flex flex-wrap gap-2 mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="evento" value="{{ m.evento_id }}">
+        <input type="hidden" name="voltar" value="{{ voltar }}">
+        {% for valor, rotulo in m.escolhas %}
+          <button type="submit" name="escolha" value="{{ valor }}"
+                  class="btn btn-sm {% if forloop.first %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ rotulo }}</button>
+        {% endfor %}
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

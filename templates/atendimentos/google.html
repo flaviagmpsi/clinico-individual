@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% comment %}
-E8 / ADR-020: a tela de integração com o Google Agenda. Mão única — o Polaris envia as consultas futuras para um
-calendário dedicado na conta Google do psicólogo; a leitura da agenda pessoal é v2. O que o psicólogo edita direto no
-Google **não volta** (P-42), e a tela diz isso na cara.
+E8 / ADR-020 / ADR-160: a chave "Mandar minha agenda do Polaris para o Google". O Polaris manda a agenda inteira
+(frequências, avulsas, remarcadas e compromissos fora da clínica) para um calendário só dele na conta Google da
+psicóloga. O que ela arrastar lá, o Polaris pergunta se traz — nunca muda sozinho. Desligar apaga esse calendário.
+Trazer a agenda pessoal dela para o Polaris é a fatia 2 da ADR-160.
 {% endcomment %}
 {% block titulo %}Google Agenda{% endblock %}
 {% block secao %}Google Agenda{% endblock %}
 
 {% block conteudo %}
+{% include "atendimentos/_mudancas_google.html" %}
 <div class="mb-4">
   <h1 class="mb-0">Google Agenda</h1>
-  <div class="text-muted">Suas consultas futuras viram eventos num calendário dedicado na sua conta Google — o alarme do celular e o resumo diário passam a funcionar.</div>
+  <div class="text-muted">Suas sessões — as fixas, as avulsas e as remarcadas — e seus compromissos fora da clínica vão para um calendário só do Polaris na sua conta Google. O alarme do celular e o resumo diário do Google passam a valer para eles.</div>
 </div>
 
 {% if simulado %}
@@ -22,13 +24,13 @@ Google **não volta** (P-42), e a tela diz isso na cara.
 <div class="row g-3">
   <div class="col-lg-7">
     <div class="card h-100">
-      <div class="card-header bg-white py-2 fw-semibold">Conexão</div>
+      <div class="card-header bg-white py-2 fw-semibold">Mandar minha agenda do Polaris para o Google</div>
       <div class="card-body">
         {% if integracao and integracao.conectado %}
-          <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Conectado</span>
+          <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span>
             {% if integracao.conectado_em %}<span class="text-muted small">desde {{ integracao.conectado_em|date:"d/m/Y" }}</span>{% endif %}</p>
           <div class="small text-muted mb-3">
-            Calendário dedicado: <span class="fw-semibold">Polaris — Atendimentos</span>.
+            Calendário na sua conta Google: <span class="fw-semibold">Polaris — Atendimentos</span>.
             {% if integracao.ultima_sincronia %}Última sincronia: {{ integracao.ultima_sincronia|date:"d/m/Y H:i" }}.{% endif %}
           </div>
           {% if integracao.fora_de_sincronia %}
@@ -42,14 +44,16 @@ Google **não volta** (P-42), e a tela diz isso na cara.
               <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Sincronizar agora</button>
             </form>
             <form method="post" action="{% url 'atendimentos:google_desconectar' %}"
-                  onsubmit="return confirm('Desconectar o Google Agenda? Paramos de enviar suas consultas; o calendário fica na sua conta.');">{% csrf_token %}
-              <button class="btn btn-sm btn-outline-secondary">Desconectar</button>
+                  onsubmit="return confirm('Desligar? O calendário Polaris — Atendimentos sai da sua conta Google, com todos os eventos dele. Sua agenda no Polaris não muda.');">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-secondary">Desligar</button>
             </form>
           </div>
+          <p class="small text-muted mt-3 mb-0">Desligar apaga o calendário Polaris — Atendimentos da sua conta Google,
+            para não ficar alarme de sessão que já mudou nem nome de paciente lá sem motivo.</p>
         {% else %}
-          <p class="small text-muted">Ao conectar, o Google vai pedir permissão para <strong>criar um calendário e cuidar dos eventos dele</strong> — só do calendário que o Polaris cria, onde ficam seus atendimentos. O Polaris não consegue ver nem mexer na sua agenda pessoal.</p>
+          <p class="small text-muted">Desligado. Ao ligar, o Google vai pedir permissão para <strong>criar um calendário e cuidar dos eventos dele</strong> — só do calendário que o Polaris cria, onde ficam seus atendimentos. Com essa permissão o Polaris não vê nem mexe na sua agenda pessoal.</p>
           <form method="post" action="{% url 'atendimentos:google_conectar' %}">{% csrf_token %}
-            <button class="btn btn-primary"><i class="bi bi-google"></i> Conectar com o Google</button>
+            <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar</button>
           </form>
         {% endif %}
       </div>
@@ -77,8 +81,8 @@ Google **não volta** (P-42), e a tela diz isso na cara.
 </div>
 
 <div class="alert alert-light border small mt-3">
-  <i class="bi bi-info-circle"></i> <strong>É um espelho de mão única.</strong> O Polaris é o dono da sua agenda de
-  atendimentos: reorganize as sessões <strong>aqui</strong>, e o Google acompanha. O que você mudar direto no
-  evento do Google <strong>não volta</strong> para o Polaris. Só as sessões que ainda vão acontecer viram evento.
+  <i class="bi bi-info-circle"></i> <strong>O Polaris é o dono da sua agenda de atendimentos.</strong> Se você arrastar
+  uma sessão no Google, o Polaris pergunta, na Agenda, se traz a mudança — só aquela semana ou daqui em diante. Ele
+  nunca muda nada sozinho. As férias cadastradas no Polaris tiram as sessões daqueles dias do Google também.
 </div>
 {% endblock %}

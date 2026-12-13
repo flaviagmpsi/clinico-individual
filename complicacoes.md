@@ -5117,7 +5117,8 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
 
 ## ADR-160 — Google Agenda nos dois sentidos: o Polaris manda a agenda inteira e, se a psicóloga quiser, traz a dela (revisa a ADR-020 e a ADR-159)
 
-**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). Ainda não construída.
+**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatia 1 construída em
+2026-12-13** (adendo no fim); as fatias 2 e 3 não.
 
 **Contexto:** a Flávia quer que a agenda do Polaris seja "o mais real possível, não apenas a agenda da clínica": a
 consulta médica ou a reunião que a psicóloga põe no Google aparece no Polaris, e as sessões e compromissos fora da
@@ -5201,6 +5202,31 @@ da agenda não chega ao celular. O teste da seção 5.7 da continuidade não peg
 **Testes:** RRULE de cada frequência (incluindo a da ADR-146) e as exceções de pausa e remarcada; desligar "Mandar"
 apaga o calendário; o calendário do Polaris nunca é lido de volta; nenhuma tabela recebe título do Google; conflito
 avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a agenda.
+
+**Adendo — fatia 1 construída (2026-12-13).** Como ficou, e onde o código se afastou do texto acima:
+- **Uma série por frequência, não uma linha por semana.** `atendimentos/google_series.py` monta o evento: semanal é
+  `RRULE:FREQ=WEEKLY;BYDAY=TU`; quinzenal é o par de semanas do mês (`FREQ=MONTHLY;BYDAY=1TU,3TU`, ADR-146); a regra
+  encerrada ganha `UNTIL` (o `fim` do Polaris é exclusivo, o `UNTIL` é inclusivo e em UTC). A primeira sessão fora do
+  dia (ADR-120) vai como evento à parte. **Saem da série** (`EXDATE`): os dias de férias e as sessões canceladas ou
+  remarcadas; a remarcada aparece como evento próprio no horário novo. Presença e falta ficam na série (já passaram).
+  O compromisso único é evento único; o semanal e o quinzenal, `WEEKLY` com `INTERVAL` 1 ou 2.
+- **O mapa** é `atendimentos.SerieGoogle` (com RLS), chaveado por texto (`regra:<id>`, `regra:<id>:primeira`,
+  `compromisso:<id>`) e não por chave estrangeira: quando a regra some, a linha fica e diz qual evento apagar lá.
+  Cada mapa guarda a **assinatura** do que foi mandado; salvar de novo sem mudança não chama o Google.
+- **A regra de dependência ficou de pé:** `agenda` não conhece o Google; `atendimentos/google_sinais.py` escuta o
+  salvar e o apagar de `Recorrencia`, `Compromisso` e `Pausa` e projeta depois do commit. Férias reprojetam tudo.
+- **Desligar** apaga o calendário da conta Google, devolve a chave ao Google (revoke) e limpa o banco. Google fora do
+  ar: desliga do lado do Polaris mesmo assim e diz que o calendário ficou lá, com como tirá-lo à mão.
+- **A sessão arrastada no Google** (`atendimentos/google_mudancas.py`): **sem `syncToken` e sem tabela.** A agenda,
+  depois de abrir, pede um pedaço de tela que lê o calendário do Polaris inteiro e compara com o que o Polaris
+  mandaria. A diferença é o próprio estado: "trazer" muda o Polaris, "manter" devolve o Google, e nos dois casos ela
+  some. Guardar pendência seria guardar uma cópia do Google sem motivo. Os casos: a ocorrência arrastada (exceção do
+  Google com `originalStartTime`) pergunta **só essa semana** (vira remarcação, ADR-158) ou **daqui em diante** (vira
+  frequência nova a partir daquela data, ADR-053); a série inteira e o "este e os seguintes" (o Google parte a série
+  num evento `<id>_R<data>`) perguntam se traz como frequência nova; a avulsa e o horário novo da remarcada, se traz o
+  horário. O resolver relê o Google antes de agir: o pedido do navegador não é confiado.
+- **Não conferido contra o Google de verdade:** o formato `<id>_R<data>` do "este e os seguintes" é o que a
+  documentação e os relatos descrevem, não algo visto numa conta. O primeiro teste real (continuidade 5.7) confere.
 
 ## ADR-161 — Horas de trabalho de verdade, semana a semana e mês a mês; o compromisso diz se é trabalho (revisa a ADR-122 e a ADR-128)
 

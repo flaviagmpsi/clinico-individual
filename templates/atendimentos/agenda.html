@@ -55,6 +55,22 @@ fora da clínica cinza-violeta, livre cinza tracejado.
 
 {% include "atendimentos/_abas.html" with aba="agenda" %}
 <div class="mb-3"></div>
+{% if google_ligado %}
+  {% comment %}
+  ADR-160: o que ela arrastou direto no Google. Pedido depois de a tela abrir, para a leitura do Google não atrasar a
+  agenda; sem JavaScript, o mesmo aviso aparece na tela do Google (Agenda › Google).
+  {% endcomment %}
+  <div id="mudancasGoogle" data-url="{% url 'atendimentos:google_mudancas' %}?voltar={{ request.get_full_path|urlencode }}"></div>
+  <script>
+    (function () {
+      var lugar = document.getElementById("mudancasGoogle");
+      fetch(lugar.dataset.url, { headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (html) { lugar.innerHTML = html; })
+        .catch(function () {});
+    })();
+  </script>
+{% endif %}
 {% comment %}
 Uma marcação, duas arrumações (2026-12-01). No computador, o alto da agenda continua sendo a barra de sempre: título,
 visão, navegação, filtro e o botão de cadastrar. No celular, essa barra empilhava quatro blocos de botões antes da

@@ -13,3 +13,8 @@ class AtendimentosConfig(AppConfig):
         from pacientes.cadastro import registrar_bloco
 
         registrar_bloco(BlocoDeHorario)
+
+        # ADR-160: frequência, compromisso e férias vão ao Google sem `agenda` saber que ele existe.
+        from atendimentos import google_sinais
+
+        google_sinais.ligar()

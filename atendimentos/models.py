@@ -252,6 +252,8 @@ class EventoGoogle(TenantOwnedModel):
 
     consulta = models.OneToOneField(Consulta, on_delete=models.CASCADE, related_name="evento_google")
     evento_id = models.CharField("Evento no Google", max_length=255, blank=True)
+    # O resumo do que foi mandado da última vez: igual ao de agora, não há por que chamar o Google (ADR-160).
+    assinatura = models.CharField("Assinatura do que foi mandado", max_length=64, blank=True)
     atualizado_em = models.DateTimeField("Atualizado em", auto_now=True)
 
     class Meta:
@@ -264,3 +266,27 @@ class EventoGoogle(TenantOwnedModel):
     def clean(self):
         super().clean()
         exigir_mesmo_dono(self, consulta=self.consulta if self.consulta_id else None)
+
+
+class SerieGoogle(TenantOwnedModel):
+    """O mapa de uma frequência ou de um compromisso para o evento que se repete no Google Agenda (ADR-160).
+
+    A chave é texto — `regra:<id>` ou `compromisso:<id>` — e não chave estrangeira, de propósito: quando a frequência
+    ou o compromisso some do banco, a linha fica, e é por ela que a sincronia sabe qual evento apagar lá. Uma chave
+    estrangeira levaria a linha junto e deixaria o evento órfão no celular da psicóloga.
+    """
+
+    chave = models.CharField("De onde vem", max_length=40)
+    evento_id = models.CharField("Evento no Google", max_length=255, blank=True)
+    assinatura = models.CharField("Assinatura do que foi mandado", max_length=64, blank=True)
+    atualizado_em = models.DateTimeField("Atualizado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "Série no Google"
+        verbose_name_plural = "Séries no Google"
+        constraints = [
+            models.UniqueConstraint(fields=["psicologo", "chave"], name="uma_serie_google_por_chave"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.chave} → {self.evento_id or '(pendente)'}"

@@ -30,12 +30,33 @@ class ErroDoGoogle(Exception):
 
 @dataclass
 class Evento:
-    """O que um evento precisa ter. O domínio monta isto; o cliente traduz para o corpo da API."""
+    """O que um evento precisa ter. O domínio monta isto; o cliente traduz para o corpo da API.
+
+    `recorrencia` são as linhas RRULE / RDATE / EXDATE da RFC 5545 (ADR-160): a frequência vira **um** evento que se
+    repete, e não uma linha por semana. Vazia, o evento acontece uma vez só, em `inicio`.
+    """
 
     titulo: str
     inicio: datetime
     fim: datetime
     descricao: str = ""
+    recorrencia: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class EventoNoGoogle:
+    """Um evento como está **agora** no calendário do Polaris, lido de volta para ver o que a psicóloga mexeu lá.
+
+    `serie_id` e `inicio_original` só existem na ocorrência de uma série que foi mudada à parte (a "exceção" do
+    Google): `inicio_original` é onde ela estava antes de ser arrastada.
+    """
+
+    id: str
+    inicio: datetime
+    fim: datetime
+    serie_id: str = ""
+    inicio_original: datetime | None = None
+    recorrencia: tuple[str, ...] = ()
 
 
 # --- Fake: modo simulado e testes -----------------------------------------------------------------------------------
@@ -45,14 +66,37 @@ class ClienteFake:
 
     def __init__(self):
         self.calendarios: list[tuple[str, str]] = []
+        self.calendarios_apagados: list[str] = []
         self.eventos: dict[str, Evento] = {}
         self.apagados: list[str] = []
+        self.revogados: list[str] = []
+        # O que a psicóloga mexeu direto no Google, para os testes simularem: id → evento como ficou lá.
+        self.no_google: dict[str, EventoNoGoogle] = {}
         self._sequencia = 0
 
     def criar_calendario(self, nome: str) -> str:
         cid = f"fake-cal-{len(self.calendarios) + 1}"
         self.calendarios.append((cid, nome))
         return cid
+
+    def apagar_calendario(self, calendario_id: str) -> None:
+        self.calendarios_apagados.append(calendario_id)
+        self.eventos.clear()
+        self.no_google.clear()
+
+    def listar_eventos(self, calendario_id: str) -> list[EventoNoGoogle]:
+        lidos = {eid: EventoNoGoogle(eid, e.inicio, e.fim, recorrencia=e.recorrencia)
+                 for eid, e in self.eventos.items()}
+        lidos.update(self.no_google)
+        return list(lidos.values())
+
+    def ajustar_horario(self, calendario_id: str, evento_id: str, inicio: datetime, fim: datetime) -> None:
+        self.no_google.pop(evento_id, None)
+        if evento_id in self.eventos:
+            self.eventos[evento_id].inicio, self.eventos[evento_id].fim = inicio, fim
+
+    def revogar(self) -> None:
+        self.revogados.append("revogado")
 
     def criar_evento(self, calendario_id: str, evento: Evento) -> str:
         self._sequencia += 1
@@ -66,13 +110,22 @@ class ClienteFake:
     def apagar_evento(self, calendario_id: str, evento_id: str) -> None:
         self.apagados.append(evento_id)
         self.eventos.pop(evento_id, None)
+        self.no_google.pop(evento_id, None)
 
 
 # Um fake compartilhado no processo, para o modo simulado: evento_ids estáveis entre chamadas de uma mesma execução.
 _SIMULADO = ClienteFake()
 
 
-def _corpo_do_evento(evento: Evento) -> dict:
+def corpo_do_evento(evento: Evento) -> dict:
+    """O corpo da API. Público porque o domínio guarda uma assinatura dele, para não chamar o Google à toa."""
+    corpo = _corpo_basico(evento)
+    # Vai sempre, mesmo vazia: num update, a lista vazia desfaz a repetição que o evento tinha antes.
+    corpo["recurrence"] = list(evento.recorrencia)
+    return corpo
+
+
+def _corpo_basico(evento: Evento) -> dict:
     return {
         "summary": evento.titulo,
         "description": evento.descricao,
@@ -98,6 +151,7 @@ class ClienteGoogle:
             token=None, refresh_token=refresh_token, token_uri=_TOKEN_URI,
             client_id=settings.GOOGLE_CLIENT_ID, client_secret=settings.GOOGLE_CLIENT_SECRET, scopes=ESCOPOS)
         self._api = build("calendar", "v3", credentials=credenciais, cache_discovery=False)
+        self._refresh_token = refresh_token
 
     def criar_calendario(self, nome: str) -> str:
         try:
@@ -108,7 +162,7 @@ class ClienteGoogle:
 
     def criar_evento(self, calendario_id: str, evento: Evento) -> str:
         try:
-            criado = self._api.events().insert(calendarId=calendario_id, body=_corpo_do_evento(evento)).execute()
+            criado = self._api.events().insert(calendarId=calendario_id, body=corpo_do_evento(evento)).execute()
             return criado["id"]
         except Exception as erro:
             raise ErroDoGoogle(str(erro))
@@ -116,7 +170,7 @@ class ClienteGoogle:
     def atualizar_evento(self, calendario_id: str, evento_id: str, evento: Evento) -> None:
         try:
             self._api.events().update(calendarId=calendario_id, eventId=evento_id,
-                                      body=_corpo_do_evento(evento)).execute()
+                                      body=corpo_do_evento(evento)).execute()
         except Exception as erro:
             raise ErroDoGoogle(str(erro))
 
@@ -128,6 +182,64 @@ class ClienteGoogle:
             if any(c in str(erro) for c in ("410", "404")):
                 return
             raise ErroDoGoogle(str(erro))
+
+    def apagar_calendario(self, calendario_id: str) -> None:
+        """Some com o calendário "Polaris — Atendimentos" e tudo o que há nele (ADR-160: desligar "Mandar")."""
+        try:
+            self._api.calendars().delete(calendarId=calendario_id).execute()
+        except Exception as erro:
+            if any(c in str(erro) for c in ("410", "404")):  # a psicóloga já o tinha apagado lá
+                return
+            raise ErroDoGoogle(str(erro))
+
+    def listar_eventos(self, calendario_id: str) -> list[EventoNoGoogle]:
+        """Os eventos do calendário do Polaris como estão lá agora. Sem `singleEvents`: a série vem uma vez, e cada
+        ocorrência mudada à parte vem sozinha, com o horário de antes em `originalStartTime`."""
+        try:
+            lidos, pagina = [], None
+            while True:
+                resposta = self._api.events().list(calendarId=calendario_id, singleEvents=False, showDeleted=False,
+                                                   maxResults=2500, pageToken=pagina).execute()
+                lidos.extend(_lido(item) for item in resposta.get("items", []) if item.get("status") != "cancelled")
+                pagina = resposta.get("nextPageToken")
+                if not pagina:
+                    return [evento for evento in lidos if evento is not None]
+        except Exception as erro:
+            raise ErroDoGoogle(str(erro))
+
+    def ajustar_horario(self, calendario_id: str, evento_id: str, inicio: datetime, fim: datetime) -> None:
+        """Devolve um evento (ou uma ocorrência da série) ao horário do Polaris, sem mexer no resto dele."""
+        corpo = {"start": {"dateTime": inicio.isoformat(), "timeZone": settings.TIME_ZONE},
+                 "end": {"dateTime": fim.isoformat(), "timeZone": settings.TIME_ZONE}}
+        try:
+            self._api.events().patch(calendarId=calendario_id, eventId=evento_id, body=corpo).execute()
+        except Exception as erro:
+            raise ErroDoGoogle(str(erro))
+
+    def revogar(self) -> None:
+        """Devolve a permissão ao Google, para a conexão sumir também da conta dela. Best-effort: quem chama ignora a
+        falha, porque a chave já foi apagada do banco e não vale mais nada para o Polaris."""
+        from urllib.parse import urlencode
+        from urllib.request import Request, urlopen
+
+        pedido = Request("https://oauth2.googleapis.com/revoke", data=urlencode({"token": self._refresh_token}).encode(),
+                         headers={"Content-Type": "application/x-www-form-urlencoded"})
+        urlopen(pedido, timeout=10).close()
+
+
+def _instante(campo: dict) -> datetime | None:
+    """`start`/`end` da API. Evento de dia inteiro (`date`) não é coisa do Polaris: ninguém o criou aqui."""
+    valor = (campo or {}).get("dateTime")
+    return datetime.fromisoformat(valor.replace("Z", "+00:00")) if valor else None
+
+
+def _lido(item: dict) -> EventoNoGoogle | None:
+    inicio, fim = _instante(item.get("start")), _instante(item.get("end"))
+    if inicio is None or fim is None:
+        return None
+    return EventoNoGoogle(id=item["id"], inicio=inicio, fim=fim, serie_id=item.get("recurringEventId", ""),
+                          inicio_original=_instante(item.get("originalStartTime")),
+                          recorrencia=tuple(item.get("recurrence", ())))
 
 
 def cliente_para(integracao) -> ClienteFake | ClienteGoogle:

@@ -13,6 +13,9 @@ urlpatterns = [
     path("google/desconectar/", views_google.desconectar, name="google_desconectar"),
     path("google/sincronizar/", views_google.sincronizar, name="google_sincronizar"),
     path("google/privacidade/", views_google.privacidade, name="google_privacidade"),
+    # ADR-160: o que ela arrastou direto no Google, e a pergunta "trazer para o Polaris?".
+    path("google/mudancas/", views_google.mudancas, name="google_mudancas"),
+    path("google/mudancas/resolver/", views_google.resolver_mudanca, name="google_mudanca"),
     # ADR-157: férias e folgas — a agenda em pausa.
     path("ferias/", views_pausas.Ferias.as_view(), name="ferias"),
     path("ferias/<int:pk>/", views_pausas.Ferias.as_view(), name="ferias_editar"),

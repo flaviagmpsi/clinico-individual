@@ -183,12 +183,18 @@ class Recorrencia(TenantOwnedModel):
         """Quem ocupa este horário, para a grade da semana. `Compromisso` tem o mesmo, com o título dele."""
         return str(self.caso)
 
+    def ocorrencias_fixas(self, de: date, ate: date) -> list[date]:
+        """Só as datas do padrão fixo, sem a primeira sessão fora do dia (ADR-120).
+
+        Separadas porque o Google Agenda escreve as duas de formas diferentes: o padrão é a regra de repetição do
+        evento, e a primeira sessão fora do dia é uma data a mais, avulsa (ADR-160)."""
+        if self.frequencia == self.Frequencia.QUINZENAL:
+            return serie_mensal(self.dia_semana, self._ordinais, self.inicio, self.fim, de, ate)
+        return serie_semanal(self.dia_semana, 7, self.inicio, self.fim, de, ate)
+
     def ocorrencias(self, de: date, ate: date) -> list[date]:
         """Datas previstas no intervalo fechado `[de, ate]`, respeitando início, fim e a frequência."""
-        if self.frequencia == self.Frequencia.QUINZENAL:
-            datas = serie_mensal(self.dia_semana, self._ordinais, self.inicio, self.fim, de, ate)
-        else:
-            datas = serie_semanal(self.dia_semana, 7, self.inicio, self.fim, de, ate)
+        datas = self.ocorrencias_fixas(de, ate)
         # A primeira sessão fora do dia fixo entra aqui, uma vez só, na ordem certa (ADR-120).
         avulsa = self.primeira_sessao_em
         if (avulsa is not None and de <= avulsa <= ate

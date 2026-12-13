@@ -24,7 +24,7 @@ from django.views import View
 from django.views.generic import FormView, TemplateView
 
 from agenda.grade import fora_da_grade
-from agenda.models import Recorrencia
+from agenda.models import IntegracaoGoogle, Recorrencia
 from atendimentos import servicos
 from indicadores import estatisticas, horas, periodo
 from atendimentos.forms import (
@@ -194,6 +194,8 @@ class Agenda(LoginRequiredMixin, TemplateView):
             rota_mes=self._rota("mes", ancora, situacao),
             total_sessoes=len(sessoes), online=online, presenciais=len(sessoes) - online,
             percentual_online=round(100 * online / len(sessoes)) if sessoes else None,
+            # ADR-160: com o Google ligado, a agenda pergunta depois de abrir o que ela mexeu lá.
+            google_ligado=IntegracaoGoogle.objects.filter(conectado=True).exists(),
         )
         # ADR-103: como a sua agenda funciona — em que horas, em que dias, com que frequência. Era a aba de
         # Estatísticas; agora mora aqui, ao lado do calendário de que fala, e responde pelo mês ou pelo ano.
