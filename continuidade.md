@@ -1,7 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-12**, com o Google Agenda nos dois sentidos decidido (ADR-160, ainda não construído);
-> antes, o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
+> **Atualizado em 2026-12-13**, com o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o
+> Google Agenda nos dois sentidos decidido (ADR-160, ainda não construído), o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
 > e folgas (ADR-157), o tour de 6 passos (E4), o conserto do
 > erro ao salvar sessão (E8) e a IA de prontuário na linguagem do CFP (ADR-153).
 > **Regra:** quem fechar um ciclo de trabalho atualiza este arquivo (seções 4 a 6) no mesmo commit.
@@ -86,7 +86,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
 | E2 Lembretes no quiz de cadastro | ✅ entregue |
 | E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
-| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações |
+| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações. **2026-12-13: refeito a pedido da Flávia** — 30 passos em 5 capítulos (Painel, Pacientes, Agenda, Prontuários, Financeiro) que se pode pular, cada função na tela de verdade, etiqueta "Exemplo com dados fictícios"; aprovado tela por tela (item 5.8) |
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
@@ -213,7 +213,19 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    conferir na tela Data Access do projeto `polaris-517117` a classificação de `calendar.events.readonly` e
    `calendar.calendarlist.readonly`. (3) **Verificação do Google**, que espera o domínio (P-121).
 
+### 5.8 Tutorial (E4): o que ficou de 2026-12-13
+- O texto mora em `contas/boas_vindas.py` (`Passo` com `capitulo` e `itens`); os prints, em `static/img/tour`, saem
+  de `manage.py gerar_prints_tour [chave ...]` contra a conta de `semear_tour`, que agora cria **um exemplo de cada**
+  pendência e situação de cobrança (`montar_vitrine`). Ferramenta nova no Polaris = passo novo + entrada nova no
+  comando; o teste `test_todo_passo_do_tour_tem_os_dois_prints` acusa o print que faltar.
+- O registro do passo "O registro na linguagem do prontuário" é exemplo escrito à mão: a captura não chama a OpenAI.
+- Achados ao fotografar, ainda não corrigidos: o cadastro de paciente mostra "(ADR-065)" num texto de ajuda da
+  modalidade (código interno na tela); `semear_tour --apagar` quebra com `ProtectedError` (o `ReceitaExterna` protege
+  o psicólogo) — para refazer a conta do tour, recrie o banco local.
+
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **Cobrança vencida com selo próprio?** Hoje, na tabela do financeiro, a vencida aparece com o mesmo selo
+  "Pendente" da que está no prazo; só o filtro "Vencidas" distingue (o painel já separa as duas).
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
   `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
   não confere as fontes nem importa o CNES. O Diário Oficial (INLABS) entra se ela criar uma conta lá.

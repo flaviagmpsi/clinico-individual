@@ -1,10 +1,13 @@
 {% load static %}
 {% comment %}
-ADR-138 / E4: o tour de boas-vindas. Cada passo de recurso mostra um **screenshot real** do Polaris (tema Claro,
-dados fictícios da conta `semear_tour`), em dois recortes — computador e celular — servidos conforme a largura. Por
-cima vai um overlay editável: destaque tracejado (`destaque_*`, em %) e um balão com seta (`legenda`). Texto, ordem,
-legenda e destaque vêm de `contas/boas_vindas.py`; as imagens, de `static/img/tour/<chave>-<computador|celular>.png`
-(regeneradas por `manage.py gerar_prints_tour`).
+ADR-138 / E4: o tour de boas-vindas. Cada passo mostra um **screenshot real** do Polaris (tema Claro, dados
+fictícios da conta `semear_tour`), em dois recortes — computador e celular — servidos conforme a largura, com a
+etiqueta "Exemplo com dados fictícios" por cima. Texto, lista, balão (`legenda`) e ordem vêm de
+`contas/boas_vindas.py`; as imagens, de `static/img/tour/<chave>-<computador|celular>.png` (regeneradas por
+`manage.py gerar_prints_tour`).
+
+**Capítulos** (2026-12-12): o tour passou a ter 30 passos, um passeio por cada aba. Os capítulos (uma aba cada) ficam
+no alto e são botões: quem já conhece o Painel pula para Pacientes. O rodapé diz em que passo do capítulo se está.
 
 **Por que não é um modal do Bootstrap** (2026-12-02): era, e travou a tela de uma psicóloga recém-cadastrada. O
 `_tema.html` dá `position: relative; z-index: 1` a todo filho do `<body>` (para ficar acima do grão), e o modal
@@ -21,42 +24,56 @@ Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atribu
   .bv { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .bv[hidden] { display: none; }
   .bv .bv-veu { position: absolute; inset: 0; background: var(--veu); }
-  .bv .bv-folha { position: relative; width: 760px; max-width: 100%; max-height: calc(100vh - 32px); display: flex;
+  .bv .bv-folha { position: relative; width: 820px; max-width: 100%; max-height: calc(100vh - 32px); display: flex;
     flex-direction: column; background: var(--painel); -webkit-backdrop-filter: var(--painel-desfoque);
     backdrop-filter: var(--painel-desfoque); border-radius: var(--raio-grande); box-shadow: var(--sombra-flutuante);
     overflow: hidden; }
-  .bv header { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--linha); }
+  .bv header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 8px; }
   .bv header h2 { font-family: var(--f-titulo); font-size: 1.35rem; margin: 0; }
   .bv .bv-fechar { margin-left: auto; background: none; border: 0; color: var(--suave); min-width: 44px; min-height: 44px;
     border-radius: var(--raio-medio); cursor: pointer; font-size: 1.1rem; }
   .bv .bv-fechar:hover, .bv .bv-fechar:focus-visible { color: var(--texto); background: var(--tinta-fundo-leve); }
-  .bv .bv-corpo { padding: 18px; overflow-y: auto; }
+  /* Os capítulos: um por aba do menu. No celular a faixa rola de lado em vez de quebrar em duas linhas. */
+  .bv .bv-capitulos { display: flex; gap: 6px; padding: 0 18px 10px; border-bottom: 1px solid var(--linha);
+    overflow-x: auto; scrollbar-width: none; }
+  .bv .bv-capitulos::-webkit-scrollbar { display: none; }
+  .bv .bv-capitulos button { flex: none; border: 1px solid var(--linha); background: var(--superficie); color: var(--suave);
+    border-radius: var(--raio-pilula); padding: 4px 12px; font-size: .85rem; cursor: pointer; }
+  .bv .bv-capitulos button:hover, .bv .bv-capitulos button:focus-visible { color: var(--texto); border-color: var(--tinta); }
+  .bv .bv-capitulos button[aria-current="step"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .bv .bv-corpo { padding: 16px 18px; overflow-y: auto; }
   .bv .bv-quadro { position: relative; border: 1px solid var(--linha); border-radius: var(--raio-medio); overflow: hidden;
     background: var(--superficie); }
   .bv .bv-print { display: block; width: 100%; height: auto; }
   /* em notebook, o print inteiro empurrava o texto do passo para fora da vista: ele encolhe para caber */
   .bv .bv-quadro-desk { width: fit-content; max-width: 100%; margin-inline: auto; }
-  .bv .bv-quadro-desk .bv-print { width: auto; max-width: 100%; max-height: min(46vh, 420px); }
+  .bv .bv-quadro-desk .bv-print { width: auto; max-width: 100%; max-height: min(50vh, 460px); }
   .bv .bv-quadro-cel { display: none; max-width: 320px; margin-inline: auto; }
-  .bv .bv-hot { position: absolute; border: 2.5px dashed var(--tinta); border-radius: 12px; pointer-events: none; }
+  /* embaixo: no alto dos prints costumam estar os filtros e botões de que o passo fala */
+  .bv .bv-ficticio { position: absolute; bottom: 8px; right: 8px; background: var(--superficie); color: var(--suave);
+    border: 1px solid var(--linha); border-radius: var(--raio-pilula); padding: 2px 10px; font-size: .75rem;
+    box-shadow: var(--sombra); }
   .bv .bv-call { margin: 12px auto 0; display: flex; align-items: flex-start; gap: 8px; background: var(--tinta-fundo-leve);
     color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: 9px 13px; font-size: .92rem; }
   .bv .bv-call .bi { color: var(--tinta); font-size: 1.1rem; line-height: 1.2; flex: none; }
   .bv .bv-illu { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--tinta-fundo-leve);
     border: 1px solid var(--linha); border-radius: var(--raio-medio); }
   .bv .bv-illu i { font-size: 4.2rem; color: var(--tinta); }
-  .bv .bv-texto { text-align: center; margin-top: 14px; }
+  .bv .bv-texto { margin-top: 14px; }
   .bv .bv-texto h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
   .bv .bv-texto p { color: var(--suave); margin: 0; }
+  .bv .bv-texto ul { color: var(--suave); margin: 8px 0 0; padding-left: 1.2rem; }
+  .bv .bv-texto li { margin-bottom: 4px; }
   .bv footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--linha); }
   .bv footer .bv-progresso { margin-right: auto; color: var(--suave); font-size: .85rem; }
   @media (max-width: 767.98px) {
     .bv { padding: 0; align-items: flex-end; }
     .bv .bv-folha { max-height: 94vh; border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
+    .bv .bv-capitulos button { min-height: 36px; }
     .bv .bv-quadro-desk { display: none; }
     .bv .bv-quadro-cel { display: block; }
     /* o print do celular é alto: mostra o alto da tela, onde está o que o passo explica, e deixa o texto à vista */
-    .bv .bv-quadro-cel .bv-print { max-height: 48vh; object-fit: cover; object-position: top; }
+    .bv .bv-quadro-cel .bv-print { max-height: 42vh; object-fit: cover; object-position: top; }
     .bv footer .btn { min-height: 44px; }
   }
 </style>
@@ -65,24 +82,30 @@ Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atribu
   <div class="bv-folha">
     <header>
       <i class="bi bi-stars" style="color: var(--tinta)" aria-hidden="true"></i>
-      <h2 id="tituloBoasVindas">Boas-vindas ao Polaris</h2>
-      <button type="button" class="bv-fechar" data-bv-fechar aria-label="Fechar o tour"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <h2 id="tituloBoasVindas">Conheça o Polaris</h2>
+      <button type="button" class="bv-fechar" data-bv-fechar aria-label="Fechar o tutorial"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </header>
+    <nav class="bv-capitulos" aria-label="Capítulos do tutorial">
+      {% regroup boas_vindas by capitulo as capitulos_do_tour %}
+      {% for cap in capitulos_do_tour %}{% if cap.grouper %}
+        <button type="button" data-ir-capitulo="{{ cap.grouper }}">{{ cap.grouper }}</button>
+      {% endif %}{% endfor %}
+    </nav>
     <div class="bv-corpo">
       {% csrf_token %}
       {% for p in boas_vindas %}
-        <div class="bv-passo"{% if not forloop.first %} hidden{% endif %}>
+        <div class="bv-passo" data-capitulo="{{ p.capitulo }}"{% if not forloop.first %} hidden{% endif %}>
           {% if p.tem_imagem %}
             <div class="bv-quadro bv-quadro-desk">
-              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-computador.png' %}" alt="Tela real do Polaris: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
-              {% if p.destaque_desktop %}<span class="bv-hot" style="{{ p.destaque_desktop }}"></span>{% endif %}
+              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-computador.png' %}" alt="Tela do Polaris, com dados fictícios: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+              <span class="bv-ficticio">Exemplo com dados fictícios</span>
             </div>
             <div class="bv-quadro bv-quadro-cel">
-              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-celular.png' %}" alt="Tela real do Polaris no celular: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
-              {% if p.destaque_celular %}<span class="bv-hot" style="{{ p.destaque_celular }}"></span>{% endif %}
+              <img class="bv-print" src="{% static 'img/tour/'|add:p.chave|add:'-celular.png' %}" alt="Tela do Polaris no celular, com dados fictícios: {{ p.titulo }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+              <span class="bv-ficticio">Exemplo fictício</span>
             </div>
             {% if p.legenda %}
-              <div class="bv-call"><i class="bi bi-arrow-up-left" aria-hidden="true"></i><span>{{ p.legenda }}</span></div>
+              <div class="bv-call"><i class="bi bi-info-circle" aria-hidden="true"></i><span>{{ p.legenda }}</span></div>
             {% endif %}
           {% else %}
             <div class="bv-illu"><i class="bi {{ p.icone }}" aria-hidden="true"></i></div>
@@ -90,12 +113,13 @@ Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atribu
           <div class="bv-texto">
             <h3>{{ p.titulo }}</h3>
             <p>{{ p.texto }}</p>
+            {% if p.itens %}<ul>{% for item in p.itens %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
           </div>
         </div>
       {% endfor %}
     </div>
     <footer>
-      <span class="bv-progresso" id="bvProgresso" aria-live="polite">1 / {{ boas_vindas|length }}</span>
+      <span class="bv-progresso" id="bvProgresso" aria-live="polite"></span>
       <button type="button" class="btn btn-sm btn-link" data-bv-fechar>Pular</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" id="bvVoltar" disabled>Voltar</button>
       <button type="button" class="btn btn-sm btn-primary" id="bvAvancar">Avançar</button>
@@ -108,15 +132,35 @@ Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atribu
   var el = document.getElementById("tourBoasVindas");
   if (!el) return;
   var passos = el.querySelectorAll(".bv-passo");
+  var botoesCapitulo = el.querySelectorAll("[data-ir-capitulo]");
   var total = passos.length, i = 0, aberto = false;
   var voltar = el.querySelector("#bvVoltar"), avancar = el.querySelector("#bvAvancar"), prog = el.querySelector("#bvProgresso");
+  var corpo = el.querySelector(".bv-corpo");
   var token = (el.querySelector("[name=csrfmiddlewaretoken]") || {}).value;
   var antes = null;
+  function capituloDe(n) { return passos[n].getAttribute("data-capitulo"); }
+  function primeiroDe(nome) {
+    for (var k = 0; k < total; k++) if (capituloDe(k) === nome) return k;
+    return 0;
+  }
   function mostrar(n) {
     for (var k = 0; k < total; k++) passos[k].hidden = k !== n;
+    corpo.scrollTop = 0;
     voltar.disabled = n === 0;
     avancar.textContent = n === total - 1 ? "Começar a usar" : "Avançar";
-    prog.textContent = (n + 1) + " / " + total;
+    var cap = capituloDe(n);
+    if (cap) {
+      var desde = primeiroDe(cap), quantos = 0;
+      for (var k = desde; k < total && capituloDe(k) === cap; k++) quantos++;
+      prog.textContent = cap + " · " + (n - desde + 1) + " de " + quantos;
+    } else {
+      prog.textContent = "Fim do tutorial";
+    }
+    botoesCapitulo.forEach(function (b) {
+      var atual = b.getAttribute("data-ir-capitulo") === cap;
+      if (atual) { b.setAttribute("aria-current", "step"); b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+      else b.removeAttribute("aria-current");
+    });
   }
   function fechar() {
     if (!aberto) return;
@@ -141,14 +185,17 @@ Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atribu
     }
   }
   el.querySelectorAll("[data-bv-fechar]").forEach(function (b) { b.addEventListener("click", fechar); });
+  botoesCapitulo.forEach(function (b) {
+    b.addEventListener("click", function () { i = primeiroDe(b.getAttribute("data-ir-capitulo")); mostrar(i); });
+  });
   voltar.addEventListener("click", function () { if (i > 0) { i--; mostrar(i); } });
   avancar.addEventListener("click", function () { if (i < total - 1) { i++; mostrar(i); } else { fechar(); } });
   function abrir() {
     if (aberto) return;
     i = 0;
-    mostrar(0);
     antes = document.activeElement;
     el.hidden = false;
+    mostrar(0);
     aberto = true;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", teclas);

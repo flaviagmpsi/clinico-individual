@@ -2,8 +2,8 @@
 
 Diferente de `semear` (clínica de teste que exercita todos os estados de propósito — e por isso mostra 131 sessões
 esperando cadastro, pagamentos vencidos e R$ 0 recebido), esta conta é o retrato de uma clínica **em dia**: poucos
-pacientes, histórico curto mas todo cadastrado e pago, e só as pendências leves que um tour quer mostrar (as sessões
-de hoje a cadastrar). É dela que saem os prints reais do Polaris com dados fictícios.
+pacientes, histórico curto mas quase todo cadastrado e pago, e **um exemplo de cada** pendência e situação de
+cobrança que o tutorial explica (`montar_vitrine`). É dela que saem os prints reais do Polaris com dados fictícios.
 
 A diferença está só nos **dados** (o `modelo` abaixo), não no construtor: reaproveita `_criar_conta_rica` do
 `semear_demo`, que já liga a IA de prontuário e cujo único "devedor" é `"Fernanda Lopes"` — ausente aqui, então
@@ -89,8 +89,81 @@ def quitar_vencidos(psicologo) -> int:
                 mes = financeiro.mes_seguinte(mes)
     return pagos
 
+
+# A categoria de cada despesa do `semear`, para a aba Despesas mostrar o que entra no carnê-leão e o que fica fora.
+_CATEGORIAS_DAS_DESPESAS = {
+    "Aluguel da sala": "ALUGUEL", "Plataforma de videochamada": "SISTEMAS", "Internet e telefone": "INTERNET_TELEFONE",
+    "Contador": "SERVICOS_DE_TERCEIROS", "Supervisão clínica": "SUPERVISAO", "Anuidade do CRP": "CRP",
+    "Curso de atualização em TCC": "FORMACAO", "Material de escritório": "MATERIAL",
+    "Testes psicológicos (reposição)": "MATERIAL", "Manutenção do ar-condicionado": "LIMPEZA_MANUTENCAO",
+    "Estacionamento (contrato encerrado)": "TRANSPORTE",
+}
+
+
+def montar_vitrine(psicologo) -> None:
+    """Põe na conta do tour **um exemplo de cada coisa** que o tutorial explica (Flávia, 2026-12-12).
+
+    A clínica continua quase toda em dia, mas o tour mostra cada tipo de pendência e cada situação de cobrança, e
+    eles só aparecem se existirem: a sessão a cadastrar vem do MODELO (Helena); aqui ficam um pagamento vencido, um
+    pago pela metade, dois recibos a emitir, poucos prontuários por escrever, férias marcadas, um compromisso fora
+    da clínica e as despesas com categoria. Tudo relativo a hoje, como o resto da semente.
+    """
+    from datetime import timedelta
+
+    from agenda.models import Compromisso, Pausa
+    from atendimentos.models import Consulta
+    from financeiro.models import Despesa, Pagamento
+    from prontuarios import servicos as prontuarios
+    from prontuarios.models import Prontuario
+    from core.management.commands.semear import _REGISTROS_FICTICIOS
+
+    with contexto.como(psicologo.pk):
+        hoje = timezone.localdate()
+        inicio_de_hoje = timezone.make_aware(timezone.datetime.combine(hoje, time(0)))
+
+        def ultima_realizada(nome):
+            return (Consulta.objects.filter(caso__participacoes__paciente__nome=nome, estado="REALIZADA",
+                                            inicio__lt=inicio_de_hoje).order_by("-inicio").first())
+
+        # Prontuários: só os de hoje ficam por escrever. Uma pilha de pendências antigas não é retrato de ninguém.
+        limite = timezone.now() - timedelta(days=2)
+        for posicao, consulta in enumerate(Consulta.objects.filter(estado="REALIZADA", inicio__lt=limite)
+                                           .select_related("caso").order_by("inicio")):
+            paciente = consulta.caso.pacientes.first()
+            if not Prontuario.objects.filter(consulta=consulta, paciente=paciente).exists():
+                prontuarios.confirmar(consulta, paciente,
+                                      texto=_REGISTROS_FICTICIOS[posicao % len(_REGISTROS_FICTICIOS)])
+
+        # Vencido: a sessão da semana passada do Marcos fica sem pagamento.
+        for pagamento in Pagamento.objects.filter(consulta=ultima_realizada("Marcos Vieira")):
+            financeiro.excluir_pagamento(pagamento)
+        # Pago pela metade: a do Gustavo recebe R$ 150 dos R$ 250.
+        consulta = ultima_realizada("Gustavo Rocha")
+        for pagamento in Pagamento.objects.filter(consulta=consulta):
+            financeiro.excluir_pagamento(pagamento)
+        dia = timezone.localtime(consulta.inicio).date()
+        financeiro.registrar_pagamento_sessao(consulta, data=dia, forma="PIX", valor=Decimal("150.00"))
+        # Recibo a emitir: dois pagamentos recentes, marcados como "ainda não emiti".
+        for nome in ("Carolina Mendes", "Helena Castro"):
+            pagamento = (Pagamento.objects.filter(caso__participacoes__paciente__nome=nome, consulta__isnull=False)
+                         .order_by("-data").first())
+            if pagamento:
+                pagamento.recibo_emitido = False
+                pagamento.save()
+
+        Pausa.objects.create(descricao="Férias de fim de ano", inicio=hoje + timedelta(days=12),
+                             fim=hoje + timedelta(days=23))
+        Compromisso.objects.create(titulo="Supervisão clínica", frequencia=Compromisso.Frequencia.SEMANAL,
+                                   dia_semana=2, hora=time(11), duracao=60, inicio=hoje - timedelta(weeks=8))
+        for despesa in Despesa.objects.all():
+            codigo = _CATEGORIAS_DAS_DESPESAS.get(despesa.descricao)
+            if codigo:
+                despesa.categoria = codigo
+                despesa.save()
+
 # Clínica fictícia, pequena e em dia. Marcos e Gustavo ficam porque as anamneses de demonstração são deles; Carolina
-# fica porque é a aniversariante de hoje (_ANIVERSARIOS). Todos com `semanas_atras == len(cadastradas)`: zero backlog.
+# fica porque é a aniversariante de hoje (_ANIVERSARIOS). Todos com `semanas_atras == len(cadastradas)`, menos a
+# Helena, de propósito (uma sessão a cadastrar). O Diego vence no dia 20, para haver uma mensalidade "a vencer".
 MODELO = {
     "email": "marina@exemplo.com", "nome_completo": "Marina Alves", "cpf": "45645645600",
     "crp_numero": "424242", "abordagens": ["TCC"], "outras_areas": [], "assinatura": "ATIVA",
@@ -116,7 +189,7 @@ MODELO = {
         dict(nome="Diego Ferreira", cpf="20304050607", data_nascimento=date(1985, 8, 2),
              telefone="31982020202", email="diego@exemplo.com", cidade="Contagem", uf="MG",
              data_primeira_sessao=date(2026, 9, 3), modalidade="ONLINE",
-             cobranca=dict(valor=Decimal("600"), modalidade=_MENSAL, tipo_vencimento="DIA_FIXO", dia_vencimento=5)),
+             cobranca=dict(valor=Decimal("600"), modalidade=_MENSAL, tipo_vencimento="DIA_FIXO", dia_vencimento=20)),
         dict(nome="Helena Castro", cpf="50607080910", data_nascimento=date(1996, 10, 30),
              telefone="31985050505", cidade="Belo Horizonte", uf="MG", data_primeira_sessao=date(2026, 9, 1),
              cobranca=dict(valor=Decimal("180"), modalidade=_POR_SESSAO)),
@@ -136,8 +209,9 @@ MODELO = {
                                 semanas_atras=3, cadastradas=["REALIZADA", "REALIZADA", "REALIZADA"]),
         "Diego Ferreira": dict(historia=4, assiduidade=0.9, frequencia=_QUINZENAL, semanas_do_mes="2E4", dia_semana=0,
                                hora=time(9), semanas_atras=4, cadastradas=["REALIZADA", "REALIZADA"]),
+        # Helena: a sessão da semana passada fica sem cadastro — a pendência "sessão a cadastrar" do tour.
         "Helena Castro": dict(historia=6, assiduidade=0.9, frequencia=_SEMANAL, dia_semana=4, hora=time(10),
-                              semanas_atras=3, cadastradas=["REALIZADA", "REALIZADA", "REALIZADA"]),
+                              semanas_atras=3, cadastradas=["REALIZADA", "REALIZADA"]),
     },
     "desfechos": {},
     "pagamentos": [
@@ -232,6 +306,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             quitados = quitar_vencidos(psicologo)
             lancar_outros_ganhos(psicologo)
+            montar_vitrine(psicologo)
 
         self.stdout.write(self.style.SUCCESS(
             f"Conta do tour criada: {psicologo.email}  |  CRP 04/{MODELO['crp_numero']}  |  "

@@ -273,15 +273,29 @@ class PainelPelaTela(TransactionTestCase):
         # Não volta.
         self.assertNotContains(self.client.get(reverse("painel")), "tourBoasVindas")
 
-    def test_tour_tem_6_passos_e_abre_com_tela_real(self):
-        """2026-12-02: o tour caiu para 6 passos, e o primeiro já mostra a tela real do painel."""
+    def test_tour_por_capitulos_abre_com_tela_real(self):
+        """2026-12-12: o tour virou um passeio aba por aba, com capítulos para pular; o primeiro passo mostra o painel."""
+        from contas.boas_vindas import PASSOS
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
         html = self.client.get(reverse("painel")).content.decode()
-        self.assertEqual(html.count('class="bv-passo"'), 6)
+        self.assertEqual(html.count('class="bv-passo"'), len(PASSOS))
+        for capitulo in ("Painel", "Pacientes", "Agenda", "Prontuários", "Financeiro"):
+            self.assertIn(f'data-ir-capitulo="{capitulo}"', html)
         primeiro = html[html.index('class="bv-passo"'):]
         primeiro = primeiro[:primeiro.index('class="bv-passo"', 1)]
         self.assertIn("img/tour/painel-computador", primeiro)
+        self.assertIn("Exemplo com dados fictícios", primeiro)
         self.assertRegex(html, r'id="tourBoasVindas"[^>]*data-abre-sozinho')
+
+    def test_todo_passo_do_tour_tem_os_dois_prints(self):
+        """Uma chave nova em PASSOS sem print quebraria a imagem no tour: o comando gerar_prints_tour cria os dois."""
+        from django.conf import settings
+        from contas.boas_vindas import PASSOS
+        pasta = settings.BASE_DIR / "static" / "img" / "tour"
+        for passo in PASSOS:
+            if passo.tem_imagem:
+                for recorte in ("computador", "celular"):
+                    self.assertTrue((pasta / f"{passo.chave}-{recorte}.png").exists(), f"{passo.chave}-{recorte}")
 
     def test_tour_pode_ser_revisto_em_configuracoes(self):
         """Quem já viu (ou pulou) o tour o reabre em Configurações, por cima da tela; lá ele não abre sozinho."""
