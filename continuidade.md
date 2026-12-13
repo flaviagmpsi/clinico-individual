@@ -86,7 +86,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
 | E2 Lembretes no quiz de cadastro | ✅ entregue |
 | E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
-| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações. **2026-12-13: refeito a pedido da Flávia** — 30 passos em 5 capítulos (Painel, Pacientes, Agenda, Prontuários, Financeiro) que se pode pular, cada função na tela de verdade, etiqueta "Exemplo com dados fictícios"; aprovado tela por tela (item 5.8) |
+| E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações. **2026-12-13: refeito a pedido da Flávia** — 30 passos em 5 capítulos (Painel, Pacientes, Agenda, Prontuários, Financeiro) que se pode pular, cada função na tela de verdade, etiqueta "Exemplo com dados fictícios"; aprovado tela por tela (item 5.8). A migração `contas/0017` reabre o tutorial uma vez em **todas** as contas no deploy (decisão da Flávia, para ela e quem testa verem o novo) |
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
