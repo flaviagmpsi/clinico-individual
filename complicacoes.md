@@ -5180,7 +5180,7 @@ da agenda não chega ao celular. O teste da seção 5.7 da continuidade não peg
   `calendar.events.readonly` (eventos das agendas que ela vê, inclusive as compartilhadas com ela) e
   `calendar.calendarlist.readonly` (a lista para ela escolher). Conferir a classificação na tela Data Access do projeto
   antes de construir. "Mandar" continua só com `calendar.app.created`.
-- **Sem eco:** o calendário "Polaris — Atendimentos" nunca entra na leitura, nem se ela o marcar; senão cada sessão
+- **Sem eco:** o calendário "Polaris — Atendimentos" nunca entra na leitura do "Trazer", nem se ela o marcar; senão cada sessão
   apareceria duas vezes.
 - **Conflito checado ao salvar:** na avulsa, o horário dela; na frequência nova ou alterada, as **próximas 8 semanas**
   (o aviso lista as datas que batem).
@@ -5200,7 +5200,7 @@ da agenda não chega ao celular. O teste da seção 5.7 da continuidade não peg
    passo do Claude.
 
 **Testes:** RRULE de cada frequência (incluindo a da ADR-146) e as exceções de pausa e remarcada; desligar "Mandar"
-apaga o calendário; o calendário do Polaris nunca é lido de volta; nenhuma tabela recebe título do Google; conflito
+apaga o calendário; o calendário do Polaris nunca entra no "Trazer" (só é lido para achar a sessão arrastada); nenhuma tabela recebe título do Google; conflito
 avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a agenda.
 
 **Adendo — fatia 1 construída (2026-12-13).** Como ficou, e onde o código se afastou do texto acima:
