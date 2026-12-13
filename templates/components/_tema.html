@@ -554,6 +554,25 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   .barrinha { height: 6px; border-radius: 999px; background: var(--g-trilho); overflow: hidden; flex: 1; }
   .barrinha i { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--ok-forte); }
   .barrinha.baixa i { background: var(--atencao-icone); }
+  /* ---------- horas de trabalho (ADR-161): uma linha por semana ou por mês ----------
+     A barrinha empilha as três partes da hora. Cor e desenho dizem a mesma coisa (nunca só cor): feita é cheia,
+     por registrar é laranja, pela frente é listrada. O número e a legenda por extenso vêm sempre junto. */
+  .lista-horas { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .lista-horas li { display: grid; grid-template-columns: 8.5rem 1fr 4rem; align-items: center; gap: .75rem; font-size: .9rem; }
+  .lista-horas .quando { color: var(--suave); }
+  .lista-horas li.atual .quando { color: var(--texto); font-weight: 600; }
+  .lista-horas .valor { text-align: right; font-weight: 600; }
+  .barrinha.empilhada { height: 8px; display: flex; gap: 2px; }
+  .barrinha.empilhada i { flex: none; min-width: 0; border-radius: 0; background: var(--tinta); }
+  .barrinha.empilhada i.por-registrar { background: var(--atencao-icone); }
+  .barrinha.empilhada i.pela-frente { background: repeating-linear-gradient(135deg, var(--tinta) 0 2px, transparent 2px 5px); }
+  .legenda-horas { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8rem; color: var(--suave); }
+  .legenda-horas span::before { content: ""; display: inline-block; width: 14px; height: 8px; border-radius: 2px;
+    margin-right: .35rem; vertical-align: 1px; background: var(--tinta); }
+  .legenda-horas .por-registrar::before { background: var(--atencao-icone); }
+  .legenda-horas .pela-frente::before { background: repeating-linear-gradient(135deg, var(--tinta) 0 2px, transparent 2px 5px);
+    box-shadow: inset 0 0 0 1px var(--tinta); }
+  @media (max-width: 767.98px) { .lista-horas li { grid-template-columns: 7rem 1fr 3.5rem; gap: .5rem; } }
 
   /* ---------- avisos ---------- */
   .alert { border-radius: var(--raio-medio); border: 1px solid var(--linha); font-size: .9rem; padding: .7rem .9rem; color: var(--texto); background: var(--superficie); }

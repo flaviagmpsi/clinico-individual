@@ -50,11 +50,21 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
     <div class="card h-100">
       <div class="card-header bg-white py-2 fw-semibold">Agenda e horas trabalhadas</div>
       <div class="card-body small">
-        <div class="h4 mb-1">{{ relatorio.agenda.horas_trabalhadas }}
+        {% comment %}ADR-161: só o feito — sessão realizada e compromisso de trabalho que já aconteceu. No mês, semana a
+        semana (onde a quinzenal aparece); no ano, mês a mês.{% endcomment %}
+        {% with horas=relatorio.agenda.horas %}
+        <div class="h4 mb-1">{{ horas.total.texto_feitas }}
           <span class="fs-6 fw-normal">trabalhadas</span></div>
-        {% if relatorio.agenda.tem_trabalho_fora %}
-          <div class="text-muted">sendo {{ relatorio.agenda.horas_fora_da_clinica }} fora da clínica</div>
+        {% if horas.total.outro_feito %}
+          <div class="text-muted">{{ horas.total.texto_sessao_feita }} em sessão e {{ horas.total.texto_outro_feito }} em outros trabalhos</div>
         {% endif %}
+        <div class="fw-semibold mt-3 mb-2">{% if horas.por_mes %}Semana a semana{% else %}Mês a mês{% endif %}</div>
+        {% include "indicadores/_lista_de_horas.html" with faixas=horas.partes maior=horas.maior_parte_feita so_feitas=True %}
+        {% if horas.total.por_registrar %}
+          <div class="text-warning-emphasis mt-2"><i class="bi bi-pencil-square" aria-hidden="true"></i>
+            Há ainda {{ horas.total.texto_por_registrar }} de sessões por registrar neste período; entram aqui quando forem registradas.</div>
+        {% endif %}
+        {% endwith %}
         <hr class="my-2">
         {% if relatorio.agenda.dia_mais_cheio %}
           <div>Dia que mais atende: <span class="fw-semibold">{{ relatorio.agenda.dia_mais_cheio.0 }}</span></div>

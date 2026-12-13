@@ -22,9 +22,9 @@ from decimal import Decimal
 
 from django.utils import timezone
 
-from agenda import compromissos
 from atendimentos.models import Consulta
 from financeiro.despesas import Fluxo, fluxo_do_ano
+from indicadores import horas as horas_de_trabalho
 from indicadores.periodo import Periodo
 from pacientes.models import Caso
 from pacientes.servicos import pacientes_ativos
@@ -144,11 +144,6 @@ class RetratoDaClinica:
 
 
 
-def _horas(minutos: int) -> str:
-    """"6h30", "2h". Mesma escrita da grade da semana, para os dois números se lerem juntos."""
-    horas, resto = divmod(round(minutos), 60)
-    return f"{horas}h{resto:02d}" if resto else f"{horas}h"
-
 @dataclass
 class RetratoDaAgenda:
     """Agenda: quando a clínica acontece, e com que frequência (ADR-103)."""
@@ -161,26 +156,9 @@ class RetratoDaAgenda:
     # não só das sessões já realizadas: mostram o padrão real da semana, mesmo num mês com poucas sessões marcadas.
     horarios_agendados: list = field(default_factory=list)  # (rótulo, nº de pacientes com sessão fixa nessa hora)
     dias_agendados: list = field(default_factory=list)       # (dia da semana, nº de pacientes)
-    # ADR-122: minutos de trabalho no período, somando sessão realizada e compromisso fora da clínica. Separados
-    # para a tela poder dizer de onde vem cada parte — "22h, sendo 6h fora da clínica" explica; "28h" esconde.
-    minutos_de_sessao: int = 0
-    minutos_fora_da_clinica: int = 0
-
-    @property
-    def minutos_trabalhados(self) -> int:
-        return self.minutos_de_sessao + self.minutos_fora_da_clinica
-
-    @property
-    def horas_trabalhadas(self) -> str:
-        return _horas(self.minutos_trabalhados)
-
-    @property
-    def horas_fora_da_clinica(self) -> str:
-        return _horas(self.minutos_fora_da_clinica)
-
-    @property
-    def tem_trabalho_fora(self) -> bool:
-        return bool(self.minutos_fora_da_clinica)
+    # ADR-161: as horas de trabalho do período — sessão e compromisso de trabalho, feitas, por registrar e pela
+    # frente —, com as semanas do mês ou os meses do ano. Revisa a ADR-128: o futuro entra, mas separado do passado.
+    horas: "horas_de_trabalho.HorasDoPeriodo | None" = None
 
     @property
     def horario_mais_usado(self):
@@ -296,19 +274,10 @@ def _faixa_de_horas(horas) -> list:
 def retrato_da_agenda(periodo: Periodo) -> RetratoDaAgenda:
     """Agenda (ADR-103): em que horas e em que dias as sessões aconteceram, e a frequência combinada."""
     horas, dias = Counter(), Counter()
-    minutos_de_sessao = 0
-    for momento, duracao in _consultas(periodo).filter(estado=E.REALIZADA).values_list("inicio", "duracao"):
+    for momento in _consultas(periodo).filter(estado=E.REALIZADA).values_list("inicio", flat=True):
         local = timezone.localtime(momento)
         horas[local.hour] += 1
         dias[local.weekday()] += 1
-        minutos_de_sessao += duracao
-    # ADR-122: o que o psicólogo faz e não é paciente particular conta nas horas, e em nenhuma outra conta.
-    # ADR-128: **até hoje, nunca além**. Este cartão responde "como a sua agenda funcionou", no passado, e a
-    # sessão só entra quando registrada como realizada. Contar o compromisso do período inteiro punha futuro no
-    # mesmo número que passado — numa conta real, 23 dos 35 compromissos de outubro ainda não tinham acontecido,
-    # e o mês marcava 32h40 de trabalho no dia 14.
-    ate = min(periodo.ultimo_dia, timezone.localdate())
-    fora = compromissos.do_periodo(periodo.primeiro_dia, ate) if ate >= periodo.primeiro_dia else []
     # "Dia que mais atende" e "Horário mais usado": pelos pacientes **em curso** (a regra fixa de cada um), não pelas
     # sessões realizadas — mostram o padrão real da semana mesmo num mês com poucas sessões. Cada caso conta uma vez,
     # pela regra em vigor no período; a mesma população do donut de composição, numa passada só (ver `_frequencia_em_curso`).
@@ -321,8 +290,7 @@ def retrato_da_agenda(periodo: Periodo) -> RetratoDaAgenda:
         horarios_agendados=[(f"{h:02d}h", por_hora[h]) for h in sorted(por_hora)],
         dias_agendados=[(_DIAS[d], por_dia[d]) for d in range(7) if por_dia[d]],
         composicao=composicao,
-        minutos_de_sessao=minutos_de_sessao,
-        minutos_fora_da_clinica=sum(item.duracao for item in fora),
+        horas=horas_de_trabalho.do_periodo(periodo),
     )
 
 

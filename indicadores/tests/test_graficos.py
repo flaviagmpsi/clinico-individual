@@ -35,14 +35,15 @@ class Base(TestCase):
 
 
 class HorasDeTrabalho(Base):
-    def test_nao_conta_compromisso_que_ainda_nao_aconteceu(self):
+    """ADR-161 (revê a ADR-128): o futuro entra nas horas, mas como "pela frente", nunca como feito."""
+
+    def test_compromisso_que_ainda_nao_aconteceu_e_pela_frente(self):
         depois = self.hoje + timedelta(days=3)
         with contexto.como(self.ana.pk):
-            # um compromisso de uma vez só, no futuro, dentro do mês ou não — não deve contar
             Compromisso.objects.create(titulo="Supervisão futura", frequencia=Compromisso.Frequencia.UNICO,
-                                       inicio=depois + timedelta(days=400), hora=time(10), duracao=60)
-            retrato = estatisticas.retrato_da_agenda(Periodo(self.hoje.year, None))  # o ano
-        self.assertEqual(retrato.minutos_fora_da_clinica, 0)
+                                       inicio=depois, hora=time(10), duracao=60)
+            retrato = estatisticas.retrato_da_agenda(Periodo(depois.year, depois.month))
+        self.assertEqual((retrato.horas.total.feitas, retrato.horas.total.pela_frente), (0, 60))
 
     def test_conta_o_compromisso_que_ja_passou(self):
         if self.hoje.day < 3:
@@ -51,7 +52,7 @@ class HorasDeTrabalho(Base):
             Compromisso.objects.create(titulo="Supervisão de ontem", frequencia=Compromisso.Frequencia.UNICO,
                                        inicio=self.hoje - timedelta(days=1), hora=time(10), duracao=60)
             retrato = estatisticas.retrato_da_agenda(Periodo(self.hoje.year, self.hoje.month))
-        self.assertEqual(retrato.minutos_fora_da_clinica, 60)
+        self.assertEqual((retrato.horas.total.feitas, retrato.horas.total.pela_frente), (60, 0))
 
 
 class GraficoDeHorarios(Base):

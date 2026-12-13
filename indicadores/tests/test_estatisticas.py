@@ -254,7 +254,7 @@ class Telas(TransactionTestCase):
         self.assertNotContains(painel, "Carla Alheia")           # a clínica do Bruno não vaza
 
         agenda = self.client.get(reverse("atendimentos:agenda"), do_ano)
-        self.assertContains(agenda, "Como a sua agenda funcionou em 2026")
+        self.assertContains(agenda, "Sua agenda em 2026")
         self.assertContains(agenda, "Horário mais usado")
         self.assertContains(agenda, "Sessões realizadas por dia da semana")
         self.assertEqual(agenda.context["grafico"]["horarios"], {"rotulos": ["14h"], "valores": [1]})

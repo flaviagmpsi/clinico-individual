@@ -1,0 +1,26 @@
+{% comment %}
+ADR-161: o que abre a Agenda e Meus horários — quantas horas de trabalho há na semana e no mês, de verdade. Conta
+dia a dia o que está na agenda (sessão sempre; compromisso só se for trabalho) e muda assim que ela cadastra ou
+tira alguma coisa. O total vem com as partes ao lado, porque "28h" sozinho não diz quanto já passou.
+Recebe `horas_agora` (`horas.SemanaEMes`).
+{% endcomment %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="row g-3">
+      {% for titulo, faixa in horas_agora.pares %}
+        <div class="col-6">
+          <div class="small text-muted">{{ titulo }}</div>
+          <div class="h3 numero mb-0">{{ faixa.horas.texto_total }}
+            <span class="fs-6 fw-normal text-muted d-none d-md-inline">de trabalho</span></div>
+          <div class="small text-muted">
+            {{ faixa.horas.texto_feitas }} feitas{% if faixa.horas.por_registrar %} · <span class="text-warning-emphasis"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ faixa.horas.texto_por_registrar }} por registrar</span>{% endif %} · {{ faixa.horas.texto_pela_frente }} pela frente
+          </div>
+          {% if faixa.horas.em_outros %}
+            {% comment %}No celular, só o essencial: o detalhe de sessão e outros trabalhos está no semana a semana.{% endcomment %}
+            <div class="small text-muted d-none d-md-block">{{ faixa.horas.texto_em_sessao }} em sessão e {{ faixa.horas.texto_em_outros }} em outros trabalhos</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

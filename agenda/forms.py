@@ -18,11 +18,23 @@ class HorarioDisponivelForm(forms.ModelForm):
 
 
 class CompromissoForm(forms.ModelForm):
-    """O compromisso fora da clínica (ADR-122). O dia da semana some no de uma vez só — quem manda é a data."""
+    """O compromisso da agenda (ADR-122). O dia da semana some no de uma vez só — quem manda é a data.
+
+    "É trabalho?" (ADR-161) é obrigatória e, no compromisso novo, vem sem nada marcado: a resposta decide se ele
+    entra nas horas trabalhadas, e um padrão escolhido pelo sistema faria a conta mentir sem ninguém perceber.
+    """
+
+    trabalho = forms.TypedChoiceField(
+        label="É trabalho?",
+        choices=[(True, "Sim, é trabalho — conta nas minhas horas"), (False, "Não é trabalho — só ocupa a agenda")],
+        coerce=lambda valor: valor in (True, "True"),
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        error_messages={"required": "Diga se este compromisso é trabalho ou não."},
+    )
 
     class Meta:
         model = Compromisso
-        fields = ["titulo", "frequencia", "dia_semana", "inicio", "hora", "duracao", "fim"]
+        fields = ["titulo", "trabalho", "frequencia", "dia_semana", "inicio", "hora", "duracao", "fim"]
         widgets = {
             "titulo": forms.TextInput(attrs={"class": "form-control", "placeholder": "Supervisão do Arthur"}),
             "frequencia": forms.Select(attrs={"class": "form-select", "data-frequencia": ""}),
@@ -38,6 +50,8 @@ class CompromissoForm(forms.ModelForm):
         self.fields["inicio"].initial = timezone.localdate()
         self.fields["dia_semana"].required = False
         self.fields["fim"].required = False
+        if self.instance.pk is None:
+            self.initial["trabalho"] = None  # o `default=True` do modelo é para o que já existia, não para a tela
 
     def clean(self):
         dados = super().clean()

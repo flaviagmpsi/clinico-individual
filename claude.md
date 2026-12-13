@@ -93,6 +93,8 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   `.cabeca-secao` (título à esquerda, link `.ir` para a tela do assunto à direita); o que se escolhe vem na linha de
   baixo (`.btn-group.inteiro-no-celular`); cobrança é `.cobranca-linha` (o quê e quanto, e embaixo quando vence);
   atalhos no pé são `.lista-atalhos` (um por linha no celular); cabeçalho de cartão com links é `.card-header.com-acoes`.
+  Horas por semana ou por mês são `.lista-horas` com `.barrinha.empilhada` (feito cheio, por registrar laranja, pela
+  frente listrado) e `.legenda-horas` (ADR-161).
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
@@ -172,14 +174,14 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core` | `TenantOwnedModel`, `TenantManager`, middleware de RLS, trilha de auditoria. **Nenhum domínio** |
 | `contas` | `User`, `Psicologo` (CRP, CPF, regime PF/PJ, padrões, dados fiscais opcionais). Raiz do tenant |
 | `pacientes` | `Paciente`, `Caso`, `ResponsavelLegal`, `Pagador`, `ContatoDeEmergencia`, `ConviteDeCadastro` (link de cadastro, ADR-081) |
-| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `IntegracaoGoogle` (Google Agenda: no ar só mandando, ADR-159; **decidido nos dois sentidos, ADR-160** — duas chaves, "Mandar" com `calendar.app.created` e "Trazer" com escopo sensível; **título do Google nunca é gravado**, o calendário do Polaris nunca é lido de volta) |
+| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `Compromisso` (supervisão, reunião, médico: ocupa a agenda; `trabalho` diz se conta nas horas — ADR-122, ADR-161); `IntegracaoGoogle` (Google Agenda: no ar só mandando, ADR-159; **decidido nos dois sentidos, ADR-160** — duas chaves, "Mandar" com `calendar.app.created` e "Trazer" com escopo sensível; **título do Google nunca é gravado**, o calendário do Polaris nunca é lido de volta) |
 | `atendimentos` | `Consulta`, `Desfecho` |
 | `prontuarios` | `Relato`, `Prontuario`, versões, `FichaDoProntuario` (demanda e encerramento, só-acréscimo — ADR-079), exportação. **A aba é só dos registros de sessão** (ADR-080) |
 | `documentos` | `Documento` (contrato, anexo de avaliação, cópia emitida), IA de documentos, e a tela do **prontuário geral** do paciente, montado com os registros de sessão (ADR-080) |
 | `core.exportacao` | Folha composta → PDF (`reportlab`) e DOCX (`python-docx`). Não conhece o domínio: quem compõe a folha é o app de origem (ADR-078) |
 | `financeiro` | `Pagamento`; `AjusteDeMensalidade` (valor de um mês trocado por um período, decidido pela psicóloga — ADR-157); `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
-| `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084). **Só leitura** |
+| `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084); `horas.py`, as horas de trabalho de verdade, dia a dia (sessão sempre, compromisso só se for trabalho; feitas, por registrar e pela frente — ADR-161), que entra em Meus horários pelo encaixe `agenda.views.registrar_nos_horarios`. **Só leitura** |
 | `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/`. A página da psicóloga (`/consultor/`, botão no topo): `Conversa` e `Pergunta` **com dono** e RLS, resposta conferida por código em `respostas.py` (ADR-154). O vigia (`/consultor/vigiar/`, chamado pelo agendador) confere as fontes oficiais e importa do CNES os CAPS de cada município — só tipo e município, sem endereço; "existe CAPS na cidade" é montado por código, nunca pela IA (ADR-156). Depende de `core`; de `pacientes` lê **só os nomes**, para tirá-los da pergunta; **nunca lê prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência

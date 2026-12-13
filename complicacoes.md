@@ -5202,6 +5202,66 @@ da agenda não chega ao celular. O teste da seção 5.7 da continuidade não peg
 apaga o calendário; o calendário do Polaris nunca é lido de volta; nenhuma tabela recebe título do Google; conflito
 avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a agenda.
 
+## ADR-161 — Horas de trabalho de verdade, semana a semana e mês a mês; o compromisso diz se é trabalho (revisa a ADR-122 e a ADR-128)
+
+**Status:** ✅ Aceita e construída — 2026-12-13 (grill de duas rodadas; "faça todo o recomendado").
+
+**Pedido da Flávia:** ver quantas horas foram trabalhadas na semana e no mês, nas estatísticas da agenda e em Meus
+horários, e no relatório: no mensal, o mês e **semana a semana**; no anual, **mês a mês** e o total do ano. O motivo:
+quem tem paciente quinzenal, ou uma reunião e uma supervisão que aparecem numa semana e não na outra, trabalha uma
+quantidade de horas diferente a cada semana. Depois, na segunda rodada: *"sempre que o psicólogo abra essas abas ele
+possa ter uma visão real de quantas horas ele tem de trabalho naquela semana e naquele mês. Essa estatística tem que
+ser capaz de se alterar conforme ele coloca ou tira algum compromisso."*
+
+**O que estava errado.** Três lugares mostravam horas, cada um de um jeito: a Agenda somava sessão realizada e
+compromisso até hoje (ADR-122, ADR-128), sem semana; Meus horários mostrava a **semana-tipo**, em que a quinzenal pesa
+meia sessão em toda semana — uma média que esconde justamente a variação de que ela fala; e o relatório tinha uma
+linha só. Os três ainda contavam todo compromisso como trabalho.
+
+**Decisões da Flávia:**
+- **(1) O compromisso diz se é trabalho.** Ao criar um compromisso, a pergunta "É trabalho?" é **obrigatória e vem sem
+  nada marcado** (como o "Como foi a sessão?", ADR-142). **Sessão sempre conta.** O que não é trabalho (médico,
+  academia, buscar o filho) **ocupa a agenda igual** — some das vagas oferecidas a paciente novo, entra na ocupação
+  da grade — e **não entra em conta de horas nenhuma**. Os compromissos que já existiam viraram trabalho, porque
+  nasceram como "trabalho fora da clínica" (ADR-122). Isso resolve a dúvida dela, "o que é trabalho fora da clínica
+  para cada pessoa": quem decide é cada psicóloga, compromisso por compromisso.
+- **(2) Semana no relatório mensal = segunda a domingo, cortada na virada do mês**, com o nome pelas datas ("1 a 6 de
+  dez"). Cortada para que as semanas somem exatamente o mês. Na Agenda e em Meus horários a semana é **inteira**,
+  mesmo atravessando o mês: ali a pergunta é "quanto trabalho nesta semana".
+- **(3) O relatório atesta o feito; a tela mostra o que se tem de trabalho.** Revisa a ADR-128 ("até hoje, nunca
+  além") nas telas: a hora futura entra, mas **sempre separada** da que passou. Cada hora cai numa de três partes:
+  **feita** (sessão registrada como realizada; compromisso de trabalho cujo horário chegou), **por registrar**
+  (sessão cujo horário passou e ninguém registrou — a prevista, a remarcada para ali, a avulsa marcada) e **pela
+  frente**. O problema que a ADR-128 resolveu (um número só misturando futuro e passado) não volta, porque as partes
+  ficam à vista. O relatório conta só a feita e avisa, em uma linha, quanto há por registrar.
+- **(4) Supervisão desmarcada numa semana conta mesmo assim**, por agora: o compromisso não tem "aconteceu ou não",
+  e as férias (ADR-157) já o descontam. O "não aconteceu nesta data" por ocorrência ficou na P-122.
+
+**Decisões de arquitetura:**
+- **`indicadores/horas.py`**, só leitura, conta **dia a dia** com as mesmas fontes do calendário: consulta realizada
+  e agendada, sessão prevista pela frequência, remarcada esperada no horário novo e compromisso de trabalho. Por isso
+  o número bate com o que se vê na agenda e muda a cada cadastro. Nada é gravado (ADR-060). Falta e cancelamento
+  saem da conta quando registrados.
+- **Meus horários fala com `indicadores` por encaixe** (`agenda.views.registrar_nos_horarios`, o mesmo padrão da
+  ADR-095): `agenda` não conhece consulta, e ninguém depende de `indicadores`.
+- **A semana-tipo perdeu as horas** (o `Mapa` não tem mais "horas trabalhadas", "na clínica" nem "fora"). Ficou com
+  livres e ocupação, que respondem outra pergunta — "quanto da grade ainda cabe paciente" —, para a qual a média é a
+  resposta certa.
+- **Em Meus horários, as próximas semanas aparecem pelo calendário real** (esta e as quatro seguintes, o ciclo da
+  quinzenal), e não como "semanas 1 e 3 / 2 e 4": o compromisso quinzenal ainda é de 14 em 14 dias (a ADR-146 não o
+  alcançou), e só a conta por data acerta os dois.
+
+**Onde aparece:** no alto da Agenda e de Meus horários, a semana e o mês em foco (total, feitas, por registrar, pela
+frente e, no computador, sessão × outros trabalhos); em Meus horários, esta semana e as quatro seguintes; no cartão
+"Sua agenda em…" da Agenda, o período escolhido com as semanas do mês ou os meses do ano; no relatório (tela, PDF e
+Word), as horas feitas semana a semana ou mês a mês. Componente novo `.lista-horas` + `.barrinha.empilhada` no tema
+e na vitrine: feito cheio, por registrar laranja, pela frente listrado — nunca só cor, e sempre com o número e a
+legenda por extenso.
+
+**Testes:** `indicadores/tests/test_horas.py` monta um dezembro inteiro com semanal, quinzenal 1ª/3ª, supervisão
+(trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
+mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

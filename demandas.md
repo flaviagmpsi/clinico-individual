@@ -805,6 +805,30 @@ Ordem acordada (simples → complexo); a numeração E1..E10 segue essa ordem:
   - **Adiado (não bloqueia):** "nº de sessões por tipo" e "médias por dia/semana" no bloco de atendimento — baratos, entram numa próxima rodada se fizerem falta.
   - Testes: `indicadores/tests/test_relatorios.py` (13, lógica pura). Verificado contra a semente (computador e celular) e export conferido.
 
+### ✅ Horas de trabalho semana a semana — decidido e entregue (grill 2026-12-13) → **ADR-161**
+Pedido da Flávia: ver as horas trabalhadas na semana e no mês, de verdade, porque quinzenal, reunião e supervisão
+fazem cada semana ter um número diferente; e, no relatório, o mês semana a semana e o ano mês a mês.
+- **HT-01 · Front/Back/BD** — Como psicóloga, ao criar um compromisso, quero dizer se ele é trabalho, para que só o
+  que é trabalho conte nas minhas horas. *Aceite:* "É trabalho?" obrigatória e sem nada marcado no compromisso novo;
+  na edição, vem o que ela escolheu; o que não é trabalho ocupa a agenda e não conta; os antigos viram trabalho
+  (`Compromisso.trabalho`, migração `agenda/0014`). ✅
+- **HT-02 · Front/Back** — Como psicóloga, ao abrir a Agenda ou Meus horários, quero ver quantas horas de trabalho
+  tenho **nesta semana e neste mês**, para planejar o tempo. *Aceite:* total com as partes "feitas · por registrar ·
+  pela frente" e, no computador, "em sessão e em outros trabalhos"; muda assim que uma sessão ou compromisso é
+  cadastrado ou tirado; na Agenda segue a semana e o mês navegados. ✅
+- **HT-03 · Front/Back** — Como psicóloga com pacientes quinzenais, quero ver **as próximas semanas lado a lado** em
+  Meus horários, para enxergar a semana cheia e a vazia. *Aceite:* esta semana e as quatro seguintes, pelo calendário
+  real (sem a média da semana-tipo); livres e ocupação continuam pela semana-tipo. ✅
+- **HT-04 · Front/Back** — Como psicóloga, no cartão de estatísticas da Agenda, quero as horas do período **semana a
+  semana** (mês) ou **mês a mês** (ano). *Aceite:* semanas de segunda a domingo cortadas na virada do mês, somando o
+  mês; a semana de hoje em destaque. ✅
+- **HT-05 · Back/Front** — Como psicóloga, no relatório mensal quero as horas trabalhadas do mês e semana a semana; no
+  anual, mês a mês e o total do ano. *Aceite:* só o feito (sessão realizada + compromisso de trabalho que já
+  aconteceu), com as duas partes ditas; uma linha avisa quanto há por registrar; vale na tela, no PDF e no Word. ✅
+- **Em aberto:** marcar "não aconteceu nesta data" num compromisso (P-122).
+- Testes: `indicadores/tests/test_horas.py` (novo), `agenda/tests/test_compromisso.py`, `indicadores/tests/test_graficos.py`,
+  `test_relatorios.py` e `test_estatisticas.py` ajustados. Conferido na tela (computador e celular, banco local `horas_dev`).
+
 ### ✅ E8 — decidido (grill 2026-11-28; detalhes técnicos 2026-11-30)
 - **Escopo v1: só ESCRITA** — as consultas do Polaris viram eventos num calendário dedicado "Polaris — Atendimentos" na conta Google do psicólogo (ganha alarme no celular + resumo diário de graça; ADR-018/020). A **leitura** da agenda pessoal (detecção de conflito) fica pra v2.
 - **Verificação Google:** começar em modo "usuários de teste" (base pequena) e **iniciar a verificação do app em paralelo** (escopo de calendário é sensível; revisão leva semanas) — pré-requisito pra abrir a todos.

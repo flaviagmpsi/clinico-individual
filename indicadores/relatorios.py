@@ -244,13 +244,28 @@ def _bloco_atendimentos(r: Relatorio) -> str:
 
 
 def _bloco_agenda(r: Relatorio) -> str:
-    linhas = [f"Horas trabalhadas no período: {r.agenda.horas_trabalhadas}"
-              + (f" (sendo {r.agenda.horas_fora_da_clinica} fora da clínica)." if r.agenda.tem_trabalho_fora else ".")]
+    """ADR-161: só o que foi **feito** — o relatório atesta a atividade, e hora prevista não é hora trabalhada.
+
+    Sessão realizada mais compromisso marcado como trabalho, com as duas partes ditas; no mês, semana a semana (é ali
+    que a quinzenal aparece); no ano, mês a mês."""
+    horas = r.agenda.horas
+    total = horas.total
+    unidade = "no mês" if horas.por_mes else "no ano"
+    linha = f"Horas trabalhadas {unidade}: {total.texto_feitas}"
+    if total.outro_feito:
+        linha += f" ({total.texto_sessao_feita} em sessão e {total.texto_outro_feito} em outros trabalhos)"
+    linhas = [linha + "."]
+    linhas.append("Semana a semana:" if horas.por_mes else "Mês a mês:")
+    linhas += [f"{faixa.rotulo}: {faixa.horas.texto_feitas}" for faixa in horas.partes]
+    if total.por_registrar:
+        linhas.append(f"Há ainda {total.texto_por_registrar} de sessões por registrar neste período; "
+                      "entram aqui quando forem registradas.")
+    linhas.append("")
     if r.agenda.dia_mais_cheio:
         linhas.append(f"Dia que mais atende: {r.agenda.dia_mais_cheio[0]}.")
     if r.agenda.horario_mais_usado:
         linhas.append(f"Horário mais usado: {r.agenda.horario_mais_usado[0]}.")
-    return "\n".join(linhas)
+    return "\n".join(linhas).rstrip()
 
 
 def _bloco_movimento(r: Relatorio) -> str:

@@ -81,9 +81,15 @@ class OcupaOHorario(Base):
         with contexto.como(self.ana.pk):
             mapa = mapa_da_semana()
         self.assertEqual(mapa.minutos_ocupados, 90)
-        self.assertEqual(mapa.horas_trabalhadas, "1h30")
-        # É trabalho **fora da clínica** (supervisão), não atendimento de paciente.
-        self.assertEqual((mapa.horas_na_clinica, mapa.horas_fora), ("0h", "1h30"))
+
+    def test_o_que_nao_e_trabalho_tambem_ocupa(self):
+        """ADR-161: o médico não conta nas horas, mas a psicóloga também não está livre ali."""
+        with contexto.como(self.ana.pk):
+            self.supervisao.trabalho = False
+            self.supervisao.save()
+            codigos = [v.codigo for d in vagas_da_semana(50) for v in d.vagas]
+            self.assertEqual(mapa_da_semana().minutos_ocupados, 90)
+        self.assertEqual(codigos, ["1-09:00", "1-12:00"])
 
     def test_o_de_uma_vez_so_nao_toma_a_semana_inteira(self):
         """Uma reunião num dia não pode bloquear aquele horário para sempre."""
@@ -139,16 +145,20 @@ class ContaNasHoras(Base):
         from indicadores import estatisticas
         from indicadores.periodo import Periodo
         with contexto.como(self.ana.pk):
-            # A supervisão da Base é terça, e o retrato só conta o que já aconteceu até hoje (ADR-128): num mês
-            # em que a terça ainda não chegou, ela não entra. Uma reunião de hoje garante um compromisso já
-            # ocorrido no período, que é o que este teste prova — compromisso conta como hora de trabalho.
-            Compromisso.objects.create(titulo="Reunião", frequencia="UNICO", dia_semana=None,
-                                       hora=time(9), duracao=90, inicio=self.hoje)
             retrato = estatisticas.retrato_da_agenda(Periodo(self.hoje.year, self.hoje.month))
-        self.assertEqual(retrato.minutos_de_sessao, 0)
-        self.assertTrue(retrato.minutos_fora_da_clinica >= 90)
-        self.assertTrue(retrato.tem_trabalho_fora)
-        self.assertEqual(retrato.minutos_trabalhados, retrato.minutos_fora_da_clinica)
+        total = retrato.horas.total
+        self.assertEqual(total.em_sessao, 0)
+        self.assertGreaterEqual(total.em_outros, 90)  # pelo menos a supervisão da semana de hoje
+        self.assertEqual(total.total, total.em_outros)
+
+    def test_o_que_nao_e_trabalho_nao_conta(self):
+        """ADR-161: a psicóloga diz o que é trabalho; o resto ocupa a agenda e fica fora de toda conta."""
+        from indicadores import horas
+        with contexto.como(self.ana.pk):
+            self.supervisao.trabalho = False
+            self.supervisao.save()
+            semana = horas.semana_e_mes(self.hoje).semana
+        self.assertEqual(semana.horas.total, 0)
 
 
 class Isolamento(Base):
@@ -188,13 +198,13 @@ class Telas(TransactionTestCase):
 
     def test_editar_muda_e_nao_duplica(self):
         resposta = self.client.post(reverse("agenda:compromisso_editar", args=[self.meu.pk]), {
-            "titulo": "Supervisão nova", "frequencia": "QUINZENAL", "dia_semana": str(QUINTA),
+            "titulo": "Supervisão nova", "trabalho": "False", "frequencia": "QUINZENAL", "dia_semana": str(QUINTA),
             "inicio": self.hoje.strftime("%Y-%m-%d"), "hora": "14:00", "duracao": "60", "fim": ""})
         self.assertEqual(resposta.status_code, 302)
         with contexto.como(self.ana.pk):
             self.meu.refresh_from_db()
-            self.assertEqual((self.meu.titulo, self.meu.dia_semana, self.meu.duracao),
-                             ("Supervisão nova", QUINTA, 60))
+            self.assertEqual((self.meu.titulo, self.meu.dia_semana, self.meu.duracao, self.meu.trabalho),
+                             ("Supervisão nova", QUINTA, 60, False))
             self.assertEqual(Compromisso.objects.count(), 1)
 
     def test_o_de_outro_psicologo_nao_se_edita_nem_se_exclui(self):
@@ -205,10 +215,28 @@ class Telas(TransactionTestCase):
         with contexto.como(self.bruno.pk):
             self.assertTrue(Compromisso.objects.filter(pk=self.alheio.pk).exists())
 
+    def test_sem_dizer_se_e_trabalho_e_recusado(self):
+        """ADR-161: a resposta muda a conta de horas, então o sistema não escolhe por ela."""
+        resposta = self.client.post(reverse("agenda:compromisso_novo"), {
+            "titulo": "Sem resposta", "frequencia": "SEMANAL", "dia_semana": str(TERCA),
+            "inicio": self.hoje.strftime("%Y-%m-%d"), "hora": "10:00", "duracao": "50", "fim": ""})
+        self.assertContains(resposta, "Diga se este compromisso é trabalho ou não.")
+        with contexto.como(self.ana.pk):
+            self.assertFalse(Compromisso.objects.filter(titulo="Sem resposta").exists())
+
+    def test_no_compromisso_novo_nada_vem_marcado(self):
+        resposta = self.client.get(reverse("agenda:horarios"))
+        self.assertContains(resposta, 'name="trabalho"', count=2)
+        self.assertNotRegex(resposta.content.decode(), r'name="trabalho"[^>]*checked')
+
+    def test_ao_editar_vem_marcado_o_que_ela_escolheu(self):
+        resposta = self.client.get(reverse("agenda:compromisso_editar", args=[self.meu.pk]))
+        self.assertRegex(resposta.content.decode(), r'name="trabalho" value="True"[^>]*checked')
+
     def test_repetido_sem_dia_da_semana_e_recusado(self):
         """Sem isto o compromisso ficaria invisível para sempre, sem erro em lugar nenhum."""
         resposta = self.client.post(reverse("agenda:compromisso_novo"), {
-            "titulo": "Sem dia", "frequencia": "SEMANAL", "dia_semana": "",
+            "titulo": "Sem dia", "trabalho": "True", "frequencia": "SEMANAL", "dia_semana": "",
             "inicio": self.hoje.strftime("%Y-%m-%d"), "hora": "10:00", "duracao": "50", "fim": ""})
         self.assertContains(resposta, "Diga em que dia da semana ele acontece.")
         with contexto.como(self.ana.pk):

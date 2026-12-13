@@ -211,7 +211,10 @@ class Compromisso(TenantOwnedModel):
     saber que ele existe — é por isso que ele mora aqui, em `agenda`, e não em `atendimentos`.
 
     **O que ele é:** tempo ocupado. Some dos horários livres oferecidos no cadastro de paciente novo, para o
-    sistema não propor marcar alguém por cima da supervisão, e entra na conta de horas trabalhadas.
+    sistema não propor marcar alguém por cima da supervisão.
+
+    **Trabalho ou não (ADR-161):** quem decide o que é trabalho é a psicóloga, compromisso por compromisso — a
+    supervisão conta nas horas trabalhadas, o médico não. Os dois ocupam a agenda igual; a marca só decide a conta.
     """
 
     class Frequencia(models.TextChoices):
@@ -222,6 +225,11 @@ class Compromisso(TenantOwnedModel):
     titulo = models.CharField(
         "O que é", max_length=120,
         help_text="Como aparece na agenda. Por exemplo: Supervisão do Arthur, Atendimento ONG, Reunião de equipe.")
+    # ADR-161: o padrão `True` é para o que já existia — todo compromisso nasceu como trabalho fora da clínica
+    # (ADR-122). Na tela a pergunta é obrigatória e vem sem nada marcado: quem responde é a psicóloga.
+    trabalho = models.BooleanField(
+        "É trabalho?", default=True,
+        help_text="Trabalho conta nas suas horas trabalhadas. O que não é trabalho ocupa a agenda e não conta.")
     frequencia = models.CharField("Com que frequência", max_length=10, choices=Frequencia.choices,
                                   default=Frequencia.SEMANAL)
     # Nulo no compromisso de uma vez só: nele quem manda é a data, e o dia da semana sai dela.

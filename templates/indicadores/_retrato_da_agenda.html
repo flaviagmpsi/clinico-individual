@@ -5,36 +5,33 @@ outra: o calendário navega por semana, a estatística responde por mês ou por 
 {% endcomment %}
 <div class="card mt-4">
   <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
-    <span class="fw-semibold">Como a sua agenda funcionou em {{ periodo.rotulo }}</span>
+    <span class="fw-semibold">Sua agenda em {{ periodo.rotulo }}</span>
     <div class="ms-auto">{% include "indicadores/_periodo.html" %}</div>
   </div>
   <div class="card-body">
-    {% comment %}ADR-122: a primeira coluna é o tempo de trabalho, e não um número de sessões. Era o pedido do
-    usuário — "quantas horas eu gasto de verdade trabalhando" —, e por isso soma o que ele faz fora da clínica.
-    As duas partes aparecem separadas: "28h, sendo 6h fora da clínica" explica; "28h" esconde de onde vem.
-    {% endcomment %}
+    {% comment %}ADR-161 (revê a ADR-122 e a ADR-128): a primeira coluna é o tempo de trabalho do período — sessão
+    sempre, compromisso só se for trabalho —, com o que já foi feito e o que está pela frente. As partes, semana a
+    semana ou mês a mês, vêm logo abaixo dos gráficos.{% endcomment %}
     <div class="row g-3 mb-3">
       <div class="col-md-3 col-6">
-        <div class="rotulo">Horas de trabalho</div>
-        <div class="h4 mb-0">{{ retrato.horas_trabalhadas }}</div>
-        <div class="small text-muted">
-          {% if retrato.tem_trabalho_fora %}sendo {{ retrato.horas_fora_da_clinica }} fora da clínica
-          {% else %}sessões realizadas no período{% endif %}</div>
+        <div class="small text-muted">Horas de trabalho</div>
+        <div class="h4 mb-0">{{ retrato.horas.total.texto_total }}</div>
+        <div class="small text-muted">{{ retrato.horas.total.texto_feitas }} feitas{% if retrato.horas.total.por_registrar %} · {{ retrato.horas.total.texto_por_registrar }} por registrar{% endif %} · {{ retrato.horas.total.texto_pela_frente }} pela frente</div>
       </div>
       {% comment %}Horário mais usado e Dia que mais atende: pelos pacientes cadastrados (a frequência fixa de cada
       um), não pelas sessões realizadas — mostram o padrão real da semana, mesmo num mês com poucas sessões marcadas.{% endcomment %}
       <div class="col-md-3 col-6">
-        <div class="rotulo">Horário mais usado</div>
+        <div class="small text-muted">Horário mais usado</div>
         <div class="h4 mb-0">{{ retrato.horario_mais_usado.0|default:"—" }}</div>
         <div class="small text-muted">{% if retrato.horario_mais_usado %}{{ retrato.horario_mais_usado.1 }} paciente{{ retrato.horario_mais_usado.1|pluralize }} fixo{{ retrato.horario_mais_usado.1|pluralize }} nesse horário{% else %}sem paciente com horário fixo{% endif %}</div>
       </div>
       <div class="col-md-3 col-6">
-        <div class="rotulo">Dia que mais atende</div>
+        <div class="small text-muted">Dia que mais atende</div>
         <div class="h4 mb-0">{{ retrato.dia_mais_cheio.0|default:"—" }}</div>
         <div class="small text-muted">{% if retrato.dia_mais_cheio %}{{ retrato.dia_mais_cheio.1 }} paciente{{ retrato.dia_mais_cheio.1|pluralize }} fixo{{ retrato.dia_mais_cheio.1|pluralize }} nesse dia{% else %}sem paciente com dia fixo{% endif %}</div>
       </div>
       <div class="col-md-3 col-6">
-        <div class="rotulo">Atendimentos em curso</div>
+        <div class="small text-muted">Atendimentos em curso</div>
         <div class="h4 mb-0">{{ retrato.composicao.total }}</div>
         <div class="small text-muted">{{ retrato.composicao.semanais }} semana{{ retrato.composicao.semanais|pluralize:"l,is" }} · {{ retrato.composicao.quinzenais }} quinzena{{ retrato.composicao.quinzenais|pluralize:"l,is" }} · {{ retrato.composicao.avulsos }} avulso{{ retrato.composicao.avulsos|pluralize }}</div>
       </div>
@@ -60,6 +57,17 @@ outra: o calendário navega por semana, a estatística responde por mês ou por 
             <div class="text-muted mt-2">É a foto de hoje: conta quem está em atendimento agora.</div>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="mt-4" id="horas-de-trabalho">
+      <div class="cabeca-secao">
+        <span class="titulo">Horas de trabalho, {% if retrato.horas.por_mes %}semana a semana{% else %}mês a mês{% endif %}</span>
+        <span class="small text-muted">{{ retrato.horas.total.texto_em_sessao }} em sessão{% if retrato.horas.total.em_outros %} · {{ retrato.horas.total.texto_em_outros }} em outros trabalhos{% endif %}</span>
+      </div>
+      {% include "indicadores/_lista_de_horas.html" with faixas=retrato.horas.partes maior=retrato.horas.maior_parte %}
+      <div class="form-text small mt-2">
+        {% if retrato.horas.por_mes %}Semanas de segunda a domingo; a primeira e a última param na virada do mês, para somarem o mês.{% endif %}
+        Conta sessão e compromisso marcado como trabalho. Falta e cancelamento saem da conta quando registrados.
       </div>
     </div>
     {% if not retrato.tem_sessoes %}

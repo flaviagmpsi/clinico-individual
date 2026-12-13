@@ -26,7 +26,7 @@ from django.views.generic import FormView, TemplateView
 from agenda.grade import fora_da_grade
 from agenda.models import Recorrencia
 from atendimentos import servicos
-from indicadores import estatisticas, periodo
+from indicadores import estatisticas, horas, periodo
 from atendimentos.forms import (
     CadastroAvulsaForm,
     CadastroPrevistaForm,
@@ -197,6 +197,9 @@ class Agenda(LoginRequiredMixin, TemplateView):
         )
         # ADR-103: como a sua agenda funciona — em que horas, em que dias, com que frequência. Era a aba de
         # Estatísticas; agora mora aqui, ao lado do calendário de que fala, e responde pelo mês ou pelo ano.
+        # ADR-161: as horas de trabalho da semana e do mês em foco — hoje, se ele está na tela; senão, o começo do
+        # que se navegou. Conta o que está na agenda, então muda a cada sessão ou compromisso cadastrado ou tirado.
+        contexto["horas_agora"] = horas.semana_e_mes(hoje if de <= hoje <= ate else de)
         contexto.update(periodo.contexto_do_seletor(self.request))
         retrato = estatisticas.retrato_da_agenda(contexto["periodo"])
         contexto.update(retrato=retrato, grafico={

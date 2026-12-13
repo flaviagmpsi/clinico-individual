@@ -29,27 +29,36 @@
   atendimento — não é preciso apagar um horário ao marcar alguém. Marcar fora da grade continua possível: só aparece um aviso.
 </p>
 
-{% if mapa.tem_grade %}
+{% comment %}
+ADR-161: as horas de trabalho de verdade, e não mais a média da semana-tipo. A média contava a quinzenal como meia
+sessão em toda semana; a semana real tem a sessão inteira ou nenhuma, e é essa que a psicóloga vive. Aqui ficam a
+semana, o mês e as próximas quatro semanas (o ciclo da quinzenal). Livres e ocupação continuam pela semana-tipo,
+porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
+{% endcomment %}
+{% if horas_agora %}{% include "indicadores/_semana_e_mes.html" %}{% endif %}
 <div class="row g-3 mb-3">
+  {% if horas_agora %}
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body py-3">
+      <div class="cabeca-secao">
+        <span class="titulo">Esta semana e as quatro seguintes</span>
+        <a class="ir" href="{% url 'atendimentos:agenda' %}?visao=mes#horas-de-trabalho">Semana a semana do mês <i class="bi bi-chevron-right"></i></a>
+      </div>
+      {% include "indicadores/_lista_de_horas.html" with faixas=horas_agora.todas maior=horas_agora.maior_proxima %}
+    </div></div>
+  </div>
+  {% endif %}
+  {% if mapa.tem_grade %}
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Horas trabalhadas</div><div class="h4 mb-0">{{ mapa.horas_trabalhadas }}</div>
-    {% if mapa.tem_fora %}<div class="small text-muted">sendo {{ mapa.horas_fora }} fora da clínica</div>
-    {% else %}<div class="small text-muted">na semana-tipo</div>{% endif %}
+    <div class="small text-muted">Livres</div><div class="h4 mb-0">{{ mapa.horas_livres }}</div>
+    <div class="small text-muted">horários sobrando na grade, numa semana-tipo</div>
   </div></div></div>
   <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Na clínica</div><div class="h4 mb-0">{{ mapa.horas_na_clinica }}</div>
-    <div class="small text-muted">só atendimento de paciente</div>
+    <div class="small text-muted">Ocupação</div><div class="h4 mb-0">{{ mapa.ocupacao }}%</div>
+    <div class="small text-muted">da grade, numa semana-tipo (quinzenal conta metade)</div>
   </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Livres</div><div class="h4 mb-0">{{ mapa.horas_livres }}</div>
-    <div class="small text-muted">horários sobrando na grade</div>
-  </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Ocupação</div><div class="h4 mb-0">{{ mapa.ocupacao }}%</div>
-    <div class="small text-muted">do total da semana</div>
-  </div></div></div>
+  {% endif %}
 </div>
-{% endif %}
 
 <div class="row g-3">
   <div class="col-lg-8">
@@ -124,15 +133,16 @@
 
 
     {% comment %}ADR-122: o que o psicólogo faz fora da clínica — supervisão, ONG, aula, reunião. Mora aqui, na
-    tela de Horários, a pedido do usuário: é onde ele já declara o tempo dele. Ocupa a agenda e conta nas horas,
-    e não encosta em paciente, pagamento nem prontuário.{% endcomment %}
+    tela de Horários, a pedido do usuário: é onde ele já declara o tempo dele. Ocupa a agenda e não encosta em
+    paciente, pagamento nem prontuário. ADR-161: também o que não é trabalho (médico, academia), e a psicóloga diz
+    qual é qual — só o trabalho conta nas horas.{% endcomment %}
     <div class="card mb-3">
       <div class="card-header bg-white py-2 fw-semibold d-flex align-items-center flex-wrap gap-2">
-        <span>{% if editando %}Editando: {{ editando.titulo }}{% else %}Fora da clínica{% endif %}</span>
+        <span>{% if editando %}Editando: {{ editando.titulo }}{% else %}Compromissos{% endif %}</span>
         {% if editando %}
           <a href="{% url 'agenda:horarios' %}" class="ms-auto small fw-normal text-decoration-none">cancelar</a>
         {% else %}
-          <span class="text-muted fw-normal small">— supervisão, ONG, aula, reunião: ocupa a agenda e conta nas suas horas</span>
+          <span class="text-muted fw-normal small">— supervisão, reunião, médico: ocupa a agenda; nas horas, só o que for trabalho</span>
         {% endif %}
       </div>
       <div class="card-body">
@@ -142,6 +152,14 @@
             <div class="alert alert-danger py-2 small">{{ compromisso.non_field_errors }}</div>
           {% endif %}
           <div class="mb-2">{% include "components/_campo.html" with campo=compromisso.titulo %}</div>
+          {% comment %}ADR-161: obrigatória e sem nada marcado no compromisso novo — a resposta muda a conta de horas.{% endcomment %}
+          <fieldset class="mb-2">
+            <legend class="form-label small mb-1">{{ compromisso.trabalho.label }} <span class="text-danger">*</span></legend>
+            {% for opcao in compromisso.trabalho %}
+              <div class="form-check">{{ opcao.tag }}<label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label></div>
+            {% endfor %}
+            {% for erro in compromisso.trabalho.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+          </fieldset>
           <div class="row g-2">
             <div class="col-12">{% include "components/_campo.html" with campo=compromisso.frequencia %}</div>
             <div class="col-12" data-so-repete>{% include "components/_campo.html" with campo=compromisso.dia_semana %}</div>
@@ -163,6 +181,8 @@
                  title="Editar">{{ c.titulo }}</a>
               <span class="text-muted">· {% if c.unico %}{{ c.inicio|date:"d/m/Y" }}{% else %}{{ c.get_dia_semana_display }}{% endif %},
                 {{ c.hora|time:"H:i" }} · {{ c.duracao }} min{% if not c.unico %} · {{ c.get_frequencia_display|lower }}{% endif %}{% if c.fim %} · até {{ c.fim|date:"d/m/Y" }}{% endif %}</span>
+              {% if c.trabalho %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-briefcase" aria-hidden="true"></i> trabalho</span>
+              {% else %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-person" aria-hidden="true"></i> não é trabalho</span>{% endif %}
             </span>
             <form method="post" action="{% url 'agenda:compromisso_excluir' c.pk %}" class="ms-auto m-0">
               {% csrf_token %}
@@ -173,8 +193,8 @@
         </ul>
       {% else %}
         <div class="card-body py-2 small text-muted border-top">
-          Nenhum. Dá para registrar aqui o que você faz e que não é paciente particular, só para a agenda ficar
-          fiel ao seu dia.
+          Nenhum. Dá para registrar aqui o que ocupa o seu tempo e não é paciente particular — supervisão, reunião,
+          médico —, para a agenda ficar fiel ao seu dia. Você diz o que é trabalho, e só isso entra nas suas horas.
         </div>
       {% endif %}
     </div>

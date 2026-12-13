@@ -13,11 +13,26 @@ from django.urls import reverse
 from django.views.generic import CreateView, UpdateView
 
 
+# ADR-161: as horas de trabalho de verdade (semana, mês, próximas semanas) precisam de consulta, e `agenda` não
+# conhece consulta. Mesmo encaixe da ADR-095: a tela oferece o lugar, e quem sabe a conta (`indicadores`) se
+# registra no `ready()` dele. A seta de dependência continua apontando para cá.
+_acrescimos = []
+
+
+def registrar_nos_horarios(funcao) -> None:
+    """`funcao()` devolve um dicionário que entra no contexto das telas de Horários."""
+    if funcao not in _acrescimos:
+        _acrescimos.append(funcao)
+
+
 def contexto_dos_horarios() -> dict:
     """O que as duas telas de Horários mostram: a grade, os blocos declarados e os compromissos."""
-    return {"mapa": mapa_da_semana(),
-            "blocos": HorarioDisponivel.objects.all(),
-            "compromissos": Compromisso.objects.all()}
+    contexto = {"mapa": mapa_da_semana(),
+                "blocos": HorarioDisponivel.objects.all(),
+                "compromissos": Compromisso.objects.all()}
+    for funcao in _acrescimos:
+        contexto.update(funcao())
+    return contexto
 
 from agenda.forms import CompromissoForm, HorarioDisponivelForm
 from agenda.grade import mapa_da_semana

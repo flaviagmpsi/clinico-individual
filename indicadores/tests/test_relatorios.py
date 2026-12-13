@@ -14,7 +14,7 @@ from django.test import SimpleTestCase
 from django.utils import timezone
 
 from core.templatetags.formatos import reais
-from indicadores import relatorios
+from indicadores import horas, relatorios
 from indicadores.periodo import Periodo
 
 
@@ -67,7 +67,10 @@ def _relatorio_falso(perfil, por_mes=True, movimento=None):
                                canceladas_pelo_cliente=0, canceladas_pelo_profissional=0, remarcadas=0)
     composicao = SimpleNamespace(semanais=2, quinzenais=1, avulsos=0)
     retrato = SimpleNamespace(presenca=presenca, composicao=composicao, pacientes_ativos=3)
-    agenda = SimpleNamespace(horas_trabalhadas="10h", tem_trabalho_fora=False, horas_fora_da_clinica="0h",
+    semanas = [horas.Faixa(date(2026, 11, 1), date(2026, 11, 1), "1 de nov", horas.Horas()),
+               horas.Faixa(date(2026, 11, 2), date(2026, 11, 8), "2 a 8 de nov", horas.Horas(sessao_feita=600))]
+    agenda = SimpleNamespace(horas=horas.HorasDoPeriodo(total=horas.Horas(sessao_feita=600), partes=semanas,
+                                                        por_mes=por_mes),
                              dia_mais_cheio=("Terça", 3), horario_mais_usado=("15h", 2))
     financeiro = SimpleNamespace(receitas=Decimal("5000"), despesas=Decimal("1000"),
                                  resultado=Decimal("4000"), fluxos=[])

@@ -1,0 +1,29 @@
+{% comment %}
+ADR-161: as horas de trabalho, uma linha por semana ou por mês. Recebe `faixas` (lista de `horas.Faixa`) e `maior`
+(o total da faixa mais cheia, para as barras se compararem). Com `so_feitas`, mostra só o que foi feito — é o
+relatório, que atesta o passado; sem ele, as três partes, porque a agenda responde "quanto eu tenho de trabalho".
+{% endcomment %}
+<ul class="lista-horas">
+  {% for faixa in faixas %}
+    <li{% if faixa.atual %} class="atual"{% endif %}>
+      <span class="quando">{{ faixa.rotulo }}{% if faixa.atual %} <span class="visually-hidden">(agora)</span>{% endif %}</span>
+      <span class="barrinha empilhada" aria-hidden="true">
+        {% if so_feitas %}
+          <i style="width:{% widthratio faixa.horas.feitas maior 100 %}%"></i>
+        {% else %}
+          <i style="width:{% widthratio faixa.horas.feitas maior 100 %}%"></i>
+          <i class="por-registrar" style="width:{% widthratio faixa.horas.por_registrar maior 100 %}%"></i>
+          <i class="pela-frente" style="width:{% widthratio faixa.horas.pela_frente maior 100 %}%"></i>
+        {% endif %}
+      </span>
+      <span class="valor"
+        {% if not so_feitas %}title="{{ faixa.horas.texto_feitas }} feitas · {{ faixa.horas.texto_por_registrar }} por registrar · {{ faixa.horas.texto_pela_frente }} pela frente"{% endif %}>
+        {% if so_feitas %}{{ faixa.horas.texto_feitas }}{% else %}{{ faixa.horas.texto_total }}{% endif %}</span>
+    </li>
+  {% endfor %}
+</ul>
+{% if not so_feitas %}
+  <div class="legenda-horas mt-2">
+    <span>feito</span><span class="por-registrar">já passou, falta registrar</span><span class="pela-frente">pela frente</span>
+  </div>
+{% endif %}
