@@ -1,6 +1,7 @@
 {% comment %}
 A frequência de um paciente num recorte (o mês corrente ou o histórico inteiro), para a ficha (ADR-084). Recebe
-`freq` (um `Presenca`) e `escopo` (texto para a mensagem de vazio). Os dois recortes usam este mesmo parcial, para
+`freq` (um `Presenca`), `escopo` (texto para a mensagem de vazio) e `quando` (o período, escrito junto do número:
+"em dezembro", "desde o início" — rodada de UX de 2026-12-14). Os dois recortes usam este mesmo parcial, para
 mês e total se lerem exatamente iguais — só muda o número.
 {% endcomment %}
 {% if freq.total %}
@@ -13,7 +14,7 @@ mês e total se lerem exatamente iguais — só muda o número.
   {% if freq.percentual is not None %}
     <div class="d-flex align-items-center gap-2 small">
       <div class="progress flex-grow-1" style="height:8px"><div class="progress-bar {% if freq.percentual < 70 %}bg-warning{% else %}bg-success{% endif %}" style="width:{{ freq.percentual }}%"></div></div>
-      <span class="text-nowrap"><strong>{{ freq.percentual }}%</strong> de presença · {{ freq.presentes }} de {{ freq.esperadas }}</span>
+      <span class="text-nowrap"><strong>{{ freq.percentual }}%</strong> de presença {{ quando }} · {{ freq.presentes }} de {{ freq.esperadas }}</span>
     </div>
     {% comment %}A regra da conta mora no (?) do título "Frequência" (rodada de UX de 2026-12-13); aqui fica só o
     número que muda de recorte para recorte.{% endcomment %}

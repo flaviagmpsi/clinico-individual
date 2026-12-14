@@ -32,6 +32,17 @@ class Ajuda(SimpleTestCase):
         self.assertIn('id="ajuda-a"', html)
         self.assertIn('id="ajuda-a-2"', html)
 
+    def test_a_mesma_ajuda_em_duas_inclusoes_nao_repete_o_id(self):
+        """A vitrine inclui as amostras duas vezes (Claro e Noturno): cada `include` isola o seu contexto."""
+        from django.template import Engine
+
+        motor = Engine(libraries={"ajuda": "core.templatetags.ajuda"}, loaders=[(
+            "django.template.loaders.locmem.Loader",
+            {"amostra.html": '{% load ajuda %}{% ajuda "a" %}x{% fimajuda %}'})])
+        html = motor.from_string('{% include "amostra.html" %}{% include "amostra.html" %}').render(Context())
+        self.assertIn('id="ajuda-a"', html)
+        self.assertIn('id="ajuda-a-2"', html)
+
     def test_sem_chave_e_erro_de_template(self):
         from django.template import TemplateSyntaxError
         with self.assertRaises(TemplateSyntaxError):

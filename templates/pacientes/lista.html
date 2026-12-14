@@ -43,10 +43,24 @@ escrito ao lado da cor — quem não distingue cor lê "semanal" do mesmo jeito.
 Cada bloco é um link para a ficha. As ações (editar, excluir) ficam **fora** desse link, num canto: link dentro de
 link não é HTML válido, e os dois cliques brigariam.
 {% endcomment %}
+{% comment %}
+Rodada de UX de 2026-12-14: a presença abre no mês, como na ficha, com o mesmo par de botões, e o período vai escrito
+junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual aparece (`.alterna-periodo`).
+{% endcomment %}
 {% if fichas %}
+<div class="alterna-periodo">
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+  <span class="nome-da-escolha">Presença</span>
+  <div class="btn-group btn-group-sm" role="group" aria-label="Período da presença nos cartões">
+    <input type="radio" class="btn-check" name="presenca-escopo" id="presenca-mes" autocomplete="off" checked>
+    <label class="btn btn-outline-secondary" for="presenca-mes">{{ rotulo_mes|capfirst }}</label>
+    <input type="radio" class="btn-check ver-total" name="presenca-escopo" id="presenca-total" autocomplete="off">
+    <label class="btn btn-outline-secondary" for="presenca-total">Desde o início</label>
+  </div>
+</div>
 <div class="blocos">
   {% for f in fichas %}
-    <div class="paciente {{ f.frequencia }}">
+    <div class="paciente {{ f.frequencia }} {{ f.situacao }}">
       <div class="acoes">
         <a href="{% url 'pacientes:editar' f.paciente.pk %}" class="btn btn-sm btn-link p-1" title="Editar">
           <i class="bi bi-pencil"></i></a>
@@ -61,30 +75,45 @@ link não é HTML válido, e os dois cliques brigariam.
         </span>
       </a>
       <div class="dados">
-        {% comment %}Rodada 80: vencido é alerta; pendente é o que ainda tem prazo, com a data. Os dois podem
-        aparecer juntos — quem atrasou setembro e tem outubro pendente (ADR-121).{% endcomment %}
+        {% comment %}Em escala de gravidade (rodada de UX de 2026-12-14): atrasado é vermelho cheio, atenção é amarelo
+        (vence em até três dias, ou sessão na folga), e o resto é neutro ou "em dia". O pior manda na cor do cartão,
+        mas os selos aparecem todos — quem atrasou setembro e tem outubro vencendo vê os dois (ADR-121).{% endcomment %}
         {% if f.em_aberto %}
-          <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ f.em_aberto|reais }} atrasado</span>
+          <span class="badge selo-atrasado"><i class="bi bi-exclamation-triangle-fill"></i> {{ f.texto_do_atraso }}</span>
+        {% endif %}
+        {% if f.atencao %}
+          <span class="badge text-bg-warning"><i class="bi bi-hourglass-split"></i> {{ f.texto_da_atencao }}</span>
         {% endif %}
         {% if f.a_receber %}
           <span class="badge text-bg-light border">{{ f.a_receber|reais }} a receber{% if f.proximo_vencimento %} · vence {{ f.proximo_vencimento|date:"d/m" }}{% endif %}</span>
-        {% elif f.em_dia %}
-          <span class="badge text-bg-success">em dia</span>
+        {% elif f.situacao == "em-dia" %}
+          <span class="badge text-bg-success"><i class="bi bi-check2"></i> em dia</span>
         {% endif %}
         <span class="badge text-bg-light border">{{ f.paciente.get_modalidade_display|lower }}</span>
       </div>
-      {% comment %}Presença = total histórico do paciente (não só o mês): mostra o quanto ele vem de verdade.
-      Só aparece para quem já teve sessão — "0%" para quem nunca teve seria uma acusação falsa.{% endcomment %}
-      {% if f.presenca.esperadas %}
-        <footer>
-          <span>presença</span>
-          <span class="barrinha{% if f.presenca.percentual < 70 %} baixa{% endif %}">
-            <i style="width:{{ f.presenca.percentual }}%"></i></span>
-          <b class="valor">{{ f.presenca.percentual }}%</b>
+      {% comment %}Só aparece para quem já teve sessão — "0%" para quem nunca teve seria uma acusação falsa. No mês
+      sem sessão ainda, diz isso em vez de zero.{% endcomment %}
+      {% if f.presenca_total.esperadas %}
+        <footer class="so-mes">
+          {% if f.presenca_mes.esperadas %}
+            <span>presença em {{ rotulo_mes }}</span>
+            <span class="barrinha{% if f.presenca_mes.percentual < 70 %} baixa{% endif %}">
+              <i style="width:{{ f.presenca_mes.percentual }}%"></i></span>
+            <b class="valor">{{ f.presenca_mes.percentual }}%</b>
+          {% else %}
+            <span>sem sessão em {{ rotulo_mes }}</span>
+          {% endif %}
+        </footer>
+        <footer class="so-total">
+          <span>presença desde o início</span>
+          <span class="barrinha{% if f.presenca_total.percentual < 70 %} baixa{% endif %}">
+            <i style="width:{{ f.presenca_total.percentual }}%"></i></span>
+          <b class="valor">{{ f.presenca_total.percentual }}%</b>
         </footer>
       {% endif %}
     </div>
   {% endfor %}
+</div>
 </div>
 
 {% if is_paginated %}

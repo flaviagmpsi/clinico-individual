@@ -43,8 +43,23 @@ class Convites(LoginRequiredMixin, TemplateView):
                         f"Ele vale por {convites.VALIDADE.days} dias e só pode ser enviado uma vez.")
             contexto.update(link=link, rotulo_do_link=recem.get("rotulo", ""),
                             whatsapp=f"https://wa.me/?text={quote(mensagem)}")
-        contexto.update(convites=convites.convites(), validade=convites.VALIDADE.days)
+        por_aba = convites.convites_por_aba()
+        aba = _aba(self.request.GET.get("aba"))
+        contexto.update(convites=por_aba[aba], aba=aba, validade=convites.VALIDADE.days,
+                        abas=[(chave, nome, len(por_aba[chave])) for chave, nome in convites.ABAS])
         return contexto
+
+
+def _aba(pedida) -> str:
+    """A aba pedida, se existe; senão "Aguardando", que é onde está o que ainda pede alguma coisa."""
+    return pedida if pedida in dict(convites.ABAS) else convites.ABAS[0][0]
+
+
+def _de_volta_a_aba(request):
+    """Cancelar um link volta para a aba em que ele estava, e não para a primeira."""
+    aba = _aba(request.POST.get("aba"))
+    url = reverse("pacientes:convites")
+    return redirect(url if aba == convites.ABAS[0][0] else f"{url}?aba={aba}")
 
 
 class GerarConvite(LoginRequiredMixin, View):
@@ -68,7 +83,7 @@ class CancelarConvite(LoginRequiredMixin, View):
             messages.error(request, erro.messages[0])
         else:
             messages.success(request, "Link cancelado. O que tinha sido respondido nele foi apagado.")
-        return redirect("pacientes:convites")
+        return _de_volta_a_aba(request)
 
 
 # --- O visitante ----------------------------------------------------------------------------------------------------

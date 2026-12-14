@@ -69,9 +69,11 @@ PASSOS: tuple[Passo, ...] = (
 
     # --- Pacientes ------------------------------------------------------------------------------------------------
     Passo("pacientes", "Pacientes", "bi-people", "Seus pacientes",
-          "Na aba Pacientes, cada cartão é uma pessoa em atendimento: o dia e o horário fixos, a frequência, se está "
-          "em dia ou com valor a receber, se é presencial ou online e a presença. A busca encontra por nome, CPF ou "
-          "e-mail, e quem teve alta ou desistiu fica em Encerrados. Embaixo da lista, a presença de todos no mês."),
+          "Na aba Pacientes, cada cartão é uma pessoa em atendimento: o dia e o horário fixos, a frequência, a "
+          "situação do pagamento, se é presencial ou online e a presença do mês (ou desde o início, no botão acima "
+          "dos cartões). Quem tem pagamento atrasado aparece em vermelho, e quem vence nos próximos dias, em "
+          "amarelo. A busca encontra por nome, CPF ou e-mail, e quem teve alta ou desistiu fica em Encerrados. "
+          "Embaixo da lista, a presença de todos no período."),
     Passo("pacientes-novo", "Pacientes", "bi-person-plus", "Cadastrar um paciente",
           "“Novo paciente” abre o cadastro por cima da lista, sem trocar de tela. Só o nome é obrigatório: o resto "
           "você completa quando quiser.",
@@ -82,8 +84,9 @@ PASSOS: tuple[Passo, ...] = (
           )),
     Passo("pacientes-link", "Pacientes", "bi-link-45deg", "Link de cadastro",
           "Prefere que o paciente preencha os próprios dados? Gere um link e envie a ele. Quando ele responder, a "
-          "resposta espera aqui até você revisar e completar a cobrança e a modalidade. Cada link vale 7 dias e serve "
-          "uma vez só, e o paciente não vê nada além do próprio formulário."),
+          "resposta espera em Aguardando até você revisar e completar a cobrança e a modalidade; os que viraram "
+          "cadastro e os que venceram ficam nas outras abas. Cada link vale 7 dias e serve uma vez só, e o paciente "
+          "não vê nada além do próprio formulário."),
     Passo("ficha", "Pacientes", "bi-person-vcard", "A ficha do paciente",
           "Clicando no cartão, abre a ficha. Em Cadastro ficam os dados pessoais e o atendimento: a cobrança "
           "combinada, a frequência e quem paga, cada um com o link para mudar. As abas do alto levam à anamnese, ao "

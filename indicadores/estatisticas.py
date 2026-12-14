@@ -95,19 +95,29 @@ def presenca_do_paciente(paciente, periodo: "Periodo | None" = None) -> Presenca
     return presenca_de(consultas)
 
 
-def presenca_total_por_caso(caso_ids) -> dict:
-    """A frequência **de todo o histórico**, caso a caso, em uma consulta só (nota: consultas em lote).
+def presenca_por_paciente(paciente_ids, periodo: "Periodo | None" = None) -> dict:
+    """A presença de cada paciente, no mesmo recorte que `presenca_do_paciente`, em uma consulta só (lote).
 
-    Para a barrinha de cada bloco da lista de pacientes: ela mostra o quanto o paciente vem de verdade, e não só
-    no mês selecionado — "3 de 4 neste mês" engana num paciente que some há meses. Agrupa por caso e situação no
-    banco; o seletor de período ao lado continua sendo quem responde "como foi este mês".
+    Para os cartões da lista: eles mostram o **mesmo número que a ficha** — o mês corrente ou desde o início, e
+    da pessoa, somando as sessões individuais e as de casal (rodada de UX de 2026-12-14). Antes a lista contava
+    o histórico de um caso só e a ficha o mês da pessoa: o mesmo paciente aparecia com 88% e 50%.
     """
     from django.db.models import Count
 
-    caso_ids = list(caso_ids)
-    presencas: dict = {cid: Presenca() for cid in caso_ids}
-    if not caso_ids:
+    paciente_ids = list(paciente_ids)
+    presencas: dict = {pid: Presenca() for pid in paciente_ids}
+    if not paciente_ids:
         return presencas
+    consultas = Consulta.objects.filter(caso__participacoes__paciente_id__in=paciente_ids)
+    if periodo is not None:
+        consultas = consultas.filter(inicio__gte=periodo.inicio, inicio__lt=periodo.fim)
+    # O `values` reaproveita o join do filtro: cada linha é uma consulta vista por um participante dela.
+    linhas = consultas.values("caso__participacoes__paciente_id", "estado").annotate(n=Count("id", distinct=True))
+    for linha in linhas:
+        presenca = presencas[linha["caso__participacoes__paciente_id"]]
+        for _ in range(linha["n"]):
+            presenca.somar(linha["estado"])
+    return presencas
     linhas = (Consulta.objects.filter(caso_id__in=caso_ids)
               .values("caso_id", "estado").annotate(n=Count("id")))
     for linha in linhas:

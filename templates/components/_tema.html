@@ -55,6 +55,7 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     --ok: #2C5A3C; --ok-fundo: #DDEFE2; --ok-forte: #2B7A4B;
     --atencao: #7A3A0C; --atencao-fundo: #FFE9D6; --atencao-borda: #F0C29C; --atencao-icone: #C2581A;
     --erro: #A8281E; --erro-fundo: #FDECEA; --erro-texto: #8A2D2D;
+    --sobre-erro: #FFFFFF;   /* texto no selo vermelho cheio: 7,0:1 */
     --falta: #8A2D2D; --falta-fundo: #FAD9DA; --falta-borda: #F3CACA;
     --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;
     --cancelada: #66647A;
@@ -151,6 +152,7 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     --ok: #A1E3B7; --ok-fundo: rgba(80,170,110,.16); --ok-forte: #3D9C5E;
     --atencao: #FFC9A0; --atencao-fundo: rgba(240,140,70,.16); --atencao-borda: rgba(240,140,70,.45); --atencao-icone: #F29A5E;
     --erro: #F5B1B1; --erro-fundo: rgba(230,100,100,.14); --erro-texto: #F5B1B1;
+    --sobre-erro: #0E1024;   /* no Noturno o vermelho é claro: texto escuro, 10,6:1 */
     --falta: #F5B1B1; --falta-fundo: rgba(230,90,120,.20); --falta-borda: rgba(230,100,100,.40);
     --nao-escrito: #F2CB83; --nao-escrito-fundo: rgba(242,203,131,.14); --nao-escrito-borda: rgba(242,203,131,.40);
     --cancelada: #9EA3B5; --compromisso: #C9CDDA; --compromisso-fundo: rgba(255,255,255,.14);
@@ -559,6 +561,19 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     border-top: 1px solid var(--linha-fina); font-size: .85rem; color: var(--suave); }
   .paciente .acoes { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 2px; opacity: 0; transition: opacity var(--rapido); }
   .paciente:hover .acoes, .paciente:focus-within .acoes { opacity: 1; }
+  /* Situação do cartão, em escala de gravidade (rodada de UX de 2026-12-14): o olho acha primeiro quem tem problema.
+     A faixa de cima continua sendo a frequência; a situação pinta as outras três bordas e, no atraso, o fundo.
+     Borda de atenção 4,5:1 e de atraso 6,1:1 sobre o cartão; as duas a ΔE 22 uma da outra. Sempre com selo escrito. */
+  .paciente.atencao { border-width: 3px 2px 2px; border-color: var(--faixa) var(--atencao-icone) var(--atencao-icone); }
+  .paciente.atrasado { border-width: 3px 2px 2px; border-color: var(--faixa) var(--erro) var(--erro);
+    background: linear-gradient(var(--erro-fundo), var(--erro-fundo)), var(--superficie); }
+  .badge.selo-atrasado { color: var(--sobre-erro) !important; background: var(--erro) !important; border-color: var(--erro) !important; }
+  /* Dois recortes do mesmo número no HTML, e um par de botões que escolhe qual aparece (lista e ficha de paciente).
+     Sem `:has`, fica o mês, que é o padrão. */
+  .alterna-periodo:not(:has(.ver-total:checked)) .so-total,
+  .alterna-periodo:has(.ver-total:checked) .so-mes { display: none !important; }
+  @supports not selector(:has(*)) { .alterna-periodo .so-total { display: none !important; } }
+  .alterna-periodo .nome-da-escolha { font-size: .85rem; color: var(--suave-fundo); }
   .barrinha { height: 6px; border-radius: 999px; background: var(--g-trilho); overflow: hidden; flex: 1; }
   .barrinha i { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--ok-forte); }
   .barrinha.baixa i { background: var(--atencao-icone); }

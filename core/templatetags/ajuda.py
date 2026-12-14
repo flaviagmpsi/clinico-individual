@@ -28,7 +28,9 @@ class AjudaNode(template.Node):
     def render(self, context) -> str:
         # A mesma ajuda pode aparecer duas vezes numa página (a vitrine mostra Claro e Noturno): o id do balão
         # precisa ser único para o aria-controls apontar para o certo.
-        vistas = context.render_context.setdefault("ajudas_na_pagina", {})
+        # Na base do `render_context`, e não no topo: cada `{% include %}` empilha uma camada isolada, e a vitrine
+        # inclui as mesmas amostras duas vezes — no topo, a contagem recomeçava a cada inclusão.
+        vistas = context.render_context.dicts[0].setdefault("ajudas_na_pagina", {})
         vistas[self.chave] = vistas.get(self.chave, 0) + 1
         alvo = self.chave if vistas[self.chave] == 1 else f"{self.chave}-{vistas[self.chave]}"
         return format_html(

@@ -203,15 +203,10 @@
     <div class="card">
       <div class="card-body">
         {% frequencia_do_paciente paciente as freq %}
-        {% comment %}Alternador mês/total em CSS puro (:has(), como a ADR-142): mostra o mês por padrão; o botão "Desde o
-        início" troca para o histórico inteiro, sem JavaScript. Sem suporte a :has(), fica no mês — o padrão.
-        Comentário longo vai em bloco: o de chave e cerquilha só vale numa linha, e em duas ele vazava para a tela.{% endcomment %}
-        <style>
-          .freq-escopo .freq-painel-total { display: none; }
-          .freq-escopo:has(.freq-check-total:checked) .freq-painel-mes { display: none; }
-          .freq-escopo:has(.freq-check-total:checked) .freq-painel-total { display: block; }
-        </style>
-        <div class="freq-escopo">
+        {% comment %}Alternador mês/total em CSS puro (`.alterna-periodo`, o mesmo da lista de pacientes): mostra o mês por
+        padrão; o botão "Desde o início" troca para o histórico inteiro, sem JavaScript. Sem suporte a :has(), fica no
+        mês — o padrão. Comentário longo vai em bloco: o de chave e cerquilha só vale numa linha.{% endcomment %}
+        <div class="alterna-periodo">
           <div class="cabeca-secao">
             <span class="titulo">Frequência {% ajuda "frequencia" %}Ausente é quem faltou sem avisar. Na presença contam presentes, faltas e o que o paciente cancelou; o que você cancelou e o que foi remarcado ficam de fora.{% fimajuda %}</span>
             <a href="{% url 'atendimentos:agenda' %}" class="ir">agenda <i class="bi bi-chevron-right"></i></a>
@@ -219,14 +214,14 @@
           <div class="btn-group btn-group-sm inteiro-no-celular mb-3" role="group" aria-label="Período da frequência">
             <input type="radio" class="btn-check" name="freq-escopo" id="freq-mes" autocomplete="off" checked>
             <label class="btn btn-outline-secondary" for="freq-mes">{{ freq.rotulo_mes|capfirst }}</label>
-            <input type="radio" class="btn-check freq-check-total" name="freq-escopo" id="freq-total" autocomplete="off">
+            <input type="radio" class="btn-check ver-total" name="freq-escopo" id="freq-total" autocomplete="off">
             <label class="btn btn-outline-secondary" for="freq-total">Desde o início</label>
           </div>
-          <div class="freq-painel freq-painel-mes">
-            {% include "pacientes/_frequencia.html" with freq=freq.mes escopo="neste mês" %}
+          <div class="so-mes">
+            {% include "pacientes/_frequencia.html" with freq=freq.mes escopo="neste mês" quando="em "|add:freq.rotulo_mes %}
           </div>
-          <div class="freq-painel freq-painel-total">
-            {% include "pacientes/_frequencia.html" with freq=freq.total escopo="cadastrada ainda" %}
+          <div class="so-total">
+            {% include "pacientes/_frequencia.html" with freq=freq.total escopo="cadastrada ainda" quando="desde o início" %}
           </div>
         </div>
 

@@ -484,3 +484,45 @@ class TelasDoPsicologo(BaseTelas):
         with contexto.como(self.ana.pk):
             self.assertEqual([(c.nome, c.telefone) for c in helena.contatos_de_emergencia.all()],
                              [("Ivo Prado", "31966665555")])
+
+
+class AbasDosLinks(BaseTelas):
+    """Rodada de UX de 2026-12-14: Aguardando · Cadastrados · Vencidos, com a contagem; a primeira é Aguardando."""
+
+    def setUp(self):
+        super().setUp()
+        with contexto.como(self.ana.pk):
+            self.vencido, _ = convites.gerar_convite(
+                "Vencido Fictício", agora=timezone.now() - convites.VALIDADE - timedelta(days=1))
+            self.respondido, token = convites.gerar_convite("Respondido Fictício")
+        self.client.post(self.link(token), FORMULARIO)
+
+    def test_abre_em_aguardando_com_o_respondido_no_topo_e_as_contagens(self):
+        self.entrar(self.ana)
+        resposta = self.client.get(reverse("pacientes:convites"))
+        self.assertEqual(resposta.context["aba"], "aguardando")
+        self.assertEqual([c.pk for c in resposta.context["convites"]], [self.respondido.pk, self.convite.pk])
+        for texto in ("Aguardando · 2", "Cadastrados · 0", "Vencidos · 1", "Respondido — revisar"):
+            self.assertContains(resposta, texto)
+        self.assertNotContains(resposta, "Venceu sem resposta")
+
+    def test_cada_aba_mostra_so_a_sua_situacao(self):
+        self.entrar(self.ana)
+        vencidos = self.client.get(reverse("pacientes:convites"), {"aba": "vencidos"})
+        self.assertEqual([c.pk for c in vencidos.context["convites"]], [self.vencido.pk])
+        self.assertContains(vencidos, "Venceu sem resposta")
+        cadastrados = self.client.get(reverse("pacientes:convites"), {"aba": "cadastrados"})
+        self.assertContains(cadastrados, "Nenhum link virou cadastro ainda.")
+        # Aba que não existe cai em Aguardando, sem erro.
+        self.assertEqual(self.client.get(reverse("pacientes:convites"), {"aba": "x"}).context["aba"], "aguardando")
+
+    def test_cancelar_volta_para_a_aba_em_que_estava(self):
+        self.entrar(self.ana)
+        resposta = self.client.post(reverse("pacientes:convite_cancelar", args=[self.vencido.pk]), {"aba": "vencidos"})
+        self.assertRedirects(resposta, reverse("pacientes:convites") + "?aba=vencidos")
+
+    def test_o_outro_psicologo_ve_as_abas_vazias(self):
+        self.entrar(self.bruno)
+        resposta = self.client.get(reverse("pacientes:convites"))
+        self.assertContains(resposta, "Aguardando · 0")
+        self.assertNotContains(resposta, "Respondido Fictício")

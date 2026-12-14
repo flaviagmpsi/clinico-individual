@@ -105,6 +105,10 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   pedido; `sozinho` só no título da página, nunca em cartão, e o painel não tem — lá explica o tutorial. Fica na tela
   o que é segurança, consentimento, coisa que não se desfaz e ajuda de campo. **Vazio que é boa notícia** usa
   `components/_tudo_em_dia.html` ("Tudo em dia." com a estrela); vazio de quem ainda não cadastrou ensina o primeiro passo.
+  **Cartão de paciente** em escala de gravidade: `.paciente.atencao` (borda amarela: mensalidade vence em até 3 dias,
+  ou sessão na folga) e `.paciente.atrasado` (borda e fundo vermelhos, selo cheio `.selo-atrasado`, "atrasado há N
+  dias"); a faixa de cima continua a frequência. **Mês ou desde o início** é `.alterna-periodo` (radio `.ver-total`,
+  recortes `.so-mes`/`.so-total`), o mesmo na lista e na ficha, com o período escrito junto do número.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).

@@ -40,6 +40,16 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
   </div>
 </form>
 
+{% comment %}Rodada de UX de 2026-12-14: os links em abas por situação, cada uma com a contagem. A primeira é
+"Aguardando", que junta o que espera o paciente e o respondido que espera você (este vem no topo).{% endcomment %}
+<ul class="nav nav-pills small mb-3" aria-label="Links por situação">
+  {% for chave, nome, total in abas %}
+    <li class="nav-item"><a class="nav-link py-1{% if aba == chave %} active{% endif %}"
+        {% if aba == chave %}aria-current="page"{% endif %}
+        href="{% url 'pacientes:convites' %}{% if not forloop.first %}?aba={{ chave }}{% endif %}">{{ nome }} · {{ total }}</a></li>
+  {% endfor %}
+</ul>
+
 {% if convites %}
 <div class="card">
   <div class="table-responsive">
@@ -69,7 +79,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
             {% if c.situacao != "cadastrado" %}
               <form method="post" action="{% url 'pacientes:convite_cancelar' c.pk %}" class="d-inline"
                     onsubmit="return confirm('{% if c.situacao == "respondido" %}Cancelar apaga o que o paciente respondeu. Continuar?{% else %}Cancelar este link?{% endif %}')">
-                {% csrf_token %}<button type="submit" class="btn btn-sm btn-link text-danger py-0">{% if c.situacao == "expirado" %}remover{% else %}cancelar{% endif %}</button>
+                {% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}"><button type="submit" class="btn btn-sm btn-link text-danger py-0">{% if c.situacao == "expirado" %}remover{% else %}cancelar{% endif %}</button>
               </form>
             {% endif %}
           </td>
@@ -80,7 +90,11 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
   </div>
 </div>
 {% else %}
-  <div class="card"><div class="card-body text-muted small">Nenhum link gerado ainda.</div></div>
+  <div class="card"><div class="card-body text-muted small">
+    {% if aba == "aguardando" %}Nenhum link esperando resposta ou revisão.
+    {% elif aba == "cadastrados" %}Nenhum link virou cadastro ainda.
+    {% else %}Nenhum link vencido.{% endif %}
+  </div></div>
 {% endif %}
 
 <script>

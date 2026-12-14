@@ -88,9 +88,9 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
   <section>
     <div class="rotulo mb-2">Escolhas</div>
     <div class="d-flex flex-wrap gap-4 align-items-center">
-      <div class="form-check"><input class="form-check-input" type="checkbox" checked id="v1"><label class="form-check-label" for="v1">Cobrar esta sessão</label></div>
-      <div class="form-check"><input class="form-check-input" type="radio" checked name="vr" id="v2"><label class="form-check-label" for="v2">Online</label></div>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked id="v3"><label class="form-check-label" for="v3">Controlar despesas</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" checked id="v1-{{ lado }}"><label class="form-check-label" for="v1-{{ lado }}">Cobrar esta sessão</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" checked name="vr-{{ lado }}" id="v2-{{ lado }}"><label class="form-check-label" for="v2-{{ lado }}">Online</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked id="v3-{{ lado }}"><label class="form-check-label" for="v3-{{ lado }}">Controlar despesas</label></div>
       <div class="segmentado"><button class="ativo">Mês</button><button>Ano</button></div>
     </div>
   </section>
@@ -99,12 +99,12 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
     <div class="rotulo mb-2">Opções grandes (ADR-142) — "Como foi a sessão?"</div>
     <div class="opcoes-grandes" style="max-width:420px">
       <label class="opcao-grande">
-        <input type="radio" name="amostra-oc" checked>
+        <input type="radio" name="amostra-oc-{{ lado }}" checked>
         <span class="oc-icone oc-presente"><i class="bi bi-check-lg"></i></span>
         <span class="oc-texto"><span class="oc-titulo">Presente</span><span class="oc-dica">a sessão aconteceu</span></span>
       </label>
       <label class="opcao-grande">
-        <input type="radio" name="amostra-oc">
+        <input type="radio" name="amostra-oc-{{ lado }}">
         <span class="oc-icone oc-faltou"><i class="bi bi-x-lg"></i></span>
         <span class="oc-texto"><span class="oc-titulo">Faltou</span><span class="oc-dica">não veio e não avisou</span></span>
       </label>
@@ -112,8 +112,8 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
         <span class="oc-icone oc-cancelou"><i class="bi bi-slash-circle"></i></span>
         <span class="oc-texto"><span class="oc-titulo">Cancelou</span><span class="oc-dica">a sessão foi desmarcada</span></span>
         <div class="oc-quem">
-          <div class="form-check"><input class="form-check-input" type="radio" name="amostra-oc" id="oc-cli"><label class="form-check-label" for="oc-cli">O cliente</label></div>
-          <div class="form-check"><input class="form-check-input" type="radio" name="amostra-oc" id="oc-voce"><label class="form-check-label" for="oc-voce">Você</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="amostra-oc-{{ lado }}" id="oc-cli-{{ lado }}"><label class="form-check-label" for="oc-cli-{{ lado }}">O cliente</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="amostra-oc-{{ lado }}" id="oc-voce-{{ lado }}"><label class="form-check-label" for="oc-voce-{{ lado }}">Você</label></div>
         </div>
       </div>
       <label class="opcao-grande">
@@ -170,20 +170,37 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
   </section>
 
   <section>
-    <div class="rotulo mb-2">Pacientes em blocos (frequência)</div>
-    <div class="blocos">
-      <a href="#" class="paciente semanal" onclick="return false">
-        <div class="cabeca"><span class="inicial">OM</span><div><div class="nome">Otávio Melo</div><div class="quando">Terça, 14h · semanal</div></div></div>
-        <footer><span>presença</span><span class="barrinha"><i style="width:87%"></i></span><b class="valor">87%</b></footer>
-      </a>
-      <a href="#" class="paciente quinzenal" onclick="return false">
-        <div class="cabeca"><span class="inicial">CV</span><div><div class="nome">Clara Vidal</div><div class="quando">Quinta, 10h · quinzenal</div></div></div>
-        <footer><span>presença</span><span class="barrinha baixa"><i style="width:60%"></i></span><b class="valor">60%</b></footer>
-      </a>
-      <a href="#" class="paciente avulso" onclick="return false">
-        <div class="cabeca"><span class="inicial">MA</span><div><div class="nome">Marina Alves</div><div class="quando">sem horário fixo · avulso</div></div></div>
-        <footer><span class="text-muted">em dia</span></footer>
-      </a>
+    <div class="rotulo mb-2">Pacientes em blocos (frequência em cima, situação nas bordas)</div>
+    <div class="alterna-periodo">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="nome-da-escolha">Presença</span>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Período da presença">
+          <input type="radio" class="btn-check" name="presenca-{{ lado }}" id="presenca-mes-{{ lado }}" autocomplete="off" checked>
+          <label class="btn btn-outline-secondary" for="presenca-mes-{{ lado }}">Dezembro</label>
+          <input type="radio" class="btn-check ver-total" name="presenca-{{ lado }}" id="presenca-total-{{ lado }}" autocomplete="off">
+          <label class="btn btn-outline-secondary" for="presenca-total-{{ lado }}">Desde o início</label>
+        </div>
+      </div>
+      <div class="blocos">
+        <a href="#" class="paciente semanal em-dia" onclick="return false">
+          <div class="cabeca"><span class="inicial">OM</span><div><div class="nome">Otávio Melo</div><div class="quando">Terça, 14h · semanal</div></div></div>
+          <div class="dados"><span class="badge text-bg-success"><i class="bi bi-check2"></i> em dia</span></div>
+          <footer class="so-mes"><span>presença em dezembro</span><span class="barrinha"><i style="width:100%"></i></span><b class="valor">100%</b></footer>
+          <footer class="so-total"><span>presença desde o início</span><span class="barrinha"><i style="width:87%"></i></span><b class="valor">87%</b></footer>
+        </a>
+        <a href="#" class="paciente quinzenal atencao" onclick="return false">
+          <div class="cabeca"><span class="inicial">CV</span><div><div class="nome">Clara Vidal</div><div class="quando">Quinta, 10h · quinzenal</div></div></div>
+          <div class="dados"><span class="badge text-bg-warning"><i class="bi bi-hourglass-split"></i> R$ 480,00 vence em 2 dias</span></div>
+          <footer class="so-mes"><span>sem sessão em dezembro</span></footer>
+          <footer class="so-total"><span>presença desde o início</span><span class="barrinha baixa"><i style="width:60%"></i></span><b class="valor">60%</b></footer>
+        </a>
+        <a href="#" class="paciente avulso atrasado" onclick="return false">
+          <div class="cabeca"><span class="inicial">MA</span><div><div class="nome">Marina Alves</div><div class="quando">sem horário fixo · avulso</div></div></div>
+          <div class="dados"><span class="badge selo-atrasado"><i class="bi bi-exclamation-triangle-fill"></i> R$ 300,00 atrasado há 6 dias</span></div>
+          <footer class="so-mes"><span>presença em dezembro</span><span class="barrinha"><i style="width:75%"></i></span><b class="valor">75%</b></footer>
+          <footer class="so-total"><span>presença desde o início</span><span class="barrinha"><i style="width:80%"></i></span><b class="valor">80%</b></footer>
+        </a>
+      </div>
     </div>
   </section>
 

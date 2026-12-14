@@ -51,6 +51,21 @@ def convites() -> list[ConviteDeCadastro]:
     return sorted(todos, key=lambda convite: ordem[convite.situacao])
 
 
+# Rodada de UX de 2026-12-14: a tela separa os links em abas. "Aguardando" junta o que espera o paciente e o que
+# espera o psicólogo (respondido, para revisar) — os dois ainda não viraram cadastro; o respondido vem primeiro.
+ABAS = (("aguardando", "Aguardando"), ("cadastrados", "Cadastrados"), ("vencidos", "Vencidos"))
+_ABA_DA_SITUACAO = {"respondido": "aguardando", "aguardando": "aguardando",
+                    "cadastrado": "cadastrados", "expirado": "vencidos"}
+
+
+def convites_por_aba() -> dict[str, list[ConviteDeCadastro]]:
+    """Os mesmos de `convites()`, na mesma ordem, repartidos pelas abas da tela."""
+    abas: dict[str, list[ConviteDeCadastro]] = {chave: [] for chave, _ in ABAS}
+    for convite in convites():
+        abas[_ABA_DA_SITUACAO[convite.situacao]].append(convite)
+    return abas
+
+
 def esperando_revisao() -> int:
     return ConviteDeCadastro.objects.filter(respondido_em__isnull=False, aceito_em__isnull=True).count()
 

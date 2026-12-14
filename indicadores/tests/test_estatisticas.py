@@ -24,7 +24,7 @@ from indicadores import estatisticas
 from indicadores.periodo import Periodo
 from indicadores.templatetags.ficha_do_paciente import situacao_financeira
 from pacientes.models import Paciente
-from pacientes.servicos import cadastrar_paciente
+from pacientes.servicos import cadastrar_paciente, criar_caso_coletivo
 
 SENHA = "senha-de-teste-123"
 E = Consulta.Estado
@@ -138,19 +138,35 @@ class BlocosDoPeriodo(BaseEstatisticas):
                          [("Marcos", 67, 2, 3), ("Júlia", 100, 1, 1)])
         self.assertEqual((e.presenca.presentes, e.presenca.esperadas), (3, 4))
 
-    def test_presenca_total_por_caso_soma_todo_o_historico(self):
-        """ADR-135: a barrinha da lista é o total, não o mês — e vem em lote, uma consulta por todos os casos."""
+    def test_presenca_por_paciente_e_a_mesma_da_ficha(self):
+        """Rodada de UX de 2026-12-14: o cartão da lista mostra o número da ficha, no mesmo recorte — em lote."""
+        ids = [self.marcos.pk, self.julia.pk]
         with contexto.como(self.ana.pk):
-            por_caso = estatisticas.presenca_total_por_caso([self.caso_marcos.pk, self.caso_julia.pk])
-        marcos = por_caso[self.caso_marcos.pk]
+            total = estatisticas.presenca_por_paciente(ids)
+            setembro = estatisticas.presenca_por_paciente(ids, Periodo(2026, 9))
+            outubro = estatisticas.presenca_por_paciente(ids, Periodo(2026, 10))
+            da_ficha = estatisticas.presenca_do_paciente(self.marcos)
+        marcos = total[self.marcos.pk]
         self.assertEqual((marcos.presentes, marcos.faltas, marcos.canceladas_pelo_profissional,
                           marcos.esperadas, marcos.percentual), (2, 1, 1, 3, 67))
-        julia = por_caso[self.caso_julia.pk]
-        self.assertEqual((julia.presentes, julia.esperadas, julia.percentual), (1, 1, 100))
+        self.assertEqual(marcos, da_ficha)
+        self.assertEqual((setembro[self.julia.pk].presentes, setembro[self.julia.pk].percentual), (1, 100))
+        self.assertEqual((outubro[self.marcos.pk].total, outubro[self.marcos.pk].percentual), (0, None))
 
-    def test_presenca_total_por_caso_sem_casos_e_vazio(self):
+    def test_presenca_por_paciente_soma_a_sessao_de_casal_uma_vez_para_cada(self):
+        """A sessão do casal conta para os dois, e uma vez só para cada — como na ficha."""
         with contexto.como(self.ana.pk):
-            self.assertEqual(estatisticas.presenca_total_por_caso([]), {})
+            casal = criar_caso_coletivo([self.marcos, self.julia])
+            agenda.cadastrar_avulsa(casal, estado=E.REALIZADA, inicio=momento(9, 22, 18))
+            por_paciente = estatisticas.presenca_por_paciente([self.marcos.pk, self.julia.pk])
+            ficha_da_julia = estatisticas.presenca_do_paciente(self.julia)
+        self.assertEqual((por_paciente[self.marcos.pk].presentes, por_paciente[self.marcos.pk].esperadas), (3, 4))
+        self.assertEqual((por_paciente[self.julia.pk].presentes, por_paciente[self.julia.pk].esperadas), (2, 2))
+        self.assertEqual(por_paciente[self.julia.pk], ficha_da_julia)
+
+    def test_presenca_por_paciente_sem_pacientes_e_vazio(self):
+        with contexto.como(self.ana.pk):
+            self.assertEqual(estatisticas.presenca_por_paciente([]), {})
 
     def test_no_mes_quem_esta_em_atendimento_sem_sessao_aparece_por_ultimo(self):
         """ADR-087: "sem sessão no mês" é informação real da clínica; o Pedro, encerrado, não entra."""
@@ -314,14 +330,15 @@ class Telas(TransactionTestCase):
         self.assertContains(resposta, MESES_POR_EXTENSO[hoje.month - 1].capitalize())
         self.assertContains(resposta, "Desde o início")
         # Os dois recortes são renderizados (o CSS escolhe qual aparece); o do total traz os 50% do Marcos.
-        self.assertContains(resposta, "freq-painel-mes")
-        self.assertContains(resposta, "freq-painel-total")
-        self.assertContains(resposta, "50%</strong> de presença · 1 de 2")
+        self.assertContains(resposta, 'class="so-mes"')
+        self.assertContains(resposta, 'class="so-total"')
+        # O período vai escrito junto do número (rodada de UX de 2026-12-14).
+        self.assertContains(resposta, "50%</strong> de presença desde o início · 1 de 2")
 
     def test_ficha_mostra_frequencia_e_situacao_financeira(self):
         self.entrar(self.ana)
         resposta = self.client.get(reverse("pacientes:detalhe", args=[self.marcos.pk]))
-        self.assertContains(resposta, "50%</strong> de presença · 1 de 2")
+        self.assertContains(resposta, "50%</strong> de presença desde o início · 1 de 2")
         # ADR-117: o selo diz "vencido", e não "pendência" — e é vermelho, com triângulo. O atraso virou alerta
         # a pedido do usuário, e é a redação que ele vai ler.
         self.assertContains(resposta, "2 atrasados")

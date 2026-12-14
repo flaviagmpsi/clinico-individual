@@ -82,8 +82,10 @@ class ListaPacientes(LoginRequiredMixin, ListView):
         presenca = estatisticas.presenca_dos_pacientes(contexto["periodo"])
         # ADR-109: a lista virou blocos, e cada bloco mostra horário, frequência, o que está em aberto e a
         # presença. Tudo em **uma** carga (`indicadores.fichas`), e não uma consulta por paciente.
-        # A barrinha de cada bloco é o total histórico do paciente; o gráfico/seletor ao lado é do período.
-        contexto["fichas"] = fichas.fichas(contexto["pacientes"])
+        # A presença de cada bloco é a da ficha: o mês corrente, ou desde o início; o gráfico/seletor é do período.
+        hoje = timezone.localdate()
+        contexto["fichas"] = fichas.fichas(contexto["pacientes"], hoje)
+        contexto["rotulo_mes"] = periodo.MESES_POR_EXTENSO[hoje.month - 1]
         contexto.update(presenca=presenca, grafico={
             "presenca": [presenca.presenca.presentes, presenca.presenca.faltas,
                          presenca.presenca.canceladas_pelo_cliente],
