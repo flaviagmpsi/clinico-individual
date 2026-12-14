@@ -79,7 +79,7 @@ class Rascunho(ComAssuntos):
         self.assertTrue(documento.regra_da_curadoria)
         self.assertEqual(documento.autoridade, self.curadora.nome_completo)
         self.assertEqual(documento.citacao, "Regra da curadoria: Sigilo com a família")
-        self.assertEqual([t.rotulo for t in documento.trechos.all()], ["Sigilo com a família"])
+        self.assertEqual([t.citacao for t in documento.trechos.all()], ["Regra da curadoria: Sigilo com a família"])
 
     def test_regra_de_livro_vira_ficha(self):
         documento, _ = self.criar(assunto="livro")

@@ -79,7 +79,7 @@ class AssuntoForm(forms.ModelForm):
     class Meta:
         model = Assunto
         fields = ["nome", "quando_usar", "a_quem_perguntar", "arquivado"]
-        widgets = {"quando_usar": forms.Textarea(attrs={"rows": 2})}
+        widgets = {"quando_usar": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

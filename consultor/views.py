@@ -209,7 +209,7 @@ class Assuntos(SoCuradoria, TemplateView):
         contexto = super().get_context_data(**kwargs)
         editando = self._assunto(self.request.GET.get("editar"))
         contexto.setdefault("form", AssuntoForm(instance=editando))
-        contexto.update(editando=editando, assuntos=Assunto.objects.annotate(quantos=Count("documentos")))
+        contexto.update(editando=editando, assuntos=Assunto.objects.annotate(quantos=Count("documentos")).order_by("nome"))
         return contexto
 
     def post(self, request):

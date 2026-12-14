@@ -31,16 +31,16 @@
       {% endif %}
     </div>
   </div>
-  <div class="col-lg-5">
+  <div class="col-lg-5 order-first order-lg-last">
     <form method="post" class="card">{% csrf_token %}
       {% if editando %}<input type="hidden" name="codigo" value="{{ editando.codigo }}">{% endif %}
       <div class="card-body">
         <h2 class="h5">{% if editando %}Editar “{{ editando.nome }}”{% else %}Novo assunto{% endif %}</h2>
-        {% include "components/_campo.html" with campo=form.nome %}
-        {% include "components/_campo.html" with campo=form.quando_usar %}
-        {% include "components/_campo.html" with campo=form.a_quem_perguntar %}
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.nome %}</div>
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.quando_usar %}</div>
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.a_quem_perguntar %}</div>
         <div class="form-check">
-          {{ form.arquivado }} <label class="form-check-label" for="{{ form.arquivado.id_for_label }}">Arquivado (sai do roteamento e da escolha; os documentos continuam nele)</label>
+          {{ form.arquivado }} <label class="form-check-label small" for="{{ form.arquivado.id_for_label }}">Arquivado (sai do roteamento e da escolha; os documentos continuam nele)</label>
         </div>
       </div>
       <div class="card-footer bg-white d-flex gap-2">

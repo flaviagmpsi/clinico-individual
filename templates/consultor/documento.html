@@ -36,7 +36,7 @@
       <div class="list-group list-group-flush">
         {% for trecho in trechos %}
           <div class="list-group-item py-3"><div class="w-100">
-            <div class="fw-semibold">{{ trecho.rotulo }}</div>
+            <div class="fw-semibold">{{ trecho.rotulo }}{% if trecho.pagina %} <span class="small text-muted fw-normal">· p. {{ trecho.pagina }}</span>{% endif %}</div>
             {% if trecho.caminho %}<div class="small text-muted mb-1">{{ trecho.caminho }}</div>{% endif %}
             <div class="small" style="white-space: pre-line">{{ trecho.texto }}</div>
           </div></div>

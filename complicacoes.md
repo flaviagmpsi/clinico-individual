@@ -5325,7 +5325,8 @@ mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamen
 
 ## ADR-162 — A Flávia alimenta o Consultor: PDF na curadoria, regra ditada no chat vira documento, roteamento por área (revisa a ADR-149, item 7)
 
-**Status:** 🟡 Em discussão — 2026-12-14 (grill, rodada 1 fechada; "concordo com todas as suas recomendações").
+**Status:** ✅ Aceita e construída — 2026-12-14 (quatro rodadas de grill, todas no recomendado; branch
+`d001-consultor-curadora`, ainda não publicado).
 
 **Pedido da Flávia:** subir PDFs grandes com regras de tributação, regras do CRP e regras de indicação de livros, e
 conversar com a IA como administradora para ensinar a forma como ela trabalha ("regra nova é essa"). Ela também quer
@@ -5351,7 +5352,28 @@ documentos buscar.
    abaixo de ~0,6, a busca roda no acervo inteiro. (b) No chat da Flávia, um `predicate` ("está ditando regra
    nova?") abre o rascunho do documento na área do `choice`.
 
-**Em aberto:** extração do PDF e corte dos trechos, indicação de livro, regra ditada que contradiz uma norma.
+8. **PDF:** `pdfplumber` (MIT; o PyMuPDF é AGPL). A página fica marcada e vai para a citação ("…, Faltas, p. 12");
+   cabeçalho e rodapé repetidos saem; linha curta em fonte maior vira título no material que não é norma; PDF
+   escaneado é recusado (OCR fica para depois); PDF de obra com licença "só a ficha" é recusado. Sempre entra como
+   rascunho.
+9. **Livro só com ficha publicada:** a saída "livro" do roteamento busca só fichas, e o prompt ganhou a trava "só
+   indique livro que esteja num trecho".
+10. **Regra que contradiz norma:** antes do rascunho, a regra é comparada às normas publicadas (Decisions API, um
+   `predicate` por trecho). O trecho contradito fica em `Documento.conflitos` e aparece junto da regra em toda
+   resposta que a citar. Editar o texto recalcula.
+11. **Assuntos criados pela curadora** (pedido da Flávia, 2026-12-14: "RAPS, CAPS, contrato terapêutico, manuais
+   orientativos do CRP"): as 8 áreas fixas viram a tabela `Assunto` (nome, "quando usar", a quem perguntar,
+   arquivado). A coluna `area` vira chave estrangeira com os mesmos códigos: nenhum valor gravado muda. O roteamento
+   escolhe entre os assuntos ativos, mais "livro" e "outro". O tipo (norma / material / ficha) continua fixo no
+   código, porque decide o corte e a trava de direito autoral. Assunto se arquiva, não se apaga.
+
+**Consequências:**
+- Uma chamada a mais à OpenAI por pergunta (a decisão do assunto). Sem chave ou com a API fora, nada quebra: a
+  busca volta ao acervo inteiro.
+- **Não validado contra a OpenAI de verdade:** a máquina de desenvolvimento não tem chave. A Decisions API e o
+  `gpt-6-luna` precisam de um teste real em homologação antes de a Flávia usar.
+- Deploy: migrações 0011–0016. A 0015 põe chave estrangeira na coluna `area`, sem mudar dado; ainda assim, fazer
+  backup do Neon antes.
 
 ## Impeditivos
 
