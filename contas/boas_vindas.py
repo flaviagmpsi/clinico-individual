@@ -199,7 +199,8 @@ PASSOS: tuple[Passo, ...] = (
           "carnê-leão, e o cartão do alto soma quanto pode ser deduzido."),
     Passo("financeiro-fluxo", "Financeiro", "bi-arrow-left-right", "Fluxo de caixa",
           "Junta tudo: o recebido e o a receber (da clínica e de fora), as despesas pagas e a pagar, e o "
-          "resultado do mês, o previsto se tudo se cumprir e o já realizado. Embaixo, o resultado previsto mês a mês, "
+          "resultado do mês: em destaque o já realizado, e ao lado, menor, a previsão se tudo se cumprir. Embaixo, o "
+          "resultado previsto mês a mês, "
           "para o mês ou para o ano."),
 
     # --- Fecho ----------------------------------------------------------------------------------------------------

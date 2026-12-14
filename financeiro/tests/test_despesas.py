@@ -227,6 +227,18 @@ class Telas(TransactionTestCase):
         self.client.post(reverse("financeiro:despesa_desfazer", args=[self.aluguel.pk]), {"mes": "2026-08"})
         self.assertFalse(BaixaDeDespesa.objetos_todos.filter(despesa=self.aluguel).exists())
 
+    def test_no_fluxo_o_destaque_e_o_realizado_e_a_previsao_vem_menor(self):
+        """Rodada de UX de 2026-12-14: o número grande é o que já aconteceu; a previsão diz que é previsão."""
+        self.entrar(self.ana)
+        self.client.post(reverse("financeiro:despesa_pagar", args=[self.aluguel.pk]), {"mes": "2026-08"})
+        html = self.client.get(reverse("financeiro:fluxo"), {"mes": "2026-08"}).content.decode()
+        realizado = html.index("Resultado realizado")
+        previsao = html.index("Previsão para o mês")
+        self.assertLess(realizado, previsao)
+        self.assertIn('class="h3 mb-0 text-danger"', html[realizado:previsao])   # -R$ 1.200,00: só pagou
+        self.assertIn("-R$ 1.200,00", html[realizado:previsao])
+        self.assertIn('class="h6 mb-0', html[previsao:])
+
     def test_nao_ve_nem_mexe_na_despesa_de_outro_psicologo(self):
         self.entrar(self.ana)
         self.assertNotContains(self.client.get(reverse("financeiro:despesas"), {"mes": "2026-08"}), "Sala do Bruno")

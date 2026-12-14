@@ -48,17 +48,21 @@ das cobranças dele, recebida ou não. "A receber" inclui previsão — a tela d
   </div>
 </div>
 
-<div class="card mt-3 {% if fluxo.resultado < 0 %}border-danger-subtle{% else %}border-success-subtle{% endif %}">
-  <div class="card-body d-flex flex-wrap align-items-center gap-4">
+{% comment %}
+Rodada de UX de 2026-12-14: o destaque é o que já aconteceu — o realizado, que é dinheiro de verdade. A previsão fica
+menor e diz que é previsão; antes era o contrário, e o número grande podia não se cumprir.
+{% endcomment %}
+<div class="card mt-3 {% if fluxo.resultado_realizado < 0 %}border-danger-subtle{% else %}border-success-subtle{% endif %}">
+  <div class="card-body d-flex flex-wrap align-items-end gap-4">
     <div>
-      <div class="rotulo">Resultado do mês</div>
-      <div class="h3 mb-0 {% if fluxo.resultado < 0 %}text-danger{% else %}text-success{% endif %}">{{ fluxo.resultado|reais }}</div>
-      <div class="small text-muted">total do mês menos as despesas — se tudo se cumprir</div>
+      <div class="small text-muted">Resultado realizado</div>
+      <div class="h3 mb-0 {% if fluxo.resultado_realizado < 0 %}text-danger{% else %}text-success{% endif %}" style="font-variant-numeric: tabular-nums">{{ fluxo.resultado_realizado|reais }}</div>
+      <div class="small text-muted">o que já recebeu menos o que já pagou</div>
     </div>
     <div class="ms-lg-auto">
-      <div class="rotulo">Já realizado</div>
-      <div class="h5 mb-0">{{ fluxo.resultado_realizado|reais }}</div>
-      <div class="small text-muted">o que já recebeu menos o que já pagou</div>
+      <div class="small text-muted">Previsão para o mês</div>
+      <div class="h6 mb-0 {% if fluxo.resultado < 0 %}text-danger{% endif %}" style="font-variant-numeric: tabular-nums">{{ fluxo.resultado|reais }}</div>
+      <div class="small text-muted">se tudo o que falta receber e pagar se cumprir</div>
     </div>
   </div>
 </div>

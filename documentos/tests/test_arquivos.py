@@ -178,6 +178,13 @@ class PelaTela(BaseDeTela):
         resposta = self.client.get(f"{reverse('documentos:aba')}?paciente={self.paciente.pk}")
         self.assertContains(resposta, "contrato terapêutico")
 
+    def test_abrir_prontuario_e_guardar_arquivo_tem_o_mesmo_peso(self):
+        """Rodada de UX de 2026-12-14: os dois botões de contorno — nenhum é a ação principal da aba."""
+        self.entrar(self.ana)
+        resposta = self.client.get(f"{reverse('documentos:aba')}?paciente={self.paciente.pk}")
+        self.assertContains(resposta, 'class="btn btn-sm btn-outline-primary ms-auto" data-abrir-upload')
+        self.assertContains(resposta, 'class="btn btn-sm btn-outline-primary mt-3 align-self-start stretched-link">Abrir prontuário de')
+
 
 class OBancoTrancaSozinho(TransactionTestCase):
     """A terceira camada da ADR-001: o Postgres recusa, mesmo quando o código pede errado.

@@ -105,7 +105,8 @@ a promessa é ter tudo num lugar só: quem abre esta aba procura o arquivo do pa
 </div>
 
 {% comment %}ADR-102: o prontuário geral é o documento principal do paciente, e por isso abre a lista — com a
-largura dobrada, para não se confundir com um modelo qualquer.{% endcomment %}
+largura dobrada, para não se confundir com um modelo qualquer. O botão é de contorno, com o mesmo peso de "Guardar um
+arquivo" e dos "Abrir modelo" (rodada de UX de 2026-12-14): nenhum deles é a ação principal da aba.{% endcomment %}
 <div class="rotulo mt-3 mb-2">Prontuário do paciente</div>
 <div class="row g-3">
   <div class="col-md-12 col-xl-8">
@@ -117,7 +118,7 @@ largura dobrada, para não se confundir com um modelo qualquer.{% endcomment %}
           evolução é montada sozinha com o que você escreve na aba <strong>Prontuário</strong>, sessão a sessão. É o
           documento que se entrega ao paciente ou a quem o solicitar.</div>
         <a href="{% url 'documentos:prontuario' paciente.pk %}"
-           class="btn btn-sm btn-primary mt-3 align-self-start stretched-link">Abrir prontuário de {{ paciente.nome }}</a>
+           class="btn btn-sm btn-outline-primary mt-3 align-self-start stretched-link">Abrir prontuário de {{ paciente.nome }}</a>
       </div>
     </div>
   </div>
