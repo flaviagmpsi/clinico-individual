@@ -8,6 +8,8 @@ O total é o do Fluxo de caixa (`financeiro.despesas.Fluxo`): recebido mais a re
 acontecer e os ganhos de fora. O que foi quitado à mão não conta — ninguém espera mais esse dinheiro.
 
 Recebe `receita` (um `Fluxo`), `rotulo_mes` ("dezembro") e, no Painel, `oculto` (o olhinho que borra o valor).
+A linha "da clínica + de fora da clínica" é só de Receitas (decisão da Flávia, 2026-12-14): no Painel tudo é ganho
+da psicóloga, sem separar (`sem_origem`) — quem quer a origem abre o financeiro.
 {% endcomment %}
 <div class="receita-do-mes{% if receita.tudo_recebido %} tudo-recebido{% endif %}">
   <div class="d-flex align-items-center gap-2">
@@ -25,7 +27,7 @@ Recebe `receita` (um `Fluxo`), `rotulo_mes` ("dezembro") e, no Painel, `oculto` 
   </div>
   <div{% if oculto %} data-receita-valor class="receita-oculta"{% endif %}>
     <div class="valor-receita">{{ receita.recebidas_total|reais }}</div>
-    {% if receita.total_externas %}
+    {% if receita.total_externas and not sem_origem %}
       <div class="origem-receita">{{ receita.receitas_recebidas|reais }} da clínica + {{ receita.externas_recebidas|reais }} de fora da clínica</div>
     {% endif %}
     {% if receita.total_receitas %}

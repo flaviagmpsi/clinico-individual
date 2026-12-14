@@ -393,6 +393,20 @@ def recibos_pendentes(*, caso: Caso | None = None) -> list[ReciboPendente]:
 
 
 @transaction.atomic
+def marcar_recibos(ids, *, emitido: bool = True) -> list[int]:
+    """Marca de uma vez o recibo de vários pagamentos (rodada de UX de 2026-12-14). O Polaris não emite recibo — quem
+    emite é o Receita Saúde (ADR-030); aqui só se registra que a psicóloga já emitiu, como no "sim, já emiti" da
+    edição do pagamento (ADR-132). Devolve os ids que mudaram, para o Desfazer voltar só esses. Um por um, com
+    `save()`, para a regra do model valer como em qualquer outra gravação."""
+    mudaram = []
+    for pagamento in Pagamento.objects.filter(pk__in=list(ids), recibo_emitido=not emitido):
+        pagamento.recibo_emitido = emitido
+        pagamento.save(update_fields=["recibo_emitido", "atualizado_em"])
+        mudaram.append(pagamento.pk)
+    return mudaram
+
+
+@transaction.atomic
 def editar_pagamento(pagamento: Pagamento, *, valor: Decimal, data: date, forma: str,
                      observacao: str = "", recibo_emitido: bool = True) -> Pagamento:
     """Corrige um pagamento e o estado do recibo (ADR-132). A referência — mês ou sessão — não muda."""

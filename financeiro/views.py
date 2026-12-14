@@ -4,7 +4,9 @@ Nenhuma view filtra por psicólogo: o `TenantManager` faz isso, e um id alheio n
 objeto pela URL acontece depois do `LoginRequiredMixin`.
 """
 
+import time
 from datetime import date
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -240,6 +242,47 @@ class ReabrirMensalidade(_MensalidadeDoMes):
         servicos.reabrir_mensalidade(self.caso(), self.kwargs["ano"], self.kwargs["mes"])
         messages.success(request, "Cobrança reaberta. O saldo volta a contar.")
         return self.redirecionar()
+
+
+def _ids(texto: str) -> list[int]:
+    return [int(parte) for parte in texto.split(",") if parte.strip().isdigit()]
+
+
+def _recibos(n: int) -> str:
+    return "1 recibo" if n == 1 else f"{n} recibos"
+
+
+class MarcarRecibosEmitidos(LoginRequiredMixin, View):
+    """Recibos a emitir do painel (rodada de UX de 2026-12-14): marca um (`pagamento`) ou todos (`todos`) como
+    emitidos e volta para onde a pessoa estava, com o aviso no canto e Desfazer (ADR-140). Um id alheio não muda
+    nada: o `TenantManager` não o encontra."""
+
+    def post(self, request):
+        if request.POST.get("todos"):
+            ids = [r.pagamento.pk for r in servicos.recibos_pendentes()]
+        else:
+            ids = _ids(",".join(request.POST.getlist("pagamento")))
+        mudaram = servicos.marcar_recibos(ids)
+        origem = _origem(request) or reverse("painel")
+        if mudaram:
+            desfazer = urlencode({"ids": ",".join(map(str, mudaram)), "origem": origem})
+            request.session["desfazer"] = {
+                "url": f"{reverse('financeiro:recibos_desfazer')}?{desfazer}",
+                "texto": f"{_recibos(len(mudaram))} marcado{'s' if len(mudaram) > 1 else ''} como emitido"
+                         f"{'s' if len(mudaram) > 1 else ''}.",
+                "ate": time.time() + 30,
+            }
+        return redirect(origem)
+
+
+class DesfazerRecibosEmitidos(LoginRequiredMixin, View):
+    """O Desfazer do aviso: os recibos voltam a "a emitir" e a pendência reaparece."""
+
+    def post(self, request):
+        n = len(servicos.marcar_recibos(_ids(request.GET.get("ids", "")), emitido=False))
+        if n:
+            messages.info(request, f"{_recibos(n)} de volta à lista de recibos a emitir.")
+        return redirect(_origem(request) or "painel")
 
 
 class ExcluirPagamento(LoginRequiredMixin, View):

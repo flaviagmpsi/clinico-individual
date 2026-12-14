@@ -54,7 +54,8 @@ PASSOS: tuple[Passo, ...] = (
               "Prontuário para escrever: a sessão aconteceu e o registro dela ainda não foi feito.",
               "Pagamento a receber: a cobrança está aberta e ainda dentro do prazo.",
               "Pagamento atrasado: passou do vencimento sem pagamento. Vem em vermelho, para não passar despercebido.",
-              "Recibo a emitir: o pagamento entrou, mas o recibo do Receita Saúde ainda não foi emitido.",
+              "Recibo a emitir: o pagamento entrou, mas o recibo do Receita Saúde ainda não foi emitido. Depois de "
+              "emitir lá, marque aqui: um por um ou todos de uma vez.",
               "Ganho a receber: um trabalho fora da clínica (supervisão, aula, palestra) que ainda não foi pago.",
           )),
     Passo("painel-mes", "Painel", "bi-graph-up", "O mês num relance",

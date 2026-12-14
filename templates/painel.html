@@ -35,6 +35,8 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
   .pendencias .pendencia li.pend-linha { display: flex; align-items: baseline; gap: .4rem; }
   .pendencias .pendencia li.pend-linha .pend-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .pendencias .pendencia li.pend-linha .valor { flex: none; margin-left: auto; white-space: nowrap; }
+  .pendencias .pendencia li.recibo-linha { align-items: center; padding: 2px 0; }
+  @media (max-width: 767.98px) { .pendencias .pendencia .recibo-linha .btn, .pendencias .pendencia .marcar-todos .btn { min-height: 44px; } }
   /* ADR-104: cada pendência é uma linha que abre. O número puxa o olho; a lista, quem quiser, abre. */
   .pendencia > summary { display: flex; align-items: center; gap: .5rem; cursor: pointer; padding: .45rem .1rem;
                          border-bottom: 1px solid var(--linha-fina); list-style: none; font-weight: 500; }
@@ -135,7 +137,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
         <div class="small text-muted">faltam {{ resumo.sessoes_faltam }} prevista{{ resumo.sessoes_faltam|pluralize }}</div>
       </div></div></div>
       <div class="col-sm-7"><div class="card h-100"><div class="card-body py-3">
-        {% include "financeiro/_receita_do_mes.html" with receita=receita rotulo_mes=rotulo_mes oculto=True %}
+        {% include "financeiro/_receita_do_mes.html" with receita=receita rotulo_mes=rotulo_mes oculto=True sem_origem=True %}
       </div></div></div>
     </div>
   </div>
@@ -245,8 +247,10 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
             </details>
           {% endif %}
 
-          {% comment %}ADR-132: recibos a emitir. Clicar abre o pagamento para editar; lá a pessoa marca que
-          emitiu e a pendência some.{% endcomment %}
+          {% comment %}ADR-132: recibos a emitir. Clicar no nome abre o pagamento para editar; lá a pessoa marca que
+          emitiu e a pendência some. Rodada de UX de 2026-12-14: "✓ emitido" marca só aquele, sem abrir o pagamento, e
+          "Marcar todos como emitidos" marca a lista inteira, com confirmação. Nenhum dos dois emite recibo — quem emite
+          é o Receita Saúde (ADR-030); os dois avisam no canto e oferecem Desfazer.{% endcomment %}
           {% if recibos_pendentes %}
             <details class="pendencia">
               <summary>
@@ -256,10 +260,24 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               </summary>
               <ul class="list-unstyled small mb-1 mt-1">
               {% for r in recibos_pendentes %}
-                <li><a href="{{ r.url_editar }}" class="text-decoration-none fw-medium">{{ r.caso }}</a>
-                  <span class="text-muted">{{ r.descricao|lower }} · pago {{ r.pagamento.data|date:"d/m" }} · {{ r.pagamento.valor|reais }}</span></li>
+                <li class="pend-linha recibo-linha"><span class="pend-texto"><a href="{{ r.url_editar }}" class="text-decoration-none fw-medium">{{ r.caso }}</a>
+                  <span class="text-muted">{{ r.descricao|lower }} · pago {{ r.pagamento.data|date:"d/m" }} · {{ r.pagamento.valor|reais }}</span></span>
+                  <form method="post" action="{% url 'financeiro:recibos_emitidos' %}" class="m-0 flex-shrink-0">{% csrf_token %}
+                    <input type="hidden" name="pagamento" value="{{ r.pagamento.pk }}">
+                    <input type="hidden" name="origem" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                            aria-label="Marcar o recibo de {{ r.caso }}, {{ r.descricao|lower }}, como emitido"><i class="bi bi-check2" aria-hidden="true"></i> emitido</button>
+                  </form></li>
               {% endfor %}
               </ul>
+              {% if total_recibos_pendentes > 1 %}
+                <form method="post" action="{% url 'financeiro:recibos_emitidos' %}" class="marcar-todos mb-1"
+                      onsubmit="return confirm('Marcar os {{ total_recibos_pendentes }} recibos como emitidos? Faça isso depois de emiti-los no Receita Saúde.');">{% csrf_token %}
+                  <input type="hidden" name="todos" value="1">
+                  <input type="hidden" name="origem" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">Marcar todos como emitidos ({{ total_recibos_pendentes }})</button>
+                </form>
+              {% endif %}
             </details>
           {% endif %}
 
