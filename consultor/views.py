@@ -13,7 +13,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Count, Max
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
@@ -23,9 +23,9 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 
-from consultor import busca, cnes, curadoria, respostas, trilhas, vigia
-from consultor.forms import DocumentoForm, RevogarForm
-from consultor.models import Conversa, Documento, ImportacaoDoCnes, Pergunta
+from consultor import busca, cnes, curadoria, ia, regras, respostas, trilhas, vigia
+from consultor.forms import AssuntoForm, DocumentoForm, OrientacoesForm, RevogarForm
+from consultor.models import Assunto, Conversa, Documento, ImportacaoDoCnes, OrientacoesDaCuradoria, Pergunta
 from core import db as core_db
 
 _log = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ class Acervo(SoCuradoria, TemplateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        documentos = Documento.objects.all()
+        documentos = Documento.objects.select_related("area")
         situacao = self.request.GET.get("situacao", "")
         if situacao in Documento.Situacao.values:
             documentos = documentos.filter(situacao=situacao)
@@ -70,7 +70,7 @@ class NovoDocumento(SoCuradoria, TemplateView):
         return contexto
 
     def post(self, request):
-        form = DocumentoForm(request.POST)
+        form = DocumentoForm(request.POST, request.FILES)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
         documento = form.save()
@@ -92,13 +92,15 @@ class EditarDocumento(SoCuradoria, TemplateView):
     def post(self, request, pk):
         documento = get_object_or_404(Documento, pk=pk)
         texto_antes = documento.texto
-        form = DocumentoForm(request.POST, instance=documento)
+        form = DocumentoForm(request.POST, request.FILES, instance=documento)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
         documento = form.save()
         if documento.texto != texto_antes:
             quantos = curadoria.recortar(documento)
             messages.info(request, f"O texto mudou: {quantos} trechos novos, e o documento voltou a rascunho.")
+            if documento.regra_da_curadoria and (recado := regras.conferir_conflitos(documento)):
+                messages.warning(request, recado)
         else:
             messages.success(request, "Dados do documento salvos.")
         return redirect("consultor:documento", pk=documento.pk)
@@ -168,6 +170,104 @@ class BuscarNoAcervo(SoCuradoria, TemplateView):
         return contexto
 
 
+class Orientacoes(SoCuradoria, TemplateView):
+    """O jeito de responder que a curadora escreve (ADR-162, item 5). Cada gravação é uma versão nova."""
+
+    template_name = "consultor/orientacoes.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.setdefault("form", OrientacoesForm(initial={"texto": OrientacoesDaCuradoria.vigente()}))
+        contexto["versoes"] = OrientacoesDaCuradoria.objects.select_related("criado_por")[:20]
+        return contexto
+
+    def post(self, request):
+        if request.POST.get("restaurar", "").isdigit():
+            texto = get_object_or_404(OrientacoesDaCuradoria, pk=request.POST["restaurar"]).texto
+        else:
+            form = OrientacoesForm(request.POST)
+            if not form.is_valid():
+                return self.render_to_response(self.get_context_data(form=form))
+            texto = form.cleaned_data["texto"]
+        if texto.strip() == OrientacoesDaCuradoria.vigente():
+            messages.info(request, "Nada mudou: a versão vigente continua a mesma.")
+        else:
+            OrientacoesDaCuradoria.objects.create(texto=texto.strip(), criado_por=request.user)
+            messages.success(request, "Nova versão salva: vale a partir da próxima pergunta.")
+        return redirect("consultor:orientacoes")
+
+
+class Assuntos(SoCuradoria, TemplateView):
+    """As categorias do acervo, que a curadora cria (ADR-162, fatia 5). `?editar=<código>` abre um para editar."""
+
+    template_name = "consultor/assuntos.html"
+
+    def _assunto(self, codigo):
+        return get_object_or_404(Assunto, codigo=codigo) if codigo else None
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        editando = self._assunto(self.request.GET.get("editar"))
+        contexto.setdefault("form", AssuntoForm(instance=editando))
+        contexto.update(editando=editando, assuntos=Assunto.objects.annotate(quantos=Count("documentos")).order_by("nome"))
+        return contexto
+
+    def post(self, request):
+        editando = self._assunto(request.POST.get("codigo"))
+        form = AssuntoForm(request.POST, instance=editando)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, editando=editando))
+        assunto = form.save()
+        messages.success(request, f"Assunto “{assunto.nome}” salvo.")
+        return redirect("consultor:assuntos")
+
+
+class ConversarComOConsultor(SoCuradoria, TemplateView):
+    """O chat da curadora (ADR-162): pergunta como uma psicóloga, ou dita uma regra nova que vira rascunho.
+
+    A conversa fica na sessão, só as últimas trocas: o que importa guardar — a regra — vira documento do acervo.
+    """
+
+    template_name = "consultor/conversar.html"
+    CHAVE = "conversa_da_curadoria"
+    TROCAS_GUARDADAS = 6
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["trocas"] = self.request.session.get(self.CHAVE, [])
+        return contexto
+
+    def post(self, request):
+        if request.POST.get("limpar"):
+            request.session.pop(self.CHAVE, None)
+            return redirect("consultor:conversar")
+        texto = " ".join(request.POST.get("texto", "").split())
+        if not texto:
+            messages.error(request, "Escreva a pergunta ou a regra antes de enviar.")
+            return redirect("consultor:conversar")
+        # A curadora também atende: nome de paciente sai antes de ir à IA e à sessão, como na pergunta da psicóloga.
+        texto, _ = respostas.tirar_nomes(texto, respostas.nomes_da_conta())
+        trocas = request.session.get(self.CHAVE, [])
+        intencao = regras.entender(texto, forcar_regra=bool(request.POST.get("e_regra")))
+        troca = {"texto": texto}
+        if intencao.e_regra:
+            try:
+                documento, recado = regras.criar_rascunho(texto, intencao.rota, por=request.user)
+            except (ia.IAIndisponivel, regras.RegraIlegivel):
+                troca["erro"] = ("Não consegui escrever a regra agora. Tente de novo em instantes, ou crie o "
+                                 "documento à mão em Documentos.")
+            else:
+                troca.update(documento_id=documento.pk, citacao=documento.citacao, conflitos=documento.conflitos,
+                             aviso=recado)
+        else:
+            historico = [(t["texto"], t.get("resposta", "")) for t in trocas if "encontrou" in t][-3:]
+            redacao = respostas.redigir(texto, historico, intencao.rota)
+            troca.update(encontrou=redacao.encontrou, resposta=redacao.resposta, fontes=redacao.fontes,
+                         a_quem=redacao.a_quem_perguntar, aviso=redacao.aviso)
+        request.session[self.CHAVE] = (trocas + [troca])[-self.TROCAS_GUARDADAS:]
+        return redirect("consultor:conversar")
+
+
 # --- A página do Consultor (fatia 2): o que a psicóloga usa ---------------------------------------------------------
 # Decisões de 2026-12-02: botão no topo que leva a esta página; na tela só o campo e dois links; o resto (o que ele
 # sabe responder, exemplos, conversas) fica a um clique. Tudo aqui é da conta logada — o `TenantManager` e o RLS da
@@ -191,8 +291,8 @@ def temas_do_acervo() -> "OrderedDict[str, list[str]]":
     temas: OrderedDict[str, list[str]] = OrderedDict()
     contagens: dict[tuple[str, str], int] = {}
     publicados = Documento.objects.filter(situacao=Documento.Situacao.PUBLICADO, revogado_em__isnull=True)
-    for documento in publicados.order_by("area", "citacao"):
-        area = documento.get_area_display()
+    for documento in publicados.select_related("area").order_by("area__nome", "citacao"):
+        area = documento.area.nome
         temas.setdefault(area, [])
         if documento.tipo in (Documento.Tipo.MATERIAL, Documento.Tipo.FICHA):
             # O título inteiro de cada trilha e de cada ficha enchia o quadro (visto na tela): entram como contagem.

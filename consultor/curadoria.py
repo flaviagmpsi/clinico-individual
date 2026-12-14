@@ -40,7 +40,7 @@ def recortar(documento: Documento) -> int:
         for ordem, corte in enumerate(cortes, 1):
             Trecho.objects.create(
                 documento=documento, ordem=ordem, rotulo=corte.rotulo[:120], caminho=corte.caminho[:300],
-                texto=corte.texto)
+                pagina=corte.pagina, texto=corte.texto)
         if documento.publicado:
             documento.situacao = Documento.Situacao.RASCUNHO
             documento.publicado_em = None
@@ -100,7 +100,7 @@ def guardar_norma(*, citacao: str, titulo: str, texto: str, area: str, autoridad
     """Cria ou atualiza pela citação; recorta; publica se pedido. Usado pelo comando que carrega o acervo."""
     documento = Documento.objects.filter(citacao=citacao).first() or Documento(citacao=citacao)
     texto_mudou = documento.texto != texto
-    documento.titulo, documento.texto, documento.area = titulo[:300], texto, area
+    documento.titulo, documento.texto, documento.area_id = titulo[:300], texto, area
     documento.autoridade, documento.fonte_url, documento.observacao = autoridade, fonte_url, observacao[:300]
     documento.publicado_na_fonte_em, documento.licenca, documento.tipo = publicado_na_fonte_em, licenca, tipo
     documento.save()

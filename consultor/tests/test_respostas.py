@@ -4,12 +4,13 @@ import json
 from types import SimpleNamespace
 from unittest import mock
 
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from consultor import curadoria, respostas
 from consultor.models import Conversa, Documento, Pergunta
+from consultor.tests import ComAssuntos
 from contas.models import Psicologo
 from core import contexto
 from pacientes.models import Paciente
@@ -22,8 +23,10 @@ Art. 20. O psicólogo, ao promover publicamente seus serviços, por quaisquer me
 informará o seu nome completo, o CRP e seu número de registro."""
 
 
-def trecho(texto, citacao="Código de Ética, Art. 9º", area=Documento.Area.ETICA):
-    documento = SimpleNamespace(titulo="Código de Ética", fonte_url="", revogado=False, em_revisao=False, area=area)
+def trecho(texto, citacao="Código de Ética, Art. 9º"):
+    documento = SimpleNamespace(titulo="Código de Ética", fonte_url="", revogado=False, em_revisao=False,
+                                area=SimpleNamespace(a_quem_perguntar=""),
+                                conflitos=[])
     return SimpleNamespace(texto=texto, citacao=citacao, caminho="", documento=documento, pk=1)
 
 
@@ -90,7 +93,7 @@ class Nomes(SimpleTestCase):
 
 
 @override_settings(CONSULTOR_PERGUNTAS_POR_MES=100)
-class Pagina(TransactionTestCase):
+class Pagina(ComAssuntos):
     def setUp(self):
         with curadoria.como_curadoria():
             curadoria.guardar_norma(citacao="Código de Ética", titulo="Código de Ética Profissional do Psicólogo",
@@ -223,7 +226,7 @@ class Pagina(TransactionTestCase):
         with curadoria.como_curadoria():
             Documento.objects.create(
                 titulo="Trilha: Começando como autônoma", citacao="Trilha: Começando como autônoma",
-                tipo=Documento.Tipo.MATERIAL, area=Documento.Area.IMPOSTO, autoridade="Time do Polaris",
+                tipo=Documento.Tipo.MATERIAL, area_id=Documento.Area.IMPOSTO, autoridade="Time do Polaris",
                 licenca=Documento.Licenca.PROPRIO, texto="## Lição 1\nTexto **forte**.",
                 situacao=Documento.Situacao.PUBLICADO)
         resposta = self.client.get(reverse("consultor:trilhas"))
@@ -231,7 +234,7 @@ class Pagina(TransactionTestCase):
         self.assertNotContains(resposta, "Código de Ética")
 
 
-class Caput(TransactionTestCase):
+class Caput(ComAssuntos):
     """Parágrafo achado pela busca leva junto o caput do artigo (a IA recusava o § 1º sozinho)."""
 
     def test_paragrafo_traz_o_caput_logo_depois(self):
@@ -258,7 +261,7 @@ class Caput(TransactionTestCase):
 
 
 @override_settings(CONSULTOR_PERGUNTAS_POR_MES=100)
-class Chat(TransactionTestCase):
+class Chat(ComAssuntos):
     """A conversa sem recarregar (pedido de 2026-12-02), a memória da conversa e o erro que vira recado."""
 
     def setUp(self):

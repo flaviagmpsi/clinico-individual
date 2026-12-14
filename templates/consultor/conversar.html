@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load consultor %}
+{% comment %}ADR-162: a curadora pergunta como uma psicóloga, ou dita uma regra nova, que vira rascunho do acervo.{% endcomment %}
+{% block titulo %}Conversar com o Consultor{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="mb-3">
+  <h1 class="mb-0">Acervo do Consultor</h1>
+  <div class="text-muted">O que o Consultor pode citar e como ele responde.</div>
+</div>
+{% include "consultor/_abas_da_curadoria.html" with aba="conversar" %}
+
+<p class="text-muted small">Pergunte o que uma psicóloga perguntaria para ver o que o Consultor responde. Para ensinar
+  uma regra nova, escreva a regra (“Regra nova: …”): ela vira um rascunho no acervo, que você confere e publica.</p>
+
+{% for t in trocas %}
+  <article class="card mb-3">
+    <div class="card-body">
+      <p class="fw-semibold mb-2">{{ t.texto }}</p>
+      {% if t.erro %}
+        <p class="mb-0 text-danger">{{ t.erro }}</p>
+      {% elif t.documento_id %}
+        <p class="mb-1"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Criei o rascunho
+          <a href="{% url 'consultor:documento' t.documento_id %}">{{ t.citacao }}</a>. Confira o texto e publique para valer nas respostas.</p>
+        {% include "consultor/_conflitos.html" with conflitos=t.conflitos %}
+      {% else %}
+        {% if t.encontrou %}
+          <div>{{ t.resposta|com_referencias:forloop.counter }}</div>
+        {% else %}
+          <p class="mb-1">Não encontrei a resposta nas fontes do Consultor. Para a psicóloga, ele indicaria {{ t.a_quem }}.</p>
+        {% endif %}
+        {% for f in t.fontes %}
+          <details class="card mt-2" id="fonte-{{ forloop.parentloop.counter }}-{{ f.n }}">
+            <summary class="card-body py-2 small"><span class="fw-semibold">[{{ f.n }}] {{ f.citacao }}</span></summary>
+            <div class="card-body pt-0 small">{{ f.texto|texto_do_acervo }}{% include "consultor/_conflitos.html" with conflitos=f.conflitos %}</div>
+          </details>
+        {% endfor %}
+      {% endif %}
+      {% if t.aviso %}<p class="small text-muted mt-2 mb-0">{{ t.aviso }}</p>{% endif %}
+    </div>
+  </article>
+{% endfor %}
+
+<form method="post" class="card">{% csrf_token %}
+  <div class="card-body">
+    <label class="visually-hidden" for="texto">Pergunta ou regra</label>
+    <textarea class="form-control" id="texto" name="texto" rows="3" maxlength="4000" required
+              placeholder="Pergunte, ou escreva a regra nova…"></textarea>
+    <div class="form-check mt-2">
+      <input class="form-check-input" type="checkbox" name="e_regra" value="1" id="e_regra">
+      <label class="form-check-label small" for="e_regra">É uma regra nova (se o Consultor não perceber sozinho)</label>
+    </div>
+  </div>
+  <div class="card-footer bg-white d-flex gap-2">
+    <button class="btn btn-primary">Enviar</button>
+    {% if trocas %}<button class="btn btn-outline-secondary" name="limpar" value="1" formnovalidate>Começar de novo</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

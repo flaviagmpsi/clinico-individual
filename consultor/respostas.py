@@ -24,8 +24,8 @@ from dataclasses import dataclass, field
 from django.conf import settings
 from django.utils import timezone
 
-from consultor import busca, ia, rede_local
-from consultor.models import Conversa, Documento, Pergunta
+from consultor import busca, ia, rede_local, roteamento
+from consultor.models import Conversa, OrientacoesDaCuradoria, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
 TRECHOS_PARA_A_IA = 8
@@ -39,11 +39,6 @@ A_QUEM_POR_TEMA = {
     "etica": A_QUEM_PERGUNTAR_PADRAO,
     "imposto": "um contador",
     "clinico": "a sua supervisão",
-}
-# Sem IA, sobra a área do trecho mais próximo como pista.
-A_QUEM_POR_AREA = {
-    Documento.Area.IMPOSTO: "um contador",
-    Documento.Area.TEORIA: "a sua supervisão",
 }
 A_QUEM_PERGUNTAR_SEM_PISTA = ("a Orientação Técnica (COF) do seu CRP, para ética e documentos; um contador, para "
                               "imposto; ou a sua supervisão, para o caso clínico")
@@ -65,8 +60,25 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
    caso, técnica, diagnóstico) ou "outro".
 9. Pode vir junto a "Conversa até aqui". Use-a só para entender a pergunta atual (por exemplo, "e se eu for CNPJ?"
    continua o assunto anterior). As afirmações da resposta continuam vindo só dos trechos.
+10. Só indique livro, autor ou material de leitura que esteja num dos trechos. Nunca indique por conhecimento
+   próprio, nem um livro conhecido.
 
 Devolva só JSON, neste formato: {"encontrou": true, "tema": "etica", "resposta": "texto com as referências [1]"}"""
+
+
+
+def instrucoes() -> str:
+    """As travas, fixas no código, e por baixo delas as orientações da curadora (ADR-162, item 5).
+
+    As travas vêm primeiro e dizem que valem acima de tudo; e a conferência por código (`conferir`) derruba a
+    resposta sem fonte mesmo que uma orientação peça o contrário.
+    """
+    orientacoes = OrientacoesDaCuradoria.vigente()
+    if not orientacoes:
+        return INSTRUCOES
+    return (f"{INSTRUCOES}\n\nOrientações da curadora do Polaris. Siga-as no tom, no foco e na forma de responder. "
+            f"As regras numeradas acima valem sempre, mesmo que alguma orientação diga o contrário:\n{orientacoes}")
+
 
 _REFERENCIA = re.compile(r"\[(\d{1,2})\]")
 _CITACAO_LITERAL = re.compile(r"[\"“]([^\"“”]{15,})[\"”]")
@@ -134,15 +146,21 @@ def _cartao(trecho, numero: int) -> dict:
         "revogado": documento.revogado,
         "em_revisao": documento.em_revisao,
         "trecho_id": trecho.pk,
+        # ADR-162: a regra da curadoria que contradiz uma norma leva a norma junto, sempre.
+        "conflitos": documento.conflitos,
     }
 
 
-def _a_quem(trechos, tema: str | None = None) -> str:
+def _a_quem(trechos, tema: str | None = None, do_assunto: str = "") -> str:
+    """O do assunto roteado manda (ADR-162: a curadora diz a quem perguntar); depois o tema da IA; sem IA, o do
+    assunto do trecho mais próximo."""
+    if do_assunto:
+        return do_assunto
     if tema is not None:
         return A_QUEM_POR_TEMA.get(tema, A_QUEM_PERGUNTAR_SEM_PISTA)
     if not trechos:
         return A_QUEM_PERGUNTAR_SEM_PISTA
-    return A_QUEM_POR_AREA.get(trechos[0].documento.area, A_QUEM_PERGUNTAR_PADRAO)
+    return trechos[0].documento.area.a_quem_perguntar or A_QUEM_PERGUNTAR_PADRAO
 
 
 def tema_da_resposta(bruto: str) -> str | None:
@@ -231,7 +249,7 @@ def com_caput(trechos: list) -> list:
     return resultado
 
 
-def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
+def _buscar_na_conversa(pergunta_limpa: str, historico, rota: roteamento.Rota | None = None) -> list:
     """Os trechos para a pergunta de agora, sabendo da anterior.
 
     Duas buscas, juntas por posição: a pergunta sozinha e a pergunta com a anterior. "E se eu abrir CNPJ?" só se
@@ -239,8 +257,11 @@ def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
     assunto velho e a resposta não saía (visto em teste, 2026-12-02). Juntando as duas listas, o trecho que aparece
     nas duas sobe, e o da pergunta de agora nunca some.
     """
+    rota = rota or roteamento.Rota()
+
     def ids_e_trechos(consulta):
-        achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA).resultados
+        achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA, areas=rota.areas,
+                               tipos=rota.tipos).resultados
         return [r.trecho.pk for r in achados], {r.trecho.pk: r.trecho for r in achados}
 
     sozinha, trechos = ids_e_trechos(pergunta_limpa)
@@ -251,7 +272,7 @@ def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
     return [trechos[i] for i, _ in busca.fundir(sozinha, junto)[:TRECHOS_PARA_A_IA]]
 
 
-def redigir(pergunta_limpa: str, historico=()) -> Redacao:
+def redigir(pergunta_limpa: str, historico=(), rota: roteamento.Rota | None = None) -> Redacao:
     """A resposta para uma pergunta **já sem nomes**. Nunca levanta exceção por causa da IA.
 
     `historico` são as últimas (pergunta, resposta) da mesma conversa — já sem nomes, como foram guardadas. Sem ele,
@@ -259,25 +280,31 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
     """
     # A busca não vê o "[nome omitido]": a palavra "nome" dele puxava para cima o artigo que fala de "nome
     # completo e CRP" (achado no teste). A IA recebe a pergunta inteira, com o marcador, para entender a frase.
-    trechos = com_caput(_buscar_na_conversa(pergunta_limpa, historico))
+    # O assunto decide onde buscar (ADR-162). "E se for CNPJ?" só se entende com a pergunta anterior, que vai junto.
+    if rota is None:   # o chat da curadora já decidiu o assunto junto com "é regra?" (`regras.entender`)
+        rota = roteamento.rotear(" ".join([*(anterior for anterior, _ in historico[-1:]), pergunta_limpa]))
+    trechos = _buscar_na_conversa(pergunta_limpa, historico, rota)
+    if not trechos and (rota.areas or rota.tipos):
+        trechos = _buscar_na_conversa(pergunta_limpa, historico)   # no assunto não achou: o acervo inteiro
+    trechos = com_caput(trechos)
     if not trechos:
-        return Redacao(encontrou=False, a_quem_perguntar=_a_quem([]))
+        return Redacao(encontrou=False, a_quem_perguntar=_a_quem([], do_assunto=rota.a_quem_perguntar))
 
     if not ia.disponivel():
         return Redacao(
-            encontrou=False, a_quem_perguntar=_a_quem(trechos),
+            encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
             aviso="A resposta escrita não está disponível agora. Estes são os trechos do acervo mais próximos da "
                   "sua pergunta — leia a fonte.")
     try:
-        bruto = ia.redigir(INSTRUCOES, _pedido(pergunta_limpa, trechos, historico))
+        bruto = ia.redigir(instrucoes(), _pedido(pergunta_limpa, trechos, historico))
     except ia.IAIndisponivel:
         return Redacao(
-            encontrou=False, a_quem_perguntar=_a_quem(trechos),
+            encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
             aviso="Não consegui falar com a IA agora. Estes são os trechos do acervo mais próximos da sua "
                   "pergunta — leia a fonte, ou pergunte de novo daqui a pouco.")
-    a_quem = _a_quem(trechos, tema_da_resposta(bruto))
+    a_quem = _a_quem(trechos, tema_da_resposta(bruto), rota.a_quem_perguntar)
     try:
         encontrou, resposta, fontes = conferir(bruto, trechos)
     except RespostaSemApoio:

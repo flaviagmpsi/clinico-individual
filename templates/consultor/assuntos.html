@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% comment %}ADR-162, fatia 5: as categorias do acervo, que a curadora cria. Assunto não se apaga, se arquiva.{% endcomment %}
+{% block titulo %}Assuntos do Consultor{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="mb-3">
+  <h1 class="mb-0">Acervo do Consultor</h1>
+  <div class="text-muted">O que o Consultor pode citar e como ele responde.</div>
+</div>
+{% include "consultor/_abas_da_curadoria.html" with aba="assuntos" %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      {% if assuntos %}
+        <div class="list-group list-group-flush">
+          {% for a in assuntos %}
+            <div class="list-group-item py-3 d-flex flex-wrap align-items-start gap-2">
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ a.nome }}{% if a.arquivado %} <span class="badge text-bg-secondary">arquivado</span>{% endif %}</div>
+                <div class="small text-muted">{{ a.quando_usar }}</div>
+                <div class="small text-muted">{{ a.quantos }} documento{{ a.quantos|pluralize }}{% if a.a_quem_perguntar %} · sem resposta, procurar {{ a.a_quem_perguntar }}{% endif %}</div>
+              </div>
+              <a class="btn btn-sm btn-outline-secondary" href="?editar={{ a.codigo }}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card-body text-muted">Nenhum assunto ainda.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5 order-first order-lg-last">
+    <form method="post" class="card">{% csrf_token %}
+      {% if editando %}<input type="hidden" name="codigo" value="{{ editando.codigo }}">{% endif %}
+      <div class="card-body">
+        <h2 class="h5">{% if editando %}Editar “{{ editando.nome }}”{% else %}Novo assunto{% endif %}</h2>
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.nome %}</div>
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.quando_usar %}</div>
+        <div class="mb-3">{% include "components/_campo.html" with campo=form.a_quem_perguntar %}</div>
+        <div class="form-check">
+          {{ form.arquivado }} <label class="form-check-label small" for="{{ form.arquivado.id_for_label }}">Arquivado (sai do roteamento e da escolha; os documentos continuam nele)</label>
+        </div>
+      </div>
+      <div class="card-footer bg-white d-flex gap-2">
+        <button class="btn btn-primary">Salvar</button>
+        {% if editando %}<a class="btn btn-outline-secondary" href="{% url 'consultor:assuntos' %}">Cancelar</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

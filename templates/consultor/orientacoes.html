@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% comment %}ADR-162, item 5: o jeito de responder que a curadora escreve. As travas ficam no código.{% endcomment %}
+{% block titulo %}Orientações do Consultor{% endblock %}
+{% block secao %}Consultor{% endblock %}
+
+{% block conteudo %}
+<div class="mb-3">
+  <h1 class="mb-0">Acervo do Consultor</h1>
+  <div class="text-muted">O que o Consultor pode citar e como ele responde.</div>
+</div>
+{% include "consultor/_abas_da_curadoria.html" with aba="orientacoes" %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" class="card">{% csrf_token %}
+      <div class="card-body">
+        <h2 class="h5">Como o Consultor deve responder</h2>
+        <p class="small text-muted">Tom, foco, o que priorizar, como indicar um livro. Vale para a próxima pergunta de qualquer psicóloga.</p>
+        {% include "components/_campo.html" with campo=form.texto %}
+      </div>
+      <div class="card-footer bg-white"><button class="btn btn-primary">Salvar nova versão</button></div>
+    </form>
+    <div class="alert alert-light border small mt-3 mb-0">
+      <i class="bi bi-shield-check" aria-hidden="true"></i> Estas regras valem sempre, acima das orientações: responder
+      só com o que está publicado no acervo, citar a fonte de cada frase, não dar diagnóstico nem conduta clínica, não
+      calcular o imposto de ninguém e não escrever nome de pessoa. Uma resposta sem fonte é descartada pelo sistema.
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Versões anteriores</h2>
+      {% if versoes %}
+        <div class="list-group list-group-flush">
+          {% for versao in versoes %}
+            <div class="list-group-item px-0">
+              <div class="small fw-semibold">{{ versao.criado_em|date:"d/m/Y H:i" }}{% if forloop.first %} <span class="badge text-bg-success">vigente</span>{% endif %}</div>
+              <div class="small text-muted">{% if versao.criado_por %}{{ versao.criado_por.nome_completo }}{% endif %}</div>
+              <details class="small"><summary>Ver o texto</summary><div class="mt-1" style="white-space: pre-wrap">{{ versao.texto|default:"(vazio)" }}</div></details>
+              {% if not forloop.first %}
+                <form method="post" class="mt-1">{% csrf_token %}
+                  <input type="hidden" name="restaurar" value="{{ versao.pk }}">
+                  <button class="btn btn-sm btn-outline-secondary">Voltar a esta versão</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">Nenhuma ainda. Sem orientações, o Consultor segue só as regras fixas.</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

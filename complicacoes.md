@@ -5323,6 +5323,58 @@ legenda por extenso.
 (trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
 mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
 
+## ADR-162 — A Flávia alimenta o Consultor: PDF na curadoria, regra ditada no chat vira documento, roteamento por área (revisa a ADR-149, item 7)
+
+**Status:** ✅ Aceita e construída — 2026-12-14 (quatro rodadas de grill, todas no recomendado; branch
+`d001-consultor-curadora`, ainda não publicado).
+
+**Pedido da Flávia:** subir PDFs grandes com regras de tributação, regras do CRP e regras de indicação de livros, e
+conversar com a IA como administradora para ensinar a forma como ela trabalha ("regra nova é essa"). Ela também quer
+editar o prompt inicial da IA pelo admin. A IA tem de saber de qual dos três assuntos a pergunta trata e em quais
+documentos buscar.
+
+**Decidido até aqui:**
+1. **É o Consultor (E10) que evolui**, não uma IA nova. A busca híbrida, a trava de citação, a anonimização e o teto
+   do mês continuam valendo.
+2. **A regra ditada no chat vira documento do acervo**: tipo `MATERIAL`, licença `PROPRIO`, autoria da Flávia, em
+   **rascunho**. Ela confere o texto e publica. Depois disso a regra é citável e revogável como qualquer norma. Nada
+   de "memória" ou fine-tuning do modelo, que deixariam a regra sem fonte.
+3. **Os PDFs são normas oficiais e material escrito por ela.** Livro de terceiro continua entrando só como ficha
+   (ADR-149, item 4).
+4. A ADR-149, item 7 (o Claude cura o acervo) passa a ter a Flávia como segunda curadora.
+5. **O prompt se divide em dois.** As "Orientações da curadora" (tom, foco, como indicar livro) são texto livre que
+   ela edita, guardado no banco com histórico de versões. As travas (só o acervo, citação [n], JSON, sem
+   diagnóstico, sem nome) ficam fixas no código e têm a palavra final.
+6. **Tudo na tela de curadoria** (`/consultor/curadoria/`), com três abas: Documentos (com upload de PDF), Conversar
+   e Orientações. O admin do Django fica, no máximo, como atalho para as orientações.
+7. **A Decisions API da OpenAI (`gpt-6-luna`) roteia, sem tool calls.** (a) Na pergunta da psicóloga, um `choice`
+   (tributário / CRP-ética / livro / outro) roda antes da busca e a busca filtra pela área escolhida. Com confiança
+   abaixo de ~0,6, a busca roda no acervo inteiro. (b) No chat da Flávia, um `predicate` ("está ditando regra
+   nova?") abre o rascunho do documento na área do `choice`.
+
+8. **PDF:** `pdfplumber` (MIT; o PyMuPDF é AGPL). A página fica marcada e vai para a citação ("…, Faltas, p. 12");
+   cabeçalho e rodapé repetidos saem; linha curta em fonte maior vira título no material que não é norma; PDF
+   escaneado é recusado (OCR fica para depois); PDF de obra com licença "só a ficha" é recusado. Sempre entra como
+   rascunho.
+9. **Livro só com ficha publicada:** a saída "livro" do roteamento busca só fichas, e o prompt ganhou a trava "só
+   indique livro que esteja num trecho".
+10. **Regra que contradiz norma:** antes do rascunho, a regra é comparada às normas publicadas (Decisions API, um
+   `predicate` por trecho). O trecho contradito fica em `Documento.conflitos` e aparece junto da regra em toda
+   resposta que a citar. Editar o texto recalcula.
+11. **Assuntos criados pela curadora** (pedido da Flávia, 2026-12-14: "RAPS, CAPS, contrato terapêutico, manuais
+   orientativos do CRP"): as 8 áreas fixas viram a tabela `Assunto` (nome, "quando usar", a quem perguntar,
+   arquivado). A coluna `area` vira chave estrangeira com os mesmos códigos: nenhum valor gravado muda. O roteamento
+   escolhe entre os assuntos ativos, mais "livro" e "outro". O tipo (norma / material / ficha) continua fixo no
+   código, porque decide o corte e a trava de direito autoral. Assunto se arquiva, não se apaga.
+
+**Consequências:**
+- Uma chamada a mais à OpenAI por pergunta (a decisão do assunto). Sem chave ou com a API fora, nada quebra: a
+  busca volta ao acervo inteiro.
+- **Não validado contra a OpenAI de verdade:** a máquina de desenvolvimento não tem chave. A Decisions API e o
+  `gpt-6-luna` precisam de um teste real em homologação antes de a Flávia usar.
+- Deploy: migrações 0011–0016. A 0015 põe chave estrangeira na coluna `area`, sem mudar dado; ainda assim, fazer
+  backup do Neon antes.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |
