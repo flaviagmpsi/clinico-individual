@@ -1,0 +1,9 @@
+{% comment %}ADR-162: a norma que a regra da curadoria contradiz aparece sempre junto dela. `conflitos`: lista de {citacao, texto}.{% endcomment %}
+{% if conflitos %}
+  <div class="alert alert-warning small mt-2 mb-0">
+    <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Esta regra contradiz {% if conflitos|length > 1 %}normas{% else %}uma norma{% endif %} do acervo</div>
+    {% for c in conflitos %}
+      <div class="mt-1"><span class="fw-semibold">{{ c.citacao }}:</span> <span style="white-space: pre-line">{{ c.texto }}</span></div>
+    {% endfor %}
+  </div>
+{% endif %}

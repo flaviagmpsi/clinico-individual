@@ -79,6 +79,11 @@ class Documento(ValidaAoSalvar):
     texto = models.TextField("Texto integral", help_text="O texto da fonte, literal. Os trechos são cortados dele.")
     observacao = models.CharField("Observação", max_length=300, blank=True)
 
+    # ADR-162: regra que a curadora ditou no chat. Os conflitos são os trechos de norma que ela contradiz; vão junto
+    # da regra em toda resposta que a citar, para a psicóloga ver as duas fontes lado a lado.
+    regra_da_curadoria = models.BooleanField("Regra ditada pela curadoria", default=False)
+    conflitos = models.JSONField("Normas que esta regra contradiz", default=list, blank=True)
+
     situacao = models.CharField("Situação", max_length=10, choices=Situacao.choices, default=Situacao.RASCUNHO)
     publicado_em = models.DateTimeField("Publicado no acervo em", null=True, blank=True)
     publicado_por = models.ForeignKey(

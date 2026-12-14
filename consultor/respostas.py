@@ -151,6 +151,8 @@ def _cartao(trecho, numero: int) -> dict:
         "revogado": documento.revogado,
         "em_revisao": documento.em_revisao,
         "trecho_id": trecho.pk,
+        # ADR-162: a regra da curadoria que contradiz uma norma leva a norma junto, sempre.
+        "conflitos": documento.conflitos,
     }
 
 

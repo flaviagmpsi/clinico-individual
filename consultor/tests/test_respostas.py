@@ -23,7 +23,8 @@ informará o seu nome completo, o CRP e seu número de registro."""
 
 
 def trecho(texto, citacao="Código de Ética, Art. 9º", area=Documento.Area.ETICA):
-    documento = SimpleNamespace(titulo="Código de Ética", fonte_url="", revogado=False, em_revisao=False, area=area)
+    documento = SimpleNamespace(titulo="Código de Ética", fonte_url="", revogado=False, em_revisao=False, area=area,
+                                conflitos=[])
     return SimpleNamespace(texto=texto, citacao=citacao, caminho="", documento=documento, pk=1)
 
 

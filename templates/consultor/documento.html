@@ -28,6 +28,7 @@
   </div>
 </div>
 
+{% if documento.regra_da_curadoria %}{% include "consultor/_conflitos.html" with conflitos=documento.conflitos %}<div class="mb-3"></div>{% endif %}
 <div class="row g-3">
   <div class="col-lg-8">
     <div class="card">

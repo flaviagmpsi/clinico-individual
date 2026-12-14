@@ -23,7 +23,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 
-from consultor import busca, cnes, curadoria, respostas, trilhas, vigia
+from consultor import busca, cnes, curadoria, ia, regras, respostas, trilhas, vigia
 from consultor.forms import DocumentoForm, OrientacoesForm, RevogarForm
 from consultor.models import Conversa, Documento, ImportacaoDoCnes, OrientacoesDaCuradoria, Pergunta
 from core import db as core_db
@@ -99,6 +99,8 @@ class EditarDocumento(SoCuradoria, TemplateView):
         if documento.texto != texto_antes:
             quantos = curadoria.recortar(documento)
             messages.info(request, f"O texto mudou: {quantos} trechos novos, e o documento voltou a rascunho.")
+            if documento.regra_da_curadoria and (recado := regras.conferir_conflitos(documento)):
+                messages.warning(request, recado)
         else:
             messages.success(request, "Dados do documento salvos.")
         return redirect("consultor:documento", pk=documento.pk)
@@ -193,6 +195,50 @@ class Orientacoes(SoCuradoria, TemplateView):
             OrientacoesDaCuradoria.objects.create(texto=texto.strip(), criado_por=request.user)
             messages.success(request, "Nova versão salva: vale a partir da próxima pergunta.")
         return redirect("consultor:orientacoes")
+
+
+class ConversarComOConsultor(SoCuradoria, TemplateView):
+    """O chat da curadora (ADR-162): pergunta como uma psicóloga, ou dita uma regra nova que vira rascunho.
+
+    A conversa fica na sessão, só as últimas trocas: o que importa guardar — a regra — vira documento do acervo.
+    """
+
+    template_name = "consultor/conversar.html"
+    CHAVE = "conversa_da_curadoria"
+    TROCAS_GUARDADAS = 6
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto["trocas"] = self.request.session.get(self.CHAVE, [])
+        return contexto
+
+    def post(self, request):
+        if request.POST.get("limpar"):
+            request.session.pop(self.CHAVE, None)
+            return redirect("consultor:conversar")
+        texto = " ".join(request.POST.get("texto", "").split())
+        if not texto:
+            messages.error(request, "Escreva a pergunta ou a regra antes de enviar.")
+            return redirect("consultor:conversar")
+        trocas = request.session.get(self.CHAVE, [])
+        intencao = regras.entender(texto, forcar_regra=bool(request.POST.get("e_regra")))
+        troca = {"texto": texto}
+        if intencao.e_regra:
+            try:
+                documento, recado = regras.criar_rascunho(texto, intencao.rota, por=request.user)
+            except (ia.IAIndisponivel, regras.RegraIlegivel):
+                troca["erro"] = ("Não consegui escrever a regra agora. Tente de novo em instantes, ou crie o "
+                                 "documento à mão em Documentos.")
+            else:
+                troca.update(documento_id=documento.pk, citacao=documento.citacao, conflitos=documento.conflitos,
+                             aviso=recado)
+        else:
+            historico = [(t["texto"], t.get("resposta", "")) for t in trocas if "encontrou" in t][-3:]
+            redacao = respostas.redigir(texto, historico)
+            troca.update(encontrou=redacao.encontrou, resposta=redacao.resposta, fontes=redacao.fontes,
+                         a_quem=redacao.a_quem_perguntar, aviso=redacao.aviso)
+        request.session[self.CHAVE] = (trocas + [troca])[-self.TROCAS_GUARDADAS:]
+        return redirect("consultor:conversar")
 
 
 # --- A página do Consultor (fatia 2): o que a psicóloga usa ---------------------------------------------------------
