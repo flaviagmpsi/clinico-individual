@@ -100,6 +100,11 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   acontecer e sem o quitado à mão), o que falta e o **atrasado**; com tudo dentro, "Tudo recebido" com a estrela.
   Dinheiro na tela é **Recebido / A receber / Total do mês**; a cobrança tem os selos Pago · A receber · Vence hoje ·
   Atrasado, e a mensalidade só atrasa no dia seguinte ao vencimento ("pendente" é palavra da agenda, não do dinheiro).
+  **Explicação longa não fica fixa na tela:** vai para o (?) ao lado do título, `{% ajuda "chave" sozinho %}…{% fimajuda %}`
+  (`core/templatetags/ajuda.py`), que abre sozinho na primeira visita (o "já vi" fica no navegador) e depois só a
+  pedido; `sozinho` só no título da página, nunca em cartão, e o painel não tem — lá explica o tutorial. Fica na tela
+  o que é segurança, consentimento, coisa que não se desfaz e ajuda de campo. **Vazio que é boa notícia** usa
+  `components/_tudo_em_dia.html` ("Tudo em dia." com a estrela); vazio de quem ainda não cadastrou ensina o primeiro passo.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
@@ -125,7 +130,7 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   topo com o caminho (ADR-088) e a conta, e o **CRP sempre vem da conta**, nunca fixo; faixa da rodada de testes
-  (ADR-114) **no pé da página**, não no alto. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
+  (ADR-114) **no pé da página**, não no alto, e **fecha com "Entendi"** para não voltar naquele navegador. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
 - **Ícones:** o dock usa **Material Symbols Rounded** (`.simbolo`), cheio na tela em que se está e vazado e fino nas

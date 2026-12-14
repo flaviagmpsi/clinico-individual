@@ -108,7 +108,9 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
   </div>
   {% else %}
     <div class="card-body small text-muted">
-      {% if filtro %}Nenhuma cobrança nesta situação.
+      {% if filtro == "atrasadas" %}<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Nenhuma cobrança atrasada.
+      {% elif filtro == "a_receber" %}<i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Nada a receber neste mês.
+      {% elif filtro %}Nenhuma cobrança nesta situação.
       {% else %}Nenhuma cobrança neste mês. A mensalidade e o valor por sessão vêm da cobrança combinada na ficha de cada paciente.{% endif %}
     </div>
   {% endif %}

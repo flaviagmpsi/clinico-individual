@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ajuda %}
 {% block titulo %}Documentos{% if paciente %} · {{ paciente.nome }}{% endif %}{% endblock %}
 {% block secao %}{% if paciente %}Pacientes{% else %}Documentos{% endif %}{% endblock %}
 {% block pagina %}{% if paciente %}<span class="separa">›</span>{{ paciente.nome }} · Documentos{% endif %}{% endblock %}
@@ -121,8 +122,10 @@ largura dobrada, para não se confundir com um modelo qualquer.{% endcomment %}
     </div>
   </div>
 </div>
+{% comment %}ADR-033 e ADR-076: norma exibida sem data é pior que norma ausente. A versão e a fonte (a resolução, ato
+oficial, e o manual do CFP, obra protegida e por isso só linkado) moram no (?) — rodada de UX de 2026-12-13.{% endcomment %}
 {% for titulo, lista in grupos %}
-  <div class="rotulo mt-3 mb-2">{{ titulo }}</div>
+  <div class="rotulo mt-3 mb-2">{{ titulo }}{% if forloop.first %} {% ajuda "modelos-paciente" %}Cada modelo segue a estrutura da <a href="{{ resolucao }}" target="_blank" rel="noopener">Resolução CFP nº 06/2019</a> e as orientações do <a href="{{ manual }}" target="_blank" rel="noopener">Manual Orientativo do CFP</a>. Os campos chegam em branco, com a explicação do que se espera em cada um; o sistema só sugere o que é administrativo — a identificação do paciente que você escolher e a sua assinatura. Base: {{ versao_da_norma }}.{% fimajuda %}{% endif %}</div>
   <div class="row g-3">
     {% for m in lista %}
       <div class="col-md-6 col-xl-4">
@@ -140,37 +143,15 @@ largura dobrada, para não se confundir com um modelo qualquer.{% endcomment %}
   </div>
 {% endfor %}
 
-<div class="mt-4">
-{% comment %}
-ADR-033 e ADR-076: norma exibida sem data é pior que norma ausente. A aba diz em que versão os modelos se apoiam
-e leva à fonte — a resolução, que é ato oficial, e o manual do CFP, que é obra protegida e por isso só linkado.
-{% endcomment %}
-<p class="small text-muted" style="max-width:900px">
-  Cada modelo segue a estrutura da <a href="{{ resolucao }}" target="_blank" rel="noopener">Resolução CFP nº 06/2019</a>
-  e as orientações do <a href="{{ manual }}" target="_blank" rel="noopener">Manual Orientativo do CFP</a>.
-  Os campos chegam em branco, com a explicação do que se espera em cada um; o sistema só sugere o que é
-  administrativo — a identificação do paciente que você escolher e a sua assinatura.
-  <span>Base: {{ versao_da_norma }}.</span>
-</p>
-</div>
 
 {% else %}
 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-  <h1 class="h5 mb-0">Documentos psicológicos</h1>
+  <h1 class="h5 mb-0">Documentos psicológicos {% ajuda "modelos" sozinho %}Cada modelo segue a estrutura da <a href="{{ resolucao }}" target="_blank" rel="noopener">Resolução CFP nº 06/2019</a> e as orientações do <a href="{{ manual }}" target="_blank" rel="noopener">Manual Orientativo do CFP</a>. Os campos chegam em branco, com a explicação do que se espera em cada um; o sistema só sugere o que é administrativo — a identificação do paciente que você escolher e a sua assinatura. Base: {{ versao_da_norma }}.{% fimajuda %}</h1>
   <span class="text-muted small">modelos no formato que o CFP pede, prontos para preencher</span>
 </div>
 
-{% comment %}
-ADR-033 e ADR-076: norma exibida sem data é pior que norma ausente. A aba diz em que versão os modelos se apoiam
-e leva à fonte — a resolução, que é ato oficial, e o manual do CFP, que é obra protegida e por isso só linkado.
-{% endcomment %}
-<p class="small text-muted" style="max-width:900px">
-  Cada modelo segue a estrutura da <a href="{{ resolucao }}" target="_blank" rel="noopener">Resolução CFP nº 06/2019</a>
-  e as orientações do <a href="{{ manual }}" target="_blank" rel="noopener">Manual Orientativo do CFP</a>.
-  Os campos chegam em branco, com a explicação do que se espera em cada um; o sistema só sugere o que é
-  administrativo — a identificação do paciente que você escolher e a sua assinatura.
-  <span>Base: {{ versao_da_norma }}.</span>
-</p>
+{% comment %}ADR-033 e ADR-076: norma exibida sem data é pior que norma ausente. A versão e a fonte (a resolução, ato
+oficial, e o manual do CFP, obra protegida e por isso só linkado) moram no (?) — rodada de UX de 2026-12-13.{% endcomment %}
 
 {% comment %}ADR-080: o prontuário geral é documento — o que se entrega ao paciente ou a quem solicitar. Os
 registros de sessão ficam na aba Prontuários, e é deles que sai a evolução.{% endcomment %}

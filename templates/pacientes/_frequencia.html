@@ -15,8 +15,9 @@ mês e total se lerem exatamente iguais — só muda o número.
       <div class="progress flex-grow-1" style="height:8px"><div class="progress-bar {% if freq.percentual < 70 %}bg-warning{% else %}bg-success{% endif %}" style="width:{{ freq.percentual }}%"></div></div>
       <span class="text-nowrap"><strong>{{ freq.percentual }}%</strong> de presença · {{ freq.presentes }} de {{ freq.esperadas }}</span>
     </div>
-    <div class="form-text small">Ausente é quem faltou sem avisar. Na presença contam presentes, faltas e o que o
-      paciente cancelou ({{ freq.canceladas_pelo_cliente }}); o que você cancelou ({{ freq.canceladas_pelo_profissional }}) e o que foi remarcado ficam de fora.</div>
+    {% comment %}A regra da conta mora no (?) do título "Frequência" (rodada de UX de 2026-12-13); aqui fica só o
+    número que muda de recorte para recorte.{% endcomment %}
+    {% if freq.canceladas %}<div class="form-text small">Canceladas: {{ freq.canceladas_pelo_cliente }} pelo paciente · {{ freq.canceladas_pelo_profissional }} por você</div>{% endif %}
   {% endif %}
 {% else %}
   <div class="text-muted small mb-2">Nenhuma sessão {{ escopo }}.</div>

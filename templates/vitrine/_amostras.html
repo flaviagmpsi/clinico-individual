@@ -1,3 +1,4 @@
+{% load ajuda %}
 {% comment %}
 ADR-140 (guia §13): as amostras da vitrine. Um bloco por componente, com as mesmas classes do `_tema.html` e texto
 fictício. Incluído duas vezes na vitrine — num envólucro claro e noutro escuro —, para os dois temas ficarem lado a
@@ -231,6 +232,16 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
       <span class="badge text-bg-light border"><i class="bi bi-hourglass-split"></i> A receber</span>
       <span class="badge text-bg-warning"><i class="bi bi-clock"></i> Vence hoje</span>
       <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> Atrasado</span>
+    </div>
+  </section>
+
+  <section>
+    {% comment %}Ajuda da tela e "Tudo em dia" (rodada de UX de 2026-12-13). O (?) abre o balão com a explicação que
+    antes ficava fixa; o vazio que é boa notícia ganha a estrela.{% endcomment %}
+    <div class="rotulo mb-2">Ajuda da tela e tudo em dia</div>
+    <div style="max-width:520px">
+      <div class="h5">Meus horários {% ajuda "vitrine-exemplo" %}Declare quando você atende. O que já tem paciente fixo o sistema descobre sozinho.{% fimajuda %}</div>
+      <div class="card mt-2">{% include "components/_tudo_em_dia.html" with texto="Nenhum prontuário para escrever." %}</div>
     </div>
   </section>
 

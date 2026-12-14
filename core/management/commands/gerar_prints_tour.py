@@ -29,12 +29,14 @@ DESBORRAR = """() => {
   document.querySelectorAll('.esconder-nomes').forEach(e => e.classList.remove('esconder-nomes'));
   document.querySelectorAll('.receita-oculta').forEach(e => e.classList.remove('receita-oculta'));
 }"""
-# Tira o que não é do passo (o aniversário do dia, o aviso de modo simulado do servidor local) e o grão do fundo:
+# Tira o que não é do passo (o aniversário do dia, o aviso de modo simulado do servidor local, o balão de ajuda que
+# abre sozinho na primeira visita) e o grão do fundo:
 # ele não muda nada no print e triplica o tamanho do PNG.
 TIRAR_AVISOS = """() => {
   const a = document.getElementById('avisoAniversario'); if (a) a.remove();
   document.documentElement.style.setProperty('--grao-opacidade', '0');
   document.querySelectorAll('.alert-warning').forEach(e => { if (/Modo simulado/.test(e.textContent)) e.remove(); });
+  document.querySelectorAll('.ajuda.aberta').forEach(e => e.classList.remove('aberta'));
 }"""
 FECHAR_PENDENCIAS = "() => document.querySelectorAll('.pendencia').forEach(d => d.open = false)"
 ABRIR_GUIA = "() => { const g = document.getElementById('guia-registro'); if (g) g.open = true; }"

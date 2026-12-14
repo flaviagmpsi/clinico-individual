@@ -2,7 +2,7 @@
 {% block titulo %}{{ paciente.nome }}{% endblock %}
 {% block secao %}Pacientes{% endblock %}
 {% block pagina %}<span class="separa">›</span>{{ paciente.nome }}{% endblock %}
-{% load formatos %}
+{% load formatos ajuda %}
 
 {% block conteudo %}
 {% include "pacientes/_cabecalho_ficha.html" with aba="cadastro" %}
@@ -213,7 +213,7 @@
         </style>
         <div class="freq-escopo">
           <div class="cabeca-secao">
-            <span class="titulo">Frequência</span>
+            <span class="titulo">Frequência {% ajuda "frequencia" %}Ausente é quem faltou sem avisar. Na presença contam presentes, faltas e o que o paciente cancelou; o que você cancelou e o que foi remarcado ficam de fora.{% fimajuda %}</span>
             <a href="{% url 'atendimentos:agenda' %}" class="ir">agenda <i class="bi bi-chevron-right"></i></a>
           </div>
           <div class="btn-group btn-group-sm inteiro-no-celular mb-3" role="group" aria-label="Período da frequência">
@@ -270,7 +270,7 @@
             <span class="text-muted">— depois volta ao combinado</span></div>
         {% endif %}
         {% if fin.estado == "em_dia" %}
-          <div class="text-muted small">Nada em aberto: tudo o que já venceu está quitado.</div>
+          {% include "components/_tudo_em_dia.html" with texto="Nada em aberto." classe="a-esquerda" %}
         {% elif fin.estado == "sem_cobranca" %}
           <div class="text-muted small">Combine o valor e a forma de cobrança no card <em>Atendimento</em> para o financeiro acompanhar.</div>
         {% endif %}

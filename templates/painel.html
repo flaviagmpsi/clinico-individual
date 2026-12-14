@@ -117,7 +117,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
         </div>
       {% else %}
         <div class="card-body text-center text-muted py-4">
-          Nenhuma sessão hoje.
+          Dia livre: nenhuma sessão hoje.
           <a href="{% url 'atendimentos:nova' %}" class="text-decoration-none">Cadastrar consulta avulsa</a>.
         </div>
       {% endif %}
@@ -283,7 +283,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
           {% endif %}
         </div>
       {% else %}
-        <div class="card-body text-center text-muted py-4">Nada pendente.</div>
+        {% include "components/_tudo_em_dia.html" with texto="Nenhuma pendência." %}
       {% endif %}
     </div>
   </div>

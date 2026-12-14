@@ -1,0 +1,10 @@
+{% comment %}
+Estado vazio que é boa notícia (rodada de UX de 2026-12-13): "Tudo em dia" com a estrela da marca — a única
+celebração do Polaris. Só onde a lista vazia quer dizer que não falta nada; onde o vazio é "ainda não cadastrou",
+o texto ensina o primeiro passo e não celebra. Recebe `texto` ("Nenhum prontuário para escrever.") e, num cartão
+de lista, `classe="a-esquerda"` para alinhar com o resto.
+{% endcomment %}
+<div class="tudo-em-dia{% if classe %} {{ classe }}{% endif %}" role="status">
+  <svg class="estrela-celebra" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".55"/></svg>
+  <span><strong>Tudo em dia.</strong> {{ texto }}</span>
+</div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ajuda %}
 {% block titulo %}{% if paciente %}Prontuário · {{ paciente.nome }}{% else %}Prontuários{% endif %}{% endblock %}
 {% block secao %}{% if paciente %}Pacientes{% else %}Prontuários{% endif %}{% endblock %}
 {% block pagina %}<span class="separa">›</span>{% if paciente %}{{ paciente.nome }} · Prontuário{% else %}Para escrever{% endif %}{% endblock %}
@@ -11,7 +12,7 @@ seletor leva à aba de quem for escolhido.{% endcomment %}
 {% include "pacientes/_cabecalho_ficha.html" with aba="registros" %}<div class="mb-3"></div>
 {% else %}
 <div class="cabecalho-pagina mb-3">
-  <h1 class="h5 mb-0">Prontuários para escrever</h1>
+  <h1 class="h5 mb-0">Prontuários para escrever {% ajuda "prontuarios" sozinho %}{% if paciente %}Todas as sessões realizadas deste paciente, da mais recente para a mais antiga. {% else %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam. {% endif %}Aqui é o prontuário <strong>sessão a sessão</strong>. O prontuário geral do paciente — o que se entrega a ele ou a quem solicitar — é montado a partir destes registros, e fica na aba <a href="{% if paciente %}{% url 'documentos:aba' %}?paciente={{ paciente.pk }}{% else %}{% url 'documentos:escolher_prontuario' %}{% endif %}">Documentos</a> da ficha.{% fimajuda %}</h1>
   <div class="acoes">
   <form method="get" class="d-flex gap-2 align-items-center small">
     <select name="paciente" class="form-select form-select-sm" style="max-width:300px" aria-label="Paciente" onchange="this.form.submit()">
@@ -23,15 +24,9 @@ seletor leva à aba de quem for escolhido.{% endcomment %}
 </div>
 {% endif %}
 
-{% comment %}ADR-064: toda sessão realizada pede um prontuário confirmado por participante.{% endcomment %}
-<p class="text-muted small mb-3" style="max-width:760px">
-  {% if paciente %}Todas as sessões realizadas deste paciente, da mais recente para a mais antiga.
-  {% else %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam.{% endif %}
-  {% comment %}ADR-080: aqui é o registro do dia a dia. O prontuário geral, que reúne tudo, é documento.{% endcomment %}
-  Aqui é o prontuário <strong>sessão a sessão</strong>. O prontuário geral do paciente — o que se entrega a ele ou a
-  quem solicitar — é montado a partir destes registros, e fica na aba
-  <a href="{% if paciente %}{% url 'documentos:aba' %}?paciente={{ paciente.pk }}{% else %}{% url 'documentos:escolher_prontuario' %}{% endif %}">Documentos</a> da ficha.
-</p>
+{% comment %}ADR-064: toda sessão realizada pede um prontuário confirmado por participante. ADR-080: aqui é o registro
+do dia a dia; o prontuário geral, que reúne tudo, é documento. A explicação mora no (?).{% endcomment %}
+{% if paciente %}<div class="small text-muted mb-3">Prontuário sessão a sessão {% ajuda "prontuario-paciente" sozinho %}{% if paciente %}Todas as sessões realizadas deste paciente, da mais recente para a mais antiga. {% else %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam. {% endif %}Aqui é o prontuário <strong>sessão a sessão</strong>. O prontuário geral do paciente — o que se entrega a ele ou a quem solicitar — é montado a partir destes registros, e fica na aba <a href="{% if paciente %}{% url 'documentos:aba' %}?paciente={{ paciente.pk }}{% else %}{% url 'documentos:escolher_prontuario' %}{% endif %}">Documentos</a> da ficha.{% fimajuda %}</div>{% endif %}
 
 {% if registros %}
 <div class="card">
@@ -58,9 +53,8 @@ seletor leva à aba de quem for escolhido.{% endcomment %}
   </div>
 </div>
 {% else %}
-  <div class="card"><div class="card-body text-muted small">
-    {% if paciente %}Nenhuma sessão realizada ainda.{% else %}Nenhum prontuário pendente.{% endif %}
-  </div></div>
+  {% if paciente %}<div class="card"><div class="card-body text-muted small">Nenhuma sessão realizada ainda.</div></div>
+  {% else %}<div class="card">{% include "components/_tudo_em_dia.html" with texto="Nenhum prontuário para escrever." %}</div>{% endif %}
 {% endif %}
 {% include "prontuarios/_convite_ia.html" %}
 {% endblock %}

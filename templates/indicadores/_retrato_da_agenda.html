@@ -1,3 +1,4 @@
+{% load ajuda %}
 {% comment %}
 ADR-103: como a sua agenda funciona — horário mais usado, dia mais cheio, e a frequência dos atendimentos em curso.
 Era a aba de Estatísticas; ficou aqui, embaixo do calendário de que fala. O seletor é próprio, porque a pergunta é
@@ -61,14 +62,10 @@ outra: o calendário navega por semana, a estatística responde por mês ou por 
     </div>
     <div class="mt-4" id="horas-de-trabalho">
       <div class="cabeca-secao">
-        <span class="titulo">Horas de trabalho, {% if retrato.horas.por_mes %}semana a semana{% else %}mês a mês{% endif %}</span>
+        <span class="titulo">Horas de trabalho, {% if retrato.horas.por_mes %}semana a semana{% else %}mês a mês{% endif %} {% ajuda "horas" %}{% if retrato.horas.por_mes %}Semanas de segunda a domingo; a primeira e a última param na virada do mês, para somarem o mês. {% endif %}Conta sessão e compromisso marcado como trabalho. Falta e cancelamento saem da conta quando registrados.{% fimajuda %}</span>
         <span class="small text-muted">{{ retrato.horas.total.texto_em_sessao }} em sessão{% if retrato.horas.total.em_outros %} · {{ retrato.horas.total.texto_em_outros }} em outros trabalhos{% endif %}</span>
       </div>
       {% include "indicadores/_lista_de_horas.html" with faixas=retrato.horas.partes maior=retrato.horas.maior_parte %}
-      <div class="form-text small mt-2">
-        {% if retrato.horas.por_mes %}Semanas de segunda a domingo; a primeira e a última param na virada do mês, para somarem o mês.{% endif %}
-        Conta sessão e compromisso marcado como trabalho. Falta e cancelamento saem da conta quando registrados.
-      </div>
     </div>
     {% if not retrato.tem_sessoes %}
       <div class="form-text small mt-2">Nenhuma sessão realizada em {{ periodo.rotulo }} — os gráficos enchem conforme você cadastra o que aconteceu.</div>
