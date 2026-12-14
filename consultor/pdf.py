@@ -21,6 +21,9 @@ _FATOR_DE_TITULO = 1.2           # fonte 20% maior que a do corpo
 _TAMANHO_DE_TITULO = 120
 _LINHAS_DA_BORDA = 2             # cabeçalho e rodapé moram nas 2 primeiras e 2 últimas linhas
 _DIGITOS = re.compile(r"\d+")
+# A extração roda dentro da requisição (o servidor corta em 120 s): acima disso, o PDF tem de vir em partes.
+PAGINAS_MAXIMAS = 300
+BYTES_MAXIMOS = 30 * 1024 * 1024
 
 
 class PdfIlegivel(ValueError):
@@ -72,12 +75,17 @@ def _juntar_hifen(linhas: list[str]) -> list[str]:
 
 
 def extrair(arquivo, *, marcar_titulos: bool) -> str:
+    if arquivo.size > BYTES_MAXIMOS:
+        raise PdfIlegivel(f"O PDF passa de {BYTES_MAXIMOS // (1024 * 1024)} MB. Divida em partes e suba uma de cada vez.")
     try:
-        documento = pdfplumber.open(arquivo)
-    except Exception as erro:   # o pdfminer levanta tipos variados para arquivo que não é PDF
-        raise PdfIlegivel("Não consegui abrir este arquivo como PDF.") from erro
-    with documento:
-        paginas = [_linhas_da_pagina(pagina) for pagina in documento.pages]
+        with pdfplumber.open(arquivo) as documento:
+            total = len(documento.pages)
+            paginas = [_linhas_da_pagina(pagina) for pagina in documento.pages] if total <= PAGINAS_MAXIMAS else []
+    except Exception as erro:   # o pdfminer levanta tipos variados para arquivo que não é PDF ou está corrompido
+        raise PdfIlegivel("Não consegui ler este arquivo como PDF.") from erro
+    if total > PAGINAS_MAXIMAS:
+        raise PdfIlegivel(f"O PDF tem {total} páginas; o máximo é {PAGINAS_MAXIMAS}. Divida em partes e suba uma de "
+                          "cada vez.")
     letras = sum(len(texto) for linhas in paginas for texto, _ in linhas)
     if not paginas or letras < _LETRAS_POR_PAGINA * len(paginas):
         raise PdfIlegivel("Este PDF não tem texto para ler: parece escaneado (só imagem). Suba uma versão com texto "

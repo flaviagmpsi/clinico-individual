@@ -182,7 +182,7 @@ class Orientacoes(SoCuradoria, TemplateView):
         return contexto
 
     def post(self, request):
-        if request.POST.get("restaurar"):
+        if request.POST.get("restaurar", "").isdigit():
             texto = get_object_or_404(OrientacoesDaCuradoria, pk=request.POST["restaurar"]).texto
         else:
             form = OrientacoesForm(request.POST)
@@ -245,6 +245,8 @@ class ConversarComOConsultor(SoCuradoria, TemplateView):
         if not texto:
             messages.error(request, "Escreva a pergunta ou a regra antes de enviar.")
             return redirect("consultor:conversar")
+        # A curadora também atende: nome de paciente sai antes de ir à IA e à sessão, como na pergunta da psicóloga.
+        texto, _ = respostas.tirar_nomes(texto, respostas.nomes_da_conta())
         trocas = request.session.get(self.CHAVE, [])
         intencao = regras.entender(texto, forcar_regra=bool(request.POST.get("e_regra")))
         troca = {"texto": texto}
@@ -259,7 +261,7 @@ class ConversarComOConsultor(SoCuradoria, TemplateView):
                              aviso=recado)
         else:
             historico = [(t["texto"], t.get("resposta", "")) for t in trocas if "encontrou" in t][-3:]
-            redacao = respostas.redigir(texto, historico)
+            redacao = respostas.redigir(texto, historico, intencao.rota)
             troca.update(encontrou=redacao.encontrou, resposta=redacao.resposta, fontes=redacao.fontes,
                          a_quem=redacao.a_quem_perguntar, aviso=redacao.aviso)
         request.session[self.CHAVE] = (trocas + [troca])[-self.TROCAS_GUARDADAS:]

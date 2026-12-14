@@ -11,6 +11,8 @@ from consultor.models import Documento
 from consultor.tests import ComAssuntos
 from consultor.tests.test_busca import guardar
 from consultor.tests.test_telas import SENHA, criar
+from core import contexto
+from pacientes.models import Paciente
 
 REGRA = json.dumps({"titulo": "Sigilo com a família", "texto": "Conte à família tudo o que o paciente disser."})
 
@@ -81,6 +83,15 @@ class Rascunho(ComAssuntos):
         self.assertEqual(documento.citacao, "Regra da curadoria: Sigilo com a família")
         self.assertEqual([t.citacao for t in documento.trechos.all()], ["Regra da curadoria: Sigilo com a família"])
 
+    def test_so_a_regra_ditada_esconde_o_rotulo_repetido(self):
+        with curadoria.como_curadoria():
+            trilha = Documento.objects.create(
+                titulo="Trilha", citacao="Trilha: Contrato terapêutico", tipo=Documento.Tipo.MATERIAL,
+                area_id=Documento.Area.CONTRATO, autoridade="Time", licenca=Documento.Licenca.PROPRIO,
+                texto="# Contrato\nTexto.")
+            curadoria.recortar(trilha)
+        self.assertEqual(trilha.trechos.get().citacao, "Trilha: Contrato terapêutico, Contrato")
+
     def test_regra_de_livro_vira_ficha(self):
         documento, _ = self.criar(assunto="livro")
         self.assertEqual(documento.tipo, Documento.Tipo.FICHA)
@@ -149,6 +160,18 @@ class Chat(ComAssuntos):
         self.assertContains(resposta, "Guarde sigilo")
         self.assertContains(resposta, "[1] Código de Ética, Art.")
         self.assertFalse(Documento.objects.filter(regra_da_curadoria=True).exists())
+
+    def test_nome_de_paciente_sai_antes_de_ir_a_ia_e_a_sessao(self, _):
+        with contexto.como(self.curadora.pk):
+            Paciente.objects.create(nome="Mariana Souza")
+        with mock.patch("consultor.ia.decidir", side_effect=decisoes(regra=0.1)) as decidir, \
+                mock.patch("consultor.ia.redigir", return_value=json.dumps({"encontrou": False})) as redigir:
+            resposta = self.enviar("A Mariana Souza faltou. Posso cobrar?")
+        enviados = [c.args[0] for c in decidir.call_args_list] + [c.args[1] for c in redigir.call_args_list]
+        self.assertTrue(enviados)
+        self.assertFalse([texto for texto in enviados if "Mariana" in texto])
+        self.assertNotContains(resposta, "Mariana")
+        self.assertNotIn("Mariana", str(self.client.session["conversa_da_curadoria"]))
 
     def test_ia_fora_do_ar_ao_escrever_a_regra_avisa(self, _):
         with mock.patch("consultor.ia.decidir", side_effect=decisoes()), \

@@ -63,6 +63,22 @@ class Adaptador(SimpleTestCase):
         self.assertEqual((caminho, corpo["model"], corpo["input"]), ("/decisions", "gpt-6-luna", "texto"))
 
     @mock.patch("openai.OpenAI")
+    def test_resposta_fora_do_formato_vira_ia_indisponivel(self, cliente):
+        """A API nunca foi testada de verdade (ADR-162): o que vier estranho não pode derrubar a pergunta."""
+        for corpo in ["<html>erro</html>", {"answers": ["texto"]}, {"sem": "answers"},
+                      {"answers": [{"type": "choice", "name": "assunto", "confidence": "alta"}]}]:
+            with self.subTest(corpo=corpo):
+                cliente.return_value.post.return_value = corpo
+                with self.assertRaises(ia.IAIndisponivel):
+                    ia.decidir("texto", [])
+
+    @mock.patch("openai.OpenAI")
+    def test_numero_em_texto_vira_numero(self, cliente):
+        cliente.return_value.post.return_value = {"answers": [
+            {"type": "predicate", "name": "regra_nova", "probability": "0.7"}]}
+        self.assertEqual(ia.decidir("texto", [])["regra_nova"]["probability"], 0.7)
+
+    @mock.patch("openai.OpenAI")
     def test_erro_do_provedor_vira_ia_indisponivel(self, cliente):
         cliente.return_value.post.side_effect = RuntimeError("429")
         with self.assertRaises(ia.IAIndisponivel):

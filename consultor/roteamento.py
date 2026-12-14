@@ -39,7 +39,7 @@ def pergunta_de_assunto(nome: str = "assunto") -> dict:
 
 def rota_da_resposta(resposta: dict | None) -> Rota:
     escolha = (resposta or {}).get("choice")
-    confianca = float((resposta or {}).get("confidence") or 0)
+    confianca = (resposta or {}).get("confidence", 0.0)
     if escolha == LIVRO:
         return Rota(LIVRO, confianca, tipos=[Documento.Tipo.FICHA] if confianca >= CONFIANCA_MINIMA else [])
     assunto = Assunto.objects.filter(codigo=escolha, arquivado=False).first() if escolha else None

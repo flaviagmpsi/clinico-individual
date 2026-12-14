@@ -1,6 +1,6 @@
 """O PDF da curadora vira texto citável, com a página (ADR-162, fatia 1)."""
 
-import io
+from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
@@ -16,6 +16,10 @@ CORPO = "texto do corpo, com letras bastantes para a página não parecer imagem
 ASSUNTOS = ["faltas", "remarcação", "reajuste", "férias"]
 
 
+def pdf_enviado(conteudo):
+    return SimpleUploadedFile("arquivo.pdf", conteudo, content_type="application/pdf")
+
+
 def apostila():
     return montar([[("Apostila da curadora, versão 2026", 9), (f"Seção {n}", 16),
                     (f"Sobre {assunto}: {CORPO}.", 11), (f"Página {n} de {len(ASSUNTOS)}", 9)]
@@ -24,32 +28,42 @@ def apostila():
 
 class Extracao(SimpleTestCase):
     def test_marca_a_pagina_e_os_titulos_e_tira_cabecalho_e_rodape(self):
-        texto = pdf.extrair(io.BytesIO(apostila()), marcar_titulos=True)
+        texto = pdf.extrair(pdf_enviado(apostila()), marcar_titulos=True)
         self.assertIn("[página 2]\n## Seção 2\nSobre remarcação:", texto)
         self.assertNotIn("Apostila da curadora", texto)
         self.assertNotIn("de 4", texto)
 
     def test_norma_nao_ganha_titulo_markdown(self):
-        texto = pdf.extrair(io.BytesIO(apostila()), marcar_titulos=False)
+        texto = pdf.extrair(pdf_enviado(apostila()), marcar_titulos=False)
         self.assertIn("\nSeção 2\n", texto)
         self.assertNotIn("##", texto)
 
     def test_junta_a_palavra_partida_no_fim_da_linha(self):
         arquivo = montar([[(f"Linha {CORPO} e a confi-", 11), ("dencialidade continua.", 11)]])
-        self.assertIn("confidencialidade continua", pdf.extrair(io.BytesIO(arquivo), marcar_titulos=True))
+        self.assertIn("confidencialidade continua", pdf.extrair(pdf_enviado(arquivo), marcar_titulos=True))
 
     def test_pdf_sem_texto_e_recusado(self):
         with self.assertRaisesMessage(pdf.PdfIlegivel, "escaneado"):
-            pdf.extrair(io.BytesIO(montar([[("x", 11)]] * 3)), marcar_titulos=True)
+            pdf.extrair(pdf_enviado(montar([[("x", 11)]] * 3)), marcar_titulos=True)
+
+    @mock.patch("consultor.pdf.PAGINAS_MAXIMAS", 3)
+    def test_pdf_longo_demais_pede_para_dividir(self):
+        with self.assertRaisesMessage(pdf.PdfIlegivel, "tem 4 páginas; o máximo é 3"):
+            pdf.extrair(pdf_enviado(apostila()), marcar_titulos=True)
+
+    @mock.patch("consultor.pdf.BYTES_MAXIMOS", 100)
+    def test_pdf_pesado_demais_pede_para_dividir(self):
+        with self.assertRaisesMessage(pdf.PdfIlegivel, "Divida em partes"):
+            pdf.extrair(pdf_enviado(apostila()), marcar_titulos=True)
 
     def test_arquivo_que_nao_e_pdf_e_recusado(self):
         with self.assertRaisesMessage(pdf.PdfIlegivel, "como PDF"):
-            pdf.extrair(io.BytesIO(b"isto nao e um pdf"), marcar_titulos=True)
+            pdf.extrair(pdf_enviado(b"isto nao e um pdf"), marcar_titulos=True)
 
 
 class PaginaNosCortes(SimpleTestCase):
     def test_cada_secao_leva_a_pagina_em_que_comeca(self):
-        texto = pdf.extrair(io.BytesIO(apostila()), marcar_titulos=True)
+        texto = pdf.extrair(pdf_enviado(apostila()), marcar_titulos=True)
         self.assertEqual([(c.rotulo, c.pagina) for c in cortes.cortar(texto, e_norma=False)],
                          [("Seção 1", 1), ("Seção 2", 2), ("Seção 3", 3), ("Seção 4", 4)])
 

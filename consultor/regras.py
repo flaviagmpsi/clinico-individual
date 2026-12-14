@@ -53,7 +53,7 @@ def entender(texto: str, *, forcar_regra: bool = False) -> Intencao:
         respostas = ia.decidir(texto, [PERGUNTA_DE_REGRA, roteamento.pergunta_de_assunto()])
     except ia.IAIndisponivel:
         return Intencao(e_regra=forcar_regra)
-    probabilidade = float((respostas.get("regra_nova") or {}).get("probability") or 0)
+    probabilidade = (respostas.get("regra_nova") or {}).get("probability", 0.0)
     return Intencao(e_regra=forcar_regra or probabilidade >= PROBABILIDADE_DE_REGRA,
                     rota=roteamento.rota_da_resposta(respostas.get("assunto")))
 
@@ -83,7 +83,7 @@ def conflitos_com_normas(texto: str) -> list[dict]:
     } for trecho in trechos]
     respostas = ia.decidir(texto, perguntas)
     return [{"citacao": t.citacao, "texto": t.texto, "trecho_id": t.pk} for t in trechos
-            if float((respostas.get(f"t{t.pk}") or {}).get("probability") or 0) >= PROBABILIDADE_DE_CONFLITO]
+            if (respostas.get(f"t{t.pk}") or {}).get("probability", 0.0) >= PROBABILIDADE_DE_CONFLITO]
 
 
 def conferir_conflitos(documento: Documento) -> str:

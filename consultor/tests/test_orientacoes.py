@@ -52,6 +52,13 @@ class Tela(ComAssuntos):
         self.assertEqual(OrientacoesDaCuradoria.vigente(), "Antiga.")
         self.assertEqual(OrientacoesDaCuradoria.objects.count(), 3)
 
+    def test_restaurar_com_valor_estranho_nao_quebra(self):
+        self.client.post(reverse("consultor:orientacoes"), {"texto": "Atual."})
+        resposta = self.client.post(reverse("consultor:orientacoes"), {"restaurar": "abc", "texto": "Atual."},
+                                    follow=True)
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(OrientacoesDaCuradoria.vigente(), "Atual.")
+
     def test_psicologa_comum_recebe_404(self):
         ana = criar("ana.orientacoes@t.com", "7121")
         self.client.logout()

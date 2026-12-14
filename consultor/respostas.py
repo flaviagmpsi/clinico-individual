@@ -272,7 +272,7 @@ def _buscar_na_conversa(pergunta_limpa: str, historico, rota: roteamento.Rota | 
     return [trechos[i] for i, _ in busca.fundir(sozinha, junto)[:TRECHOS_PARA_A_IA]]
 
 
-def redigir(pergunta_limpa: str, historico=()) -> Redacao:
+def redigir(pergunta_limpa: str, historico=(), rota: roteamento.Rota | None = None) -> Redacao:
     """A resposta para uma pergunta **já sem nomes**. Nunca levanta exceção por causa da IA.
 
     `historico` são as últimas (pergunta, resposta) da mesma conversa — já sem nomes, como foram guardadas. Sem ele,
@@ -281,7 +281,8 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
     # A busca não vê o "[nome omitido]": a palavra "nome" dele puxava para cima o artigo que fala de "nome
     # completo e CRP" (achado no teste). A IA recebe a pergunta inteira, com o marcador, para entender a frase.
     # O assunto decide onde buscar (ADR-162). "E se for CNPJ?" só se entende com a pergunta anterior, que vai junto.
-    rota = roteamento.rotear(" ".join([*(anterior for anterior, _ in historico[-1:]), pergunta_limpa]))
+    if rota is None:   # o chat da curadora já decidiu o assunto junto com "é regra?" (`regras.entender`)
+        rota = roteamento.rotear(" ".join([*(anterior for anterior, _ in historico[-1:]), pergunta_limpa]))
     trechos = _buscar_na_conversa(pergunta_limpa, historico, rota)
     if not trechos and (rota.areas or rota.tipos):
         trechos = _buscar_na_conversa(pergunta_limpa, historico)   # no assunto não achou: o acervo inteiro

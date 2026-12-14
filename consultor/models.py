@@ -172,7 +172,8 @@ class Trecho(ValidaAoSalvar):
     @property
     def citacao(self) -> str:
         # A regra ditada no chat tem uma seção só, com o título dela, que já está na citação do documento.
-        rotulo = "" if self.rotulo and self.rotulo in self.documento.citacao else self.rotulo
+        repete = self.documento.regra_da_curadoria and self.rotulo in self.documento.citacao
+        rotulo = "" if repete else self.rotulo
         partes = [self.documento.citacao, rotulo, f"p. {self.pagina}" if self.pagina else ""]
         return ", ".join(filter(None, partes))
 
