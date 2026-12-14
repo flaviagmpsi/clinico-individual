@@ -40,7 +40,7 @@ ADR-109: a lista virou blocos. A tabela tratava todo paciente como uma linha igu
 o peso que ele tem no trabalho, e a **cor da faixa diz a frequência** sem obrigar a ler uma coluna. O rótulo vai
 escrito ao lado da cor — quem não distingue cor lê "semanal" do mesmo jeito.
 
-Cada bloco é um link para a ficha. As ações (editar, excluir) ficam **fora** desse link, num canto: link dentro de
+Cada bloco é um link para a ficha. Editar fica **fora** desse link, num canto (excluir mora no fim da ficha): link dentro de
 link não é HTML válido, e os dois cliques brigariam.
 {% endcomment %}
 {% comment %}
@@ -64,8 +64,6 @@ junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual a
       <div class="acoes">
         <a href="{% url 'pacientes:editar' f.paciente.pk %}" class="btn btn-sm btn-link p-1" title="Editar">
           <i class="bi bi-pencil"></i></a>
-        <a href="{% url 'pacientes:excluir' f.paciente.pk %}" class="btn btn-sm btn-link p-1 text-danger" title="Excluir">
-          <i class="bi bi-trash"></i></a>
       </div>
       <a href="{% url 'pacientes:detalhe' f.paciente.pk %}" class="cabeca text-decoration-none text-reset stretched-link">
         <span class="inicial">{{ f.paciente.nome|slice:":1"|upper }}</span>

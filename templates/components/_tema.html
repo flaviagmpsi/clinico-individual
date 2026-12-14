@@ -573,6 +573,22 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   .alterna-periodo:not(:has(.ver-total:checked)) .so-total,
   .alterna-periodo:has(.ver-total:checked) .so-mes { display: none !important; }
   @supports not selector(:has(*)) { .alterna-periodo .so-total { display: none !important; } }
+  /* Zona de perigo (rodada de UX de 2026-12-14): o que não se desfaz fica no fim da tela, separado do dia a dia, com
+     borda vermelha (6,1:1 sobre o cartão). Usada em "Encerrar cadastro" da ficha do paciente. */
+  .zona-de-perigo { background: var(--superficie); border: 1px solid var(--erro); border-radius: var(--raio);
+    padding: 16px 18px; box-shadow: var(--sombra); }
+  .zona-de-perigo .titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 600; color: var(--erro-texto); margin: 0 0 .25rem; }
+  .zona-de-perigo .texto { font-size: .9rem; color: var(--suave); margin: 0 0 .75rem; }
+  .zona-de-perigo .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zona-de-perigo .acoes form { margin: 0; }
+  .zona-de-perigo .motivo { font-size: .85rem; color: var(--suave); margin: .6rem 0 0; }
+  @media (max-width: 767.98px) { .zona-de-perigo .acoes > * { flex: 1 1 0; } .zona-de-perigo .btn { min-height: 44px; width: 100%; } }
+  /* Controles que só aparecem ao passar o mouse ou no foco do teclado (.com-controles > .controles). Ficam no
+     fluxo e focáveis o tempo todo — nunca somem para o teclado; sem mouse (celular), ficam sempre visíveis. */
+  @media (hover: hover) {
+    .com-controles .controles { opacity: 0; transition: opacity var(--rapido); }
+    .com-controles:hover .controles, .com-controles:focus-within .controles { opacity: 1; }
+  }
   .alterna-periodo .nome-da-escolha { font-size: .85rem; color: var(--suave-fundo); }
   .barrinha { height: 6px; border-radius: 999px; background: var(--g-trilho); overflow: hidden; flex: 1; }
   .barrinha i { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--ok-forte); }

@@ -90,7 +90,8 @@ PASSOS: tuple[Passo, ...] = (
     Passo("ficha", "Pacientes", "bi-person-vcard", "A ficha do paciente",
           "Clicando no cartão, abre a ficha. Em Cadastro ficam os dados pessoais e o atendimento: a cobrança "
           "combinada, a frequência e quem paga, cada um com o link para mudar. As abas do alto levam à anamnese, ao "
-          "prontuário e aos documentos desse paciente."),
+          "prontuário e aos documentos desse paciente. No fim da ficha, “Encerrar cadastro” arquiva o paciente "
+          "(guarda tudo e tira das listas) ou o exclui de vez, quando não há registro que precise ser guardado."),
     Passo("ficha-frequencia", "Pacientes", "bi-activity", "Frequência e situação financeira",
           "Ao lado do cadastro, a frequência do mês ou desde o início (presentes, ausentes, canceladas e remarcadas, "
           "com a porcentagem de presença) e a situação financeira: o que está atrasado aparece em vermelho, com os "
@@ -99,8 +100,8 @@ PASSOS: tuple[Passo, ...] = (
     Passo("ficha-anamnese", "Pacientes", "bi-clipboard2-pulse", "Anamnese",
           "Opcional: use se fizer parte do seu jeito de trabalhar. Os temas já vêm prontos (queixa principal, história "
           "da queixa, tratamentos anteriores e outros); você preenche só os que fizerem sentido e volta quando quiser. "
-          "Dá para mudar a ordem, arquivar um tema e criar os seus. É registro seu: não entra no prontuário que se "
-          "entrega ao paciente."),
+          "Passando o mouse por um tema, aparecem as setas para mudar a ordem e o arquivar; dá também para criar os "
+          "seus. É registro seu: não entra no prontuário que se entrega ao paciente."),
     Passo("ficha-prontuario", "Pacientes", "bi-journal-text", "O prontuário do paciente",
           "Todas as sessões realizadas desse paciente, da mais recente para a mais antiga, com a situação do registro "
           "de cada uma: não escrito, rascunho ou confirmado. Clique numa sessão para escrever ou reler."),

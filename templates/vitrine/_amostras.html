@@ -57,9 +57,29 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
       <nav class="lista-atalhos" aria-label="Atalhos">
         <a href="#"><i class="bi bi-whatsapp"></i> Lembretes por WhatsApp</a>
         <a href="#"><i class="bi bi-shield-check"></i> Histórico de acesso e alterações</a>
-        <a href="#" class="text-danger"><i class="bi bi-archive"></i> Arquivar ou excluir</a>
       </nav>
     </div></div>
+  </section>
+
+  <section>
+    <div class="rotulo mb-2">Zona de perigo (fim da ficha) e controles no foco</div>
+    <div class="zona-de-perigo mb-3">
+      <div class="titulo">Encerrar cadastro</div>
+      <p class="texto">Arquivar guarda o histórico e tira o paciente das listas. Excluir apaga de vez.</p>
+      <div class="acoes">
+        <button type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive"></i> Arquivar</button>
+        <button type="button" class="btn btn-danger btn-sm" disabled aria-describedby="motivo-amostra-{{ lado }}"><i class="bi bi-trash"></i> Excluir</button>
+      </div>
+      <p class="motivo" id="motivo-amostra-{{ lado }}"><i class="bi bi-shield-lock"></i> Não dá para excluir: já há atendimento registrado. Arquive.</p>
+    </div>
+    <div class="com-controles d-flex align-items-baseline gap-1 small">
+      <span class="fw-semibold flex-grow-1">Queixa principal <span class="text-muted fw-normal">(passe o mouse ou use Tab)</span></span>
+      <span class="controles">
+        <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1" aria-label="Subir">↑</button>
+        <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1" aria-label="Descer">↓</button>
+        <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1">arquivar</button>
+      </span>
+    </div>
   </section>
 
   <section>

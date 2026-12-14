@@ -275,7 +275,6 @@
           <a href="{% url 'pacientes:whatsapp' paciente.pk %}"><i class="bi bi-whatsapp"></i> Lembretes por WhatsApp</a>
           {% if fin.mensal %}<a href="{% url 'financeiro:ajuste' caso.pk %}"><i class="bi bi-sun"></i> Ajuste temporário da mensalidade</a>{% endif %}
           <a href="{% url 'pacientes:historico' paciente.pk %}"><i class="bi bi-shield-check"></i> Histórico de acesso e alterações</a>
-          <a href="{% url 'pacientes:excluir' paciente.pk %}" class="text-danger"><i class="bi bi-archive"></i> Arquivar ou excluir este paciente</a>
         </nav>
       </div>
     </div>
@@ -303,4 +302,37 @@
     </div>
   </div>
 </div>
+
+{% comment %}
+Rodada de UX de 2026-12-14: arquivar e excluir saíram dos atalhos do dia a dia e vieram para o fim da ficha, numa
+zona própria de borda vermelha. Arquivar abre o registro do desfecho (ADR-055), porque o tipo de encerramento
+alimenta as estatísticas. Excluir pede confirmação e, quando há registro de guarda obrigatória, fica desativado
+com o motivo escrito embaixo (ADR-048) — esconder o botão deixaria a pessoa procurando onde excluir.
+{% endcomment %}
+<section class="zona-de-perigo mt-4" aria-labelledby="titulo-encerrar-cadastro">
+  <h2 class="titulo" id="titulo-encerrar-cadastro">Encerrar cadastro</h2>
+  <p class="texto">Arquivar guarda o histórico e tira o paciente das listas. Excluir apaga de vez.</p>
+  {% if desfecho %}
+    <p class="texto"><span class="badge text-bg-secondary"><i class="bi bi-archive"></i> Arquivado</span>
+      em {{ desfecho.data|date:"d/m/Y" }} · {{ desfecho.get_tipo_display|lower }}</p>
+  {% endif %}
+  <div class="acoes">
+    {% if desfecho %}
+      <form method="post" action="{% url 'atendimentos:retomar' caso.pk %}">
+        {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Retomar atendimento</button>
+      </form>
+    {% elif caso %}
+      <a href="{% url 'atendimentos:desfecho' caso.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive"></i> Arquivar</a>
+    {% endif %}
+    <form method="post" action="{% url 'pacientes:excluir' paciente.pk %}"
+          onsubmit="return confirm('Excluir {{ paciente.nome|escapejs }} de vez? Não há como desfazer.')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm"{% if motivo_para_nao_excluir %} disabled aria-describedby="motivo-nao-excluir"{% endif %}>
+        <i class="bi bi-trash"></i> Excluir</button>
+    </form>
+  </div>
+  {% if motivo_para_nao_excluir %}
+    <p class="motivo" id="motivo-nao-excluir"><i class="bi bi-shield-lock"></i> Não dá para excluir: {{ motivo_para_nao_excluir|lower|slice:":1" }}{{ motivo_para_nao_excluir|slice:"1:" }}</p>
+  {% endif %}
+</section>
 {% endblock %}

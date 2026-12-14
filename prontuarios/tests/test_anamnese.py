@@ -190,6 +190,14 @@ class RoteiroDoPsicologo(Base):
         self.client.post(self.rota(), {"acao": f"tema:voltar:{tema.pk}"})
         self.assertTrue(self.tem_bloco(self.client.get(self.rota(outra)), tema))
 
+    def test_subir_descer_e_arquivar_aparecem_no_foco(self):
+        """Rodada de UX de 2026-12-14: os controles do tema ficam em `.controles`, que só aparece ao passar o mouse
+        ou no foco — continuam no HTML e focáveis, ninguém perde o acesso a eles."""
+        resposta = self.client.get(self.rota())
+        self.assertContains(resposta, 'class="col-lg-6 com-controles"')
+        self.assertContains(resposta, '<span class="controles">')
+        self.assertContains(resposta, 'value="tema:subir:')
+
     def test_mover_troca_a_ordem_com_o_vizinho(self):
         with contexto.como(self.ana.pk):
             primeiro, segundo = list(anamneses.roteiro())[:2]

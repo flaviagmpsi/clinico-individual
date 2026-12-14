@@ -109,6 +109,10 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   ou sessão na folga) e `.paciente.atrasado` (borda e fundo vermelhos, selo cheio `.selo-atrasado`, "atrasado há N
   dias"); a faixa de cima continua a frequência. **Mês ou desde o início** é `.alterna-periodo` (radio `.ver-total`,
   recortes `.so-mes`/`.so-total`), o mesmo na lista e na ficha, com o período escrito junto do número.
+  **O que não se desfaz** mora numa `.zona-de-perigo` no fim da tela (borda vermelha; na ficha, "Encerrar cadastro":
+  Arquivar neutro, Excluir vermelho com confirmação, desativado com o motivo quando há guarda obrigatória), nunca nos
+  atalhos do dia a dia. **Controle secundário repetido** por item (subir, descer, arquivar tema) vai em `.controles`
+  dentro de `.com-controles`: aparece ao passar o mouse ou no foco do teclado, e no celular fica sempre.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).

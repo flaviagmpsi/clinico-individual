@@ -21,19 +21,24 @@ obrigatório. Diferente do registro de sessão, ela se edita.
       {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
       <div class="row g-3">
         {% for tema, campo in form.campos_dos_blocos %}
-          <div class="col-lg-6">
+          <div class="col-lg-6 com-controles">
             <div class="d-flex align-items-baseline gap-1">
               <label class="form-label small fw-semibold mb-1 flex-grow-1" for="{{ campo.id_for_label }}">
                 {{ tema.titulo }}{% if tema.arquivado %} <span class="badge text-bg-light border fw-normal">arquivado</span>{% endif %}
               </label>
               {% comment %}Mexer no roteiro é do mesmo formulário: cada botão manda a sua ação, e o texto digitado
               volta junto — nada do que estava escrito se perde ao mover ou arquivar um tema.{% endcomment %}
-              <button type="submit" name="acao" value="tema:subir:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Subir">↑</button>
-              <button type="submit" name="acao" value="tema:descer:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Descer">↓</button>
+              {% comment %}Rodada de UX de 2026-12-14: subir, descer e arquivar aparecem ao passar o mouse ou ao chegar pelo
+              teclado (`.com-controles`); no celular, sem mouse, ficam sempre. "voltar" fica sempre: é a saída do arquivado.{% endcomment %}
+              <span class="controles">
+                <button type="submit" name="acao" value="tema:subir:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Subir" aria-label="Subir {{ tema.titulo }}">↑</button>
+                <button type="submit" name="acao" value="tema:descer:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Descer" aria-label="Descer {{ tema.titulo }}">↓</button>
+                {% if not tema.arquivado %}
+                  <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do meu roteiro">arquivar</button>
+                {% endif %}
+              </span>
               {% if tema.arquivado %}
                 <button type="submit" name="acao" value="tema:voltar:{{ tema.pk }}" class="btn btn-sm btn-link py-0 px-1" title="Voltar ao roteiro">voltar</button>
-              {% else %}
-                <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do meu roteiro">arquivar</button>
               {% endif %}
             </div>
             {{ campo }}

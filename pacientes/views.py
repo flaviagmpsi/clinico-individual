@@ -112,6 +112,8 @@ class DetalhePaciente(LoginRequiredMixin, DetailView):
         contexto["desfecho"] = caso.desfecho_aberto() if caso else None
         contexto["desfechos_anteriores"] = caso.desfechos_anteriores() if caso else []
         contexto["responsaveis"] = paciente.responsaveis.all()
+        # A zona "Encerrar cadastro" desativa o Excluir com o motivo: a mesma regra que `excluir_paciente` aplica.
+        contexto["motivo_para_nao_excluir"] = motivo_para_nao_excluir(paciente)
         # `annotate` **antes** do `filter`: na ordem inversa o Django reaproveitaria o mesmo join do
         # filtro e contaria só a participação deste paciente — todo caso pareceria individual.
         contexto["casos_coletivos"] = (
