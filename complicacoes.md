@@ -5341,9 +5341,17 @@ documentos buscar.
 3. **Os PDFs são normas oficiais e material escrito por ela.** Livro de terceiro continua entrando só como ficha
    (ADR-149, item 4).
 4. A ADR-149, item 7 (o Claude cura o acervo) passa a ter a Flávia como segunda curadora.
+5. **O prompt se divide em dois.** As "Orientações da curadora" (tom, foco, como indicar livro) são texto livre que
+   ela edita, guardado no banco com histórico de versões. As travas (só o acervo, citação [n], JSON, sem
+   diagnóstico, sem nome) ficam fixas no código e têm a palavra final.
+6. **Tudo na tela de curadoria** (`/consultor/curadoria/`), com três abas: Documentos (com upload de PDF), Conversar
+   e Orientações. O admin do Django fica, no máximo, como atalho para as orientações.
+7. **A Decisions API da OpenAI (`gpt-6-luna`) roteia, sem tool calls.** (a) Na pergunta da psicóloga, um `choice`
+   (tributário / CRP-ética / livro / outro) roda antes da busca e a busca filtra pela área escolhida. Com confiança
+   abaixo de ~0,6, a busca roda no acervo inteiro. (b) No chat da Flávia, um `predicate` ("está ditando regra
+   nova?") abre o rascunho do documento na área do `choice`.
 
-**Em aberto:** prompt editável no admin, roteamento com a Decisions API da OpenAI (`gpt-6-luna`), extração do PDF e
-corte dos trechos.
+**Em aberto:** extração do PDF e corte dos trechos, indicação de livro, regra ditada que contradiz uma norma.
 
 ## Impeditivos
 
