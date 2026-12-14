@@ -1046,6 +1046,13 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   tela.
 - **Falta (Flávia):** cadastrar `/consultor/vigiar/` no agendador externo com o cabeçalho `X-Cron-Segredo`.
 
+#### 🚧 E10 — a Flávia alimenta o Consultor (2026-12-14, em andamento) → **ADR-162**
+- Branch `d001-consultor-curadora`.
+- **Fatias:** (1) PDF na curadoria, com a página na citação; (2) Orientações da curadora + travas fixas; (3)
+  roteamento por área com a Decisions API, livro só com ficha; (4) chat da curadora: regra ditada vira rascunho, com o
+  conflito contra a norma.
+- **Próximo passo:** fatia 1.
+
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.
 

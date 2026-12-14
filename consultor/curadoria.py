@@ -40,7 +40,7 @@ def recortar(documento: Documento) -> int:
         for ordem, corte in enumerate(cortes, 1):
             Trecho.objects.create(
                 documento=documento, ordem=ordem, rotulo=corte.rotulo[:120], caminho=corte.caminho[:300],
-                texto=corte.texto)
+                pagina=corte.pagina, texto=corte.texto)
         if documento.publicado:
             documento.situacao = Documento.Situacao.RASCUNHO
             documento.publicado_em = None

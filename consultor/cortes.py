@@ -14,9 +14,10 @@ Tudo aqui é texto puro, sem banco — é o que deixa testar cada forma de escre
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 TAMANHO_MAXIMO = 1500   # caracteres; acima disso, o artigo se divide em caput + parágrafos
+MARCA_DE_PAGINA = re.compile(r"^\[página (\d+)\]$")   # posta por `consultor/pdf.py`
 
 # O "-A" de "Art. 5º-A" vem colado; "Art. 1º - Aprovar" é travessão seguido do texto, não artigo acrescido.
 _ARTIGO = re.compile(r"^Art\.?\s*(\d+)\s*(?:º|°|o\b|ª)?(-[A-Z](?![A-Za-zÀ-ú]))?\s*[.\-–—]?\s*")
@@ -32,6 +33,7 @@ class Corte:
     rotulo: str
     texto: str
     caminho: str = ""
+    pagina: int | None = None
 
 
 @dataclass(frozen=True)
@@ -258,4 +260,29 @@ def cortar_por_secao(texto: str) -> list[Corte]:
 
 
 def cortar(texto: str, *, e_norma: bool) -> list[Corte]:
-    return cortar_norma(texto) if e_norma else cortar_por_secao(texto)
+    """Corta o texto; se ele veio de um PDF (`[página N]`, ver `consultor/pdf.py`), cada trecho leva a página em que
+    começa. A marca sai do texto antes do corte: no meio de um artigo, ela o partiria em dois."""
+    linhas, paginas, pagina = [], [], None
+    for linha in _linhas(texto):
+        marca = MARCA_DE_PAGINA.match(linha)
+        if marca:
+            pagina = int(marca.group(1))
+            continue
+        linhas.append(linha)
+        paginas.append(pagina)
+    limpo = "\n".join(linhas)
+    cortes = cortar_norma(limpo) if e_norma else cortar_por_secao(limpo)
+    if pagina is None:
+        return cortes
+    # Os cortes saem na ordem do texto: cada um é procurado depois do anterior, para a frase repetida em duas
+    # páginas não puxar o trecho para a primeira.
+    com_pagina, cursor = [], 0
+    for corte in cortes:
+        primeira = corte.texto.split("\n", 1)[0][:40]
+        achada = next((i for i in range(cursor, len(linhas)) if linhas[i].startswith(primeira)), None)
+        if achada is None:
+            achada = min(cursor, len(linhas) - 1)
+        else:
+            cursor = achada + 1
+        com_pagina.append(replace(corte, pagina=paginas[achada]))
+    return com_pagina

@@ -1,5 +1,6 @@
 from django import forms
 
+from consultor import pdf
 from consultor.models import Documento
 
 
@@ -10,8 +11,15 @@ def _com_classes(form: forms.Form) -> None:
 
 
 class DocumentoForm(forms.ModelForm):
+    # ADR-162: o PDF vira o texto do rascunho, com a página marcada. O arquivo em si não se guarda.
+    arquivo_pdf = forms.FileField(
+        label="Ou suba o PDF", required=False,
+        widget=forms.ClearableFileInput(attrs={"accept": "application/pdf"}),
+        help_text="O texto do PDF substitui o do campo abaixo. Confira o corte antes de publicar.")
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["texto"].required = False
         _com_classes(self)
 
     class Meta:
@@ -29,6 +37,17 @@ class DocumentoForm(forms.ModelForm):
         # A regra de direito autoral do acervo (ADR-149): livro protegido entra só como ficha escrita pelo time.
         if dados.get("licenca") == Documento.Licenca.SO_FICHA and dados.get("tipo") != Documento.Tipo.FICHA:
             self.add_error("licenca", "Obra com direito autoral entra só como ficha de leitura, não com o texto.")
+        if dados.get("arquivo_pdf") and dados.get("licenca") == Documento.Licenca.SO_FICHA:
+            self.add_error("arquivo_pdf", "O PDF de uma obra com direito autoral não entra: escreva a ficha no campo "
+                                          "de texto.")
+        elif dados.get("arquivo_pdf"):
+            try:
+                dados["texto"] = pdf.extrair(
+                    dados["arquivo_pdf"], marcar_titulos=dados.get("tipo") != Documento.Tipo.NORMA)
+            except pdf.PdfIlegivel as erro:
+                self.add_error("arquivo_pdf", str(erro))
+        elif not (dados.get("texto") or "").strip():
+            self.add_error("texto", "Cole o texto da fonte ou suba o PDF.")
         return dados
 
 

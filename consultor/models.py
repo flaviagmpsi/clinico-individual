@@ -120,6 +120,8 @@ class Trecho(ValidaAoSalvar):
     # Capítulo/seção em que o trecho está. Ajuda a busca (o título do capítulo diz do que o artigo trata) e a
     # leitura do cartão de fonte.
     caminho = models.CharField("Onde fica", max_length=300, blank=True)
+    # Página do PDF em que o trecho começa (ADR-162): a curadora e a psicóloga conferem no arquivo original.
+    pagina = models.PositiveIntegerField("Página", null=True, blank=True)
     texto = models.TextField("Texto")
 
     class Meta:
@@ -135,7 +137,8 @@ class Trecho(ValidaAoSalvar):
 
     @property
     def citacao(self) -> str:
-        return f"{self.documento.citacao}, {self.rotulo}" if self.rotulo else self.documento.citacao
+        partes = [self.documento.citacao, self.rotulo, f"p. {self.pagina}" if self.pagina else ""]
+        return ", ".join(filter(None, partes))
 
 
 # --- O que a psicóloga pergunta (fatia 2) ------------------------------------------------------------------------

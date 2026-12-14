@@ -70,7 +70,7 @@ class NovoDocumento(SoCuradoria, TemplateView):
         return contexto
 
     def post(self, request):
-        form = DocumentoForm(request.POST)
+        form = DocumentoForm(request.POST, request.FILES)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
         documento = form.save()
@@ -92,7 +92,7 @@ class EditarDocumento(SoCuradoria, TemplateView):
     def post(self, request, pk):
         documento = get_object_or_404(Documento, pk=pk)
         texto_antes = documento.texto
-        form = DocumentoForm(request.POST, instance=documento)
+        form = DocumentoForm(request.POST, request.FILES, instance=documento)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
         documento = form.save()

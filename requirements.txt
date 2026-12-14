@@ -15,3 +15,4 @@ google-auth-httplib2==0.4.4     # ADR-160: o cliente do Google com espera de 8 s
 httplib2==0.32.1                # idem; já vinham pelo google-api-python-client, agora importados direto
 cryptography==43.0.3           # ADR-159: cifra em repouso da chave do Google (core/cifra.py)
 pyreaddbc==2.0.4               # E10: lê os arquivos .dbc de habilitações do CNES (CAPS por município)
+pdfplumber==0.11.11            # ADR-162: o PDF da curadora vira texto do acervo (licença MIT; PyMuPDF é AGPL)
