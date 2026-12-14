@@ -214,9 +214,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    reconhecido (o formato `<id>_R<data>` não foi visto numa conta real); Desligar some com o calendário.
    (2) ✅ **Trazer, construída em 2026-12-13** (segundo adendo da ADR-160): `agenda/google_leitura.py`, chave em
    Agenda › Google, conflito em `atendimentos/views.py` (`_parar_no_conflito`), testes em `test_google_trazer.py`.
-   **Antes do teste de verdade, a Flávia** acrescenta `calendar.events.readonly` e `calendar.calendarlist.readonly`
-   na tela Data Access do projeto `polaris-517117` (o Claude guia) e confere ali que aparecem como sensíveis, não
-   restritos. No teste: ligar "Trazer" mostra a tela "O Google não verificou este app"; as duas caixas marcadas ligam,
+   ✅ **2026-12-13: a Flávia declarou** `calendar.events.readonly` e `calendar.calendarlist.readonly` na tela Data
+   Access do projeto `polaris-517117`; as duas caíram em "escopos sensíveis" (não restritos). O pedido de verificação
+   **não** foi enviado (fatia 3). No teste: ligar "Trazer" mostra a tela "O Google não verificou este app"; as duas caixas marcadas ligam,
    uma desmarcada não liga; um compromisso pessoal aparece na agenda; marcar sessão por cima pergunta; desligar
    "Mandar" com "Trazer" ligado mantém a leitura. Conferir também os nomes de escopo que o Google devolve
    (`token["scope"]`), que não foram vistos numa conta real. (3) **Verificação do Google**, que espera o domínio

@@ -11,5 +11,7 @@ gunicorn==23.0.0              # servidor de produção (ADR-114)
 google-auth==2.35.0            # E8: OAuth + projeção das consultas no Google Agenda (ADR-020)
 google-auth-oauthlib==1.2.1    # E8: fluxo de consentimento OAuth
 google-api-python-client==2.149.0  # E8: cliente do Google Calendar
+google-auth-httplib2==0.4.4     # ADR-160: o cliente do Google com espera de 8 s (google_api.ClienteGoogle)
+httplib2==0.32.1                # idem; já vinham pelo google-api-python-client, agora importados direto
 cryptography==43.0.3           # ADR-159: cifra em repouso da chave do Google (core/cifra.py)
 pyreaddbc==2.0.4               # E10: lê os arquivos .dbc de habilitações do CNES (CAPS por município)
