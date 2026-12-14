@@ -5288,6 +5288,81 @@ legenda por extenso.
 (trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
 mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
 
+## ADR-162 — Rodada de UX/UI: o dinheiro com as palavras dela, menos texto fixo e o que não se desfaz no fim da tela (revisa as ADR-114, ADR-121, ADR-123 e ADR-140)
+
+**Status:** ✅ Aceita e construída — 2026-12-13 e 2026-12-14, em nove blocos aprovados um a um pela Flávia (cada um
+com "faça todo o recomendado" ou com a resposta dela). Mora na branch **`ux-ui-melhorias`**, ainda **não unida à
+`main`** e sem deploy: unir só com o OK dela.
+
+**Pedido da Flávia:** um roteiro de melhorias de UX/UI, de aparência, textos e organização das telas, com três regras:
+um bloco por vez; **não mudar regra de negócio, cálculo nem banco** além do que o roteiro pede; e não mexer na lista
+"Não mudar" (a faixa de cima do cartão de paciente, que é a frequência; CPF e telefone visíveis na ficha; as colunas
+da lista de prontuários; as linhas de R$ 0,00; a busca Ctrl+K). Nenhuma migração nasceu nesta rodada.
+
+**Decisões, bloco a bloco:**
+- **(1) Dinheiro com ponto de milhar em toda tela** (`core.formatos.reais`, o mesmo nos templates, nas mensagens e na
+  exportação), e nenhum código interno "(ADR-…)" em texto que a psicóloga lê.
+- **(2) O vocabulário do dinheiro** é **Recebido · A receber · Total do mês**, e a cobrança tem quatro selos: **Pago ·
+  A receber · Vence hoje · Atrasado** ("pendente" fica sendo palavra da agenda). O cartão da receita do mês é um só, no
+  Painel e em Receitas: o recebido em destaque, a barra até o total, o que falta e o atrasado; com tudo dentro, "Tudo
+  recebido" com a estrela. **Revisa a ADR-121 e a ADR-123 num ponto:** a mensalidade fica "vence hoje" no próprio dia
+  e só vira atrasada **no dia seguinte** (`TOLERANCIA_DA_MENSALIDADE`, 1 dia) — antes, acusava pela manhã quem ia
+  pagar à tarde. A sessão segue com os 3 dias de folga.
+- **(3) Dock com Material Symbols Rounded** (revisa a regra da ADR-140 de que os ícones do dock são SVG): só os quatro
+  ícones usados são carregados, cheios na tela em que se está e vazados nas outras; o Painel continua com a estrela da
+  marca em SVG. A ficha do paciente tem **um cabeçalho só** (nome, idade, Editar, Voltar) nas quatro abas.
+- **(4) Menos texto fixo.** A explicação longa vai para o **(?)** ao lado do título (`{% ajuda %}`), que abre sozinho na
+  primeira visita e depois só a pedido; o de cartão nunca abre sozinho, e o Painel não tem — lá explica o tutorial.
+  O **aviso da rodada de testes** (revisa a ADR-114) fecha com "Entendi" e não volta naquele navegador. Vazio que é
+  boa notícia diz "Tudo em dia", com a estrela.
+- **(5) Recibos marcados em lote** no Painel: "✓ emitido" em cada linha e "Marcar todos como emitidos (N)", com
+  confirmação e Desfazer. O Polaris continua sem emitir recibo (ADR-030): só registra que foi emitido (ADR-132). A
+  **origem da receita** (da clínica × de fora) sai do Painel — lá, nas palavras dela, é tudo ganho — e fica só em
+  Financeiro › Receitas.
+- **(6) Pacientes.** O cartão ganha **escala de gravidade**: atenção (borda amarela: mensalidade que vence em até 3
+  dias, hoje incluído, ou sessão na folga) e atrasado (borda e fundo vermelhos, selo cheio, "R$ 300,00 atrasado há 6
+  dias"); o pior manda na cor e os selos aparecem todos. A **presença** abre no mês, com "Desde o início" ao lado, e o
+  período vai escrito junto do número na lista e na ficha. Para lista e ficha mostrarem o mesmo número, a lista passou
+  a contar **por pessoa** (todas as sessões dela, individuais e de casal), como a ficha já fazia — antes contava o
+  histórico de um caso só, e o mesmo paciente aparecia com 88% e 50%. Os **links de cadastro** ficam em abas
+  (Aguardando · Cadastrados · Vencidos, com a contagem); o respondido que espera revisão abre "Aguardando".
+- **(7) O que não se desfaz fica no fim da tela.** Arquivar e excluir saem dos atalhos do dia a dia (o link da ficha e
+  a lixeira do cartão) para a zona **"Encerrar cadastro"**, de borda vermelha, no fim da ficha. Arquivar abre o registro
+  do desfecho (o tipo alimenta as estatísticas); Excluir pede confirmação e, quando há registro de guarda obrigatória,
+  fica **desativado com o motivo escrito** (a mesma regra de `motivo_para_nao_excluir`, ADR-048). Na anamnese, subir,
+  descer e arquivar aparecem ao passar o mouse ou no foco do teclado, e no celular ficam sempre.
+- **(8) Agenda.** A legenda mostra só as situações que estão no período na tela. Em **Meus horários**, o mapa virou
+  **grade dias × horas** no computador (paciente, fora da clínica e livre, cada um com a palavra no bloco e
+  "quinzenal" escrito; no celular fica a lista por dia, com as mesmas cores). Os formulários ficam recolhidos atrás de
+  "+ Horário livre" e "+ Fora da clínica" e abrem **já preenchidos** pelo clique: no livre, o "fora da clínica" com o
+  trecho; na hora vazia, o "horário livre" com o dia e a hora. Em **Férias**, "Ajustar todos" abre todos os que pagam
+  por mês na pausa, com o valor sugerido de cada um (a mesma conta da ADR-157) e uma caixinha para quem paga
+  normalmente; grava numa transação só — ou tudo, ou nada.
+- **(9) Documentos e Fluxo de caixa.** "Abrir prontuário de…" e "Guardar um arquivo" têm o mesmo peso (contorno). No
+  Fluxo, o número grande é o **resultado realizado**; a previsão fica menor e escrita como previsão.
+
+**Decisões de arquitetura:**
+- **Componentes novos no `_tema.html`**, todos na vitrine e no `claude.md`: `.ajuda` (o (?)), `_tudo_em_dia.html`,
+  `.paciente.atencao` / `.paciente.atrasado` / `.selo-atrasado`, `.alterna-periodo` (mês ou desde o início, CSS puro),
+  `.zona-de-perigo`, `.com-controles`, `details.recolhido`, `.grade-semana` com `.bloco-grade.tipo-*`. Token novo
+  `--sobre-erro` (texto no vermelho cheio: 7,0:1 no Claro, 10,6:1 no Noturno). Cores medidas: borda de atenção 4,5:1
+  e de atraso 6,1:1 sobre o cartão, ΔE 22 entre as duas.
+- **Sem JavaScript, nada se perde:** o (?) fica aberto, os formulários recolhidos usam `details`, a legenda e o
+  alternador de período são CSS (`:has`); sem suporte, aparece tudo, como antes.
+- **O que mudou de cálculo foi só o pedido:** a mensalidade que atrasa no dia seguinte (decisão dela no bloco 2), a
+  presença da lista igual à da ficha (`indicadores.estatisticas.presenca_por_paciente`, em lote) e o ajuste em lote
+  (`financeiro.servicos.gravar_ajustes_das_ferias`, sobre o `gravar_ajuste` de sempre).
+- **Não use a classe `.paciente` fora do cartão de paciente:** ela traz o layout dele junto (a grade de Meus horários
+  escondeu o nome do paciente por isso, antes do conserto).
+
+**Testes:** cada bloco trouxe os seus (`core/tests/test_ajuda.py`, `financeiro/tests/test_recibos_em_lote.py`,
+`indicadores/tests/test_fichas.py`, `pacientes/tests/test_zona_de_perigo.py`, `agenda/tests/test_grade_desenhada.py`,
+`financeiro/tests/test_ajuste.py::AjustarTodos` e acréscimos em `test_estatisticas`, `test_convite`, `test_anamnese`,
+`test_arquivos` e `test_despesas`). As suítes de `core`, `pacientes`, `agenda`, `atendimentos`, `prontuarios`,
+`financeiro`, `indicadores`, `contas` e `consultor` passam no PostgreSQL local; `documentos` tem a falha antiga de
+antes da rodada (`ArquivoDoPaciente`, "1 guardado"). Telas conferidas no computador, no celular (375px) e no Noturno;
+prints do tour refeitos para cada tela que mudou.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |
