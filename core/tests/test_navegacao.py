@@ -1,5 +1,8 @@
 """A navegação (ADR-088): a barra com os nomes das abas, o caminho no topo e as sub-abas que acompanham o paciente."""
 
+from pathlib import Path
+
+from django.contrib.staticfiles import finders
 from django.test import TransactionTestCase
 from django.urls import reverse
 
@@ -8,6 +11,11 @@ from core import contexto
 from core.templatetags.navegacao import raiz_da_secao
 from pacientes.models import Paciente
 from pacientes.servicos import cadastrar_paciente
+
+
+def tema() -> str:
+    """O CSS do tema, que mora em `static/css/polaris.css` desde a Etapa 1 da rodada de UX de 2026-12-14."""
+    return Path(finders.find("css/polaris.css")).read_text(encoding="utf-8")
 
 class Rota:
     """Uma rota resolvida de mentira, para exercitar `raiz_da_secao` sem passar por uma view."""
@@ -119,7 +127,7 @@ class Navegacao(TransactionTestCase):
             with self.subTest(nome=nome):
                 self.assertContains(resposta, f'aria-label="{nome}"')
         self.assertContains(resposta, "icon_names=calendar_month,clinical_notes,group,payments")
-        self.assertContains(resposta, '.dock-item.ativo .simbolo { font-variation-settings: "FILL" 1')
+        self.assertIn('.dock-item.ativo .simbolo { font-variation-settings: "FILL" 1', tema())
 
     def test_agenda_e_horarios_sao_uma_secao_so(self):
         """ADR-098: a barra tem uma entrada, e as duas telas trazem as mesmas sub-abas."""
@@ -143,7 +151,10 @@ class Navegacao(TransactionTestCase):
     def test_interacao_e_global_e_a_pagina_nao_depende_dela(self):
         """ADR-091: os três refinamentos moram no tema e no base — toda tela os herda, e nenhum esconde conteúdo."""
         resposta = self.client.get(reverse("pacientes:lista"))
-        html = resposta.content.decode()
+        # O tema saiu do HTML para um arquivo com cache (Etapa 1 da rodada de 2026-12-14): a página o carrega, e
+        # os refinamentos são procurados nele e no base.
+        self.assertContains(resposta, "/static/css/polaris.")
+        html = resposta.content.decode() + tema()
         for trecho in ["@keyframes entrar", "prefers-reduced-motion: reduce", "--tinta-fundo-leve", "linha-clicavel",
                        ".card:has(.stretched-link)"]:
             with self.subTest(trecho=trecho):

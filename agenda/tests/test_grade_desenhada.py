@@ -5,6 +5,7 @@
 Nomes fictícios.
 """
 
+import pathlib
 from datetime import time
 
 from django.test import TransactionTestCase
@@ -105,8 +106,12 @@ class LegendaDaAgenda(TransactionTestCase):
         ana = criar_psicologo("ana.legenda@exemplo.com", "44444444444", "949494")
         self.assertTrue(self.client.login(username=ana.email, password="senha-de-teste-123"))
         resposta = self.client.get(reverse("atendimentos:agenda"))
+        # A regra mora no CSS da tela (Etapa 1 da rodada de 2026-12-14), carregado pela página.
+        from django.contrib.staticfiles import finders
+
+        self.assertContains(resposta, "/static/css/telas/agenda.")
         regra = ".agenda-tela:not(:has(.agenda-calendario .cartao.faltou)) .agenda-legenda .cartao.faltou"
-        self.assertContains(resposta, regra)
+        self.assertIn(regra, pathlib.Path(finders.find("css/telas/agenda.css")).read_text(encoding="utf-8"))
 
     def test_as_horas_da_semana_vem_depois_do_calendario(self):
         """Pedido da Flávia (2026-12-14): na Agenda, as sessões primeiro; o quadro de horas desce."""

@@ -72,20 +72,23 @@ Direção **céu claro com luz índigo**: fundo em degradê lavanda com luz índ
 com sombra suave e grão por cima, acento **índigo `--tinta` #544CE8**, tipografia **Figtree** (interface) e
 **Newsreader** (título de página/seção grande e o que a psicóloga escreve). A Bitter saiu. A fonte da verdade do
 visual é `design/POLARIS_DESIGN.md` e os valores em `design/tokens.css`, mesclados no `:root` de
-`templates/components/_tema.html`. **Durante a migração**, a referência de cada tela é a seção 10 do guia + o canvas;
+`static/css/polaris.css` (carregado por `templates/components/_tema.html`, que também traz as fontes; o CSS saiu do
+template em 2026-12-14 para o navegador guardar em cache). **Durante a migração**, a referência de cada tela é a seção 10 do guia + o canvas;
 **depois dela**, a vitrine interna `/vitrine/` (seção 13 do guia).
 O **céu do Claro é cheio até o fim** (lavanda, não clareia para branco; ADR-143) e há uma **poeira de estrelas no
 alto de cada tela** (Claro e Noturno), atrás de tudo, que some ao descer e **nunca pisca nem se mexe** — mora no
-`base.html` (após o `<body>`) e no `_tema.html`. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
+`base.html` (após o `<body>`) e no `polaris.css`. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
 conta do topo, apoio dos títulos de página) usa `--suave-fundo` para seguir legível no fundo mais forte; dentro de
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
-**Variável primeiro, componente depois, tela nunca:** tela nova monta os componentes do `_tema.html` (botão, campo,
+**Variável primeiro, componente depois, tela nunca:** tela nova monta os componentes do `polaris.css` (botão, campo,
 cartão, selo, lista, painel lateral, aviso, **opção grande** — o cartão de escolha de "Como foi a sessão?", ADR-142;
 na agenda, o **cartão do Google** `.cartao.do-google`, a **marca de conflito** `.em-conflito` + `.marca-conflito` e o
 **selo de dia inteiro** `.selo-dia-inteiro`, ADR-160)
 e **não declara cor, fonte, raio nem sombra**. Componente que faltar
-nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
+nasce no `polaris.css`, entra na vitrine e ganha uma linha aqui, na mesma etapa. O que é só de uma tela (o layout do
+calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `{% block estilos %}` do `base.html`;
+**nunca `<style>` no template** — a exceção é a folha impressa e o PDF, que precisam sair completos.
 - **Dois lugares, duas faixas de largura, um template.** Toda tela entrega computador e celular no mesmo HTML, com
   CSS por faixa: **até 767px é celular** (dock embaixo, cadastro em folha que sobe, agenda um dia por vez, alvo de
   toque ≥44px, campo com 16px, nada que dependa de passar o mouse); de 768px em diante, computador (dock na lateral).
@@ -149,7 +152,7 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
 - **Ícones:** o dock usa **Material Symbols Rounded** (`.simbolo`), cheio na tela em que se está e vazado e fino nas
-  outras; a fonte carrega só os ícones listados em `icon_names` no `_tema.html` (ícone novo no dock entra lá). O
+  outras; a fonte carrega só os ícones listados em `icon_names` no `_tema.html` (é onde mora o link das fontes; ícone novo no dock entra lá). O
   Painel é a estrela da marca em SVG no `_barra.html`, cheia quando ativa e só o contorno nas outras. Bootstrap Icons
   para ícone solto dentro de tela.
 - **Ficha do paciente:** as quatro abas (Cadastro, Anamnese, Prontuário, Documentos) abrem com o mesmo

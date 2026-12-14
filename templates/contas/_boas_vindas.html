@@ -20,63 +20,7 @@ e nada fica coberto. As cores saem dos tokens do tema (_tema.html).
 Abre sozinho só com `abrir_sozinho=True` (o primeiro painel), que vira o atributo `data-abre-sozinho`. Em Configurações ele vem fechado e o botão
 `[data-abrir-tour]` o abre por cima da própria tela — o botão nasce `hidden` e só aparece quando o script funciona.
 {% endcomment %}
-<style>
-  .bv { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .bv[hidden] { display: none; }
-  .bv .bv-veu { position: absolute; inset: 0; background: var(--veu); }
-  .bv .bv-folha { position: relative; width: 820px; max-width: 100%; max-height: calc(100vh - 32px); display: flex;
-    flex-direction: column; background: var(--painel); -webkit-backdrop-filter: var(--painel-desfoque);
-    backdrop-filter: var(--painel-desfoque); border-radius: var(--raio-grande); box-shadow: var(--sombra-flutuante);
-    overflow: hidden; }
-  .bv header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 8px; }
-  .bv header h2 { font-family: var(--f-titulo); font-size: 1.35rem; margin: 0; }
-  .bv .bv-fechar { margin-left: auto; background: none; border: 0; color: var(--suave); min-width: 44px; min-height: 44px;
-    border-radius: var(--raio-medio); cursor: pointer; font-size: 1.1rem; }
-  .bv .bv-fechar:hover, .bv .bv-fechar:focus-visible { color: var(--texto); background: var(--tinta-fundo-leve); }
-  /* Os capítulos: um por aba do menu. No celular a faixa rola de lado em vez de quebrar em duas linhas. */
-  .bv .bv-capitulos { display: flex; gap: 6px; padding: 0 18px 10px; border-bottom: 1px solid var(--linha);
-    overflow-x: auto; scrollbar-width: none; }
-  .bv .bv-capitulos::-webkit-scrollbar { display: none; }
-  .bv .bv-capitulos button { flex: none; border: 1px solid var(--linha); background: var(--superficie); color: var(--suave);
-    border-radius: var(--raio-pilula); padding: 4px 12px; font-size: .85rem; cursor: pointer; }
-  .bv .bv-capitulos button:hover, .bv .bv-capitulos button:focus-visible { color: var(--texto); border-color: var(--tinta); }
-  .bv .bv-capitulos button[aria-current="step"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
-  .bv .bv-corpo { padding: 16px 18px; overflow-y: auto; }
-  .bv .bv-quadro { position: relative; border: 1px solid var(--linha); border-radius: var(--raio-medio); overflow: hidden;
-    background: var(--superficie); }
-  .bv .bv-print { display: block; width: 100%; height: auto; }
-  /* em notebook, o print inteiro empurrava o texto do passo para fora da vista: ele encolhe para caber */
-  .bv .bv-quadro-desk { width: fit-content; max-width: 100%; margin-inline: auto; }
-  .bv .bv-quadro-desk .bv-print { width: auto; max-width: 100%; max-height: min(50vh, 460px); }
-  .bv .bv-quadro-cel { display: none; max-width: 320px; margin-inline: auto; }
-  /* embaixo: no alto dos prints costumam estar os filtros e botões de que o passo fala */
-  .bv .bv-ficticio { position: absolute; bottom: 8px; right: 8px; background: var(--superficie); color: var(--suave);
-    border: 1px solid var(--linha); border-radius: var(--raio-pilula); padding: 2px 10px; font-size: .75rem;
-    box-shadow: var(--sombra); }
-  .bv .bv-call { margin: 12px auto 0; display: flex; align-items: flex-start; gap: 8px; background: var(--tinta-fundo-leve);
-    color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: 9px 13px; font-size: .92rem; }
-  .bv .bv-call .bi { color: var(--tinta); font-size: 1.1rem; line-height: 1.2; flex: none; }
-  .bv .bv-illu { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--tinta-fundo-leve);
-    border: 1px solid var(--linha); border-radius: var(--raio-medio); }
-  .bv .bv-illu i { font-size: 4.2rem; color: var(--tinta); }
-  .bv .bv-texto { margin-top: 14px; }
-  .bv .bv-texto h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
-  .bv .bv-texto p { color: var(--suave); margin: 0; }
-  .bv .bv-texto ul { color: var(--suave); margin: 8px 0 0; padding-left: 1.2rem; }
-  .bv .bv-texto li { margin-bottom: 4px; }
-  .bv footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--linha); }
-  .bv footer .bv-progresso { margin-right: auto; color: var(--suave); font-size: .85rem; }
-  @media (max-width: 767.98px) {
-    .bv { padding: 0; align-items: flex-end; }
-    .bv .bv-folha { max-height: 94vh; border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
-    .bv .bv-capitulos button { min-height: 36px; }
-    .bv .bv-quadro-desk { display: none; }
-    .bv .bv-quadro-cel { display: block; }
-    /* o print do celular é alto: mostra o alto da tela, onde está o que o passo explica, e deixa o texto à vista */
-    .bv .bv-quadro-cel .bv-print { max-height: 42vh; object-fit: cover; object-position: top; }
-    .bv footer .btn { min-height: 44px; }
-  }
-</style>
+<link rel="stylesheet" href="{% static 'css/telas/boas-vindas.css' %}">
 <div class="bv" id="tourBoasVindas" role="dialog" aria-modal="true" aria-labelledby="tituloBoasVindas" hidden{% if abrir_sozinho %} data-abre-sozinho{% endif %}>
   <div class="bv-veu" data-bv-fechar></div>
   <div class="bv-folha">

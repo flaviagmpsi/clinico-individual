@@ -1,0 +1,7 @@
+/* A vitrine de componentes (antes num <style> do template). */
+
+.vitrine-painel { border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px; }
+.vitrine-claro { background: #F0F0FD; }
+.vitrine-escuro { background: #0A0C18; }
+.vitrine-compacta { font-size: 90%; }
+.vitrine-cabeca { font-family: var(--f-titulo); font-size: .95rem; color: var(--suave); margin-bottom: 10px; }
