@@ -238,6 +238,11 @@ class PainelPelaTela(TransactionTestCase):
         self.assertEqual(resposta.status_code, 302)
         self.assertIn(reverse("contas:entrar"), resposta["Location"])
 
+    def test_botao_do_treinamento_abre_o_site_da_allos_em_outra_aba(self):
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        self.assertContains(self.client.get(reverse("painel")),
+                            'href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener"')
+
     def test_mostra_o_dia_as_pendencias_e_nao_o_atendimento_alheio(self):
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
         resposta = self.client.get(reverse("painel"))
