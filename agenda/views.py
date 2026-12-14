@@ -4,6 +4,8 @@ Mora em `agenda` porque só precisa de regra de frequência e de grade — nenhu
 por psicólogo: o `TenantManager` faz isso, e um id alheio na URL dá 404.
 """
 
+from datetime import time
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
@@ -25,17 +27,43 @@ def registrar_nos_horarios(funcao) -> None:
         _acrescimos.append(funcao)
 
 
-def contexto_dos_horarios() -> dict:
-    """O que as duas telas de Horários mostram: a grade, os blocos declarados e os compromissos."""
-    contexto = {"mapa": mapa_da_semana(),
+def contexto_dos_horarios(abrir: str = "") -> dict:
+    """O que as telas de Horários mostram: a grade, os blocos declarados e os compromissos.
+
+    `abrir` diz qual formulário vem aberto ("livre" ou "fora"): os dois ficam recolhidos atrás de um botão e só
+    abrem pedidos — pelo botão, pelo clique num bloco da grade, ou quando voltam com erro para corrigir.
+    """
+    mapa = mapa_da_semana()
+    contexto = {"mapa": mapa, "grade": grade_da_semana(mapa), "abrir": abrir,
                 "blocos": HorarioDisponivel.objects.all(),
                 "compromissos": Compromisso.objects.all()}
     for funcao in _acrescimos:
         contexto.update(funcao())
     return contexto
 
+
+def _do_pedido(dados, **campos) -> dict:
+    """Os valores do clique na grade (`?dia=2&hora=10:00…`), conferidos: o que não serve é ignorado, nunca erro."""
+    inicial = {}
+    for campo, chave in campos.items():
+        valor = dados.get(chave, "")
+        try:
+            if campo == "dia_semana":
+                numero = int(valor)
+                if 0 <= numero <= 6:
+                    inicial[campo] = numero
+            elif campo == "duracao":
+                minutos = int(valor)
+                if 10 <= minutos <= 480:
+                    inicial[campo] = minutos
+            else:
+                inicial[campo] = time.fromisoformat(valor)
+        except ValueError:
+            continue
+    return inicial
+
 from agenda.forms import CompromissoForm, HorarioDisponivelForm
-from agenda.grade import mapa_da_semana
+from agenda.grade import grade_da_semana, mapa_da_semana
 from agenda.models import Compromisso, HorarioDisponivel
 
 
@@ -47,9 +75,22 @@ class Horarios(LoginRequiredMixin, CreateView):
     template_name = "agenda/horarios.html"
     success_url = reverse_lazy("agenda:horarios")
 
+    def get_initial(self):
+        """Clicar numa hora vazia da grade traz o dia e a hora para o "+ Horário livre"."""
+        inicial = super().get_initial()
+        if self.request.GET.get("abrir") == "livre":
+            inicial.update(_do_pedido(self.request.GET, dia_semana="dia", inicio="inicio", fim="fim"))
+        return inicial
+
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto.update(contexto_dos_horarios(), compromisso=CompromissoForm())
+        pedido = self.request.GET.get("abrir", "")
+        abrir = "livre" if contexto["form"].errors else pedido if pedido in ("livre", "fora") else ""
+        inicial = (_do_pedido(self.request.GET, dia_semana="dia", hora="hora", duracao="duracao")
+                   if abrir == "fora" else {})
+        if inicial:
+            inicial["frequencia"] = Compromisso.Frequencia.SEMANAL
+        contexto.update(contexto_dos_horarios(abrir), compromisso=CompromissoForm(initial=inicial))
         return contexto
 
     def form_valid(self, form):
@@ -83,7 +124,7 @@ class NovoCompromisso(LoginRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto.update(contexto_dos_horarios(), compromisso=contexto.pop("form"), abrir_compromisso=True)
+        contexto.update(contexto_dos_horarios("fora"), compromisso=contexto.pop("form"))
         contexto.setdefault("form", HorarioDisponivelForm())
         return contexto
 
@@ -119,7 +160,7 @@ class EditarCompromisso(LoginRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto.update(contexto_dos_horarios(), compromisso=contexto.pop("form"),
+        contexto.update(contexto_dos_horarios("fora"), compromisso=contexto.pop("form"),
                         editando=self.object,
                         acao_compromisso=reverse("agenda:compromisso_editar", args=[self.object.pk]))
         contexto.setdefault("form", HorarioDisponivelForm())

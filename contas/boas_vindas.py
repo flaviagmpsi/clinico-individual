@@ -115,8 +115,8 @@ PASSOS: tuple[Passo, ...] = (
     Passo("agenda", "Agenda", "bi-calendar-week", "A agenda",
           "A aba Agenda mostra as suas sessões em calendário. Escolha Dia, Próximos (de hoje em diante), Semana ou "
           "Mês, e filtre por situação. Cada cor é uma situação (prevista, pendente, presente, faltou, remarcada, "
-          "cancelada), e os horários vagos da sua grade aparecem como livre. Clique numa sessão para registrar como "
-          "foi.",
+          "cancelada), e os horários vagos da sua grade aparecem como livre; a legenda mostra só as que estão na tela. "
+          "Clique numa sessão para registrar como foi.",
           legenda="“Cadastrar consulta avulsa” é para a sessão fora do horário fixo."),
     Passo("agenda-mes", "Agenda", "bi-calendar3", "O mês inteiro",
           "Na visão Mês, o mês de uma vez, com as férias marcadas. O dia com muitas sessões mostra as primeiras e um "
@@ -127,8 +127,10 @@ PASSOS: tuple[Passo, ...] = (
           "agenda aperta e onde sobra espaço."),
     Passo("agenda-horarios", "Agenda", "bi-clock", "Meus horários",
           "Diga em que dias e horários você atende. O Polaris cruza essa grade com a frequência de cada paciente e "
-          "monta o mapa da semana: o que está ocupado, o que está livre e quanto da semana está preenchido. Não é "
-          "preciso apagar um horário ao marcar alguém, e marcar fora da grade continua possível: só aparece um aviso.",
+          "monta a grade da semana, dia por dia e hora por hora: paciente, fora da clínica e livre, cada um com a sua "
+          "cor. Clique num horário livre para marcar algo fora da clínica ali, ou numa hora vazia para dizer que atende "
+          "nela. Não é preciso apagar um horário ao marcar alguém, e marcar fora da grade continua possível: só "
+          "aparece um aviso.",
           itens=(
               "Fora da clínica: supervisão, aula, atendimento em ONG. Ocupa a agenda e conta nas suas horas, sem virar "
               "sessão nem cobrança.",
@@ -136,7 +138,8 @@ PASSOS: tuple[Passo, ...] = (
     Passo("agenda-ferias", "Agenda", "bi-sun", "Férias e folgas",
           "Cadastre os dias em que você não vai atender. Neles a agenda fica limpa, os pacientes não recebem "
           "lembrete e nenhuma sessão fica a cadastrar; no dia seguinte ao último, tudo volta sozinho. A cobrança não "
-          "muda sozinha: para quem paga por mês, “ajustar nas férias” troca o valor só daquele período."),
+          "muda sozinha: para quem paga por mês, “ajustar nas férias” troca o valor só daquele período, e “Ajustar "
+          "todos” faz isso para todos de uma vez, com o valor sugerido de cada um já preenchido."),
     Passo("agenda-google", "Agenda", "bi-google", "Google Agenda",
           "Se você usa o Google Agenda no celular, conecte em Configurações › Google Agenda. As sessões futuras viram "
           "eventos num calendário só do Polaris, com o alarme do celular. Você escolhe o que vai no título do evento "

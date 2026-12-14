@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load formatos %}
+{% block titulo %}Ajustar as mensalidades das férias{% endblock %}
+{% block secao %}Financeiro{% endblock %}
+{% block pagina %}<span class="separa">›</span>Mensalidades das férias{% endblock %}
+
+{% block conteudo %}
+{% comment %}
+Rodada de UX de 2026-12-14: o "Ajustar todos" das férias. A mesma conta do ajuste de um por um (ADR-157), para todos
+os que pagam por mês na pausa, numa tela só. Cada paciente vem marcado com o valor sugerido; desmarcar é "deste eu
+recebo normalmente". Nada é gravado sem o Salvar, e o ajuste de cada um continua valendo do jeito de sempre.
+{% endcomment %}
+<div class="cabecalho-pagina mb-3">
+  <h1 class="h5 mb-0">Ajustar as mensalidades das férias
+    {% if de %}<span class="text-muted fw-normal">· {{ de|date:"d/m" }} a {{ ate|date:"d/m/Y" }}</span>{% endif %}</h1>
+  <div class="acoes"><a href="{% if origem %}{{ origem }}{% else %}{% url 'atendimentos:ferias' %}{% endif %}" class="btn btn-sm btn-outline-secondary">Voltar</a></div>
+</div>
+
+<div style="max-width:760px">
+  {% if erro %}<div class="alert alert-danger py-2 small">{{ erro }}</div>{% endif %}
+
+  {% if not de %}
+    <div class="alert alert-light border small">Abra esta tela pelo botão "Ajustar todos" de uma pausa, em Férias e folgas.</div>
+  {% elif not linhas %}
+    <div class="alert alert-light border small">Ninguém paga por mês nessas datas: não há mensalidade para ajustar.</div>
+  {% else %}
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="origem" value="{{ origem }}">
+    <input type="hidden" name="de" value="{{ de|date:'Y-m-d' }}">
+    <input type="hidden" name="ate" value="{{ ate|date:'Y-m-d' }}">
+    <div class="card-body">
+      <p class="small text-muted">O valor sugerido é proporcional às sessões que caem nas férias (zero quando o mês
+        inteiro fica na pausa). Troque o que combinou diferente e desmarque quem paga normalmente. Depois do
+        período, cada mensalidade volta sozinha ao combinado.</p>
+      {% for caso, campos, marcado in linhas %}
+        <fieldset class="py-3{% if not forloop.last %} border-bottom{% endif %}">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="ajustar" value="{{ caso.pk }}" id="ajustar-{{ caso.pk }}"{% if marcado %} checked{% endif %}>
+            <label class="form-check-label fw-semibold" for="ajustar-{{ caso.pk }}">{{ caso }}</label>
+          </div>
+          {% for m, campo, digitado in campos %}
+            <div class="row g-2 align-items-center ps-4 py-1">
+              <div class="col-sm-7">
+                <div class="small fw-medium">{{ m.rotulo|capfirst }}</div>
+                <div class="small text-muted">{{ m.explicacao|capfirst }} · combinado {{ m.combinado|reais }}</div>
+              </div>
+              <div class="col-sm-5">
+                <label class="visually-hidden" for="{{ campo }}">Valor de {{ m.rotulo }} para {{ caso }}</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">R$</span>
+                  <input type="text" inputmode="decimal" class="form-control" style="font-variant-numeric: tabular-nums"
+                         id="{{ campo }}" name="{{ campo }}" value="{% if digitado %}{{ digitado }}{% else %}{{ m.sugerido|floatformat:2 }}{% endif %}">
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary mt-3">Salvar os ajustes</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

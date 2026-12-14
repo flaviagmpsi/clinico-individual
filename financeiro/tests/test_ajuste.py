@@ -148,3 +148,45 @@ class TelaDoAjuste(TransactionTestCase):
         self.client.post(url, {"de": DE.isoformat(), "ate": ATE.isoformat(), "valor_2026-12": "0"})
         with contexto.como(self.bruno.pk):
             self.assertFalse(AjusteDeMensalidade.objects.exists())
+
+
+class AjustarTodos(TransactionTestCase):
+    """O "Ajustar todos" das férias (rodada de UX de 2026-12-14): a mesma conta, todos numa tela, numa transação."""
+
+    def setUp(self):
+        self.ana = criar_psicologo("ana.todos@exemplo.com", "797979")
+        self.bruno = criar_psicologo("bruno.todos@exemplo.com", "808080")
+        with contexto.como(self.ana.pk):
+            self.terca = mensalista("Terça Fictícia")
+            self.outra = mensalista("Outra Fictícia")
+            cadastrar_paciente(Paciente(nome="Por Sessão Fictícia"), valor=Decimal("200"),
+                               modalidade=CondicaoCobranca.Modalidade.POR_SESSAO, vigente_desde=date(2026, 11, 1))
+        with contexto.como(self.bruno.pk):
+            mensalista("Do Bruno Fictício")
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        self.url = reverse("financeiro:ajuste_ferias")
+        self.periodo = {"de": DE.isoformat(), "ate": ATE.isoformat()}
+
+    def test_lista_so_quem_paga_por_mes_com_a_sugestao_e_marcado(self):
+        tela = self.client.get(self.url, self.periodo)
+        self.assertEqual([caso for caso, _, marcado in tela.context["linhas"] if marcado], [self.outra, self.terca])
+        self.assertContains(tela, "480,00")
+        self.assertNotContains(tela, "Por Sessão Fictícia")
+        self.assertNotContains(tela, "Do Bruno Fictício")
+
+    def test_salva_so_os_marcados(self):
+        self.client.post(self.url, {**self.periodo, "ajustar": [str(self.terca.pk)],
+                                    f"valor_{self.terca.pk}_2026-12": "480,00", f"valor_{self.terca.pk}_2027-01": "0",
+                                    f"valor_{self.outra.pk}_2026-12": "1", f"valor_{self.outra.pk}_2027-01": "1"})
+        with contexto.como(self.ana.pk):
+            gravados = set(AjusteDeMensalidade.objects.values_list("caso_id", "mes_referencia", "valor"))
+        self.assertEqual(gravados, {(self.terca.pk, DEZ, Decimal("480")), (self.terca.pk, JAN, Decimal("0"))})
+
+    def test_valor_errado_nao_grava_nenhum(self):
+        valores = {f"valor_{self.terca.pk}_2026-12": "480", f"valor_{self.terca.pk}_2027-01": "600",
+                   f"valor_{self.outra.pk}_2026-12": "abc", f"valor_{self.outra.pk}_2027-01": "600"}
+        marcados = [str(self.terca.pk), str(self.outra.pk)]
+        resposta = self.client.post(self.url, {**self.periodo, "ajustar": marcados, **valores})
+        self.assertContains(resposta, "precisa ser um número")
+        with contexto.como(self.ana.pk):
+            self.assertFalse(AjusteDeMensalidade.objects.exists())

@@ -585,6 +585,34 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   @media (max-width: 767.98px) { .zona-de-perigo .acoes > * { flex: 1 1 0; } .zona-de-perigo .btn { min-height: 44px; width: 100%; } }
   /* Controles que só aparecem ao passar o mouse ou no foco do teclado (.com-controles > .controles). Ficam no
      fluxo e focáveis o tempo todo — nunca somem para o teclado; sem mouse (celular), ficam sempre visíveis. */
+  /* Formulário recolhido atrás de um botão (`details.recolhido > summary.btn`): abre pedido, sem JavaScript. */
+  .recolhido > summary { list-style: none; cursor: pointer; }
+  .recolhido > summary::-webkit-details-marker { display: none; }
+  .recolhido[open] > summary { background: var(--tinta-fundo); }
+  @media (max-width: 767.98px) { .recolhido > summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; } }
+  /* A grade da semana (Meus horários): dias nas colunas, linhas de 10 minutos. Cada bloco leva a palavra do que é,
+     além da cor — paciente (índigo), fora da clínica (a cor do compromisso na agenda) e livre (verde, tracejado). */
+  .grade-semana { display: grid; grid-template-columns: 3rem repeat(var(--dias), minmax(0, 1fr));
+    grid-template-rows: 1.6rem repeat(var(--linhas), .62rem); column-gap: 4px; }
+  .grade-semana .cabeca-dia { grid-row: 1; font-size: .8rem; font-weight: 600; text-align: center; color: var(--suave); }
+  .grade-semana .hora { grid-column: 1; font-size: .72rem; color: var(--suave); font-family: var(--f-num);
+    font-variant-numeric: tabular-nums; line-height: 1; transform: translateY(-.35em); }
+  .grade-semana .vazio { border-top: 1px solid var(--linha-fina); border-radius: 6px; }
+  .grade-semana .vazio:hover { background: var(--superficie-2); outline: 1px dashed var(--linha-campo); }
+  .grade-semana .vazio:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+  .bloco-grade { border: 1px solid; border-radius: 8px; padding: 2px 6px; font-size: .72rem; line-height: 1.25;
+    overflow: hidden; text-decoration: none; }
+  .grade-semana .bloco-grade { z-index: 1; margin: 1px 0; }
+  .bloco-grade b { font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    overflow-wrap: break-word; }
+  .bloco-grade span { font-variant-numeric: tabular-nums; opacity: .85; }
+  .bloco-grade.tipo-paciente { background: var(--tinta-fundo); border-color: var(--tinta); color: var(--tinta-escura); }
+  .bloco-grade.tipo-fora { background: var(--compromisso-fundo); border-color: var(--compromisso); color: var(--compromisso); }
+  .bloco-grade.tipo-livre { background: var(--ok-fundo); border: 1px dashed var(--ok-forte); color: var(--ok); }
+  a.bloco-grade.tipo-livre:hover { box-shadow: var(--sombra-hover); }
+  .bloco-grade.em-linha { display: inline-block; font-size: .8rem; padding: 2px 8px; }
+  .legenda-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .legenda-grade .bloco-grade { display: inline-block; font-size: .75rem; padding: 0 8px; }
   @media (hover: hover) {
     .com-controles .controles { opacity: 0; transition: opacity var(--rapido); }
     .com-controles:hover .controles, .com-controles:focus-within .controles { opacity: 1; }

@@ -46,17 +46,52 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
 <div class="row g-3">
   <div class="col-lg-8">
     <div class="card">
-      {% comment %}Legenda do mapa (prancheta Horários do canvas): o que cada cor quer dizer, sem depender de cor só.{% endcomment %}
+      {% comment %}
+      Rodada de UX de 2026-12-14: no computador, o mapa virou grade — dias nas colunas, horas nas linhas, e cada
+      cor com a palavra escrita no bloco. Clicar no livre abre "+ Fora da clínica" com o trecho; clicar numa hora
+      vazia abre "+ Horário livre" com o dia e a hora; o bloco com paciente não abre nada. No celular, sete colunas
+      não cabem: fica a lista por dia, um dia por vez (ADR-140).
+      {% endcomment %}
       <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
         <span class="fw-semibold">Mapa da semana</span>
-        <div class="ms-auto d-flex flex-wrap align-items-center gap-2 small text-muted">
-          <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle fw-normal">livre</span>
-          <span class="badge text-bg-light border fw-normal">paciente fixo</span>
-          <span>quinzenal conta metade</span>
+        <div class="ms-auto legenda-grade" aria-label="Legenda das cores">
+          <span class="bloco-grade tipo-paciente">paciente</span>
+          <span class="bloco-grade tipo-fora">fora da clínica</span>
+          <span class="bloco-grade tipo-livre">livre</span>
+          <span class="text-muted small">quinzenal conta metade</span>
         </div>
       </div>
+      {% if grade %}
+      <div class="card-body d-none d-md-block">
+        <div class="grade-semana" style="--dias: {{ grade.dias|length }}; --linhas: {{ grade.linhas }}">
+          {% for numero, nome in grade.dias %}
+            <div class="cabeca-dia" style="grid-column: {{ forloop.counter|add:1 }}">{{ nome }}</div>
+          {% endfor %}
+          {% for hora, linha in grade.horas %}
+            <div class="hora" style="grid-row: {{ linha }}">{{ hora|time:"H:i" }}</div>
+          {% endfor %}
+          {% for v in grade.vazios %}
+            <a class="vazio" style="grid-column: {{ v.coluna }}; grid-row: {{ v.linha_inicio }} / {{ v.linha_fim }}"
+               href="?abrir=livre&amp;dia={{ v.dia_semana }}&amp;inicio={{ v.inicio|time:'H:i' }}&amp;fim={{ v.fim|time:'H:i' }}#horario-livre"
+               aria-label="Declarar horário livre às {{ v.inicio|time:'H:i' }}"></a>
+          {% endfor %}
+          {% for b in grade.blocos %}
+            {% if b.tipo == "livre" %}
+              <a class="bloco-grade tipo-livre" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+                 href="?abrir=fora&amp;dia={{ b.dia_semana }}&amp;hora={{ b.inicio|time:'H:i' }}&amp;duracao={{ b.duracao }}#fora-da-clinica"
+                 title="Livre, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Clique para marcar algo fora da clínica aqui.">
+                <b>livre</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
+            {% else %}
+              <div class="bloco-grade tipo-{{ b.tipo }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+                   title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}">
+                <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
       {% if mapa.dias %}
-      <div class="list-group list-group-flush">
+      <div class="list-group list-group-flush{% if grade %} d-md-none{% endif %}">
         {% for dia in mapa.dias %}
         {% comment %}d-block: o .list-group-item do tema é flex em linha (para listas de uma linha). Aqui a linha
         empilha nome do dia + faixas, então precisa ser bloco, senão tudo vira uma fila horizontal que vaza.{% endcomment %}
@@ -67,10 +102,12 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
               {% if bloco.declarado is False %}<span class="text-muted" title="Faixa que existe porque você atende aqui — não precisa ser declarada"><i class="bi bi-dot"></i></span>{% endif %}
               {% for t in trechos %}
                 {% if t.livre %}
-                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle fw-normal">
-                    {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} · livre</span>
+                  <a href="?abrir=fora&amp;dia={{ dia.numero }}&amp;hora={{ t.hora_inicio|time:'H:i' }}&amp;duracao={{ t.duracao }}#fora-da-clinica"
+                     class="bloco-grade tipo-livre em-linha"
+                     title="Marcar algo fora da clínica neste horário">
+                    {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} · livre</a>
                 {% else %}
-                  <span class="badge text-bg-light border fw-normal">
+                  <span class="bloco-grade tipo-{{ t.tipo }} em-linha">
                     {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} ·
                     {% for r in t.regras %}{{ r.rotulo }}{% if r.frequencia == 'QUINZENAL' %} (quinzenal){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
                 {% endif %}
@@ -96,9 +133,12 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
   </div>
 
   <div class="col-lg-4">
-    <div class="card mb-3">
-      <div class="card-header bg-white py-2 fw-semibold">Adicionar horário</div>
-      <div class="card-body">
+    {% comment %}Rodada de UX de 2026-12-14: os dois formulários ficam recolhidos e só abrem pedidos — pelo botão, pelo
+    clique na grade (já com o dia e a hora) ou quando voltam com erro. `details` funciona sem JavaScript.{% endcomment %}
+    <details class="recolhido mb-3" id="horario-livre"{% if abrir == "livre" %} open{% endif %}>
+      <summary class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Horário livre</summary>
+      <div class="card mt-2"><div class="card-body">
+        <p class="small text-muted mb-2">Quando você atende. É só dentro dele que o Polaris oferece horário para um paciente novo.</p>
         <form method="post" novalidate>
           {% csrf_token %}
           {% if form.non_field_errors %}
@@ -111,23 +151,20 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
           </div>
           <button type="submit" class="btn btn-primary btn-sm">Adicionar</button>
         </form>
-      </div>
-    </div>
+      </div></div>
+    </details>
 
-    {% comment %}ADR-122: o que o psicólogo faz fora da clínica — supervisão, ONG, aula, reunião. Mora aqui, na
-    tela de Horários, a pedido do usuário: é onde ele já declara o tempo dele. Ocupa a agenda e não encosta em
-    paciente, pagamento nem prontuário. ADR-161: também o que não é trabalho (médico, academia), e a psicóloga diz
-    qual é qual — só o trabalho conta nas horas.{% endcomment %}
-    <div class="card mb-3">
-      <div class="card-header bg-white py-2 fw-semibold d-flex align-items-center flex-wrap gap-2">
-        <span>{% if editando %}Editando: {{ editando.titulo }}{% else %}Compromissos{% endif %}</span>
-        {% if editando %}
-          <a href="{% url 'agenda:horarios' %}" class="ms-auto small fw-normal text-decoration-none">cancelar</a>
-        {% else %}
-          <span class="text-muted fw-normal small">— supervisão, reunião, médico: ocupa a agenda; nas horas, só o que for trabalho</span>
-        {% endif %}
-      </div>
-      <div class="card-body">
+    {% comment %}ADR-122: o que o psicólogo faz fora da clínica — supervisão, ONG, aula, reunião. Ocupa a agenda e não
+    encosta em paciente, pagamento nem prontuário. ADR-161: também o que não é trabalho (médico, academia), e a
+    psicóloga diz qual é qual — só o trabalho conta nas horas.{% endcomment %}
+    <details class="recolhido mb-3" id="fora-da-clinica"{% if abrir == "fora" %} open{% endif %}>
+      <summary class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Fora da clínica</summary>
+      <div class="card mt-2"><div class="card-body">
+        <div class="cabeca-secao">
+          <span class="titulo">{% if editando %}Editando: {{ editando.titulo }}{% else %}Supervisão, reunião, médico{% endif %}</span>
+          {% if editando %}<a href="{% url 'agenda:horarios' %}" class="ir">cancelar</a>{% endif %}
+        </div>
+        <p class="small text-muted mb-2">Ocupa a agenda; nas horas, só conta o que for trabalho.</p>
         <form method="post" action="{{ acao_compromisso|default:acao_padrao }}" novalidate>
           {% csrf_token %}
           {% if compromisso.non_field_errors %}
@@ -153,7 +190,11 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
           <button type="submit" class="btn btn-outline-primary btn-sm mt-3">
             {% if editando %}Salvar alterações{% else %}Adicionar compromisso{% endif %}</button>
         </form>
-      </div>
+      </div></div>
+    </details>
+
+    <div class="card mb-3">
+      <div class="card-header bg-white py-2 fw-semibold">Fora da clínica</div>
       {% if compromissos %}
         <ul class="list-group list-group-flush small">
           {% for c in compromissos %}

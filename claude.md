@@ -113,6 +113,11 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   Arquivar neutro, Excluir vermelho com confirmação, desativado com o motivo quando há guarda obrigatória), nunca nos
   atalhos do dia a dia. **Controle secundário repetido** por item (subir, descer, arquivar tema) vai em `.controles`
   dentro de `.com-controles`: aparece ao passar o mouse ou no foco do teclado, e no celular fica sempre.
+  **Formulário que não é o assunto da tela** fica recolhido em `details.recolhido` (o `summary` é o botão "+ …") e
+  abre pedido; clique na tela que já sabe o que preencher abre o formulário com `?abrir=…` e os valores. **Grade da
+  semana** (Meus horários) é `.grade-semana` com `.bloco-grade.tipo-paciente|tipo-fora|tipo-livre` (a palavra vai no
+  bloco) e, no celular, a lista por dia com os mesmos blocos `.em-linha`. Não use a classe `.paciente` fora do
+  cartão de paciente: ela traz o layout dele junto.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).

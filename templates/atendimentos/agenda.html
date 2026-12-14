@@ -34,6 +34,16 @@ fora da clínica cinza-violeta, livre cinza tracejado.
   .agenda-resumo { grid-area: resumo; }
   .agenda-legenda { grid-area: legenda; justify-content: flex-end; }
   .agenda-calendario { grid-area: cal; }
+  /* Rodada de UX de 2026-12-14: a legenda mostra só o que está no período na tela. CSS puro: sem `:has`, mostra
+     todas, como antes. */
+  .agenda-tela:not(:has(.agenda-calendario .cartao.esperada)) .agenda-legenda .cartao.esperada,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.pendente)) .agenda-legenda .cartao.pendente,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.realizada)) .agenda-legenda .cartao.realizada,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.faltou)) .agenda-legenda .cartao.faltou,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.remarcada)) .agenda-legenda .cartao.remarcada,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.cancelada)) .agenda-legenda .cartao.cancelada,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.compromisso)) .agenda-legenda .cartao.compromisso,
+  .agenda-tela:not(:has(.agenda-calendario .cartao.livre)) .agenda-legenda .cartao.livre { display: none !important; }
   /* No celular, um dia por vez: as colunas empilham em coluna única, cada dia um bloco (ADR-140 §14). */
   @media (max-width: 767.98px) {
     .calendario, .calendario.mes { grid-template-columns: 1fr !important; }
@@ -128,7 +138,8 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
   {% endif %}
 </div>
 {% if not situacao %}
-  {% comment %}Cada tipo tem cor própria (pedido da usuária): a legenda mostra todas, com ícone/palavra, nunca só cor.{% endcomment %}
+  {% comment %}Cada tipo tem cor própria (pedido da usuária), sempre com a palavra, nunca só cor. Só aparecem as que estão
+  no período (regra `.agenda-legenda` no alto da página).{% endcomment %}
   <div class="agenda-legenda d-flex flex-wrap gap-2 align-items-center small" aria-label="Legenda das cores">
     <span class="cartao esperada d-inline-block py-0 px-2">prevista</span>
     <span class="cartao pendente d-inline-block py-0 px-2">pendente</span>

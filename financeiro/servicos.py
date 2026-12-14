@@ -531,6 +531,15 @@ def gravar_ajuste(caso: Caso, de: date, ate: date, valores: dict) -> list[Ajuste
 
 
 @transaction.atomic
+def gravar_ajustes_das_ferias(de: date, ate: date, por_caso: dict) -> int:
+    """O "Ajustar todos" das férias (rodada de UX de 2026-12-14): o mesmo `gravar_ajuste` de cada paciente, todos
+    numa transação só — ou grava tudo, ou nada. `por_caso` é `{caso: {primeiro dia do mês: valor}}`."""
+    for caso, valores in por_caso.items():
+        gravar_ajuste(caso, de, ate, valores)
+    return len(por_caso)
+
+
+@transaction.atomic
 def desfazer_ajuste(ajuste: AjusteDeMensalidade) -> None:
     """Volta o mês ao valor combinado. O que já foi pago fica onde está."""
     ajuste.delete()

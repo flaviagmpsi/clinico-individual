@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
+from atendimentos.servicos import mensalistas_no_periodo
 from core.formatos import reais
 from financeiro import servicos
 from financeiro.models import AjusteDeMensalidade
@@ -117,3 +118,71 @@ class DesfazerAjuste(LoginRequiredMixin, View):
         servicos.desfazer_ajuste(ajuste)
         messages.success(request, "O mês voltou ao valor combinado.")
         return redirect(reverse("financeiro:ajuste", args=[caso.pk]))
+
+
+class AjusteDasFerias(LoginRequiredMixin, TemplateView):
+    """"Ajustar todos" (rodada de UX de 2026-12-14): todos os que pagam por mês numa pausa, numa tela só.
+
+    Cada um com os meses atingidos e o valor sugerido já preenchido (a mesma conta do ajuste de um por um), e uma
+    caixinha marcada: desmarcar é dizer "deste eu recebo normalmente". Nada é gravado sem o Salvar.
+    """
+
+    template_name = "financeiro/ajuste_ferias.html"
+
+    def periodo(self):
+        dados = self.request.POST if self.request.method == "POST" else self.request.GET
+        de, ate = _data(dados.get("de")), _data(dados.get("ate"))
+        return (de, ate) if de and ate and de <= ate else (None, None)
+
+    def linhas(self, de: date, ate: date) -> list:
+        linhas = []
+        for caso in mensalistas_no_periodo(de, ate):
+            meses = servicos.meses_do_ajuste(caso, de, ate)
+            if meses:
+                linhas.append((caso, meses))
+        return linhas
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        de, ate = self.periodo()
+        dados = self.request.POST
+        marcados = set(dados.getlist("ajustar")) if self.request.method == "POST" else None
+        linhas = []
+        for caso, meses in (self.linhas(de, ate) if de else []):
+            campos = [(m, _campo_do_caso(caso, m.mes), dados.get(_campo_do_caso(caso, m.mes), "")) for m in meses]
+            linhas.append((caso, campos, marcados is None or str(caso.pk) in marcados))
+        contexto.update(de=de, ate=ate, linhas=linhas, erro=kwargs.get("erro", ""),
+                        origem=_origem_de(self.request))
+        return contexto
+
+    def post(self, request, *args, **kwargs):
+        de, ate = self.periodo()
+        if not de:
+            return self.render_to_response(self.get_context_data(erro="O período das férias veio errado."))
+        marcados = set(request.POST.getlist("ajustar"))
+        por_caso = {}
+        for caso, meses in self.linhas(de, ate):
+            if str(caso.pk) not in marcados:
+                continue
+            valores = {}
+            for mes in meses:
+                valor = _valor(request.POST.get(_campo_do_caso(caso, mes.mes), ""))
+                if valor is None:
+                    return self.render_to_response(self.get_context_data(
+                        erro=f"O valor de {mes.rotulo} de {caso} precisa ser um número, zero ou mais."))
+                valores[mes.mes] = valor
+            por_caso[caso] = valores
+        if not por_caso:
+            messages.info(request, "Nenhum paciente marcado: as mensalidades continuam as combinadas.")
+            return redirect(_origem(request) or reverse("financeiro:mes"))
+        try:
+            total = servicos.gravar_ajustes_das_ferias(de, ate, por_caso)
+        except ValidationError as erro:
+            return self.render_to_response(self.get_context_data(erro=erro.messages[0]))
+        messages.success(request, f"Mensalidade ajustada para {total} paciente{'s' if total != 1 else ''} nas férias. "
+                                  "Depois do período, volta ao combinado.")
+        return redirect(_origem(request) or reverse("financeiro:mes"))
+
+
+def _campo_do_caso(caso: Caso, mes: date) -> str:
+    return f"valor_{caso.pk}_{mes:%Y-%m}"

@@ -120,6 +120,17 @@ class Trecho:
     def hora_fim(self) -> time:
         return _hora(self.fim)
 
+    @property
+    def duracao(self) -> int:
+        return self.fim - self.inicio
+
+    @property
+    def tipo(self) -> str:
+        """Para a cor na tela: "livre", "paciente" (há atendimento no trecho) ou "fora" (só compromisso)."""
+        if self.livre:
+            return "livre"
+        return "paciente" if any(isinstance(regra, Recorrencia) for regra in self.regras) else "fora"
+
 
 @dataclass
 class DiaDaGrade:
@@ -223,6 +234,92 @@ def mapa_da_semana() -> Mapa:
             dias.append(dia)
     return Mapa(dias=dias, minutos_disponiveis=disponivel, minutos_ocupados=ocupado,
                 tem_grade=bool(blocos or regras))
+
+
+
+# --- A grade desenhada (rodada de UX de 2026-12-14) -------------------------------------------------------------
+# O mesmo mapa da semana, em dias × horas. Linhas de 10 minutos, para a sessão de 50 caber sem arredondar.
+PASSO = 10
+_SEMANA_UTIL = range(5)
+_ULTIMO_MINUTO = 23 * 60 + 59
+
+
+@dataclass(frozen=True)
+class BlocoDaGrade:
+    """Um trecho do mapa posto na grade: onde fica, de que tipo é e o que vai escrito nele."""
+
+    coluna: int
+    linha_inicio: int
+    linha_fim: int
+    tipo: str  # "paciente", "fora" (compromisso fora da clínica) ou "livre"
+    texto: str
+    dia_semana: int
+    inicio: time
+    fim: time
+
+    @property
+    def duracao(self) -> int:
+        return _minutos(self.fim) - _minutos(self.inicio)
+
+
+@dataclass(frozen=True)
+class VazioDaGrade:
+    """Uma hora sem grade num dia: clicar nela abre "+ Horário livre" com o dia e a hora."""
+
+    coluna: int
+    linha_inicio: int
+    linha_fim: int
+    dia_semana: int
+    inicio: time
+    fim: time
+
+
+@dataclass
+class GradeDaSemana:
+    dias: list            # [(número, nome)], na ordem das colunas
+    horas: list           # [(time, linha)] — o rótulo de cada hora cheia
+    linhas: int
+    blocos: list
+    vazios: list
+
+
+def _tipo_e_texto(trecho: Trecho) -> tuple[str, str]:
+    if trecho.livre:
+        return "livre", "livre"
+    texto = ", ".join(regra.rotulo + (" · quinzenal" if regra.frequencia == Recorrencia.Frequencia.QUINZENAL else "")
+                      for regra in trecho.regras)
+    return trecho.tipo, texto if trecho.tipo == "paciente" else texto + " · fora da clínica"
+
+
+def grade_da_semana(mapa: Mapa) -> GradeDaSemana | None:
+    """O mapa em dias × horas. Segunda a sexta sempre; sábado e domingo só quando têm grade."""
+    if not mapa.dias:
+        return None
+    trechos_por_dia = {dia.numero: [t for _, trechos in dia.blocos for t in trechos] for dia in mapa.dias}
+    todos = [t for trechos in trechos_por_dia.values() for t in trechos]
+    if not todos:
+        return None
+    primeira = min(t.inicio for t in todos) // 60 * 60
+    ultima = -(-max(t.fim for t in todos) // 60) * 60  # arredonda para cima, na hora cheia
+
+    def linha(minutos: int) -> int:
+        return 2 + (minutos - primeira) // PASSO  # a linha 1 é a do nome do dia
+
+    # "Segunda", e não "Segunda-feira": a coluna é estreita, e o nome inteiro quebrava em duas linhas.
+    nomes = {numero: nome.replace("-feira", "") for numero, nome in Recorrencia.DiaSemana.choices}
+    numeros = sorted(set(_SEMANA_UTIL) | set(trechos_por_dia))
+    dias = [(numero, nomes[numero]) for numero in numeros]
+    blocos, vazios = [], []
+    for coluna, (numero, _) in enumerate(dias, start=2):
+        for hora in range(primeira, ultima, 60):
+            fim = min(hora + 60, _ULTIMO_MINUTO)  # a grade que vai até 23h59 não tem "24h"
+            vazios.append(VazioDaGrade(coluna, linha(hora), linha(hora + 60), numero, _hora(hora), _hora(fim)))
+        for trecho in trechos_por_dia.get(numero, []):
+            tipo, texto = _tipo_e_texto(trecho)
+            blocos.append(BlocoDaGrade(coluna, linha(trecho.inicio), linha(trecho.fim), tipo, texto, numero,
+                                       trecho.hora_inicio, trecho.hora_fim))
+    horas = [(_hora(minutos), linha(minutos)) for minutos in range(primeira, ultima, 60)]
+    return GradeDaSemana(dias=dias, horas=horas, linhas=(ultima - primeira) // PASSO, blocos=blocos, vazios=vazios)
 
 
 @dataclass
