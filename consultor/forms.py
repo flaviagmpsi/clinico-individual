@@ -59,3 +59,13 @@ class RevogarForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _com_classes(self)
+
+
+class OrientacoesForm(forms.Form):
+    texto = forms.CharField(
+        label="Orientações", required=False, max_length=6000,
+        widget=forms.Textarea(attrs={"rows": 14, "placeholder": "Ex.: Ao indicar livro, comece pelo mais introdutório."}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _com_classes(self)

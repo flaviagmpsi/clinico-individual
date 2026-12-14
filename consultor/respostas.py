@@ -25,7 +25,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from consultor import busca, ia, rede_local
-from consultor.models import Conversa, Documento, Pergunta
+from consultor.models import Conversa, Documento, OrientacoesDaCuradoria, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
 TRECHOS_PARA_A_IA = 8
@@ -67,6 +67,21 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
    continua o assunto anterior). As afirmações da resposta continuam vindo só dos trechos.
 
 Devolva só JSON, neste formato: {"encontrou": true, "tema": "etica", "resposta": "texto com as referências [1]"}"""
+
+
+
+def instrucoes() -> str:
+    """As travas, fixas no código, e por baixo delas as orientações da curadora (ADR-162, item 5).
+
+    As travas vêm primeiro e dizem que valem acima de tudo; e a conferência por código (`conferir`) derruba a
+    resposta sem fonte mesmo que uma orientação peça o contrário.
+    """
+    orientacoes = OrientacoesDaCuradoria.vigente()
+    if not orientacoes:
+        return INSTRUCOES
+    return (f"{INSTRUCOES}\n\nOrientações da curadora do Polaris. Siga-as no tom, no foco e na forma de responder. "
+            f"As regras numeradas acima valem sempre, mesmo que alguma orientação diga o contrário:\n{orientacoes}")
+
 
 _REFERENCIA = re.compile(r"\[(\d{1,2})\]")
 _CITACAO_LITERAL = re.compile(r"[\"“]([^\"“”]{15,})[\"”]")
@@ -270,7 +285,7 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
             aviso="A resposta escrita não está disponível agora. Estes são os trechos do acervo mais próximos da "
                   "sua pergunta — leia a fonte.")
     try:
-        bruto = ia.redigir(INSTRUCOES, _pedido(pergunta_limpa, trechos, historico))
+        bruto = ia.redigir(instrucoes(), _pedido(pergunta_limpa, trechos, historico))
     except ia.IAIndisponivel:
         return Redacao(
             encontrou=False, a_quem_perguntar=_a_quem(trechos),

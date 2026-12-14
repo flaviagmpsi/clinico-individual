@@ -24,8 +24,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 
 from consultor import busca, cnes, curadoria, respostas, trilhas, vigia
-from consultor.forms import DocumentoForm, RevogarForm
-from consultor.models import Conversa, Documento, ImportacaoDoCnes, Pergunta
+from consultor.forms import DocumentoForm, OrientacoesForm, RevogarForm
+from consultor.models import Conversa, Documento, ImportacaoDoCnes, OrientacoesDaCuradoria, Pergunta
 from core import db as core_db
 
 _log = logging.getLogger(__name__)
@@ -166,6 +166,33 @@ class BuscarNoAcervo(SoCuradoria, TemplateView):
         contexto.update(pergunta=pergunta, incluir_revogados=incluir_revogados,
                         busca=busca.buscar(pergunta, incluir_revogados=incluir_revogados) if pergunta else None)
         return contexto
+
+
+class Orientacoes(SoCuradoria, TemplateView):
+    """O jeito de responder que a curadora escreve (ADR-162, item 5). Cada gravação é uma versão nova."""
+
+    template_name = "consultor/orientacoes.html"
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto.setdefault("form", OrientacoesForm(initial={"texto": OrientacoesDaCuradoria.vigente()}))
+        contexto["versoes"] = OrientacoesDaCuradoria.objects.select_related("criado_por")[:20]
+        return contexto
+
+    def post(self, request):
+        if request.POST.get("restaurar"):
+            texto = get_object_or_404(OrientacoesDaCuradoria, pk=request.POST["restaurar"]).texto
+        else:
+            form = OrientacoesForm(request.POST)
+            if not form.is_valid():
+                return self.render_to_response(self.get_context_data(form=form))
+            texto = form.cleaned_data["texto"]
+        if texto.strip() == OrientacoesDaCuradoria.vigente():
+            messages.info(request, "Nada mudou: a versão vigente continua a mesma.")
+        else:
+            OrientacoesDaCuradoria.objects.create(texto=texto.strip(), criado_por=request.user)
+            messages.success(request, "Nova versão salva: vale a partir da próxima pergunta.")
+        return redirect("consultor:orientacoes")
 
 
 # --- A página do Consultor (fatia 2): o que a psicóloga usa ---------------------------------------------------------

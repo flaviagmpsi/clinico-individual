@@ -141,6 +141,33 @@ class Trecho(ValidaAoSalvar):
         return ", ".join(filter(None, partes))
 
 
+class OrientacoesDaCuradoria(models.Model):
+    """O jeito de responder que a curadora escreve: tom, foco, como indicar livro (ADR-162, item 5).
+
+    Global como o acervo, com o mesmo RLS (migração 0013). Cada gravação é uma versão nova; a vigente é a mais
+    recente, e voltar a uma antiga é gravar o texto dela de novo — o histórico nunca perde nada. As travas do
+    Consultor (só o acervo, citar, sem diagnóstico) não moram aqui: ficam no código e valem acima disto.
+    """
+
+    texto = models.TextField("Orientações", blank=True)
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name="Escrito por")
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Orientações da curadora"
+        verbose_name_plural = "Orientações da curadora (versões)"
+        ordering = ["-criado_em", "-id"]
+
+    def __str__(self):
+        return f"Versão de {self.criado_em:%d/%m/%Y %H:%M}"
+
+    @classmethod
+    def vigente(cls) -> str:
+        return (cls.objects.values_list("texto", flat=True).first() or "").strip()
+
+
 # --- O que a psicóloga pergunta (fatia 2) ------------------------------------------------------------------------
 # Daqui para baixo, tudo **tem dono** e RLS de dono (migração 0005): a pergunta é da conta que perguntou, e nenhuma
 # outra conta a vê. Não é dado clínico — a pergunta sai daqui já sem nome de paciente (ADR-149, item 3) —, por isso

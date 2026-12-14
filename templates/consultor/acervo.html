@@ -14,6 +14,7 @@
     <a class="btn btn-primary" href="{% url 'consultor:novo' %}"><i class="bi bi-plus-lg"></i> Novo documento</a>
   </div>
 </div>
+{% include "consultor/_abas_da_curadoria.html" with aba="documentos" %}
 
 {% comment %}Fatia 4: o que o vigia achou. A fila não avisa ninguém por mensagem (decisão de 2026-12-02): ela mora aqui.{% endcomment %}
 <div class="card mb-3"><div class="card-body">
