@@ -17,6 +17,7 @@ from django import forms
 from django.contrib import messages
 from django.utils import timezone
 
+from agenda import google_leitura
 from agenda.grade import vagas_da_semana
 from agenda.models import Recorrencia
 from atendimentos import servicos
@@ -96,6 +97,24 @@ class BlocoDeHorario:
             primeira_sessao=primeira if excecao_de_dia else None,
             semanas_do_mes=dados.get("semanas_do_mes", ""))
         self._dizer_quando_comeca(paciente, regra)
+        self._avisar_do_google(paciente, regra)
+
+    def _avisar_do_google(self, paciente, regra) -> None:
+        """ADR-160: aqui o horário já foi gravado junto com o cadastro, então o conflito vira aviso, não pergunta.
+
+        O recado **não traz o título** do compromisso: a mensagem passa pela sessão do Django, que mora no banco, e o
+        título do Google nunca é gravado. A agenda mostra os dois lados marcados, com o título, lido na hora.
+        """
+        inicio = regra.inicio
+        fim = inicio + timedelta(weeks=google_leitura.SEMANAS_DO_CONFLITO)
+        horarios = [(servicos.momento(dia, regra.hora), regra.duracao) for dia in regra.ocorrencias(inicio, fim)]
+        conflitos = google_leitura.conferir(horarios).conflitos
+        if conflitos:
+            datas = sorted({timezone.localtime(c.sessao).date() for c in conflitos})
+            messages.warning(self.request, (
+                f"O horário de {paciente.nome} bate com um compromisso do seu Google Agenda em {len(datas)} das "
+                f"próximas {google_leitura.SEMANAS_DO_CONFLITO} semanas (a primeira em {datas[0]:%d/%m}). Na agenda os "
+                "dois aparecem marcados como conflito: mude a frequência aqui ou tire o outro no Google."))
 
     def _dizer_quando_comeca(self, paciente, regra) -> None:
         """Diz a data da **primeira** sessão prevista — rodada 80.

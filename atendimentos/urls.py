@@ -13,6 +13,10 @@ urlpatterns = [
     path("google/desconectar/", views_google.desconectar, name="google_desconectar"),
     path("google/sincronizar/", views_google.sincronizar, name="google_sincronizar"),
     path("google/privacidade/", views_google.privacidade, name="google_privacidade"),
+    # ADR-160, fatia 2: a chave "Trazer" e as agendas que entram.
+    path("google/trazer/ligar/", views_google.ligar_trazer, name="google_trazer_ligar"),
+    path("google/trazer/desligar/", views_google.desligar_trazer, name="google_trazer_desligar"),
+    path("google/trazer/agendas/", views_google.escolher_agendas, name="google_trazer_agendas"),
     # ADR-160: o que ela arrastou direto no Google, e a pergunta "trazer para o Polaris?".
     path("google/mudancas/", views_google.mudancas, name="google_mudancas"),
     path("google/mudancas/resolver/", views_google.resolver_mudanca, name="google_mudanca"),

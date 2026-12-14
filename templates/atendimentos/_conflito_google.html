@@ -1,0 +1,22 @@
+{% comment %}
+ADR-160, decisão 2: a sessão (ou a frequência) cai em cima de um compromisso do Google. O Polaris avisa e não apaga
+nada lá; ela muda o horário aqui, tira o outro no Google, ou salva mesmo assim — e os dois ficam marcados como
+conflito na agenda até um deles sair. Mora dentro do <form>: o "Salvar mesmo assim" reenvia o mesmo formulário.
+{% endcomment %}
+{% if conflitos %}
+<div class="alert alert-warning" role="alert">
+  <div class="fw-semibold"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    {% if conflitos|length == 1 %}Esse horário bate com um compromisso do seu Google{% else %}Esse horário bate com compromissos do seu Google em {{ conflitos|length }} datas{% endif %}</div>
+  <ul class="small mb-2 mt-1 ps-3">
+    {% for c in conflitos|slice:":4" %}
+      <li><span class="text-nowrap">{{ c.sessao|date:"D d/m H:i" }}</span>: <strong>{{ c.compromisso.titulo }}</strong>
+        <span class="text-nowrap">({{ c.compromisso.inicio|time:"H:i" }} às {{ c.compromisso.fim|time:"H:i" }})</span> ·
+        <a href="{{ c.link_do_dia }}" target="_blank" rel="noopener">abrir o Google Agenda nesse dia</a></li>
+    {% endfor %}
+    {% if conflitos|length > 4 %}<li>e mais {{ conflitos|length|add:"-4" }}</li>{% endif %}
+  </ul>
+  <p class="small mb-2">O Polaris não apaga nada do seu Google. Mude o horário acima, tire o outro compromisso no
+    Google, ou salve assim mesmo: os dois ficam marcados como conflito na agenda até um deles sair.</p>
+  <button type="submit" name="salvar_mesmo_assim" value="1" class="btn btn-sm btn-outline-secondary">Salvar mesmo assim</button>
+</div>
+{% endif %}

@@ -288,6 +288,9 @@ def desligar(integracao: IntegracaoGoogle, cliente=None) -> bool:
     Um calendário parado continuaria tocando alarme de sessão cancelada e guardando nome de paciente no Google sem
     motivo. Devolve se o calendário foi apagado; se o Google falhar, a desconexão acontece mesmo assim e a tela diz
     que ela pode apagar o calendário à mão.
+
+    Com "Trazer" ainda ligado a credencial fica: é a mesma das duas chaves, e o Google não deixa devolver só um
+    pedaço dela. O que "Mandar" fazia some (o calendário e os mapas); a leitura continua.
     """
     apagou = True
     if integracao.conectado and integracao.calendario_id:
@@ -297,13 +300,16 @@ def desligar(integracao: IntegracaoGoogle, cliente=None) -> bool:
         except Exception as erro:
             log.warning("Google Agenda: não deu para apagar o calendário ao desligar (%s).", erro)
             apagou = False
-        try:
-            cli.revogar()
-        except Exception as erro:  # a chave sai do banco de qualquer jeito; revogar é cortesia com a conta dela
-            log.info("Google Agenda: a revogação da chave falhou (%s).", erro)
+        if not integracao.trazer:
+            try:
+                cli.revogar()
+            except Exception as erro:  # a chave sai do banco de qualquer jeito; revogar é cortesia com a conta dela
+                log.info("Google Agenda: a revogação da chave falhou (%s).", erro)
     esquecer_mapas()
     integracao.conectado = False
-    integracao.refresh_token = ""
+    if not integracao.trazer:
+        integracao.refresh_token = ""
+        integracao.escopos = ""
     integracao.calendario_id = ""
     integracao.ultimo_erro = ""
     integracao.save()

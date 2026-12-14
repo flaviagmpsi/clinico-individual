@@ -365,6 +365,8 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var dados = new FormData(form);
+      // O botão clicado vai junto, como vai sem JavaScript: "Salvar mesmo assim" (ADR-160) é um botão com nome.
+      if (e.submitter && e.submitter.name) dados.append(e.submitter.name, e.submitter.value);
       var botao = form.querySelector('button[type="submit"]');
       if (botao) { botao.disabled = true; }
       fetch(form.getAttribute("action") || urlDaTela, {

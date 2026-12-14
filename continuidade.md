@@ -1,7 +1,7 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-13**, com a fatia 1 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao
-> Google) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
+> **Atualizado em 2026-12-13**, com as fatias 1 e 2 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai
+> ao Google, e os compromissos do Google aparecem no Polaris) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
 > decidido (ADR-160), o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
 > e folgas (ADR-157), o tour de 6 passos (E4), o conserto do
 > erro ao salvar sessão (E8) e a IA de prontuário na linguagem do CFP (ADR-153).
@@ -92,7 +92,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
-| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7). **2026-12-12: v2 nos dois sentidos decidida (ADR-160). 2026-12-13: fatia 1 construída** — a agenda inteira vai ao Google (frequências como evento que se repete, compromissos, férias e remarcações), desligar apaga o calendário, e a sessão arrastada lá vira pergunta na agenda. Conferido com o Google simulado; falta o teste de verdade (item 5.7) |
+| E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7). **2026-12-12: v2 nos dois sentidos decidida (ADR-160). 2026-12-13: fatias 1 e 2 construídas** — a agenda inteira vai ao Google (frequências como evento que se repete, compromissos, férias e remarcações), desligar apaga o calendário, e a sessão arrastada lá vira pergunta na agenda; e a chave "Trazer" mostra os compromissos do Google na agenda (lidos na hora, nunca guardados), avisa conflito ao salvar e tira vaga. Conferido com o Google simulado; falta o teste de verdade e declarar os escopos novos no Google Cloud (item 5.7) |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
 | E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
@@ -212,10 +212,15 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    `google_mudancas.py`, mapa `SerieGoogle`. No teste do item 1, conferir também: uma frequência aparece como evento
    que se repete; arrastar uma ocorrência no Google faz a agenda perguntar; "este e os seguintes" no Google é
    reconhecido (o formato `<id>_R<data>` não foi visto numa conta real); Desligar some com o calendário.
-   (2) **Trazer** — escopo sensível, título lido na hora e **nunca gravado**, escolha das
-   agendas, aviso de conflito que deixa salvar, vagas; muda `privacidade.html` no mesmo commit. Antes de construir,
-   conferir na tela Data Access do projeto `polaris-517117` a classificação de `calendar.events.readonly` e
-   `calendar.calendarlist.readonly`. (3) **Verificação do Google**, que espera o domínio (P-121).
+   (2) ✅ **Trazer, construída em 2026-12-13** (segundo adendo da ADR-160): `agenda/google_leitura.py`, chave em
+   Agenda › Google, conflito em `atendimentos/views.py` (`_parar_no_conflito`), testes em `test_google_trazer.py`.
+   **Antes do teste de verdade, a Flávia** acrescenta `calendar.events.readonly` e `calendar.calendarlist.readonly`
+   na tela Data Access do projeto `polaris-517117` (o Claude guia) e confere ali que aparecem como sensíveis, não
+   restritos. No teste: ligar "Trazer" mostra a tela "O Google não verificou este app"; as duas caixas marcadas ligam,
+   uma desmarcada não liga; um compromisso pessoal aparece na agenda; marcar sessão por cima pergunta; desligar
+   "Mandar" com "Trazer" ligado mantém a leitura. Conferir também os nomes de escopo que o Google devolve
+   (`token["scope"]`), que não foram vistos numa conta real. (3) **Verificação do Google**, que espera o domínio
+   (P-121).
 
 ### 5.8 Tutorial (E4): o que ficou de 2026-12-13
 - O texto mora em `contas/boas_vindas.py` (`Passo` com `capitulo` e `itens`); os prints, em `static/img/tour`, saem

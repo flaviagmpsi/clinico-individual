@@ -3,7 +3,8 @@
 E8 / ADR-020 / ADR-160: a chave "Mandar minha agenda do Polaris para o Google". O Polaris manda a agenda inteira
 (frequências, avulsas, remarcadas e compromissos fora da clínica) para um calendário só dele na conta Google da
 psicóloga. O que ela arrastar lá, o Polaris pergunta se traz — nunca muda sozinho. Desligar apaga esse calendário.
-Trazer a agenda pessoal dela para o Polaris é a fatia 2 da ADR-160.
+E a chave "Trazer meus compromissos do Google" (fatia 2): o médico e a reunião da agenda pessoal aparecem na agenda do
+Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão, e a tela explica antes de ligar.
 {% endcomment %}
 {% block titulo %}Google Agenda{% endblock %}
 {% block secao %}Google Agenda{% endblock %}
@@ -12,7 +13,7 @@ Trazer a agenda pessoal dela para o Polaris é a fatia 2 da ADR-160.
 {% include "atendimentos/_mudancas_google.html" %}
 <div class="mb-4">
   <h1 class="mb-0">Google Agenda</h1>
-  <div class="text-muted">Suas sessões — as fixas, as avulsas e as remarcadas — e seus compromissos fora da clínica vão para um calendário só do Polaris na sua conta Google. O alarme do celular e o resumo diário do Google passam a valer para eles.</div>
+  <div class="text-muted">Duas chaves, cada uma num sentido. Ligue uma, as duas ou nenhuma.</div>
 </div>
 
 {% if simulado %}
@@ -26,6 +27,7 @@ Trazer a agenda pessoal dela para o Polaris é a fatia 2 da ADR-160.
     <div class="card h-100">
       <div class="card-header bg-white py-2 fw-semibold">Mandar minha agenda do Polaris para o Google</div>
       <div class="card-body">
+        <p class="small text-muted">Suas sessões — as fixas, as avulsas e as remarcadas — e seus compromissos fora da clínica vão para um calendário só do Polaris na sua conta Google. O alarme do celular e o resumo diário do Google passam a valer para eles.</p>
         {% if integracao and integracao.conectado %}
           <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span>
             {% if integracao.conectado_em %}<span class="text-muted small">desde {{ integracao.conectado_em|date:"d/m/Y" }}</span>{% endif %}</p>
@@ -75,6 +77,52 @@ Trazer a agenda pessoal dela para o Polaris é a fatia 2 da ADR-160.
           {% endfor %}
           <button class="btn btn-sm btn-outline-secondary mt-2">Salvar</button>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-0">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white py-2 fw-semibold">Trazer meus compromissos do Google para o Polaris</div>
+      <div class="card-body">
+        <p class="small text-muted">A consulta médica, a reunião, o pilates: o que está no seu Google aparece na sua agenda do Polaris, sai dos horários livres oferecidos a paciente novo, e o Polaris avisa quando você marca uma sessão por cima. Não conta como hora trabalhada.</p>
+        {% if integracao and integracao.trazer %}
+          <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span></p>
+          {% if agendas_recado %}
+            <div class="alert alert-warning py-2 small">{{ agendas_recado }}</div>
+          {% else %}
+            <form method="post" action="{% url 'atendimentos:google_trazer_agendas' %}" class="mb-3">{% csrf_token %}
+              <div class="small fw-semibold mb-1">Quais agendas entram</div>
+              {% for agenda in agendas %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="agenda" id="agenda-{{ forloop.counter }}" value="{{ agenda.id }}"
+                         {% if agenda.id in integracao.agendas_trazidas %}checked{% endif %}>
+                  <label class="form-check-label small" for="agenda-{{ forloop.counter }}">{{ agenda.nome }}{% if agenda.principal %} <span class="text-muted">(principal)</span>{% endif %}</label>
+                </div>
+              {% empty %}
+                <p class="small text-muted mb-1">O Google não mostrou nenhuma agenda sua.</p>
+              {% endfor %}
+              {% if agendas %}<button class="btn btn-sm btn-outline-secondary mt-2">Salvar agendas</button>{% endif %}
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'atendimentos:google_trazer_desligar' %}"
+                onsubmit="return confirm('Desligar? Os compromissos do Google somem da sua agenda do Polaris. Nada muda no seu Google.');">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">Desligar</button>
+          </form>
+        {% else %}
+          <p class="small fw-semibold mb-1">O que acontece ao ligar</p>
+          <ul class="small ps-3">
+            <li>O Google pede permissão para o Polaris <strong>ver os eventos das suas agendas e a lista delas</strong>. Só ver: o Polaris não muda nem apaga nada na sua agenda pessoal.</li>
+            <li>Enquanto o Google termina de analisar o Polaris, ele mostra antes a tela <strong>"O Google não verificou este app"</strong>. Para seguir, clique em <strong>Avançado</strong> e depois em <strong>Acessar Polaris (não seguro)</strong>. É o aviso de todo app ainda em análise, e não muda o que o Polaris pode ver.</li>
+            <li>Na tela de permissão, deixe as <strong>duas caixas marcadas</strong>.</li>
+            <li>O título dos seus compromissos é lido na hora e <strong>nunca fica guardado</strong> no Polaris.</li>
+          </ul>
+          <form method="post" action="{% url 'atendimentos:google_trazer_ligar' %}">{% csrf_token %}
+            <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar</button>
+          </form>
+        {% endif %}
       </div>
     </div>
   </div>

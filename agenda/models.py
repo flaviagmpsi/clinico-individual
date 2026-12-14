@@ -312,6 +312,11 @@ class IntegracaoGoogle(TenantOwnedModel):
     quem projeta consulta→evento é `atendimentos.google_sync`.
 
     O `refresh_token` é credencial: fica **cifrado em repouso** (`core.cifra`, ADR-159), e o model o entrega decifrado.
+
+    **Duas chaves, uma credencial (ADR-160).** `conectado` é a chave "Mandar"; `trazer` é a chave "Trazer". Cada uma
+    pede a própria permissão ao ligar, e o Google junta as duas na mesma credencial (autorização incremental). Por
+    isso a credencial só sai do banco quando as **duas** estão desligadas. Do "Trazer" o banco guarda só **quais
+    agendas** entram (ids): o título dos compromissos é lido na hora e nunca gravado.
     """
 
     class Privacidade(models.TextChoices):
@@ -327,6 +332,12 @@ class IntegracaoGoogle(TenantOwnedModel):
     conectado_em = models.DateTimeField("Conectado em", null=True, blank=True)
     ultima_sincronia = models.DateTimeField("Última sincronia", null=True, blank=True)
     ultimo_erro = models.TextField("Último erro de sincronia", blank=True)
+    trazer = models.BooleanField("Trazer do Google ligado", default=False)
+    # Só os ids das agendas que ela escolheu (ADR-160, US-E8-06): o nome delas vem do Google na hora, como o título.
+    agendas_trazidas = models.JSONField("Agendas do Google que entram", default=list, blank=True)
+    # O que o Google concedeu de fato. A tela de permissão deixa desmarcar uma por uma: ligar "Trazer" e negar a leitura
+    # não pode passar por ligado.
+    escopos = models.TextField("Permissões concedidas pelo Google", blank=True)
 
     class Meta:
         verbose_name = "Integração com o Google Agenda"
@@ -346,6 +357,11 @@ class IntegracaoGoogle(TenantOwnedModel):
         if self.privacidade == self.Privacidade.COMPLETO:
             return f"Atendimento — {nome}"
         return f"Atendimento — {nome.split()[0]}"
+
+    @property
+    def em_uso(self) -> bool:
+        """Alguma das chaves está ligada — e só então a credencial tem motivo para continuar no banco."""
+        return self.conectado or self.trazer
 
     @property
     def fora_de_sincronia(self) -> bool:

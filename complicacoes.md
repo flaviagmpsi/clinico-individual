@@ -5117,8 +5117,8 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
 
 ## ADR-160 — Google Agenda nos dois sentidos: o Polaris manda a agenda inteira e, se a psicóloga quiser, traz a dela (revisa a ADR-020 e a ADR-159)
 
-**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatia 1 construída em
-2026-12-13** (adendo no fim); as fatias 2 e 3 não.
+**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatias 1 e 2 construídas em
+2026-12-13** (adendos no fim); a 3 (verificação do Google) não.
 
 **Contexto:** a Flávia quer que a agenda do Polaris seja "o mais real possível, não apenas a agenda da clínica": a
 consulta médica ou a reunião que a psicóloga põe no Google aparece no Polaris, e as sessões e compromissos fora da
@@ -5227,6 +5227,41 @@ avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a a
   horário. O resolver relê o Google antes de agir: o pedido do navegador não é confiado.
 - **Não conferido contra o Google de verdade:** o formato `<id>_R<data>` do "este e os seguintes" é o que a
   documentação e os relatos descrevem, não algo visto numa conta. O primeiro teste real (continuidade 5.7) confere.
+
+**Adendo — fatia 2 construída (2026-12-13).** Como ficou, e onde o código se afastou do texto acima:
+- **Duas chaves, uma credencial.** `IntegracaoGoogle` ganhou `trazer`, `agendas_trazidas` (só ids) e `escopos` (o que
+  o Google concedeu). O Google junta as permissões das duas chaves numa credencial só (autorização incremental,
+  `include_granted_scopes`) e **só a devolve inteira** — não há como tirar um escopo e ficar com o outro. Por isso:
+  desligar uma chave com a outra ligada para de **usar** a permissão dela e apaga o que é dela (o calendário do
+  Polaris; a lista de agendas), mas a credencial fica; ela sai do banco e é revogada quando as duas estão desligadas.
+  A política de privacidade diz isso.
+- **A tela do Google deixa desmarcar cada caixa.** O retorno confere os escopos concedidos: sem a leitura, "Trazer" não
+  liga e a tela diz que as duas caixas precisam ficar marcadas. Um retorno só para as duas chaves, com o pedido
+  ("mandar" ou "trazer") guardado na sessão junto do `state`.
+- **A leitura** mora em `agenda/google_leitura.py` (a `agenda` lê o Google pelo adaptador; não conhece consulta). Lê
+  só título, início, fim, transparência e tipo (`fields` da API), pula o cancelado, o "local de trabalho" e o convite
+  recusado; o evento marcado "disponível" no Google aparece mas não ocupa; o de dia inteiro vai no alto do dia e nunca
+  é conflito. O mesmo convite em duas agendas aparece uma vez. Espera de 8 segundos: Google lento vira recado, não
+  tela travada. O erro vai ao registro só pelo tipo, nunca com título.
+- **Conflito ao salvar** (avulsa, prevista, remarcada, correção da situação e frequência): a view confere antes de
+  gravar e, havendo conflito, volta o formulário com o aviso e o botão "Salvar mesmo assim" (botão com nome; o envio
+  por JavaScript do painel passou a levar o botão clicado). A frequência confere as próximas 8 semanas, calculadas
+  numa `Recorrencia` não gravada. **No "Novo paciente" o horário é gravado junto do cadastro**, então ali o conflito
+  vira recado depois de salvar, **sem o título** — o recado passa pela sessão do Django, que mora no banco.
+- **Na agenda**, o item do Google é `.cartao.do-google` (branco, ícone do Google, a palavra "Google"); o conflito
+  marca os dois lados (`.em-conflito`: borda na cor de falta + "conflito com o Google"). Os livres somem onde o Google
+  ocupa. Filtro por situação esconde o Google (situação é de sessão).
+- **Vagas e mapa da semana:** entra só o que **se repete** no Google — visto em 3 das próximas 4 semanas é semanal, em
+  2 é quinzenal. A consulta de uma vez só não é "semana típica" e não tira vaga para sempre; ela aparece na agenda
+  daquele dia. Não entra nas horas de trabalho (ADR-161 só soma sessão e compromisso do Polaris).
+- **Modo simulado** com compromissos de exemplo (consulta médica, aniversário de dia inteiro numa agenda "Família",
+  pilates toda terça), para a tela ser conferida sem conta Google.
+- **Testes** (`atendimentos/tests/test_google_trazer.py`, 30): agendas escolhidas e a do Polaris fora (na leitura e na
+  lista); dia inteiro e "disponível" sem conflito; conflito dos dois lados; parar e "salvar mesmo assim"; frequência
+  nas próximas semanas; vagas e mapa; ligar, escolher, desligar em cada combinação das chaves; permissão negada; e uma
+  varredura de **todas as colunas de texto do banco** atrás do título lido depois de abrir a agenda e salvar por cima.
+- **Não conferido contra o Google de verdade:** o nome dos escopos devolvidos no `token["scope"]` e a tela de aviso.
+  O primeiro teste real (continuidade 5.7) confere.
 
 ## ADR-161 — Horas de trabalho de verdade, semana a semana e mês a mês; o compromisso diz se é trabalho (revisa a ADR-122 e a ADR-128)
 

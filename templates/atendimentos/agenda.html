@@ -71,6 +71,7 @@ fora da clínica cinza-violeta, livre cinza tracejado.
     })();
   </script>
 {% endif %}
+{% if google_recado %}<div class="alert alert-warning small" role="status"><i class="bi bi-google" aria-hidden="true"></i> {{ google_recado }}</div>{% endif %}
 {% comment %}
 Uma marcação, duas arrumações (2026-12-01). No computador, o alto da agenda continua sendo a barra de sempre: título,
 visão, navegação, filtro e o botão de cadastrar. No celular, essa barra empilhava quatro blocos de botões antes da
@@ -138,6 +139,7 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
     <span class="cartao cancelada d-inline-block py-0 px-2">cancelada</span>
     <span class="cartao compromisso d-inline-block py-0 px-2">fora da clínica</span>
     <span class="cartao livre d-inline-block py-0 px-2">livre</span>
+    {% if traz_do_google %}<span class="cartao do-google d-inline-block py-0 px-2"><i class="bi bi-google" aria-hidden="true"></i> do Google</span>{% endif %}
   </div>
 {% endif %}
 
@@ -154,6 +156,7 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
             {% if dia %}
               <div class="numero{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"j" }}</div>
               {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none text-truncate"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}
+              {% for c in dia.dia_inteiro %}<span class="selo-dia-inteiro text-truncate" title="Do seu Google Agenda · dia inteiro"><i class="bi bi-google" aria-hidden="true"></i> {{ c.titulo }}</span>{% endfor %}
               {% comment %}`visiveis` já exclui o horário livre. Percorrer `cartoes` e pular por dentro fazia o
               contador subir com o que não era desenhado, e escondia sessão de verdade atrás de um "+1".{% endcomment %}
               {% for tipo, item, hora in dia.visiveis %}
@@ -177,10 +180,12 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
         <div class="corpo">
           {% comment %}ADR-157: o dia das férias diz que é férias, e não oferece horário livre.{% endcomment %}
           {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none align-self-start"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}
+          {% comment %}ADR-160: o de dia inteiro do Google no alto do dia. Não ocupa horário nem dá conflito.{% endcomment %}
+          {% for c in dia.dia_inteiro %}<span class="selo-dia-inteiro" title="Do seu Google Agenda · dia inteiro"><i class="bi bi-google" aria-hidden="true"></i> {{ c.titulo }}</span>{% endfor %}
           {% for tipo, item, hora in dia.cartoes %}
             {% include "atendimentos/_cartao.html" with tipo=tipo item=item hora=hora %}
           {% empty %}
-            {% if not dia.pausa %}<div class="text-muted small text-center py-3">—</div>{% endif %}
+            {% if not dia.pausa and not dia.dia_inteiro %}<div class="text-muted small text-center py-3">—</div>{% endif %}
           {% endfor %}
         </div>
       </div>
