@@ -19,7 +19,7 @@ Aritmética em minutos desde a meia-noite, sem `datetime`: a grade é semanal e 
 from dataclasses import dataclass, field
 from datetime import time
 
-from agenda import compromissos
+from agenda import compromissos, google_leitura
 from agenda.models import HorarioDisponivel, Recorrencia
 
 # Quinzenal ocupa metade: na outra semana o horário está livre (ADR-056). Avulso não tem regra e não ocupa.
@@ -207,18 +207,23 @@ def mapa_da_semana() -> Mapa:
     # ADR-122: o compromisso fora da clínica ocupa a semana-tipo como qualquer atendimento fixo. Entra aqui,
     # e não numa lista à parte, porque a pergunta que o mapa responde é "quanto do meu tempo está tomado?".
     regras = regras_abertas()
+    # ADR-160: o que se repete na agenda pessoal (o pilates de toda terça) aparece no mapa **onde cai dentro da
+    # grade**, ocupando o trecho. Não estica a grade como o atendimento estica (ADR-124): o pilates das 7h não faz das
+    # 7h horário de trabalho. O mapa responde "quanto do meu tempo de atender está tomado".
+    do_google = google_leitura.fixos_da_semana()
     dias = []
     disponivel = 0
     ocupado = 0.0
     for numero, nome in Recorrencia.DiaSemana.choices:
         do_dia = [r for r in regras if r.dia_semana == numero]
+        google_do_dia = [f for f in do_google if f.dia_semana == numero]
         dia = DiaDaGrade(numero, nome)
         declarados = {(b.inicio, b.fim): b for b in blocos if b.dia_semana == numero}
         # ADR-124: a semana desenhada é a união — o declarado e o que já tem paciente. Onde a união nasce só de
         # atendimento, o "bloco" não existe no banco e vira um `FaixaDeTrabalho`, que a tela desenha igual mas
         # não oferece para apagar: não há o que apagar, há paciente marcado ali.
         for inicio, fim in faixas_da_grade(blocos, do_dia, numero):
-            trechos, ocupado_no_bloco = _trechos(inicio, fim, do_dia)
+            trechos, ocupado_no_bloco = _trechos(inicio, fim, do_dia + google_do_dia)
             bloco = declarados.get((_hora(inicio), _hora(fim))) or FaixaDeTrabalho(_hora(inicio), _hora(fim))
             dia.blocos.append((bloco, trechos))
             disponivel += fim - inicio
@@ -352,6 +357,9 @@ def vagas_da_semana(duracao: int) -> list[DiaComVagas]:
     # O compromisso ocupa a vaga: sem isto, a tela ofereceria a terça das 10h para um paciente novo por cima
     # da supervisão (ADR-122).
     regras = list(Recorrencia.objects.filter(fim__isnull=True)) + compromissos.que_ocupam_a_grade()
+    # ADR-160 (US-E8-09): o que se repete na agenda pessoal do Google também toma a vaga. O de uma vez só não toma,
+    # como o compromisso único: quem pega esse caso é o aviso de conflito ao salvar.
+    regras += google_leitura.fixos_da_semana()
     dias = []
     for numero, nome in Recorrencia.DiaSemana.choices:
         ocupados = [(_minutos(r.hora), _minutos(r.hora) + r.duracao) for r in regras if r.dia_semana == numero]

@@ -5,10 +5,11 @@ from unittest import mock
 
 from django.db import connection, transaction
 from django.db.utils import ProgrammingError
-from django.test import SimpleTestCase, TestCase, TransactionTestCase
+from django.test import SimpleTestCase, TestCase
 
 from consultor import busca, curadoria
 from consultor.models import Documento
+from consultor.tests import ComAssuntos
 from core import db
 
 CODIGO = """Art. 9º É dever do psicólogo respeitar o sigilo profissional a fim de proteger, por meio da \
@@ -99,7 +100,7 @@ class Curadoria(TestCase):
     def test_nao_publica_sem_trechos(self):
         with curadoria.como_curadoria():
             documento = Documento.objects.create(
-                citacao="Vazio", titulo="Vazio", tipo=Documento.Tipo.MATERIAL, area=Documento.Area.ETICA,
+                citacao="Vazio", titulo="Vazio", tipo=Documento.Tipo.MATERIAL, area_id=Documento.Area.ETICA,
                 autoridade="Time", licenca=Documento.Licenca.PROPRIO, texto="sem nada")
             with self.assertRaises(curadoria.NaoPublicavel):
                 curadoria.publicar(documento)
@@ -107,14 +108,14 @@ class Curadoria(TestCase):
     def test_obra_protegida_so_entra_como_ficha(self):
         with curadoria.como_curadoria():
             documento = Documento.objects.create(
-                citacao="Livro", titulo="Livro", tipo=Documento.Tipo.MATERIAL, area=Documento.Area.TEORIA,
+                citacao="Livro", titulo="Livro", tipo=Documento.Tipo.MATERIAL, area_id=Documento.Area.TEORIA,
                 autoridade="Editora", licenca=Documento.Licenca.SO_FICHA, texto="# Capítulo\nTexto do livro.")
             curadoria.recortar(documento)
             with self.assertRaises(curadoria.NaoPublicavel):
                 curadoria.publicar(documento)
 
 
-class TravaDoBanco(TransactionTestCase):
+class TravaDoBanco(ComAssuntos):
     """Todo mundo lê; só a curadoria escreve. SQL cru de propósito: é a terceira camada que se verifica."""
 
     def setUp(self):

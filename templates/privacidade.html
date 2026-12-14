@@ -73,11 +73,24 @@ caminho de dado (um fornecedor novo, o que vai para a IA, quanto tempo se guarda
       </ul>
 
       <h3 class="h5 mt-3">Google Agenda</h3>
-      <p>Só se a psicóloga ligar o envio para o Google. O Polaris cria na conta Google dela um calendário próprio, "Polaris — Atendimentos", e põe ali a agenda dela: as sessões fixas, as avulsas, as remarcadas e os compromissos fora da clínica que ela cadastrou. O título da sessão traz o primeiro nome do paciente, o nome completo ou só "Atendimento", como ela escolher; o do compromisso é o que ela escreveu. Nos dias de férias cadastrados no Polaris, as sessões saem do calendário.</p>
+      <p>São duas chaves, que a psicóloga liga e desliga separadas, cada uma com a própria permissão do Google.</p>
+      <p><strong>Mandar a agenda do Polaris para o Google.</strong> Só se a psicóloga ligar. O Polaris cria na conta Google dela um calendário próprio, "Polaris — Atendimentos", e põe ali a agenda dela: as sessões fixas, as avulsas, as remarcadas e os compromissos fora da clínica que ela cadastrou. O título da sessão traz o primeiro nome do paciente, o nome completo ou só "Atendimento", como ela escolher; o do compromisso é o que ela escreveu. Nos dias de férias cadastrados no Polaris, as sessões saem do calendário.</p>
       <ul>
-        <li>A permissão pedida ao Google só alcança <strong>o calendário que o próprio Polaris cria</strong>. O Polaris não vê nem altera os outros calendários e compromissos dela.</li>
+        <li>A permissão desta chave só alcança <strong>o calendário que o próprio Polaris cria</strong>. Com ela, o Polaris não vê nem altera os outros calendários e compromissos dela.</li>
         <li>O Polaris lê de volta só esse calendário, para perceber quando ela arrasta uma sessão lá e perguntar se a mudança vale também no Polaris. Nada do que é lido é guardado: a comparação é feita na hora.</li>
-        <li>Para manter os eventos em dia, o Polaris guarda, <strong>cifrada</strong>, a chave de acesso que o Google entrega na conexão. Ao desligar, o Polaris apaga da conta Google o calendário "Polaris — Atendimentos" com todos os eventos dele, devolve a chave ao Google e a apaga do banco; a psicóloga também pode revogá-la a qualquer momento na própria conta Google.</li>
+        <li>Ao desligar, o Polaris apaga da conta Google o calendário "Polaris — Atendimentos" com todos os eventos dele.</li>
+      </ul>
+      <p><strong>Trazer os compromissos do Google para o Polaris.</strong> Só se a psicóloga ligar. A consulta médica, a reunião e o que mais estiver nas agendas do Google que ela escolher aparecem na agenda do Polaris, para ela não marcar sessão por cima.</p>
+      <ul>
+        <li>A permissão desta chave é <strong>só de leitura</strong>: ver os eventos das agendas dela e a lista das agendas. O Polaris não cria, não muda e não apaga nada na agenda pessoal.</li>
+        <li>O Polaris lê só o título, o dia, o horário e se o evento ocupa tempo. Não pede a descrição, o lugar nem quem foi convidado.</li>
+        <li><strong>Nada do que é lido fica guardado</strong>: o Polaris lê quando mostra a agenda, os horários livres ou o mapa da semana, e quando uma sessão é salva, e esquece ao terminar. Nenhum título vai para o banco de dados, para registro de erro nem para a trilha de auditoria. O que fica guardado é só quais agendas ela escolheu.</li>
+        <li>O calendário "Polaris — Atendimentos" nunca entra nessa leitura, para a sessão não aparecer duas vezes.</li>
+        <li>Ao desligar, a lista de agendas escolhidas sai do banco. Como nada foi guardado, não há mais nada a apagar.</li>
+      </ul>
+      <p><strong>A chave de acesso.</strong></p>
+      <ul>
+        <li>Para manter a agenda em dia, o Polaris guarda, <strong>cifrada</strong>, a chave de acesso que o Google entrega na conexão. O Google junta as permissões das duas chaves na mesma chave de acesso, que só pode ser devolvida inteira. Por isso, ela sai do banco e é devolvida ao Google quando <strong>as duas</strong> chaves estão desligadas; com uma ligada, o Polaris só usa a permissão daquela. A psicóloga também pode revogá-la a qualquer momento na própria conta Google.</li>
         <li>O uso e a transferência, para qualquer outro aplicativo, de informações recebidas das APIs do Google seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</li>
       </ul>
 

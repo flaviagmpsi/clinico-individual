@@ -14,6 +14,7 @@
     <a class="btn btn-primary" href="{% url 'consultor:novo' %}"><i class="bi bi-plus-lg"></i> Novo documento</a>
   </div>
 </div>
+{% include "consultor/_abas_da_curadoria.html" with aba="documentos" %}
 
 {% comment %}Fatia 4: o que o vigia achou. A fila não avisa ninguém por mensagem (decisão de 2026-12-02): ela mora aqui.{% endcomment %}
 <div class="card mb-3"><div class="card-body">
@@ -63,7 +64,7 @@
           <div class="w-100">
           <div class="fw-semibold">{{ documento.citacao }}</div>
           <div class="small text-muted">{{ documento.titulo }}</div>
-          <div class="small text-muted">{{ documento.get_area_display }} · {{ documento.get_tipo_display }} · {{ documento.autoridade }}</div>
+          <div class="small text-muted">{{ documento.area.nome }} · {{ documento.get_tipo_display }} · {{ documento.autoridade }}</div>
           <div class="d-flex flex-wrap gap-1 mt-1">{% include "consultor/_selos.html" %}</div>
           </div>
         </a>

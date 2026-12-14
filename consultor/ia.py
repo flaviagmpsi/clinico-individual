@@ -77,3 +77,31 @@ def redigir(instrucoes: str, pedido: str) -> str:
         except Exception as erro:
             raise IAIndisponivel(str(erro)) from erro
     return (resposta.choices[0].message.content or "").strip()
+
+
+def decidir(entrada: str, perguntas: list[dict]) -> dict[str, dict]:
+    """Decisions API (ADR-162, item 7): perguntas de resposta fechada sobre o mesmo texto, numa chamada só.
+
+    Devolve as respostas pelo `name` de cada pergunta, com `probability` e `confidence` já em número. A que o
+    modelo recusou (`type: refusal`) não vem; quem chama trata a falta como "não sei" e segue sem a decisão. Resposta
+    fora do formato vira `IAIndisponivel`: a decisão só ajuda, e nunca pode derrubar a pergunta.
+    """
+    if not disponivel():
+        raise IAIndisponivel("Sem chave da OpenAI configurada.")
+    from openai import OpenAI
+
+    corpo = {"model": settings.OPENAI_MODELO_DE_DECISAO, "input": entrada, "questions": perguntas}
+    try:
+        # Rápida ou nada: a decisão só ajuda a busca, e sem ela a pergunta segue no acervo inteiro.
+        cliente = OpenAI(api_key=chave(), timeout=10, max_retries=1)
+        # O SDK ainda não tem `client.decisions`; a rota genérica manda o mesmo pedido, com a chave e as retentativas.
+        resposta = cliente.post("/decisions", body=corpo, cast_to=object)
+        respostas = {}
+        for item in resposta["answers"]:
+            if item["type"] == "refusal":
+                continue
+            respostas[item["name"]] = {**item, "probability": float(item.get("probability") or 0),
+                                       "confidence": float(item.get("confidence") or 0)}
+    except Exception as erro:   # rede, cota, ou um corpo que não é o combinado (texto, lista, número em texto…)
+        raise IAIndisponivel(str(erro)) from erro
+    return respostas

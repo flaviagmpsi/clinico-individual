@@ -17,7 +17,7 @@ E o fim do atendimento: o **desfecho** encerra a frequência, e **retomar** reab
 """
 
 from calendar import monthrange
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -269,12 +269,17 @@ class DiaDoCalendario:
     dia: date
     cartoes: list
     pausa: Pausa | None = None  # ADR-157: o dia cai nas férias — a coluna diz isso e não oferece horário livre
+    # ADR-160: o de dia inteiro do Google (feriado, viagem, aniversário) vai no alto do dia, fora da ordem por hora.
+    dia_inteiro: list = field(default_factory=list)
+    # O que está em conflito com o Google: a sessão e o compromisso, os dois marcados até um deles sair (decisão 2).
+    # Calculado a cada vez; nada disso é guardado. A tela pergunta `item in dia.em_conflito`.
+    em_conflito: list = field(default_factory=list)
 
     @property
     def sessoes(self) -> list:
-        """Só atendimento. Fora o horário livre, fica de fora o **compromisso** (ADR-122): ele ocupa a agenda,
-        mas não é sessão, e contá-lo aqui estragaria a taxa de online, a presença e o faturamento."""
-        return [item for tipo, item, _ in self.cartoes if tipo not in ("livre", "compromisso")]
+        """Só atendimento. Fora o horário livre, fica de fora o **compromisso** (ADR-122) e o do Google (ADR-160):
+        ocupam a agenda, mas não são sessão, e contá-los estragaria a taxa de online, a presença e o faturamento."""
+        return [item for tipo, item, _ in self.cartoes if tipo not in ("livre", "compromisso", "google")]
 
     @property
     def compromissos(self) -> list:
@@ -292,14 +297,33 @@ class DiaDoCalendario:
 
     @property
     def vazio(self) -> bool:
-        return not self.cartoes
+        return not (self.cartoes or self.dia_inteiro)
 
 
-def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) -> list[DiaDoCalendario]:
+# O que, num dia, pode bater com um compromisso do Google: a sessão (cadastrada que ocupa, prevista, remarcada) e o
+# compromisso fora da clínica. O livre não: ele some sozinho onde o Google ocupa.
+_PODE_CONFLITAR = ("consulta", "prevista", "remarcada", "compromisso")
+
+
+def _conflitos(cartoes: list) -> list:
+    do_google = [item for tipo, item, _ in cartoes if tipo == "google" and item.ocupa_horario]
+    marcados = []
+    for tipo, item, _ in cartoes:
+        if tipo not in _PODE_CONFLITAR or (tipo == "consulta" and not item.ocupa_horario):
+            continue
+        for google in do_google:
+            if google.sobrepoe(item.inicio, item.duracao):
+                marcados += [x for x in (item, google) if x not in marcados]
+    return marcados
+
+
+def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50,
+               do_google: list = ()) -> list[DiaDoCalendario]:
     """Um dia por data entre `de` e `ate`: sessões cadastradas, esperadas e, sem filtro, os horários livres.
 
     Com filtro de situação a tela responde "onde estão as faltas?" — nem previsão nem horário livre cabem
-    nessa pergunta. `PREVISTA` é o filtro das esperadas.
+    nessa pergunta. `PREVISTA` é o filtro das esperadas. `do_google` são os compromissos da agenda pessoal
+    (`agenda.google_leitura`), lidos por quem chama: a leitura pode falhar, e o recado é da tela.
     """
     consultas = []
     if situacao != PREVISTA:
@@ -321,7 +345,10 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) ->
     # ADR-122: compromisso fora da clínica aparece quando não há filtro de situação — ele não tem situação,
     # e devolvê-lo numa busca por "faltas" seria ruído.
     fora_da_clinica = [("compromisso", c) for c in compromissos.do_periodo(de, ate)] if not situacao else []
-    itens = [("consulta", c) for c in consultas] + esperadas + fora_da_clinica
+    # ADR-160: o do Google entra como o compromisso, só sem filtro de situação — ele também não tem situação.
+    do_google = list(do_google) if not situacao else []
+    google = [("google", c) for c in do_google if not c.dia_inteiro]
+    itens = [("consulta", c) for c in consultas] + esperadas + fora_da_clinica + google
 
     blocos_por_dia: dict[int, list] = {}
     if not situacao:
@@ -334,12 +361,14 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50) ->
         dia = de + timedelta(days=n)
         pausa = next((p for p in pausas if p.contem(dia)), None)
         do_dia = [par for par in itens if timezone.localtime(par[1].inicio).date() == dia]
-        ocupados = [item for tipo, item in do_dia if tipo != "consulta" or item.ocupa_horario]
+        ocupados = [item for tipo, item in do_dia if tipo not in ("consulta", "google") or item.ocupa_horario]
         # Nas férias não há horário livre a oferecer: a grade continua declarada, mas ninguém atende.
         livres = [] if pausa else horarios_livres(dia, ocupados, blocos_por_dia.get(dia.weekday(), []), duracao)
         cartoes = [(tipo, item, hora_curta(item.inicio)) for tipo, item in do_dia]
         cartoes += [("livre", livre, hora_curta(livre.inicio)) for livre in livres]
-        dias.append(DiaDoCalendario(dia, sorted(cartoes, key=lambda cartao: cartao[1].inicio), pausa))
+        cartoes = sorted(cartoes, key=lambda cartao: cartao[1].inicio)
+        dia_inteiro = [c for c in do_google if c.dia_inteiro and c.cobre(dia)]
+        dias.append(DiaDoCalendario(dia, cartoes, pausa, dia_inteiro, _conflitos(cartoes)))
     return dias
 
 

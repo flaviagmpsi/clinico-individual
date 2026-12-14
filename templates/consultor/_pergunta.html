@@ -48,6 +48,7 @@
           <div class="card-body pt-0 small">
             <div class="text-muted mb-1">{{ f.documento }}{% if f.caminho %} · {{ f.caminho }}{% endif %}</div>
             {{ f.texto|texto_do_acervo }}
+            {% include "consultor/_conflitos.html" with conflitos=f.conflitos %}
             {% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">Ler na fonte oficial <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{% endif %}
           </div>
         </details>

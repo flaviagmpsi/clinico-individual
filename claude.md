@@ -81,7 +81,9 @@ conta do topo, apoio dos títulos de página) usa `--suave-fundo` para seguir le
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
 **Variável primeiro, componente depois, tela nunca:** tela nova monta os componentes do `_tema.html` (botão, campo,
-cartão, selo, lista, painel lateral, aviso, **opção grande** — o cartão de escolha de "Como foi a sessão?", ADR-142)
+cartão, selo, lista, painel lateral, aviso, **opção grande** — o cartão de escolha de "Como foi a sessão?", ADR-142;
+na agenda, o **cartão do Google** `.cartao.do-google`, a **marca de conflito** `.em-conflito` + `.marca-conflito` e o
+**selo de dia inteiro** `.selo-dia-inteiro`, ADR-160)
 e **não declara cor, fonte, raio nem sombra**. Componente que faltar
 nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
 - **Dois lugares, duas faixas de largura, um template.** Toda tela entrega computador e celular no mesmo HTML, com
@@ -203,7 +205,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core` | `TenantOwnedModel`, `TenantManager`, middleware de RLS, trilha de auditoria. **Nenhum domínio** |
 | `contas` | `User`, `Psicologo` (CRP, CPF, regime PF/PJ, padrões, dados fiscais opcionais). Raiz do tenant |
 | `pacientes` | `Paciente`, `Caso`, `ResponsavelLegal`, `Pagador`, `ContatoDeEmergencia`, `ConviteDeCadastro` (link de cadastro, ADR-081) |
-| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `Compromisso` (supervisão, reunião, médico: ocupa a agenda; `trabalho` diz se conta nas horas — ADR-122, ADR-161); `IntegracaoGoogle` (Google Agenda: no ar mandando a agenda inteira — frequência como evento que se repete, compromissos, férias — ADR-159 e fatia 1 da ADR-160; `agenda` não conhece o Google, os sinais moram em `atendimentos.google_sinais`; **decidido nos dois sentidos, ADR-160** — duas chaves, "Mandar" com `calendar.app.created` e "Trazer" com escopo sensível; **título do Google nunca é gravado**; o "Trazer" lê as outras agendas dela e nunca o calendário do Polaris, para a sessão não aparecer duas vezes — esse calendário só é lido para achar a sessão arrastada lá) |
+| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `Compromisso` (supervisão, reunião, médico: ocupa a agenda; `trabalho` diz se conta nas horas — ADR-122, ADR-161); `IntegracaoGoogle` (Google Agenda nos dois sentidos, ADR-159 e ADR-160 — "Mandar" a agenda inteira, frequência como evento que se repete, compromissos, férias; `agenda` não conhece consulta, os sinais moram em `atendimentos.google_sinais`; "Trazer" lê na hora as agendas escolhidas em `agenda.google_leitura`, mostra na agenda, tira vaga e avisa conflito ao salvar; duas chaves, uma credencial — "Mandar" com `calendar.app.created`, "Trazer" com escopo sensível de leitura, e a credencial só sai quando as duas desligam; **título do Google nunca é gravado**; o "Trazer" lê as outras agendas dela e nunca o calendário do Polaris, para a sessão não aparecer duas vezes — esse calendário só é lido para achar a sessão arrastada lá) |
 | `atendimentos` | `Consulta`, `Desfecho`; `EventoGoogle` e `SerieGoogle`, o mapa do que foi mandado ao Google (ADR-160). A sessão arrastada no Google vira pergunta, nunca mudança sozinha (`google_mudancas`) |
 | `prontuarios` | `Relato`, `Prontuario`, versões, `FichaDoProntuario` (demanda e encerramento, só-acréscimo — ADR-079), exportação. **A aba é só dos registros de sessão** (ADR-080) |
 | `documentos` | `Documento` (contrato, anexo de avaliação, cópia emitida), IA de documentos, e a tela do **prontuário geral** do paciente, montado com os registros de sessão (ADR-080) |

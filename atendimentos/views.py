@@ -23,6 +23,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import FormView, TemplateView
 
+from agenda import google_leitura
 from agenda.grade import fora_da_grade
 from agenda.models import IntegracaoGoogle, Recorrencia
 from atendimentos import servicos
@@ -96,6 +97,42 @@ def _avisar_se_fora_da_grade(request, dia_semana: int, hora: time, duracao: int)
         messages.warning(request, "Este horário fica fora da sua grade de horários. Gravado mesmo assim.")
 
 
+def _parar_no_conflito(request, form, horarios) -> bool:
+    """ADR-160, decisão 2: a sessão cai em cima de um compromisso do Google? Para e pergunta, sem gravar.
+
+    "Salvar mesmo assim" passa direto — os dois ficam marcados na agenda até um sair. Google fora do ar não para
+    nada: grava, e o recado diz que não deu para conferir (ADR-012).
+    """
+    if request.POST.get("salvar_mesmo_assim"):
+        return False
+    conferencia = google_leitura.conferir(horarios)
+    if conferencia.recado:
+        messages.info(request, conferencia.recado)
+    form.conflitos_google = conferencia.conflitos
+    return bool(conferencia.conflitos)
+
+
+def _horarios_da_sessao(estado: str, inicio, duracao: int, remarcada_para=None) -> list:
+    """O que uma sessão vai ocupar: a marcada no horário dela; a remarcada, no horário novo."""
+    if estado == Consulta.Estado.AGENDADA and inicio is not None:
+        return [(inicio, duracao)]
+    if estado == Consulta.Estado.REMARCADA and remarcada_para is not None:
+        return [(remarcada_para, duracao)]
+    return []
+
+
+def _horarios_da_frequencia(caso, dados, duracao_padrao: int) -> list:
+    """As próximas sessões da frequência nova (as 8 semanas da decisão da ADR-160), calculadas sem gravar nada."""
+    if dados.get("frequencia") == servicos.AVULSO or dados.get("dia_semana") is None or not dados.get("hora"):
+        return []
+    inicio = max(dados["a_partir_de"], timezone.localdate())
+    regra = Recorrencia(caso=caso, frequencia=dados["frequencia"], dia_semana=dados["dia_semana"], hora=dados["hora"],
+                        duracao=dados.get("duracao") or duracao_padrao, inicio=inicio,
+                        semanas_do_mes=dados.get("semanas_do_mes", ""))
+    fim = inicio + timedelta(weeks=google_leitura.SEMANAS_DO_CONFLITO)
+    return [(servicos.momento(dia, regra.hora), regra.duracao) for dia in regra.ocorrencias_fixas(inicio, fim)]
+
+
 def _mes_seguinte(dia: date) -> date:
     return date(dia.year + (dia.month == 12), dia.month % 12 + 1, 1)
 
@@ -156,7 +193,11 @@ class Agenda(LoginRequiredMixin, TemplateView):
         hoje = timezone.localdate()
         visao, ancora, de, ate = self.periodo()
         situacao = self.request.GET.get("situacao", "")
-        dias = servicos.calendario(de, ate, situacao=situacao, duracao=self.request.user.duracao_sessao)
+        # ADR-160: os compromissos da agenda pessoal, lidos agora e esquecidos ao fim da resposta. Com filtro de
+        # situação não há o que ler — o do Google não tem situação.
+        do_google = google_leitura.ler(de, ate) if not situacao else google_leitura.Leitura()
+        dias = servicos.calendario(de, ate, situacao=situacao, duracao=self.request.user.duracao_sessao,
+                                   do_google=do_google.compromissos)
 
         # ADR-073: segunda a sexta; sábado e domingo só quando tiverem alguma coisa. Vale igual na visão rolante
         # — o cabeçalho de cada coluna diz o dia **e** a data, então uma sexta seguida de uma segunda se lê.
@@ -197,6 +238,7 @@ class Agenda(LoginRequiredMixin, TemplateView):
             percentual_online=round(100 * online / len(sessoes)) if sessoes else None,
             # ADR-160: com o Google ligado, a agenda pergunta depois de abrir o que ela mexeu lá.
             google_ligado=IntegracaoGoogle.objects.filter(conectado=True).exists(),
+            google_recado=do_google.recado, traz_do_google=do_google.ligado,
         )
         # ADR-103: como a sua agenda funciona — em que horas, em que dias, com que frequência. Era a aba de
         # Estatísticas; agora mora aqui, ao lado do calendário de que fala, e responde pelo mês ou pelo ano.
@@ -246,6 +288,9 @@ class CadastrarAvulsa(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         dados = form.cleaned_data
+        if _parar_no_conflito(self.request, form, _horarios_da_sessao(
+                dados["estado"], form.inicio(), dados["duracao"], form.remarcada_para())):
+            return self.form_invalid(form)
         try:
             consulta = servicos.cadastrar_avulsa(
                 dados["caso"], estado=dados["estado"], inicio=form.inicio(), duracao=dados["duracao"],
@@ -305,6 +350,9 @@ class CadastrarRemarcada(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         dados = form.cleaned_data
+        if _parar_no_conflito(self.request, form, _horarios_da_sessao(
+                dados["estado"], form.inicio(), dados["duracao"], form.remarcada_para())):
+            return self.form_invalid(form)
         try:
             consulta = servicos.cadastrar_avulsa(
                 dados["caso"], estado=dados["estado"], inicio=form.inicio(), duracao=dados["duracao"],
@@ -398,6 +446,9 @@ class CadastrarPrevista(LoginRequiredMixin, FormView):
     def form_valid(self, form):
         prevista = self.prevista()
         dados = form.cleaned_data
+        if _parar_no_conflito(self.request, form, _horarios_da_sessao(
+                dados["estado"], None, dados["duracao"], form.remarcada_para())):
+            return self.form_invalid(form)
         try:
             consulta = servicos.cadastrar_prevista(
                 prevista.regra, prevista.data, estado=dados["estado"], hora=dados["hora"], duracao=dados["duracao"],
@@ -460,6 +511,10 @@ class EditarConsulta(LoginRequiredMixin, _ComConsulta, FormView):
     def form_valid(self, form):
         consulta = self.consulta()
         dados = form.cleaned_data
+        # Só a data nova da remarcada pede conferência: corrigir a situação não muda o horário da sessão.
+        if _parar_no_conflito(self.request, form, _horarios_da_sessao(
+                dados["estado"], None, consulta.duracao, form.remarcada_para())):
+            return self.form_invalid(form)
         try:
             servicos.alterar_situacao(consulta, dados["estado"], cobrada=dados["cobrar"],
                                       modalidade=dados["modalidade"] or None, valor=dados.get("valor"),
@@ -534,6 +589,9 @@ class FrequenciaDoCaso(LoginRequiredMixin, _ComCaso, FormView):
     def form_valid(self, form):
         dados = form.cleaned_data
         caso = self.caso()
+        if _parar_no_conflito(self.request, form,
+                              _horarios_da_frequencia(caso, dados, self.request.user.duracao_sessao)):
+            return self.form_invalid(form)
         try:
             regra = servicos.definir_frequencia(
                 caso, frequencia=dados["frequencia"], dia_semana=dados.get("dia_semana"), hora=dados.get("hora"),

@@ -5117,8 +5117,8 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
 
 ## ADR-160 — Google Agenda nos dois sentidos: o Polaris manda a agenda inteira e, se a psicóloga quiser, traz a dela (revisa a ADR-020 e a ADR-159)
 
-**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatia 1 construída em
-2026-12-13** (adendo no fim); as fatias 2 e 3 não.
+**Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatias 1 e 2 construídas em
+2026-12-13** (adendos no fim); a 3 (verificação do Google) não.
 
 **Contexto:** a Flávia quer que a agenda do Polaris seja "o mais real possível, não apenas a agenda da clínica": a
 consulta médica ou a reunião que a psicóloga põe no Google aparece no Polaris, e as sessões e compromissos fora da
@@ -5228,6 +5228,41 @@ avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a a
 - **Não conferido contra o Google de verdade:** o formato `<id>_R<data>` do "este e os seguintes" é o que a
   documentação e os relatos descrevem, não algo visto numa conta. O primeiro teste real (continuidade 5.7) confere.
 
+**Adendo — fatia 2 construída (2026-12-13).** Como ficou, e onde o código se afastou do texto acima:
+- **Duas chaves, uma credencial.** `IntegracaoGoogle` ganhou `trazer`, `agendas_trazidas` (só ids) e `escopos` (o que
+  o Google concedeu). O Google junta as permissões das duas chaves numa credencial só (autorização incremental,
+  `include_granted_scopes`) e **só a devolve inteira** — não há como tirar um escopo e ficar com o outro. Por isso:
+  desligar uma chave com a outra ligada para de **usar** a permissão dela e apaga o que é dela (o calendário do
+  Polaris; a lista de agendas), mas a credencial fica; ela sai do banco e é revogada quando as duas estão desligadas.
+  A política de privacidade diz isso.
+- **A tela do Google deixa desmarcar cada caixa.** O retorno confere os escopos concedidos: sem a leitura, "Trazer" não
+  liga e a tela diz que as duas caixas precisam ficar marcadas. Um retorno só para as duas chaves, com o pedido
+  ("mandar" ou "trazer") guardado na sessão junto do `state`.
+- **A leitura** mora em `agenda/google_leitura.py` (a `agenda` lê o Google pelo adaptador; não conhece consulta). Lê
+  só título, início, fim, transparência e tipo (`fields` da API), pula o cancelado, o "local de trabalho" e o convite
+  recusado; o evento marcado "disponível" no Google aparece mas não ocupa; o de dia inteiro vai no alto do dia e nunca
+  é conflito. O mesmo convite em duas agendas aparece uma vez. Espera de 8 segundos: Google lento vira recado, não
+  tela travada. O erro vai ao registro só pelo tipo, nunca com título.
+- **Conflito ao salvar** (avulsa, prevista, remarcada, correção da situação e frequência): a view confere antes de
+  gravar e, havendo conflito, volta o formulário com o aviso e o botão "Salvar mesmo assim" (botão com nome; o envio
+  por JavaScript do painel passou a levar o botão clicado). A frequência confere as próximas 8 semanas, calculadas
+  numa `Recorrencia` não gravada. **No "Novo paciente" o horário é gravado junto do cadastro**, então ali o conflito
+  vira recado depois de salvar, **sem o título** — o recado passa pela sessão do Django, que mora no banco.
+- **Na agenda**, o item do Google é `.cartao.do-google` (branco, ícone do Google, a palavra "Google"); o conflito
+  marca os dois lados (`.em-conflito`: borda na cor de falta + "conflito com o Google"). Os livres somem onde o Google
+  ocupa. Filtro por situação esconde o Google (situação é de sessão).
+- **Vagas e mapa da semana:** entra só o que **se repete** no Google — visto em 3 das próximas 4 semanas é semanal, em
+  2 é quinzenal. A consulta de uma vez só não é "semana típica" e não tira vaga para sempre; ela aparece na agenda
+  daquele dia. Não entra nas horas de trabalho (ADR-161 só soma sessão e compromisso do Polaris).
+- **Modo simulado** com compromissos de exemplo (consulta médica, aniversário de dia inteiro numa agenda "Família",
+  pilates toda terça), para a tela ser conferida sem conta Google.
+- **Testes** (`atendimentos/tests/test_google_trazer.py`, 30): agendas escolhidas e a do Polaris fora (na leitura e na
+  lista); dia inteiro e "disponível" sem conflito; conflito dos dois lados; parar e "salvar mesmo assim"; frequência
+  nas próximas semanas; vagas e mapa; ligar, escolher, desligar em cada combinação das chaves; permissão negada; e uma
+  varredura de **todas as colunas de texto do banco** atrás do título lido depois de abrir a agenda e salvar por cima.
+- **Não conferido contra o Google de verdade:** o nome dos escopos devolvidos no `token["scope"]` e a tela de aviso.
+  O primeiro teste real (continuidade 5.7) confere.
+
 ## ADR-161 — Horas de trabalho de verdade, semana a semana e mês a mês; o compromisso diz se é trabalho (revisa a ADR-122 e a ADR-128)
 
 **Status:** ✅ Aceita e construída — 2026-12-13 (grill de duas rodadas; "faça todo o recomendado").
@@ -5288,11 +5323,63 @@ legenda por extenso.
 (trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
 mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
 
+## ADR-162 — A Flávia alimenta o Consultor: PDF na curadoria, regra ditada no chat vira documento, roteamento por área (revisa a ADR-149, item 7)
+
+**Status:** ✅ Aceita e construída — 2026-12-14 (quatro rodadas de grill, todas no recomendado; branch
+`d001-consultor-curadora`, ainda não publicado).
+
+**Pedido da Flávia:** subir PDFs grandes com regras de tributação, regras do CRP e regras de indicação de livros, e
+conversar com a IA como administradora para ensinar a forma como ela trabalha ("regra nova é essa"). Ela também quer
+editar o prompt inicial da IA pelo admin. A IA tem de saber de qual dos três assuntos a pergunta trata e em quais
+documentos buscar.
+
+**Decidido até aqui:**
+1. **É o Consultor (E10) que evolui**, não uma IA nova. A busca híbrida, a trava de citação, a anonimização e o teto
+   do mês continuam valendo.
+2. **A regra ditada no chat vira documento do acervo**: tipo `MATERIAL`, licença `PROPRIO`, autoria da Flávia, em
+   **rascunho**. Ela confere o texto e publica. Depois disso a regra é citável e revogável como qualquer norma. Nada
+   de "memória" ou fine-tuning do modelo, que deixariam a regra sem fonte.
+3. **Os PDFs são normas oficiais e material escrito por ela.** Livro de terceiro continua entrando só como ficha
+   (ADR-149, item 4).
+4. A ADR-149, item 7 (o Claude cura o acervo) passa a ter a Flávia como segunda curadora.
+5. **O prompt se divide em dois.** As "Orientações da curadora" (tom, foco, como indicar livro) são texto livre que
+   ela edita, guardado no banco com histórico de versões. As travas (só o acervo, citação [n], JSON, sem
+   diagnóstico, sem nome) ficam fixas no código e têm a palavra final.
+6. **Tudo na tela de curadoria** (`/consultor/curadoria/`), com três abas: Documentos (com upload de PDF), Conversar
+   e Orientações. O admin do Django fica, no máximo, como atalho para as orientações.
+7. **A Decisions API da OpenAI (`gpt-6-luna`) roteia, sem tool calls.** (a) Na pergunta da psicóloga, um `choice`
+   (tributário / CRP-ética / livro / outro) roda antes da busca e a busca filtra pela área escolhida. Com confiança
+   abaixo de ~0,6, a busca roda no acervo inteiro. (b) No chat da Flávia, um `predicate` ("está ditando regra
+   nova?") abre o rascunho do documento na área do `choice`.
+
+8. **PDF:** `pdfplumber` (MIT; o PyMuPDF é AGPL). A página fica marcada e vai para a citação ("…, Faltas, p. 12");
+   cabeçalho e rodapé repetidos saem; linha curta em fonte maior vira título no material que não é norma; PDF
+   escaneado é recusado (OCR fica para depois); PDF de obra com licença "só a ficha" é recusado. Sempre entra como
+   rascunho.
+9. **Livro só com ficha publicada:** a saída "livro" do roteamento busca só fichas, e o prompt ganhou a trava "só
+   indique livro que esteja num trecho".
+10. **Regra que contradiz norma:** antes do rascunho, a regra é comparada às normas publicadas (Decisions API, um
+   `predicate` por trecho). O trecho contradito fica em `Documento.conflitos` e aparece junto da regra em toda
+   resposta que a citar. Editar o texto recalcula.
+11. **Assuntos criados pela curadora** (pedido da Flávia, 2026-12-14: "RAPS, CAPS, contrato terapêutico, manuais
+   orientativos do CRP"): as 8 áreas fixas viram a tabela `Assunto` (nome, "quando usar", a quem perguntar,
+   arquivado). A coluna `area` vira chave estrangeira com os mesmos códigos: nenhum valor gravado muda. O roteamento
+   escolhe entre os assuntos ativos, mais "livro" e "outro". O tipo (norma / material / ficha) continua fixo no
+   código, porque decide o corte e a trava de direito autoral. Assunto se arquiva, não se apaga.
+
+**Consequências:**
+- Uma chamada a mais à OpenAI por pergunta (a decisão do assunto). Sem chave ou com a API fora, nada quebra: a
+  busca volta ao acervo inteiro.
+- **Não validado contra a OpenAI de verdade:** a máquina de desenvolvimento não tem chave. A Decisions API e o
+  `gpt-6-luna` precisam de um teste real em homologação antes de a Flávia usar.
+- Deploy: migrações 0011–0016. A 0015 põe chave estrangeira na coluna `area`, sem mudar dado; ainda assim, fazer
+  backup do Neon antes.
+
 ## ADR-163 — Rodada de UX/UI: o dinheiro com as palavras dela, menos texto fixo e o que não se desfaz no fim da tela (revisa as ADR-114, ADR-121, ADR-123 e ADR-140)
 
 **Status:** ✅ Aceita e construída — 2026-12-13 e 2026-12-14, em nove blocos aprovados um a um pela Flávia (cada um
-com "faça todo o recomendado" ou com a resposta dela). Mora na branch **`ux-ui-melhorias`**, ainda **não unida à
-`main`** e sem deploy: unir só com o OK dela.
+com "faça todo o recomendado" ou com a resposta dela). Construída na branch **`ux-ui-melhorias`** e **unida à `main`
+em 2026-12-14**, com o OK dela.
 
 **Pedido da Flávia:** um roteiro de melhorias de UX/UI, de aparência, textos e organização das telas, com três regras:
 um bloco por vez; **não mudar regra de negócio, cálculo nem banco** além do que o roteiro pede; e não mexer na lista

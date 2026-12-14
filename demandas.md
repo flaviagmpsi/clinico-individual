@@ -847,8 +847,8 @@ fazem cada semana ter um número diferente; e, no relatório, o mês semana a se
   - **Config que a Flávia faz p/ ligar de verdade:** projeto no Google Cloud + OAuth client (app web) com redirect `…/agenda/google/callback/` + escopo `calendar`; tela de consentimento em verificação (escopo sensível); `GOOGLE_AGENDA_ATIVO=True` + `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no Render. ⚠️ Pendente: encriptar `refresh_token`; timeout curto na chamada real.
 
 ### ✅ E8 v2 — Google Agenda nos dois sentidos, decidido (grill 2026-12-12) → **ADR-160**
-A agenda do Polaris passa a ser a vida inteira da psicóloga, não só a clínica. **Fatia 1 entregue em 2026-12-13**
-(adendo da ADR-160); as fatias 2 e 3, não.
+A agenda do Polaris passa a ser a vida inteira da psicóloga, não só a clínica. **Fatias 1 e 2 entregues em 2026-12-13**
+(adendos da ADR-160); a 3, não.
 
 **Fatia 1 — Mandar tudo** (sem permissão nova, sem verificação do Google) — ✅ entregue 2026-12-13
 - **US-E8-01** Como psicóloga, quero que minhas sessões da frequência apareçam no Google como evento que se repete,
@@ -868,7 +868,7 @@ A agenda do Polaris passa a ser a vida inteira da psicóloga, não só a clínic
     (sem `syncToken` e sem tabela: a diferença é o estado — adendo da ADR-160).
   - **Front:** aviso no topo da agenda com "Trazer para o Polaris" / "Manter como está no Polaris".
 
-**Fatia 2 — Trazer** (escopo sensível: tela de aviso do Google até a verificação)
+**Fatia 2 — Trazer** (escopo sensível: tela de aviso do Google até a verificação) — ✅ **construída em 2026-12-13** (adendo da ADR-160)
 - **US-E8-05** Como psicóloga, quero uma chave "Trazer meus compromissos do Google para o Polaris" que me explique,
   antes, a permissão que o Google vai pedir e a tela "O Google não verificou este app" enquanto ela existir.
   - **Back:** autorização incremental com `calendar.events.readonly` + `calendar.calendarlist.readonly`; desligar
@@ -1045,6 +1045,14 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
 - **Testes** ✅ 89 no app. Conferido de verdade no banco local: 3.147 CAPS de 10/2026, 20 de 21 fontes, quadro de BH na
   tela.
 - **Falta (Flávia):** cadastrar `/consultor/vigiar/` no agendador externo com o cabeçalho `X-Cron-Segredo`.
+
+#### 🛠️ E10 — a Flávia alimenta o Consultor (2026-12-14, construído, falta publicar) → **ADR-162**
+- Branch `d001-consultor-curadora`. Curadoria com abas Documentos · Assuntos · Conversar · Orientações.
+- **Fatias** ✅ (1) PDF na curadoria, com a página na citação; (2) Orientações da curadora + travas fixas; (3)
+  roteamento por assunto com a Decisions API, livro só com ficha; (4) chat da curadora: regra ditada vira rascunho,
+  com o conflito contra a norma; (5) assuntos criados pela curadora.
+- **Testes** ✅ 154 no app. Telas conferidas no navegador (desktop e celular), num banco descartável, sem IA.
+- **Próximo passo:** backup do Neon → publicar → testar a Decisions API com a chave real em homologação.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.

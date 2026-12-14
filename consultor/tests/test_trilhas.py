@@ -1,11 +1,11 @@
 """As trilhas como lições (fatia 3): uma lição por título, parágrafos intactos, onde parou — só da própria conta."""
 
-from django.test import TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from consultor import curadoria, trilhas
 from consultor.models import Documento, LeituraDeTrilha
+from consultor.tests import ComAssuntos
 from contas.models import Psicologo
 from core import contexto
 
@@ -39,11 +39,11 @@ def criar_trilha():
     with curadoria.como_curadoria():
         return Documento.objects.create(
             titulo="Trilha: Começando como autônoma", citacao="Trilha: Começando como autônoma",
-            tipo=Documento.Tipo.MATERIAL, area=Documento.Area.IMPOSTO, autoridade="Time do Polaris",
+            tipo=Documento.Tipo.MATERIAL, area_id=Documento.Area.IMPOSTO, autoridade="Time do Polaris",
             licenca=Documento.Licenca.PROPRIO, texto=TEXTO, situacao=Documento.Situacao.PUBLICADO)
 
 
-class Licoes(TransactionTestCase):
+class Licoes(ComAssuntos):
     def test_cada_titulo_abre_uma_licao_e_os_paragrafos_ficam_separados(self):
         licoes = trilhas.licoes(criar_trilha())
         self.assertEqual([l.titulo for l in licoes], ["Lição 1 — O que é ser autônoma", "Lição 2 — O INSS", "Resumo"])
@@ -55,7 +55,7 @@ class Licoes(TransactionTestCase):
         self.assertIsNone(trilhas.proxima_para_ler(licoes, {l.titulo for l in licoes}))
 
 
-class Leitura(TransactionTestCase):
+class Leitura(ComAssuntos):
     def setUp(self):
         self.trilha = criar_trilha()
         self.ana = criar("ana.trilha@t.com", "7301")

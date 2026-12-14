@@ -11,17 +11,28 @@ testes do núcleo rodam sem elas instaladas.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 
 CALENDARIO_NOME = "Polaris — Atendimentos"
-# Só o calendário que o Polaris cria e os eventos dele (ADR-020). O escopo `calendar` inteiro daria acesso à agenda
-# pessoal toda e cairia na verificação de escopo sensível do Google; `calendar.app.created` é o mínimo que faz o
-# trabalho. Quem um dia quiser ler a agenda pessoal (v2) pede outro escopo, sob demanda.
-ESCOPOS = ["https://www.googleapis.com/auth/calendar.app.created"]
+# "Mandar" (ADR-020, ADR-160): só o calendário que o Polaris cria e os eventos dele. Não é escopo sensível.
+ESCOPOS_MANDAR = ["https://www.googleapis.com/auth/calendar.app.created"]
+# "Trazer" (ADR-160): ler os eventos das agendas dela e a lista das agendas, para ela escolher. **Só leitura**: o
+# Polaris nunca escreve na agenda pessoal. São escopos sensíveis — tela "app não verificado" até a verificação (P-121).
+ESCOPOS_TRAZER = ["https://www.googleapis.com/auth/calendar.events.readonly",
+                  "https://www.googleapis.com/auth/calendar.calendarlist.readonly"]
+ESCOPOS = ESCOPOS_MANDAR  # o nome antigo, para quem ainda o importa
 _TOKEN_URI = "https://oauth2.googleapis.com/token"
+# A agenda espera a resposta do Google para abrir: um Google lento vira recado, não tela parada (ADR-012).
+_ESPERA_SEGUNDOS = 8
+
+
+def concedeu_trazer(escopos: str) -> bool:
+    """O Google deixou ler? A tela de permissão dele permite desmarcar cada pedido."""
+    return all(escopo in (escopos or "").split() for escopo in ESCOPOS_TRAZER)
 
 
 class ErroDoGoogle(Exception):
@@ -59,12 +70,43 @@ class EventoNoGoogle:
     recorrencia: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class AgendaDoGoogle:
+    """Uma agenda da conta dela (a principal, a do trabalho, a compartilhada pelo marido), para ela escolher."""
+
+    id: str
+    nome: str
+    principal: bool = False
+
+
+@dataclass(frozen=True)
+class CompromissoLido:
+    """Um evento da agenda pessoal, como o Google o devolve. **Vive só na memória da resposta** (ADR-160).
+
+    Dia inteiro (feriado, viagem) vem com `dia_inteiro` e as datas à meia-noite. `ocupa` é falso para o que ela marcou
+    como "disponível" no Google: aparece, mas não toma horário.
+    """
+
+    titulo: str
+    inicio: datetime
+    fim: datetime
+    agenda_id: str
+    dia_inteiro: bool = False
+    ocupa: bool = True
+    serie_id: str = ""
+
+
 # --- Fake: modo simulado e testes -----------------------------------------------------------------------------------
 
 class ClienteFake:
     """Registra as chamadas em memória, sem rede. Inspecionável nos testes."""
 
-    def __init__(self):
+    def __init__(self, demonstracao: bool = False):
+        # Em modo simulado na tela, a agenda pessoal "lida" tem alguns exemplos, para o fluxo se ver sem o Google.
+        # Nos testes, vazia: cada teste põe o que precisa em `agendas` e `compromissos`.
+        self.demonstracao = demonstracao
+        self.agendas: list[AgendaDoGoogle] = []
+        self.compromissos: list[CompromissoLido] = []
         self.calendarios: list[tuple[str, str]] = []
         self.calendarios_apagados: list[str] = []
         self.eventos: dict[str, Evento] = {}
@@ -98,6 +140,17 @@ class ClienteFake:
     def revogar(self) -> None:
         self.revogados.append("revogado")
 
+    def listar_agendas(self) -> list[AgendaDoGoogle]:
+        polaris = [AgendaDoGoogle(cid, nome) for cid, nome in self.calendarios]
+        if self.demonstracao and not self.agendas:
+            return [AgendaDoGoogle("primary", "Minha agenda (exemplo)", principal=True),
+                    AgendaDoGoogle("exemplo-familia", "Família (exemplo)")] + polaris
+        return self.agendas + polaris
+
+    def listar_compromissos(self, agenda_id: str, de: datetime, ate: datetime) -> list[CompromissoLido]:
+        todos = self.compromissos or (_exemplos(de, ate) if self.demonstracao else [])
+        return [c for c in todos if c.agenda_id == agenda_id and c.inicio < ate and c.fim > de]
+
     def criar_evento(self, calendario_id: str, evento: Evento) -> str:
         self._sequencia += 1
         eid = f"fake-evt-{self._sequencia}"
@@ -113,8 +166,26 @@ class ClienteFake:
         self.no_google.pop(evento_id, None)
 
 
+def _exemplos(de: datetime, ate: datetime) -> list[CompromissoLido]:
+    """A agenda pessoal de mentira do modo simulado: um médico, um pilates toda semana e um aniversário."""
+    from django.utils import timezone
+
+    hoje = timezone.localdate()
+    momento = lambda dia, hora: timezone.make_aware(datetime.combine(dia, time(hora)))
+    amanha = hoje + timedelta(days=1 if hoje.weekday() < 4 else 7 - hoje.weekday())
+    exemplos = [CompromissoLido("Consulta médica (exemplo)", momento(amanha, 15), momento(amanha, 16), "primary"),
+                CompromissoLido("Aniversário da Bia (exemplo)", momento(amanha, 0), momento(amanha + timedelta(days=1), 0),
+                                "exemplo-familia", dia_inteiro=True, ocupa=False)]
+    terca = hoje + timedelta(days=(1 - hoje.weekday()) % 7)
+    for semana in range(-1, 10):
+        dia = terca + timedelta(weeks=semana)
+        exemplos.append(CompromissoLido("Pilates (exemplo)", momento(dia, 7), momento(dia, 8), "primary",
+                                        serie_id="exemplo-pilates"))
+    return exemplos
+
+
 # Um fake compartilhado no processo, para o modo simulado: evento_ids estáveis entre chamadas de uma mesma execução.
-_SIMULADO = ClienteFake()
+_SIMULADO = ClienteFake(demonstracao=True)
 
 
 def corpo_do_evento(evento: Evento) -> dict:
@@ -143,14 +214,19 @@ class ClienteGoogle:
 
     def __init__(self, refresh_token: str):
         try:
+            import httplib2
             from google.oauth2.credentials import Credentials
+            from google_auth_httplib2 import AuthorizedHttp
             from googleapiclient.discovery import build
         except ImportError as erro:  # pragma: no cover - só em produção, com as libs instaladas
             raise ErroDoGoogle(f"Bibliotecas do Google não instaladas: {erro}")
+        # Sem `scopes`: a renovação devolve o que ela concedeu, "Mandar", "Trazer" ou os dois. Pedir um escopo fixo
+        # aqui recortaria a credencial e o "Trazer" deixaria de ler.
         credenciais = Credentials(
             token=None, refresh_token=refresh_token, token_uri=_TOKEN_URI,
-            client_id=settings.GOOGLE_CLIENT_ID, client_secret=settings.GOOGLE_CLIENT_SECRET, scopes=ESCOPOS)
-        self._api = build("calendar", "v3", credentials=credenciais, cache_discovery=False)
+            client_id=settings.GOOGLE_CLIENT_ID, client_secret=settings.GOOGLE_CLIENT_SECRET)
+        http = AuthorizedHttp(credenciais, http=httplib2.Http(timeout=_ESPERA_SEGUNDOS))
+        self._api = build("calendar", "v3", http=http, cache_discovery=False)
         self._refresh_token = refresh_token
 
     def criar_calendario(self, nome: str) -> str:
@@ -216,6 +292,40 @@ class ClienteGoogle:
         except Exception as erro:
             raise ErroDoGoogle(str(erro))
 
+    def listar_agendas(self) -> list[AgendaDoGoogle]:
+        try:
+            lidas, pagina = [], None
+            while True:
+                resposta = self._api.calendarList().list(
+                    pageToken=pagina, fields="items(id,summary,summaryOverride,primary),nextPageToken").execute()
+                lidas.extend(AgendaDoGoogle(item["id"], item.get("summaryOverride") or item.get("summary", ""),
+                                            bool(item.get("primary"))) for item in resposta.get("items", []))
+                pagina = resposta.get("nextPageToken")
+                if not pagina:
+                    return lidas
+        except Exception as erro:
+            raise ErroDoGoogle(str(erro))
+
+    def listar_compromissos(self, agenda_id: str, de: datetime, ate: datetime) -> list[CompromissoLido]:
+        """Os eventos de uma agenda dela entre `de` e `ate`, já abertos em ocorrências (`singleEvents`).
+
+        `fields` pede só o que a agenda desenha: sem descrição, sem lugar, sem e-mail de convidado. O que não é
+        pedido não chega, e o que não chega não pode vazar (ADR-160)."""
+        campos = ("items(summary,start,end,status,transparency,eventType,recurringEventId,"
+                  "attendees(self,responseStatus)),nextPageToken")
+        try:
+            lidos, pagina = [], None
+            while True:
+                resposta = self._api.events().list(
+                    calendarId=agenda_id, timeMin=de.isoformat(), timeMax=ate.isoformat(), singleEvents=True,
+                    orderBy="startTime", maxResults=250, pageToken=pagina, fields=campos).execute()
+                lidos.extend(filter(None, (_compromisso(item, agenda_id) for item in resposta.get("items", []))))
+                pagina = resposta.get("nextPageToken")
+                if not pagina:
+                    return lidos
+        except Exception as erro:
+            raise ErroDoGoogle(str(erro))
+
     def revogar(self) -> None:
         """Devolve a permissão ao Google, para a conexão sumir também da conta dela. Best-effort: quem chama ignora a
         falha, porque a chave já foi apagada do banco e não vale mais nada para o Polaris."""
@@ -242,6 +352,28 @@ def _lido(item: dict) -> EventoNoGoogle | None:
                           recorrencia=tuple(item.get("recurrence", ())))
 
 
+def _compromisso(item: dict, agenda_id: str) -> CompromissoLido | None:
+    """Um evento da agenda pessoal, ou nada. Fica de fora o que não toma tempo dela: o cancelado, o convite que ela
+    recusou e o "onde vou trabalhar hoje" (`workingLocation`), que o Google guarda como evento."""
+    if item.get("status") == "cancelled" or item.get("eventType") == "workingLocation":
+        return None
+    if any(p.get("self") and p.get("responseStatus") == "declined" for p in item.get("attendees", ())):
+        return None
+    titulo = item.get("summary") or "Ocupado"
+    serie = item.get("recurringEventId", "")
+    livre = item.get("transparency") == "transparent"
+    inicio, fim = _instante(item.get("start")), _instante(item.get("end"))
+    if inicio and fim:
+        return CompromissoLido(titulo, inicio, fim, agenda_id, ocupa=not livre, serie_id=serie)
+    dia_de, dia_ate = (item.get("start") or {}).get("date"), (item.get("end") or {}).get("date")
+    if not (dia_de and dia_ate):
+        return None
+    from django.utils import timezone
+    meia_noite = lambda texto: timezone.make_aware(datetime.combine(date.fromisoformat(texto), time.min))
+    return CompromissoLido(titulo, meia_noite(dia_de), meia_noite(dia_ate), agenda_id, dia_inteiro=True,
+                           ocupa=False, serie_id=serie)
+
+
 def cliente_para(integracao) -> ClienteFake | ClienteGoogle:
     """O cliente certo para o ambiente: fake em modo simulado, real quando há credenciais."""
     if settings.GOOGLE_AGENDA_SIMULADO:
@@ -258,24 +390,37 @@ def _config_do_cliente(redirect_uri: str) -> dict:
         "redirect_uris": [redirect_uri]}}
 
 
-def url_de_autorizacao(redirect_uri: str, state: str) -> str:
-    """A URL do consentimento do Google. `access_type=offline` + `prompt=consent` garantem o refresh token."""
+def url_de_autorizacao(redirect_uri: str, state: str, escopos: list[str] = ESCOPOS_MANDAR) -> str:
+    """A URL do consentimento do Google. `access_type=offline` + `prompt=consent` garantem o refresh token.
+
+    `include_granted_scopes` é a autorização incremental (ADR-160): ligar "Trazer" depois de "Mandar" pede só a
+    leitura, e a credencial que volta vale para as duas."""
     from google_auth_oauthlib.flow import Flow
-    fluxo = Flow.from_client_config(_config_do_cliente(redirect_uri), scopes=ESCOPOS, redirect_uri=redirect_uri)
+    fluxo = Flow.from_client_config(_config_do_cliente(redirect_uri), scopes=escopos, redirect_uri=redirect_uri)
     url, _ = fluxo.authorization_url(access_type="offline", prompt="consent", include_granted_scopes="true",
                                      state=state)
     return url
 
 
-def trocar_codigo(codigo: str, redirect_uri: str) -> str:
+@dataclass(frozen=True)
+class Autorizacao:
+    refresh_token: str
+    escopos: str  # separados por espaço, como o Google devolve
+
+
+def trocar_codigo(codigo: str, redirect_uri: str, escopos: list[str] = ESCOPOS_MANDAR) -> Autorizacao:
     """Troca o código do callback pelo **refresh token** (o que fica guardado para agir depois sem o usuário)."""
     from google_auth_oauthlib.flow import Flow
-    fluxo = Flow.from_client_config(_config_do_cliente(redirect_uri), scopes=ESCOPOS, redirect_uri=redirect_uri)
+    # Com a autorização incremental o Google devolve **mais** escopos do que este pedido (os de antes junto), e a
+    # biblioteca do OAuth trata escopo diferente do pedido como erro. Aqui a diferença é esperada.
+    os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
+    fluxo = Flow.from_client_config(_config_do_cliente(redirect_uri), scopes=escopos, redirect_uri=redirect_uri)
     try:
-        fluxo.fetch_token(code=codigo)
+        token = fluxo.fetch_token(code=codigo)
     except Exception as erro:
         raise ErroDoGoogle(str(erro))
     refresh_token = getattr(fluxo.credentials, "refresh_token", None)
     if not refresh_token:
         raise ErroDoGoogle("O Google não devolveu refresh token — reautorize com 'prompt=consent'.")
-    return refresh_token
+    concedidos = token.get("scope", "")
+    return Autorizacao(refresh_token, " ".join(concedidos) if isinstance(concedidos, list) else concedidos)

@@ -1,10 +1,10 @@
 """A curadoria é tela da equipe: a psicóloga nem sabe que existe (404)."""
 
-from django.test import TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from consultor.models import Documento
+from consultor.tests import ComAssuntos
 from contas.models import Psicologo
 
 SENHA = "Senha-de-teste-123!"
@@ -17,7 +17,7 @@ def criar(email, crp, **extra):
     return pessoa
 
 
-class Porta(TransactionTestCase):
+class Porta(ComAssuntos):
     def test_psicologa_comum_recebe_404(self):
         ana = criar("ana.consultor@t.com", "7101")
         self.assertTrue(self.client.login(username=ana.email, password=SENHA))
@@ -30,7 +30,7 @@ class Porta(TransactionTestCase):
         self.assertEqual(resposta.status_code, 302)
 
 
-class Curadora(TransactionTestCase):
+class Curadora(ComAssuntos):
     def setUp(self):
         self.chefe = criar("chefe.consultor@t.com", "7102", is_staff=True, is_superuser=True)
         self.assertTrue(self.client.login(username=self.chefe.email, password=SENHA))

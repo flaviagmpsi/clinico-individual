@@ -146,6 +146,8 @@ ASSINATURA_VALOR_MENSAL = os.getenv("ASSINATURA_VALOR_MENSAL") or None
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODELO = os.getenv("OPENAI_MODELO", "gpt-4o")
 OPENAI_MODELO_DE_AUDIO = os.getenv("OPENAI_MODELO_DE_AUDIO", "whisper-1")
+# Consultor (ADR-162): de que assunto é a pergunta, pela Decisions API, antes da busca.
+OPENAI_MODELO_DE_DECISAO = os.getenv("OPENAI_MODELO_DE_DECISAO", "gpt-6-luna")
 # Teto por sessão, em minutos de áudio. Não é economia: é para um áudio esquecido gravando não virar
 # uma fatura sem que ninguém perceba.
 IA_MINUTOS_MAXIMOS = int(os.getenv("IA_MINUTOS_MAXIMOS", "20"))
