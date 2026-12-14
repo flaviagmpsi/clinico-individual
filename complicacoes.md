@@ -5323,6 +5323,28 @@ legenda por extenso.
 (trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
 mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
 
+## ADR-162 — A Flávia alimenta o Consultor: PDF na curadoria, regra ditada no chat vira documento, roteamento por área (revisa a ADR-149, item 7)
+
+**Status:** 🟡 Em discussão — 2026-12-14 (grill, rodada 1 fechada; "concordo com todas as suas recomendações").
+
+**Pedido da Flávia:** subir PDFs grandes com regras de tributação, regras do CRP e regras de indicação de livros, e
+conversar com a IA como administradora para ensinar a forma como ela trabalha ("regra nova é essa"). Ela também quer
+editar o prompt inicial da IA pelo admin. A IA tem de saber de qual dos três assuntos a pergunta trata e em quais
+documentos buscar.
+
+**Decidido até aqui:**
+1. **É o Consultor (E10) que evolui**, não uma IA nova. A busca híbrida, a trava de citação, a anonimização e o teto
+   do mês continuam valendo.
+2. **A regra ditada no chat vira documento do acervo**: tipo `MATERIAL`, licença `PROPRIO`, autoria da Flávia, em
+   **rascunho**. Ela confere o texto e publica. Depois disso a regra é citável e revogável como qualquer norma. Nada
+   de "memória" ou fine-tuning do modelo, que deixariam a regra sem fonte.
+3. **Os PDFs são normas oficiais e material escrito por ela.** Livro de terceiro continua entrando só como ficha
+   (ADR-149, item 4).
+4. A ADR-149, item 7 (o Claude cura o acervo) passa a ter a Flávia como segunda curadora.
+
+**Em aberto:** prompt editável no admin, roteamento com a Decisions API da OpenAI (`gpt-6-luna`), extração do PDF e
+corte dos trechos.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |
