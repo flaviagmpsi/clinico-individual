@@ -573,6 +573,25 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
   .legenda-horas .pela-frente::before { background: repeating-linear-gradient(135deg, var(--tinta) 0 2px, transparent 2px 5px);
     box-shadow: inset 0 0 0 1px var(--tinta); }
   @media (max-width: 767.98px) { .lista-horas li { grid-template-columns: 7rem 1fr 3.5rem; gap: .5rem; } }
+  /* ---------- receita do mês (rodada de UX de 2026-12-13): o recebido em destaque, a barra até o total ----------
+     O número grande é o que entrou; a barra é cheia no recebido e vermelha no atrasado, e o texto diz os dois
+     com palavra (nunca só cor). "Tudo recebido" ganha a estrela: é a celebração de "tudo em dia". */
+  .receita-do-mes .titulo-receita { font-size: .875rem; color: var(--suave); }
+  .receita-do-mes .titulo-receita.tudo { color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: .35rem; }
+  .receita-do-mes .estrela-celebra { width: 1.05rem; height: 1.05rem; color: var(--ouro-escuro); }
+  :root[data-bs-theme="dark"] .receita-do-mes .estrela-celebra { color: var(--ouro); }
+  .receita-do-mes .valor-receita { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-size: 1.75rem;
+    font-weight: 600; line-height: 1.2; margin-top: .15rem; }
+  .receita-do-mes .origem-receita { font-size: .8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .receita-do-mes .barrinha.receita { margin: .6rem 0 .5rem; flex: none; }
+  .barrinha.empilhada i.recebido { background: var(--ok-forte); }
+  .barrinha.empilhada i.atrasado { background: var(--erro); }
+  .receita-do-mes .linha-receita { font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .receita-do-mes .linha-receita.ok { color: var(--ok); }
+  .receita-do-mes .linha-receita.atrasado { color: var(--erro-texto); font-weight: 600; margin-top: .25rem; }
+  .receita-do-mes .apoio-receita { font-size: .8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .receita-do-mes strong, .receita-do-mes .valor-receita { white-space: nowrap; }
+  .card:has(.receita-do-mes.tudo-recebido) { border-color: var(--ok-forte); }
 
   /* ---------- avisos ---------- */
   .alert { border-radius: var(--raio-medio); border: 1px solid var(--linha); font-size: .9rem; padding: .7rem .9rem; color: var(--texto); background: var(--superficie); }

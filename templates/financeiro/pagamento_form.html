@@ -18,8 +18,8 @@
 {% if not editando %}
 <div class="alert alert-light border py-2 small" style="max-width:640px">
   <strong>{{ cobranca.descricao }}</strong> · vence {{ cobranca.vencimento|date:"d/m/Y" }} ·
-  devido {{ cobranca.devido|reais }} · já pago {{ cobranca.pago|reais }}.
-  Pagando menos, o restante fica pendente; pagando a mais, fica registrado como está.
+  total {{ cobranca.devido|reais }} · já recebido {{ cobranca.pago|reais }}.
+  Pagando menos, o restante fica a receber; pagando a mais, fica registrado como está.
 </div>
 {% endif %}
 

@@ -15,33 +15,23 @@
 
 {% include "financeiro/_abas.html" %}
 
+{% comment %}O mesmo cartão do Painel (rodada de UX de 2026-12-13): o que já entrou em destaque, a barra até o total
+do mês e o que falta. Os ganhos de fora da clínica entram no total; o cartão ao lado diz quanto é de cada um.{% endcomment %}
 <div class="row g-3 mb-3">
-  <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Devido no mês</div><div class="h4 mb-0">{{ devido|reais }}</div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body py-3">
+    {% include "financeiro/_receita_do_mes.html" with receita=receita rotulo_mes=rotulo_mes %}
   </div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Pago</div><div class="h4 mb-0">{{ pago|reais }}</div>
-    <div class="small text-muted">Referente às cobranças deste mês.</div>
+  {% if total_externo %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body py-3">
+    <div class="cabeca-secao">
+      <span class="titulo"><i class="bi bi-briefcase"></i> Outros ganhos do mês</span>
+      <a class="ir" href="{% url 'financeiro:outros_ganhos' %}?mes={{ inicio|date:'Y-m' }}">Outros ganhos <i class="bi bi-chevron-right"></i></a>
+    </div>
+    <div class="small mt-2">Recebido <span class="valor">{{ recebido_externo|reais }}</span> · a receber <span class="valor">{{ a_receber_externo|reais }}</span></div>
+    <div class="small text-muted mt-1">A tabela abaixo é só das cobranças de pacientes.</div>
   </div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body py-3">
-    <div class="rotulo">Falta receber</div><div class="h4 mb-0">{{ saldo|reais }}</div>
-  </div></div></div>
+  {% endif %}
 </div>
-
-{% comment %}ADR-136: a receita do mês inclui os ganhos de fora da clínica. A tabela abaixo é só de pacientes;
-este resumo soma os dois. Só aparece para quem tem algum ganho de fora no mês.{% endcomment %}
-{% if total_externo %}
-<div class="card mb-3 border-success-subtle">
-  <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3 small">
-    <span class="fw-semibold"><i class="bi bi-briefcase"></i> Outros ganhos do mês</span>
-    <span class="text-muted">recebido <span class="valor">{{ recebido_externo|reais }}</span> · a receber <span class="valor">{{ a_receber_externo|reais }}</span></span>
-    <a href="{% url 'financeiro:outros_ganhos' %}?mes={{ inicio|date:'Y-m' }}" class="text-decoration-none">ver</a>
-    <span class="ms-auto">Receita total do mês (clínica + fora):
-      <strong class="valor">{{ receita_total_mes|reais }}</strong>
-      <span class="text-muted">· recebido <span class="valor">{{ recebido_total|reais }}</span></span></span>
-  </div>
-</div>
-{% endif %}
 
 {% comment %}
 ADR-092: uma tabela só. Cada cobrança diz quanto, quando vence, se está paga — e, paga, quando e como foi. O que era a
@@ -53,8 +43,8 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
     <span class="fw-semibold">Cobranças do mês</span>
     <ul class="nav nav-pills ms-auto">
       <li class="nav-item"><a class="nav-link py-0{% if not filtro %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}">Todas · {{ total_de_cobrancas }}</a></li>
-      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'vencidas' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=vencidas">Vencidas · {{ contagem.vencidas }}</a></li>
-      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'pendentes' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=pendentes">Pendentes · {{ contagem.pendentes }}</a></li>
+      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'atrasadas' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=atrasadas">Atrasadas · {{ contagem.atrasadas }}</a></li>
+      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'a_receber' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=a_receber">A receber · {{ contagem.a_receber }}</a></li>
       <li class="nav-item"><a class="nav-link py-0{% if filtro == 'pagas' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=pagas">Pagas · {{ contagem.pagas }}</a></li>
     </ul>
   </div>
@@ -62,20 +52,22 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
   <div class="table-responsive">
     <table class="table table-sm align-middle mb-0 small tabela-cartoes">
       <thead class="table-light">
-        <tr><th>Paciente</th><th>Cobrança</th><th>Vence</th><th class="text-end">Pago / devido</th><th>Situação</th><th>Pagamento</th><th></th></tr>
+        <tr><th>Paciente</th><th>Cobrança</th><th>Vence</th><th class="text-end">Recebido / total</th><th>Situação</th><th>Pagamento</th><th></th></tr>
       </thead>
       <tbody>
       {% for c in cobrancas %}
-        <tr class="{% if c.quitada %}estado-feito{% elif c.vencimento <= hoje %}estado-atencao{% endif %}">
+        <tr class="{% if c.quitada %}estado-feito{% elif c.vencida or c.vence_hoje %}estado-atencao{% endif %}">
           <td class="fw-medium" data-rotulo="">{{ c.caso }}</td>
           <td data-rotulo="Cobrança">{{ c.descricao }}</td>
           <td class="text-muted valor" data-rotulo="Vence">{{ c.vencimento|date:"d/m" }}</td>
-          <td class="text-end text-nowrap valor" data-rotulo="Pago / devido">{{ c.pago|reais }} / {{ c.devido|reais }}</td>
+          <td class="text-end text-nowrap valor" data-rotulo="Recebido / total">{{ c.pago|reais }} / {{ c.devido|reais }}</td>
           <td data-rotulo="Situação">
             {% if c.quitada_manualmente %}<span class="badge text-bg-success">Quitado à mão</span>
-            {% elif c.quitada %}<span class="badge text-bg-success">Pago</span>
-            {% elif c.vencimento <= hoje %}<span class="badge text-bg-warning">Pendente</span>{% if c.pago %} <span class="text-muted">falta {{ c.saldo|reais }}</span>{% endif %}
-            {% else %}<span class="badge text-bg-light border">A vencer</span>{% endif %}
+            {% elif c.quitada %}<span class="badge text-bg-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Pago</span>
+            {% elif c.vencida %}<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Atrasado</span>
+            {% elif c.vence_hoje %}<span class="badge text-bg-warning"><i class="bi bi-clock" aria-hidden="true"></i> Vence hoje</span>
+            {% else %}<span class="badge text-bg-light border"><i class="bi bi-hourglass-split" aria-hidden="true"></i> A receber</span>{% endif %}
+            {% if not c.quitada and c.pago %} <span class="text-muted">falta {{ c.saldo|reais }}</span>{% endif %}
           </td>
           <td class="text-muted" data-rotulo="Pagamento">
             {% for p in c.pagamentos %}
@@ -130,13 +122,13 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
 </div>
 
 {% comment %}
-ADR-063 e ADR-074: o lembrete de pagamento vencido vive na tabela do mês ("Pendente"). O que ela não alcança é a
+ADR-063 e ADR-074: o lembrete de pagamento atrasado vive na tabela do mês ("Atrasado"). O que ela não alcança é a
 cobrança de mês anterior ainda em aberto — e só essa aparece à parte, sem repetir o que já está na tela.
 {% endcomment %}
 {% if vencidas_anteriores %}
 <div class="card mb-3 border-warning-subtle">
   <div class="card-header bg-white py-2 fw-semibold">
-    Vencidas de meses anteriores <span class="badge text-bg-warning ms-1">{{ vencidas_anteriores|length }}</span>
+    Atrasadas de meses anteriores <span class="badge text-bg-warning ms-1">{{ vencidas_anteriores|length }}</span>
   </div>
   <ul class="list-unstyled mb-0 card-body py-2 small">
   {% for c in vencidas_anteriores %}

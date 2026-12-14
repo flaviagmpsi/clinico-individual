@@ -64,10 +64,10 @@ link não é HTML válido, e os dois cliques brigariam.
         {% comment %}Rodada 80: vencido é alerta; pendente é o que ainda tem prazo, com a data. Os dois podem
         aparecer juntos — quem atrasou setembro e tem outubro pendente (ADR-121).{% endcomment %}
         {% if f.em_aberto %}
-          <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ f.em_aberto|reais }} vencido</span>
+          <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ f.em_aberto|reais }} atrasado</span>
         {% endif %}
         {% if f.a_receber %}
-          <span class="badge text-bg-light border">{{ f.a_receber|reais }} pendente{% if f.proximo_vencimento %} · vence {{ f.proximo_vencimento|date:"d/m" }}{% endif %}</span>
+          <span class="badge text-bg-light border">{{ f.a_receber|reais }} a receber{% if f.proximo_vencimento %} · vence {{ f.proximo_vencimento|date:"d/m" }}{% endif %}</span>
         {% elif f.em_dia %}
           <span class="badge text-bg-success">em dia</span>
         {% endif %}

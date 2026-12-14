@@ -11,7 +11,7 @@ a sessão, que vence no dia em que acontece (ADR-063), nunca passa por "pendente
 Setembro de 2026, conferido: 1º/09 é terça.
 """
 
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.test import TestCase
@@ -81,11 +81,14 @@ class PendenteEVencida(Base):
                 self.assertTrue(cobranca.pendente(setembro(dia)))
                 self.assertFalse(cobranca.vencida(setembro(dia)))
 
-    def test_no_dia_do_vencimento_ja_esta_vencida(self):
-        """A regra N-08 não muda: pendente **a partir do** vencimento, inclusive no próprio dia."""
+    def test_no_dia_do_vencimento_vence_hoje_e_so_atrasa_no_dia_seguinte(self):
+        """Rodada de UX de 2026-12-13: no próprio dia a mensalidade "vence hoje"; atrasada, só no dia seguinte."""
         cobranca = self.cobranca_de_setembro()
-        self.assertTrue(cobranca.vencida(setembro(10)))
-        self.assertFalse(cobranca.pendente(setembro(10)))
+        self.assertFalse(cobranca.vencida(setembro(10)))
+        self.assertTrue(cobranca.pendente(setembro(10)))
+        self.assertTrue(cobranca.vence_hoje(setembro(10)))
+        self.assertTrue(cobranca.vencida(setembro(11)))
+        self.assertFalse(cobranca.vence_hoje(setembro(11)))
 
     def test_paga_antes_do_vencimento_sai_das_duas_listas(self):
         with contexto.como(self.ana.pk):
@@ -162,8 +165,8 @@ class ToleranciaDaSessao(Base):
     Ela nasce quando o psicólogo **registra** a sessão, e registrar com atraso é rotina dele — não dívida do
     paciente. Sem a tolerância, a sexta em que ele lança a semana inteira pintava de vermelho a segunda.
 
-    O par importa: a sessão ganha tolerância e a mensalidade **não**, porque a data da mensalidade foi combinada
-    com o paciente e é conhecida de véspera.
+    O par importa: a sessão ganha três dias e a mensalidade só o dia do vencimento, porque a data dela foi
+    combinada com o paciente e é conhecida de véspera.
     """
 
     def sessao_do_dia_3(self):
@@ -189,11 +192,16 @@ class ToleranciaDaSessao(Base):
         self.assertTrue(cobranca.vencida(setembro(6)))
         self.assertFalse(cobranca.pendente(setembro(6)))
 
+    def test_a_sessao_nunca_mostra_vence_hoje(self):
+        """"Vence hoje" é da mensalidade: a sessão já nasce no dia em que vence, e o prazo dela é a tolerância."""
+        self.assertFalse(self.sessao_do_dia_3().vence_hoje(setembro(3)))
+
     def test_os_dias_de_atraso_contam_do_vencimento_e_nao_do_alerta(self):
         """O número que a tela mostra é o atraso de verdade; a tolerância só decide quando mostrá-lo."""
         self.assertEqual(self.sessao_do_dia_3().dias_de_atraso(setembro(10)), 7)
 
-    def test_a_mensalidade_nao_tem_tolerancia(self):
+    def test_a_mensalidade_atrasa_no_dia_seguinte_ao_vencimento(self):
         cobranca = self.cobranca_de_setembro()
-        self.assertEqual(cobranca.alerta_em, cobranca.vencimento)
-        self.assertTrue(cobranca.vencida(setembro(10)))
+        self.assertEqual(cobranca.alerta_em, cobranca.vencimento + timedelta(days=1))
+        self.assertFalse(cobranca.vencida(setembro(10)))
+        self.assertTrue(cobranca.vencida(setembro(11)))

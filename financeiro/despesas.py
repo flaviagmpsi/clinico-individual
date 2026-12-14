@@ -142,6 +142,8 @@ class Fluxo:
     # de onde vem cada parte.
     externas_recebidas: Decimal = ZERO
     externas_a_receber: Decimal = ZERO
+    # Do "a receber" da clínica, quanto já passou do prazo — o cartão do mês mostra em vermelho.
+    receitas_atrasadas: Decimal = ZERO
 
     @property
     def recebidas_total(self) -> Decimal:
@@ -162,6 +164,24 @@ class Fluxo:
     @property
     def total_receitas(self) -> Decimal:
         return self.total_clinica + self.total_externas
+
+    @property
+    def tudo_recebido(self) -> bool:
+        """O mês tinha o que receber e já entrou tudo. É a celebração do cartão (a estrela)."""
+        return self.total_receitas > 0 and self.a_receber_total <= 0
+
+    @property
+    def percentual_recebido(self) -> int:
+        """Para a barra do cartão. Arredonda para baixo: 99,6% não pode parecer 100% enquanto falta dinheiro."""
+        if self.total_receitas <= 0:
+            return 0
+        return int(self.recebidas_total * 100 / self.total_receitas)
+
+    @property
+    def percentual_atrasado(self) -> int:
+        if self.total_receitas <= 0:
+            return 0
+        return min(int(self.receitas_atrasadas * 100 / self.total_receitas), 100 - self.percentual_recebido)
 
     @property
     def total_despesas(self) -> Decimal:
@@ -218,6 +238,7 @@ def fluxo_de_caixa(ano: int, mes: int, agora=None, *, carga: Carga | None = None
         receitas_recebidas=sum((c.pago for c in cobrancas), ZERO),
         receitas_a_receber=sum((c.saldo for c in cobrancas), ZERO) + previsto,
         receitas_previstas=previsto,
+        receitas_atrasadas=sum((c.saldo for c in cobrancas if c.vencida(hoje)), ZERO),
         externas_recebidas=sum((o.valor for o in ganhos if o.recebida), ZERO),
         externas_a_receber=sum((o.valor for o in ganhos if not o.recebida), ZERO),
         despesas_pagas=sum((o.valor for o in ocorrencias if o.paga), ZERO),

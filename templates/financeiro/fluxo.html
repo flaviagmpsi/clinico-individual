@@ -18,11 +18,11 @@ das cobranças dele, recebida ou não. "A receber" inclui previsão — a tela d
       <div class="card-header bg-white py-2 fw-semibold text-success"><i class="bi bi-arrow-down-circle"></i> Receitas</div>
       <div class="card-body py-2">
         <table class="table table-sm table-borderless mb-0">
-          <tr><td>Recebidas</td><td class="text-end text-nowrap">{{ fluxo.recebidas_total|reais }}</td></tr>
+          <tr><td>Recebido</td><td class="text-end text-nowrap">{{ fluxo.recebidas_total|reais }}</td></tr>
           <tr><td>A receber
-              {% if fluxo.receitas_previstas %}<div class="small text-muted">inclui {{ fluxo.receitas_previstas|reais }} de sessões previstas, ainda não realizadas</div>{% endif %}</td>
+              {% if fluxo.receitas_previstas %}<div class="small text-muted">inclui {{ fluxo.receitas_previstas|reais }} de sessões que ainda vão acontecer</div>{% endif %}</td>
             <td class="text-end text-nowrap">{{ fluxo.a_receber_total|reais }}</td></tr>
-          <tr class="border-top fw-semibold"><td>Total de receitas</td><td class="text-end text-nowrap">{{ fluxo.total_receitas|reais }}</td></tr>
+          <tr class="border-top fw-semibold"><td>Total do mês</td><td class="text-end text-nowrap">{{ fluxo.total_receitas|reais }}</td></tr>
           {% comment %}ADR-136: a soma aparece acima; aqui o detalhamento de onde ela vem — clínica × fora.{% endcomment %}
           {% if fluxo.total_externas %}
           <tr class="border-top"><td class="text-muted small ps-3">· da clínica (pacientes)</td><td class="text-end text-nowrap text-muted small">{{ fluxo.total_clinica|reais }}</td></tr>
@@ -53,7 +53,7 @@ das cobranças dele, recebida ou não. "A receber" inclui previsão — a tela d
     <div>
       <div class="rotulo">Resultado do mês</div>
       <div class="h3 mb-0 {% if fluxo.resultado < 0 %}text-danger{% else %}text-success{% endif %}">{{ fluxo.resultado|reais }}</div>
-      <div class="small text-muted">total de receitas menos total de despesas — se tudo se cumprir</div>
+      <div class="small text-muted">total do mês menos as despesas — se tudo se cumprir</div>
     </div>
     <div class="ms-lg-auto">
       <div class="rotulo">Já realizado</div>

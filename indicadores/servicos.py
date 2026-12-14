@@ -21,9 +21,9 @@ from django.utils import timezone
 from atendimentos.models import Consulta
 from atendimentos.servicos import (agendadas_vencidas, sessoes_pendentes, sessoes_previstas,
                                    sessoes_remarcadas, so_no_destino)
-from financeiro.despesas import previsto_por_mes
-from financeiro.receitas_externas import receitas_do_mes, recebimentos_pendentes
-from financeiro.servicos import (carregar, cobrancas_do_mes, cobrancas_em_aberto, recibos_pendentes,
+from financeiro.despesas import Fluxo, fluxo_de_caixa
+from financeiro.receitas_externas import recebimentos_pendentes
+from financeiro.servicos import (carregar, cobrancas_em_aberto, recibos_pendentes,
                                  ultimo_dia)
 from pacientes.models import Paciente
 from pacientes.servicos import pacientes_ativos
@@ -101,6 +101,7 @@ class Painel:
     resumo: Resumo
     hoje_itens: list
     pendencias: Pendencias
+    receita: Fluxo | None = None
 
 
 def _itens_de_hoje(agora: datetime, hoje: date) -> list[ItemDoDia]:
@@ -128,26 +129,22 @@ def montar_painel(agora: datetime | None = None) -> Painel:
 
     # Uma carga só para o mês (ADR-086): as cobranças e a previsão leem dela, e não do banco a cada item.
     carga = carregar(inicio, fim)
-    cobrancas = cobrancas_do_mes(hoje.year, hoje.month, carga=carga)
     # Só as futuras: a que passou sem cadastro é pendência, não previsão (ADR-061).
     futuras = [sessao for sessao in sessoes_previstas(hoje, fim) if not sessao.pendente(agora)]
-    previsto_por_sessao = previsto_por_mes(hoje, fim, agora, carga).get(inicio, Decimal("0"))
 
     feitas = Consulta.objects.filter(
         estado=Consulta.Estado.REALIZADA,
         inicio__gte=_meia_noite(inicio), inicio__lt=_meia_noite(fim + timedelta(days=1))).count()
 
-    # ADR-136: o "quanto ganhei no mês" é completo — clínica mais os ganhos de fora (supervisão, ONG, CLT).
-    ganhos = receitas_do_mes(hoje.year, hoje.month)
-    recebido_externo = sum((o.valor for o in ganhos if o.recebida), Decimal("0"))
-    a_receber_externo = sum((o.valor for o in ganhos if not o.recebida), Decimal("0"))
+    # ADR-136: o "quanto ganhei no mês" é completo — clínica mais os ganhos de fora (supervisão, ONG, CLT). É a
+    # mesma conta do Fluxo de caixa e da aba Receitas: um total do mês só no sistema (rodada de UX de 2026-12-13).
+    receita = fluxo_de_caixa(hoje.year, hoje.month, agora, carga=carga)
 
     resumo = Resumo(
         sessoes_feitas=feitas,
         sessoes_faltam=len(futuras),
-        recebido=sum((cobranca.pago for cobranca in cobrancas), Decimal("0")) + recebido_externo,
-        a_receber=sum((cobranca.saldo for cobranca in cobrancas), Decimal("0")) + previsto_por_sessao
-                  + a_receber_externo,
+        recebido=receita.recebidas_total,
+        a_receber=receita.a_receber_total,
         pacientes_ativos=pacientes_ativos().count(),
     )
     # Uma leitura só para as duas listas: `cobrancas_em_aberto` percorre todos os meses de uma vez (ADR-086),
@@ -163,4 +160,4 @@ def montar_painel(agora: datetime | None = None) -> Painel:
         agendadas=agendadas_vencidas(agora),
     )
     return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=_itens_de_hoje(agora, hoje),
-                  pendencias=pendencias)
+                  pendencias=pendencias, receita=receita)

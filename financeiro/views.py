@@ -19,6 +19,7 @@ from django.views.generic import FormView, TemplateView
 
 from atendimentos.models import Consulta
 from financeiro import servicos
+from financeiro.despesas import fluxo_de_caixa
 from financeiro.forms import PagamentoForm
 from financeiro.models import Pagamento
 from pacientes.models import Caso
@@ -55,12 +56,14 @@ class MesFinanceiro(LoginRequiredMixin, TemplateView):
 
         todas = servicos.cobrancas_do_mes(inicio.year, inicio.month)
         # ADR-092: uma tabela só. Primeiro o que pede ação (vencida), depois o que tem prazo correndo, por fim o pago.
-        grupos = {"vencidas": [c for c in todas if c.vencida(hoje)],
-                  "pendentes": [c for c in todas if not c.quitada and not c.vencida(hoje)],
+        grupos = {"atrasadas": [c for c in todas if c.vencida(hoje)],
+                  "a_receber": [c for c in todas if not c.quitada and not c.vencida(hoje)],
                   "pagas": [c for c in todas if c.quitada]}
         filtro = self.request.GET.get("situacao", "")
+        # Os nomes antigos do filtro continuam valendo para link guardado de antes da troca de vocabulário.
+        filtro = {"vencidas": "atrasadas", "pendentes": "a_receber"}.get(filtro, filtro)
         cobrancas = (grupos.get(filtro) if filtro in grupos
-                     else grupos["vencidas"] + grupos["pendentes"] + grupos["pagas"])
+                     else grupos["atrasadas"] + grupos["a_receber"] + grupos["pagas"])
         # O que entrou neste mês mas é cobrança de outro: não repete a tabela, só avisa onde está.
         de_outros_meses: dict = {}
         recebidos = Pagamento.objects.filter(data__gte=inicio, data__lte=fim).select_related("consulta")
@@ -88,6 +91,8 @@ class MesFinanceiro(LoginRequiredMixin, TemplateView):
             total_externo=recebido_externo + a_receber_externo,
             recebido_total=pago_clinica + recebido_externo, a_receber_total=saldo_clinica + a_receber_externo,
             receita_total_mes=pago_clinica + recebido_externo + saldo_clinica + a_receber_externo,
+            # O cartão do mês é o mesmo do Painel, e o total é o do Fluxo de caixa — um número só no sistema.
+            receita=fluxo_de_caixa(inicio.year, inicio.month), rotulo_mes=servicos._MESES[inicio.month - 1],
             de_outros_meses=sorted(de_outros_meses.items()),
             # ADR-074: a tabela do mês já marca o que está pendente nele. Só entra à parte o que ela não
             # alcança — cobrança vencida de mês anterior que ninguém quitou.
@@ -225,8 +230,8 @@ class QuitarMensalidade(_MensalidadeDoMes):
         except ValidationError as erro:
             messages.error(request, erro.messages[0])
         else:
-            messages.success(request, "Mês dado como quitado. O saldo saiu da pendência; o que foi pago continua "
-                                      "no faturamento. Dá para reabrir se tiver sido engano.")
+            messages.success(request, "Mês dado como quitado. O que faltava deixa de contar como a receber; o que "
+                                      "foi recebido continua no faturamento. Dá para reabrir se tiver sido engano.")
         return self.redirecionar()
 
 

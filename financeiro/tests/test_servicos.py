@@ -102,10 +102,10 @@ class Mensalidade(BaseFinanceiro):
 
 
 class Lembrete(BaseFinanceiro):
-    def test_so_aparece_a_partir_do_vencimento(self):
+    def test_so_aparece_no_dia_seguinte_ao_vencimento(self):
         with contexto.como(self.ana.pk):
-            self.assertEqual(self.vencidas(7, self.caso_juliana), [])
-            self.assertEqual(len(self.vencidas(8, self.caso_juliana)), 1)
+            self.assertEqual(self.vencidas(8, self.caso_juliana), [])
+            self.assertEqual(len(self.vencidas(9, self.caso_juliana)), 1)
 
     def test_pago_antes_do_vencimento_nunca_aparece(self):
         with contexto.como(self.ana.pk):

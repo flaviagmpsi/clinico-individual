@@ -1,0 +1,52 @@
+{% load formatos %}
+{% comment %}
+O cartão da receita do mês, o mesmo no Painel e em Financeiro › Receitas (decisão da Flávia, rodada de UX de
+2026-12-13). O número grande é sempre o que **já entrou**; embaixo, o que falta de quanto o mês promete. Quando
+tudo entrou, ele diz isso com a estrela — a única celebração do Polaris.
+
+O total é o do Fluxo de caixa (`financeiro.despesas.Fluxo`): recebido mais a receber, com as sessões que ainda vão
+acontecer e os ganhos de fora. O que foi quitado à mão não conta — ninguém espera mais esse dinheiro.
+
+Recebe `receita` (um `Fluxo`), `rotulo_mes` ("dezembro") e, no Painel, `oculto` (o olhinho que borra o valor).
+{% endcomment %}
+<div class="receita-do-mes{% if receita.tudo_recebido %} tudo-recebido{% endif %}">
+  <div class="d-flex align-items-center gap-2">
+    {% if receita.tudo_recebido %}
+      <span class="titulo-receita tudo"><svg class="estrela-celebra" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".55"/></svg> Tudo recebido em {{ rotulo_mes }}</span>
+    {% else %}
+      <span class="titulo-receita">Recebido em {{ rotulo_mes }}</span>
+    {% endif %}
+    {% if oculto %}
+      {% comment %}Olhinho (pedido da usuária): o valor nasce escondido — borrado — e o botão revela. Privacidade
+      contra quem olha por cima do ombro; volta a esconder a cada visita.{% endcomment %}
+      <button type="button" class="btn btn-sm btn-link p-0 ms-auto text-muted" data-olho-receita
+              aria-label="Mostrar o valor" aria-pressed="false"><i class="bi bi-eye-slash"></i></button>
+    {% endif %}
+  </div>
+  <div{% if oculto %} data-receita-valor class="receita-oculta"{% endif %}>
+    <div class="valor-receita">{{ receita.recebidas_total|reais }}</div>
+    {% if receita.total_externas %}
+      <div class="origem-receita">{{ receita.receitas_recebidas|reais }} da clínica + {{ receita.externas_recebidas|reais }} de fora da clínica</div>
+    {% endif %}
+    {% if receita.total_receitas %}
+      <div class="barrinha empilhada receita" role="img"
+           aria-label="{{ receita.percentual_recebido }}% do total do mês já recebido">
+        <i class="recebido" style="width:{{ receita.percentual_recebido }}%"></i>{% if receita.percentual_atrasado %}<i class="atrasado" style="width:{{ receita.percentual_atrasado }}%"></i>{% endif %}
+      </div>
+    {% endif %}
+    {% if receita.tudo_recebido %}
+      <div class="linha-receita ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Todo o total do mês já entrou</div>
+    {% elif receita.total_receitas %}
+      <div class="linha-receita">Falta receber <strong>{{ receita.a_receber_total|reais }}</strong></div>
+      <div class="apoio-receita">de {{ receita.total_receitas|reais }} do total do mês</div>
+      {% if receita.receitas_atrasadas %}
+        <div class="linha-receita atrasado"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ receita.receitas_atrasadas|reais }} atrasado</div>
+      {% endif %}
+      {% if receita.receitas_previstas %}
+        <div class="apoio-receita">{{ receita.receitas_previstas|reais }} de sessões que ainda vão acontecer</div>
+      {% endif %}
+    {% else %}
+      <div class="apoio-receita">Nada a receber neste mês ainda.</div>
+    {% endif %}
+  </div>
+</div>

@@ -40,8 +40,8 @@ nome de paciente (I-10).
         datasets: [
           { type: 'line', label: 'Resultado do mês', data: d.resultado, borderColor: tinta, backgroundColor: tinta, tension: .25,
             pointRadius: d.meses.map((_, i) => (foco && i === foco - 1) ? 6 : 3), order: 0 },
-          { type: 'bar', label: 'Receitas recebidas', data: d.receitas_recebidas, backgroundColor: cores(verde), stack: 'receitas', order: 1 },
-          { type: 'bar', label: 'Receitas a receber', data: d.receitas_a_receber, backgroundColor: cores(verdeClaro), stack: 'receitas', order: 1 },
+          { type: 'bar', label: 'Recebido', data: d.receitas_recebidas, backgroundColor: cores(verde), stack: 'receitas', order: 1 },
+          { type: 'bar', label: 'A receber', data: d.receitas_a_receber, backgroundColor: cores(verdeClaro), stack: 'receitas', order: 1 },
           { type: 'bar', label: 'Despesas pagas', data: d.despesas_pagas, backgroundColor: cores(vermelho), stack: 'despesas', order: 1 },
           { type: 'bar', label: 'Despesas a pagar', data: d.despesas_a_pagar, backgroundColor: cores(vermelhoClaro), stack: 'despesas', order: 1 },
         ],

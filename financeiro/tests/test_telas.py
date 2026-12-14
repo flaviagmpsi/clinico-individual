@@ -141,10 +141,10 @@ class RegistroPelaTela(BaseTelasFinanceiro):
 
     def test_painel_lembra_pagamento_pendente(self):
         self.entrar(self.ana)
-        # ADR-117: o bloco agora se chama "2 pagamentos vencidos", e o que ainda tem prazo fica em "a receber".
+        # ADR-117: o bloco se chama "2 pagamentos atrasados", e o que ainda tem prazo fica em "a receber".
         # Aqui tudo já venceu, então o que o painel mostra é o alerta.
         painel = self.client.get(reverse("painel"))
-        self.assertContains(painel, "vencido")
+        self.assertContains(painel, "atrasado")
         self.assertContains(painel, "bi-exclamation-triangle-fill")
 
 

@@ -32,8 +32,11 @@ SESSAO = "SESSAO"
 # ADR-123: a cobrança de sessão vence no dia do atendimento, mas só vira **alerta** três dias depois. Ela nasce
 # no momento em que o psicólogo registra a sessão, e registrar com atraso é rotina — sem a tolerância, a sexta em
 # que ele lança a semana inteira pintaria de vermelho sessões que o paciente pode ter pago em dinheiro na hora.
-# A mensalidade não tem tolerância: a data dela foi combinada e é conhecida de véspera.
 TOLERANCIA_DA_SESSAO = timedelta(days=3)
+# A mensalidade fica "vence hoje" no próprio dia e só vira atraso no dia seguinte (Flávia, rodada de UX de
+# 2026-12-13): o paciente tem o dia do vencimento inteiro para pagar, e pintar de vermelho pela manhã acusava
+# quem ainda ia pagar à tarde.
+TOLERANCIA_DA_MENSALIDADE = timedelta(days=1)
 
 _MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
           "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -106,11 +109,11 @@ class Cobranca:
     def alerta_em(self) -> date:
         """O dia em que o atraso vira alerta vermelho.
 
-        É o vencimento, mais a tolerância de três dias quando a cobrança é de sessão (ADR-123). O **vencimento**
-        continua sendo o dia do atendimento: é ele que a tela mostra e que o paciente combinou. A tolerância diz
+        O dia seguinte ao vencimento na mensalidade, e três dias depois na sessão (ADR-123). O **vencimento**
+        continua sendo o combinado — o dia do mês ou o do atendimento: é ele que a tela mostra. A tolerância diz
         só quando o sistema passa a gritar.
         """
-        return self.vencimento + (TOLERANCIA_DA_SESSAO if self.tipo == SESSAO else timedelta(0))
+        return self.vencimento + (TOLERANCIA_DA_SESSAO if self.tipo == SESSAO else TOLERANCIA_DA_MENSALIDADE)
 
     def vencida(self, hoje: date | None = None) -> bool:
         """Passou do prazo de alerta e o pago não cobre o devido. É o vermelho."""
@@ -123,6 +126,10 @@ class Cobranca:
         """
         hoje = hoje or timezone.localdate()
         return self.em_aberto(hoje) and not self.vencida(hoje)
+
+    def vence_hoje(self, hoje: date | None = None) -> bool:
+        """A mensalidade em aberto no dia do vencimento. A sessão não tem: ela já nasce no dia em que vence."""
+        return self.tipo == MENSALIDADE and not self.quitada and self.vencimento == (hoje or timezone.localdate())
 
     def dias_de_atraso(self, hoje: date | None = None) -> int:
         """Quantos dias passaram do vencimento. Zero quando não venceu — a tela usa para graduar o alerta."""

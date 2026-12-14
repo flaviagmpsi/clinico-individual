@@ -510,7 +510,7 @@ class ValorSoOndeFazSentido(BaseTelasAgenda):
         resposta = self.client.get(self.prevista_de_ontem(regra))
         self.assertNotContains(resposta, "Valor desta sessão")
         self.assertContains(resposta, "R$ 200,00 por sessão")
-        self.assertContains(resposta, "entra no financeiro como pagamento pendente")
+        self.assertContains(resposta, "entra no financeiro como a receber")
         # Cadastrada, a cobrança nasce sozinha, pelo valor combinado — sem ninguém digitar valor.
         self.assertEqual(self.client.post(self.prevista_de_ontem(regra),
                                           {"estado": REALIZADA, "hora": "09:00", "duracao": "50"}).status_code, 302)

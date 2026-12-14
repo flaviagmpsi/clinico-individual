@@ -52,14 +52,14 @@ PASSOS: tuple[Passo, ...] = (
           itens=(
               "Sessão a cadastrar: uma sessão prevista já passou e você ainda não disse como foi.",
               "Prontuário para escrever: a sessão aconteceu e o registro dela ainda não foi feito.",
-              "Pagamento pendente: a cobrança está aberta e ainda dentro do prazo.",
-              "Pagamento vencido: passou do vencimento sem pagamento. Vem em vermelho, para não passar despercebido.",
+              "Pagamento a receber: a cobrança está aberta e ainda dentro do prazo.",
+              "Pagamento atrasado: passou do vencimento sem pagamento. Vem em vermelho, para não passar despercebido.",
               "Recibo a emitir: o pagamento entrou, mas o recibo do Receita Saúde ainda não foi emitido.",
               "Ganho a receber: um trabalho fora da clínica (supervisão, aula, palestra) que ainda não foi pago.",
           )),
     Passo("painel-mes", "Painel", "bi-graph-up", "O mês num relance",
           "Embaixo da agenda de hoje: quantas sessões você já fez no mês e quantas ainda estão previstas, e a receita "
-          "do mês, com o que já entrou e o que ainda vai entrar.",
+          "do mês: o que já entrou em destaque, e quanto falta receber do total do mês.",
           legenda="O valor também chega escondido: clique no olho para ver."),
     Passo("painel-estatisticas", "Painel", "bi-pie-chart", "Como a clínica funcionou",
           "No fim do painel, os números do mês ou do ano: a presença dos pacientes (quem veio, quem faltou sem "
@@ -69,7 +69,7 @@ PASSOS: tuple[Passo, ...] = (
     # --- Pacientes ------------------------------------------------------------------------------------------------
     Passo("pacientes", "Pacientes", "bi-people", "Seus pacientes",
           "Na aba Pacientes, cada cartão é uma pessoa em atendimento: o dia e o horário fixos, a frequência, se está "
-          "em dia ou com valor pendente, se é presencial ou online e a presença. A busca encontra por nome, CPF ou "
+          "em dia ou com valor a receber, se é presencial ou online e a presença. A busca encontra por nome, CPF ou "
           "e-mail, e quem teve alta ou desistiu fica em Encerrados. Embaixo da lista, a presença de todos no mês."),
     Passo("pacientes-novo", "Pacientes", "bi-person-plus", "Cadastrar um paciente",
           "“Novo paciente” abre o cadastro por cima da lista, sem trocar de tela. Só o nome é obrigatório: o resto "
@@ -89,7 +89,7 @@ PASSOS: tuple[Passo, ...] = (
           "prontuário e aos documentos desse paciente."),
     Passo("ficha-frequencia", "Pacientes", "bi-activity", "Frequência e situação financeira",
           "Ao lado do cadastro, a frequência do mês ou desde o início (presentes, ausentes, canceladas e remarcadas, "
-          "com a porcentagem de presença) e a situação financeira: o que está vencido aparece em vermelho, com os "
+          "com a porcentagem de presença) e a situação financeira: o que está atrasado aparece em vermelho, com os "
           "dias de atraso. Embaixo, os lembretes por WhatsApp desse paciente e o histórico de quem viu e alterou a "
           "ficha."),
     Passo("ficha-anamnese", "Pacientes", "bi-clipboard2-pulse", "Anamnese",
@@ -163,22 +163,22 @@ PASSOS: tuple[Passo, ...] = (
 
     # --- Financeiro -----------------------------------------------------------------------------------------------
     Passo("financeiro", "Financeiro", "bi-cash-stack", "Receitas",
-          "A aba Financeiro abre nas receitas do mês: quanto os pacientes devem, quanto já pagaram e quanto falta "
-          "receber. As cobranças nascem sozinhas do que foi combinado com cada paciente: por sessão (cada sessão "
-          "realizada ou falta cobrada) ou por mês. A faixa verde soma os ganhos de fora da clínica, para você ver a "
-          "receita total do mês. As setas do alto trocam o mês."),
+          "A aba Financeiro abre nas receitas do mês: quanto já foi recebido e quanto falta receber do total do mês. "
+          "As cobranças nascem sozinhas do que foi combinado com cada paciente: por sessão (cada sessão realizada ou "
+          "falta cobrada) ou por mês. O total também conta as sessões que ainda vão acontecer e os ganhos de fora da "
+          "clínica, que ganham um cartão ao lado. As setas do alto trocam o mês."),
     Passo("financeiro-cobrancas", "Financeiro", "bi-receipt", "Cobranças do mês",
-          "Cada cobrança numa linha, com quanto foi pago de quanto era devido. Os filtros do alto separam as "
-          "vencidas, as pendentes e as pagas. A situação de cada uma:",
+          "Cada cobrança numa linha, com quanto foi recebido do total dela. Os filtros do alto separam as "
+          "atrasadas, as a receber e as pagas. A situação de cada uma:",
           itens=(
               "Pago: entrou tudo. A linha mostra a data e a forma de pagamento.",
-              "Pendente com “falta R$…”: foi pago uma parte, e o restante continua em aberto.",
-              "Pendente: chegou o vencimento e o pagamento não entrou. Passado o dia, conta também em Vencidas.",
-              "A vencer: a mensalidade do mês, com vencimento mais adiante.",
+              "A receber: a cobrança está aberta e o prazo ainda corre. Com “falta R$…”, uma parte já foi paga.",
+              "Vence hoje: é o dia do vencimento da mensalidade e o pagamento ainda não entrou.",
+              "Atrasado: passou do vencimento sem pagamento — a mensalidade no dia seguinte, a sessão três dias depois.",
               "Quitado à mão: o mês que você deu como quitado, quando o saldo não é dívida.",
           )),
     Passo("financeiro-pagamento", "Financeiro", "bi-wallet2", "Registrar um pagamento",
-          "Em “registrar pagamento”, o valor já vem com o que falta. Pagando menos, o restante fica pendente. Escolha "
+          "Em “registrar pagamento”, o valor já vem com o que falta. Pagando menos, o restante fica a receber. Escolha "
           "a forma e diga se já emitiu o recibo no Receita Saúde: se ainda não, ele vira lembrete no painel até você "
           "marcar."),
     Passo("financeiro-outros", "Financeiro", "bi-briefcase", "Outros ganhos",
@@ -190,7 +190,7 @@ PASSOS: tuple[Passo, ...] = (
           "uma vez só e se repete sozinha; marque como paga a cada mês. A categoria diz se a despesa entra no "
           "carnê-leão, e o cartão do alto soma quanto pode ser deduzido."),
     Passo("financeiro-fluxo", "Financeiro", "bi-arrow-left-right", "Fluxo de caixa",
-          "Junta tudo: as receitas recebidas e a receber (da clínica e de fora), as despesas pagas e a pagar, e o "
+          "Junta tudo: o recebido e o a receber (da clínica e de fora), as despesas pagas e a pagar, e o "
           "resultado do mês, o previsto se tudo se cumprir e o já realizado. Embaixo, o resultado previsto mês a mês, "
           "para o mês ou para o ano."),
 

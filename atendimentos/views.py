@@ -337,7 +337,7 @@ def _cobranca_combinada(caso: Caso, dia: date) -> str:
     valor = reais(condicao.valor)
     if condicao.modalidade == CondicaoCobranca.Modalidade.MENSAL:
         return f"Mensalidade de {valor}: esta sessão já está na mensalidade do mês e não gera cobrança nova."
-    return f"Valor combinado: {valor} por sessão. Sendo cobrada, ela entra no financeiro como pagamento pendente."
+    return f"Valor combinado: {valor} por sessão. Sendo cobrada, ela entra no financeiro como a receber."
 
 
 def _nasceu_de_remarcacao(consulta: Consulta) -> bool:

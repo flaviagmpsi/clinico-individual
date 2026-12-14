@@ -255,8 +255,8 @@
         </div>
         <div class="mb-2">
           {% if fin.estado == "em_dia" %}<span class="badge text-bg-success"><i class="bi bi-check2"></i> Em dia</span>
-          {% elif fin.estado == "vencido" %}<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ fin.vencidas|length }} vencido{{ fin.vencidas|length|pluralize }} · {{ fin.total|reais }}</span>
-          {% elif fin.estado == "pendente" %}<span class="badge text-bg-light border">Pendente · {{ fin.total_pendente|reais }}</span>
+          {% elif fin.estado == "vencido" %}<span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> {{ fin.vencidas|length }} atrasado{{ fin.vencidas|length|pluralize }} · {{ fin.total|reais }}</span>
+          {% elif fin.estado == "pendente" %}<span class="badge text-bg-light border"><i class="bi bi-hourglass-split"></i> A receber · {{ fin.total_pendente|reais }}</span>
           {% else %}<span class="badge text-bg-light border">Sem cobrança combinada</span>{% endif %}
         </div>
         {% comment %}Rodada 80: vencido e pendente aparecem juntos e separados — o alerta primeiro, porque é o

@@ -95,6 +95,11 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   atalhos no pé são `.lista-atalhos` (um por linha no celular); cabeçalho de cartão com links é `.card-header.com-acoes`.
   Horas por semana ou por mês são `.lista-horas` com `.barrinha.empilhada` (feito cheio, por registrar laranja, pela
   frente listrado) e `.legenda-horas` (ADR-161).
+  A **receita do mês** é `financeiro/_receita_do_mes.html` (`.receita-do-mes`), a mesma no Painel e em Receitas: o
+  **recebido** em destaque, a barra até o **total do mês** (recebido + a receber, com as sessões que ainda vão
+  acontecer e sem o quitado à mão), o que falta e o **atrasado**; com tudo dentro, "Tudo recebido" com a estrela.
+  Dinheiro na tela é **Recebido / A receber / Total do mês**; a cobrança tem os selos Pago · A receber · Vence hoje ·
+  Atrasado, e a mensalidade só atrasa no dia seguinte ao vencimento ("pendente" é palavra da agenda, não do dinheiro).
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
   pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
