@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from django.conf import settings
 from django.utils import timezone
 
-from consultor import busca, ia, rede_local
+from consultor import busca, ia, rede_local, roteamento
 from consultor.models import Conversa, Documento, OrientacoesDaCuradoria, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
@@ -65,6 +65,8 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
    caso, técnica, diagnóstico) ou "outro".
 9. Pode vir junto a "Conversa até aqui". Use-a só para entender a pergunta atual (por exemplo, "e se eu for CNPJ?"
    continua o assunto anterior). As afirmações da resposta continuam vindo só dos trechos.
+10. Só indique livro, autor ou material de leitura que esteja num dos trechos. Nunca indique por conhecimento
+   próprio, nem um livro conhecido.
 
 Devolva só JSON, neste formato: {"encontrou": true, "tema": "etica", "resposta": "texto com as referências [1]"}"""
 
@@ -246,7 +248,7 @@ def com_caput(trechos: list) -> list:
     return resultado
 
 
-def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
+def _buscar_na_conversa(pergunta_limpa: str, historico, rota: roteamento.Rota | None = None) -> list:
     """Os trechos para a pergunta de agora, sabendo da anterior.
 
     Duas buscas, juntas por posição: a pergunta sozinha e a pergunta com a anterior. "E se eu abrir CNPJ?" só se
@@ -254,8 +256,11 @@ def _buscar_na_conversa(pergunta_limpa: str, historico) -> list:
     assunto velho e a resposta não saía (visto em teste, 2026-12-02). Juntando as duas listas, o trecho que aparece
     nas duas sobe, e o da pergunta de agora nunca some.
     """
+    rota = rota or roteamento.Rota()
+
     def ids_e_trechos(consulta):
-        achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA).resultados
+        achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA, areas=rota.areas,
+                               tipos=rota.tipos).resultados
         return [r.trecho.pk for r in achados], {r.trecho.pk: r.trecho for r in achados}
 
     sozinha, trechos = ids_e_trechos(pergunta_limpa)
@@ -274,7 +279,12 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
     """
     # A busca não vê o "[nome omitido]": a palavra "nome" dele puxava para cima o artigo que fala de "nome
     # completo e CRP" (achado no teste). A IA recebe a pergunta inteira, com o marcador, para entender a frase.
-    trechos = com_caput(_buscar_na_conversa(pergunta_limpa, historico))
+    # O assunto decide onde buscar (ADR-162). "E se for CNPJ?" só se entende com a pergunta anterior, que vai junto.
+    rota = roteamento.rotear(" ".join([*(anterior for anterior, _ in historico[-1:]), pergunta_limpa]))
+    trechos = _buscar_na_conversa(pergunta_limpa, historico, rota)
+    if not trechos and (rota.areas or rota.tipos):
+        trechos = _buscar_na_conversa(pergunta_limpa, historico)   # no assunto não achou: o acervo inteiro
+    trechos = com_caput(trechos)
     if not trechos:
         return Redacao(encontrou=False, a_quem_perguntar=_a_quem([]))
 

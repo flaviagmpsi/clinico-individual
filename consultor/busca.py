@@ -58,15 +58,21 @@ def vetor_disponivel() -> bool:
     return _tem_coluna_de_vetor
 
 
-def _filtro(incluir_revogados: bool) -> tuple[str, list]:
+def _filtro(incluir_revogados: bool, areas=(), tipos=()) -> tuple[str, list]:
     condicao = "d.situacao = %s"
     parametros: list = [Documento.Situacao.PUBLICADO]
     if not incluir_revogados:
         condicao += " AND d.revogado_em IS NULL"
+    if areas:
+        condicao += " AND d.area = ANY(%s)"
+        parametros.append(list(areas))
+    if tipos:
+        condicao += " AND d.tipo = ANY(%s)"
+        parametros.append(list(tipos))
     return condicao, parametros
 
 
-def _por_palavra(pergunta: str, incluir_revogados: bool) -> list[int]:
+def _por_palavra(pergunta: str, filtro: tuple[str, list]) -> list[int]:
     """Os trechos com as palavras **raras** da pergunta, os mais concentrados nelas primeiro.
 
     Três escolhas, cada uma medida no conjunto de avaliação (31 → 43 acertos em 60, só por palavra):
@@ -78,7 +84,7 @@ def _por_palavra(pergunta: str, incluir_revogados: bool) -> list[int]:
     - **ponderar pelo tamanho** (normalização 8 do `ts_rank_cd`: divide pelo número de palavras distintas do
       trecho) — o artigo curto que fala só daquilo vence o longo que fala de tudo.
     """
-    condicao, parametros = _filtro(incluir_revogados)
+    condicao, parametros = filtro
     with connection.cursor() as cursor:
         cursor.execute(
             f"""
@@ -114,8 +120,8 @@ def _por_palavra(pergunta: str, incluir_revogados: bool) -> list[int]:
         return [linha[0] for linha in cursor.fetchall()]
 
 
-def _por_sentido(vetor: list[float], incluir_revogados: bool) -> list[int]:
-    condicao, parametros = _filtro(incluir_revogados)
+def _por_sentido(vetor: list[float], filtro: tuple[str, list]) -> list[int]:
+    condicao, parametros = filtro
     literal = "[" + ",".join(f"{x:.7f}" for x in vetor) + "]"
     with connection.cursor() as cursor:
         cursor.execute(
@@ -141,12 +147,14 @@ def fundir(*listas: list[int], k: int = _K_DA_FUSAO) -> list[tuple[int, float]]:
     return sorted(pontos.items(), key=lambda item: (-item[1], item[0]))
 
 
-def buscar(pergunta: str, *, limite: int = 8, incluir_revogados: bool = False) -> Busca:
+def buscar(pergunta: str, *, limite: int = 8, incluir_revogados: bool = False, areas=(), tipos=()) -> Busca:
+    """`areas` e `tipos` restringem a busca a um assunto (ADR-162); vazios, ela corre o acervo publicado inteiro."""
     pergunta = (pergunta or "").strip()
     if not pergunta:
         return Busca()
 
-    por_palavra = _por_palavra(pergunta, incluir_revogados)
+    filtro = _filtro(incluir_revogados, areas, tipos)
+    por_palavra = _por_palavra(pergunta, filtro)
     por_sentido: list[int] = []
     busca = Busca()
     if not vetor_disponivel():
@@ -155,7 +163,7 @@ def buscar(pergunta: str, *, limite: int = 8, incluir_revogados: bool = False) -
         busca.aviso = "Busca só por palavra: a IA não está configurada."
     else:
         try:
-            por_sentido = _por_sentido(ia.vetorizar([pergunta])[0], incluir_revogados)
+            por_sentido = _por_sentido(ia.vetorizar([pergunta])[0], filtro)
             busca.modo = "híbrida"
         except ia.IAIndisponivel:
             busca.aviso = "Busca só por palavra: a IA não respondeu agora."

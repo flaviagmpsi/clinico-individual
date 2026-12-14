@@ -77,3 +77,28 @@ def redigir(instrucoes: str, pedido: str) -> str:
         except Exception as erro:
             raise IAIndisponivel(str(erro)) from erro
     return (resposta.choices[0].message.content or "").strip()
+
+
+MODELO_DE_DECISAO = "gpt-6-luna"
+
+
+def decidir(entrada: str, perguntas: list[dict]) -> dict[str, dict]:
+    """Decisions API (ADR-162, item 7): perguntas de resposta fechada sobre o mesmo texto, numa chamada só.
+
+    Devolve as respostas pelo `name` de cada pergunta. A que o modelo recusou (`type: refusal`) não vem; quem chama
+    trata a falta como "não sei" e segue sem a decisão.
+    """
+    if not disponivel():
+        raise IAIndisponivel("Sem chave da OpenAI configurada.")
+    from openai import OpenAI
+
+    corpo = {"model": getattr(settings, "OPENAI_MODELO_DE_DECISAO", MODELO_DE_DECISAO), "input": entrada,
+             "questions": perguntas}
+    try:
+        # Rápida ou nada: a decisão só ajuda a busca, e sem ela a pergunta segue no acervo inteiro.
+        cliente = OpenAI(api_key=chave(), timeout=10, max_retries=1)
+        # O SDK ainda não tem `client.decisions`; a rota genérica manda o mesmo pedido, com a chave e as retentativas.
+        resposta = cliente.post("/decisions", body=corpo, cast_to=object)
+    except Exception as erro:
+        raise IAIndisponivel(str(erro)) from erro
+    return {r["name"]: r for r in resposta.get("answers", []) if r.get("type") != "refusal" and r.get("name")}
