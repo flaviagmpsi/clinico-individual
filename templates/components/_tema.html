@@ -13,6 +13,9 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+{% comment %}Ícones do dock (rodada de UX de 2026-12-13): só os quatro usados, em ordem alfabética como a API pede.
+Ícone novo no dock entra aqui também, ou aparece o nome dele escrito no lugar do desenho.{% endcomment %}
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300..500,0..1,0&icon_names=calendar_month,clinical_notes,group,payments&display=block" rel="stylesheet">
 <style>
   :root {
     /* ---------- moldura ---------- */
@@ -345,6 +348,11 @@ continuam definidas aqui, recoloridas, até cada tela ser refeita nas etapas seg
     border: 5px solid transparent; border-right-color: var(--dica-fundo); }
   .dock-item:hover .dock-nome, .dock-item:focus-visible .dock-nome { opacity: 1; transform: translateY(-50%) translateX(0); }
   .dock-estrela { color: var(--estrela-clara); }
+  .simbolo { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
+             letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+             -webkit-font-smoothing: antialiased; font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24; }
+  .dock-item .simbolo { width: 24px; overflow: hidden; }
+  .dock-item.ativo .simbolo { font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24; }
   .dock-separador { width: 26px; height: 1px; background: var(--dock-separador); margin: 2px 0; }
   .dock form { margin: 0; }
 

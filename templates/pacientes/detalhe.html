@@ -5,21 +5,8 @@
 {% load formatos %}
 
 {% block conteudo %}
-<div class="cabecalho-pagina mb-3">
-  <div>
-    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
-    <div class="text-muted small">
-      {% if paciente.idade is not None %}{{ paciente.idade }} anos · {% endif %}
-      cadastrado em {{ paciente.criado_em|date:"d/m/Y" }}
-    </div>
-  </div>
-  <div class="acoes">
-    <a href="{% url 'pacientes:editar' paciente.pk %}" class="btn btn-sm btn-outline-primary">
-      <i class="bi bi-pencil"></i> Editar</a>
-    <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Voltar</a>
-  </div>
-</div>
-
+{% include "pacientes/_cabecalho_ficha.html" with aba="cadastro" %}
+<div class="mb-3"></div>
 {% if not paciente.cpf %}
   <div class="alert alert-warning py-2 small">
     <i class="bi bi-exclamation-triangle"></i>
@@ -27,9 +14,6 @@
     Saúde vai exigir. Fica registrado para quando a saída fiscal existir.
   </div>
 {% endif %}
-
-{% include "pacientes/_abas.html" with aba="cadastro" %}
-<div class="mb-3"></div>
 
 <div class="row g-3">
   <div class="col-lg-5">
@@ -275,7 +259,7 @@
           <ul class="list-unstyled small mb-0">
             {% for c in fin.pendentes %}
               <li class="cobranca-linha"><a href="{{ c.url_pagar }}" class="text-decoration-none">{{ c.descricao }} · {{ c.saldo|reais }}</a>
-                <span class="quando text-muted">vence {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_para_vencer %}{% if dias %} · em {{ dias }} dia{{ dias|pluralize }}{% else %} · hoje{% endif %}{% endwith %}</span></li>
+                <span class="quando text-muted">vence {{ c.vencimento|date:"d/m/Y" }}{% with dias=c.dias_para_vencer %}{% if dias %} · em {{ dias }} dia{{ dias|pluralize }}{% elif c.vence_hoje %} · hoje{% endif %}{% endwith %}</span></li>
             {% endfor %}
           </ul>
         {% endif %}

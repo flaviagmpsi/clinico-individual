@@ -128,7 +128,13 @@ nasce no `_tema.html`, entra na vitrine e ganha uma linha aqui, na mesma etapa.
   (ADR-114) **no pé da página**, não no alto. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
-- **Ícones:** os do dock e a estrela são SVG em `_barra.html`; Bootstrap Icons para ícone solto dentro de tela.
+- **Ícones:** o dock usa **Material Symbols Rounded** (`.simbolo`), cheio na tela em que se está e vazado e fino nas
+  outras; a fonte carrega só os ícones listados em `icon_names` no `_tema.html` (ícone novo no dock entra lá). O
+  Painel é a estrela da marca em SVG no `_barra.html`, cheia quando ativa e só o contorno nas outras. Bootstrap Icons
+  para ícone solto dentro de tela.
+- **Ficha do paciente:** as quatro abas (Cadastro, Anamnese, Prontuário, Documentos) abrem com o mesmo
+  `pacientes/_cabecalho_ficha.html` — nome, idade, Editar e Voltar — e o dock fica em Pacientes nelas
+  (`navegacao.secao_do_dock`). O que é de uma aba só vai dentro do cartão dela; não há "Voltar à ficha".
 Exceções de propósito: a **folha** de documentos e prontuário (serifada — é papel).
 
 ### 3.2c A IA nunca vê dado que identifica alguém (ADR-111)

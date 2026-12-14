@@ -1,13 +1,17 @@
 {% extends "base.html" %}
-{% block titulo %}Prontuários{% endblock %}
-{% block secao %}Prontuários{% endblock %}
-{% block pagina %}<span class="separa">›</span>{% if paciente %}{{ paciente.nome }}{% else %}Para escrever{% endif %}{% endblock %}
+{% block titulo %}{% if paciente %}Prontuário · {{ paciente.nome }}{% else %}Prontuários{% endif %}{% endblock %}
+{% block secao %}{% if paciente %}Pacientes{% else %}Prontuários{% endif %}{% endblock %}
+{% block pagina %}<span class="separa">›</span>{% if paciente %}{{ paciente.nome }} · Prontuário{% else %}Para escrever{% endif %}{% endblock %}
 
 {% block conteudo %}
+{% comment %}Com um paciente, esta é a aba Prontuário da ficha: o alto é o da ficha, igual nas quatro abas (rodada
+de UX de 2026-12-13), e o dock fica em Pacientes. Sem paciente, é a tela "para escrever" da seção Prontuários, e o
+seletor leva à aba de quem for escolhido.{% endcomment %}
+{% if paciente %}
+{% include "pacientes/_cabecalho_ficha.html" with aba="registros" %}<div class="mb-3"></div>
+{% else %}
 <div class="cabecalho-pagina mb-3">
-  <h1 class="h5 mb-0">
-    {% if paciente %}Prontuário <span class="text-muted fw-normal">· {{ paciente.nome }}</span>{% else %}Prontuários para escrever{% endif %}
-  </h1>
+  <h1 class="h5 mb-0">Prontuários para escrever</h1>
   <div class="acoes">
   <form method="get" class="d-flex gap-2 align-items-center small">
     <select name="paciente" class="form-select form-select-sm" style="max-width:300px" aria-label="Paciente" onchange="this.form.submit()">
@@ -17,9 +21,7 @@
   </form>
   </div>
 </div>
-
-
-{% if paciente %}{% include "pacientes/_abas.html" with aba="registros" %}<div class="mb-3"></div>{% endif %}
+{% endif %}
 
 {% comment %}ADR-064: toda sessão realizada pede um prontuário confirmado por participante.{% endcomment %}
 <p class="text-muted small mb-3" style="max-width:760px">

@@ -92,6 +92,35 @@ class Navegacao(TransactionTestCase):
         self.assertNotContains(self.client.get(reverse("prontuarios:lista")), '<ul class="nav nav-tabs">')
         self.assertNotContains(self.client.get(reverse("documentos:aba")), '<ul class="nav nav-tabs">')
 
+    def test_as_quatro_abas_da_ficha_tem_o_mesmo_alto_e_o_dock_em_pacientes(self):
+        """Rodada de UX de 2026-12-13: trocar de aba não muda o alto, e o dock não pula para Prontuários."""
+        editar, lista = reverse("pacientes:editar", args=[self.marcos.pk]), reverse("pacientes:lista")
+        abas = [reverse("pacientes:detalhe", args=[self.marcos.pk]),
+                reverse("prontuarios:anamnese", args=[self.marcos.pk]),
+                reverse("prontuarios:lista") + f"?paciente={self.marcos.pk}",
+                reverse("documentos:aba") + f"?paciente={self.marcos.pk}",
+                reverse("documentos:prontuario", args=[self.marcos.pk])]
+        for rota in abas:
+            with self.subTest(rota=rota):
+                resposta = self.client.get(rota)
+                self.assertContains(resposta, '<h1 class="h5 mb-0">Marcos Nav</h1>', html=True)
+                self.assertContains(resposta, f'href="{editar}"')
+                self.assertNotContains(resposta, "Voltar à ficha")
+                self.assertContains(resposta, f'href="{lista}" class="dock-item ativo"')
+                self.assertNotContains(resposta, f'href="{reverse("prontuarios:lista")}" class="dock-item ativo"')
+                self.assertContains(resposta, f'<a href="{lista}">Pacientes</a>')
+        # Sem paciente, a lista de registros é a tela da seção Prontuários, e é ela que acende.
+        resposta = self.client.get(reverse("prontuarios:lista"))
+        self.assertContains(resposta, f'href="{reverse("prontuarios:lista")}" class="dock-item ativo"')
+
+    def test_o_dock_tem_nome_para_leitor_de_tela_e_icone_cheio_so_no_ativo(self):
+        resposta = self.client.get(reverse("financeiro:mes"))
+        for nome in ["Painel", "Pacientes", "Agenda", "Prontuários", "Financeiro"]:
+            with self.subTest(nome=nome):
+                self.assertContains(resposta, f'aria-label="{nome}"')
+        self.assertContains(resposta, "icon_names=calendar_month,clinical_notes,group,payments")
+        self.assertContains(resposta, '.dock-item.ativo .simbolo { font-variation-settings: "FILL" 1')
+
     def test_agenda_e_horarios_sao_uma_secao_so(self):
         """ADR-098: a barra tem uma entrada, e as duas telas trazem as mesmas sub-abas."""
         agenda, horarios = reverse("atendimentos:agenda"), reverse("agenda:horarios")

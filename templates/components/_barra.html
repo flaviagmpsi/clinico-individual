@@ -1,48 +1,45 @@
 {% comment %}
 Navegação (ADR-140): dock flutuante que **não expande**. O nome de cada seção aparece num balão ao passar o mouse
-ou receber foco (`.dock-nome`), nunca alargando a barra. No celular o dock deita embaixo da tela, com o nome sempre
-visível (ADR-140 §14). Cinco entradas (ADR-105); Documentos mora na ficha do paciente (ADR-102).
+ou receber foco pelo teclado (`.dock-nome`), nunca alargando a barra; o `aria-label` dá o mesmo nome ao leitor de
+tela. No celular o dock deita embaixo da tela, com o nome sempre visível (ADR-140 §14). Cinco entradas (ADR-105);
+Documentos mora na ficha do paciente (ADR-102).
 
-Os ícones são SVG com a mesma espessura de traço (1,75) e caixa de 24, para lidos em coluna parecerem um conjunto.
+Ícones (rodada de UX de 2026-12-13): Material Symbols Rounded, **cheios na tela em que se está** e vazados e finos nas
+outras — a diferença de desenho diz onde se está sem depender só da cor. O Painel segue com a estrela da marca: cheia
+quando ativo, só o contorno nos demais. A fonte carrega só os quatro ícones usados (`icon_names` em `_tema.html`).
+As abas da ficha (Anamnese, Prontuário, Documentos) acendem Pacientes: `core.templatetags.navegacao.secao_do_dock`.
 {% endcomment %}
+{% load navegacao %}{% secao_do_dock request as secao %}
 <nav class="dock" aria-label="Seções">
   <div class="dock-barra">
-    {% comment %}ADR-105: cinco entradas. A estrela da marca foi tirada do dock (pedido da usuária): ela ia para o
-    painel igual ao medidor abaixo e parecia um "Painel" duplicado. A marca Polaris segue no topo e no login.{% endcomment %}
-    <a href="{% url 'painel' %}" class="dock-item{% if request.resolver_match.url_name == 'painel' %} ativo{% endif %}"
-       {% if request.resolver_match.url_name == 'painel' %}aria-current="page"{% endif %}>
-      {% comment %}Painel = a estrela da marca (pedido da usuária), exata do canvas (Simbolo.dc.html): facetada em
-      duas cores, com o miolo branco. É a única entrada do Painel — não há mais o medidor repetido.{% endcomment %}
+    <a href="{% url 'painel' %}" class="dock-item{% if secao == 'painel' %} ativo{% endif %}" aria-label="Painel"
+       {% if secao == 'painel' %}aria-current="page"{% endif %}>
+      {% if secao == 'painel' %}
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="#E1E8FF"/>
         <path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="#6496E8"/>
         <circle cx="12" cy="12" r="1.1" fill="#FFFFFF"/>
-      </svg><span class="dock-nome">Painel</span></a>
-    <a href="{% url 'pacientes:lista' %}" class="dock-item{% if request.resolver_match.app_name == 'pacientes' %} ativo{% endif %}"
-       {% if request.resolver_match.app_name == 'pacientes' %}aria-current="page"{% endif %}>
-      <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>
-        <path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.6 3.5 5.7"/>
-      </svg><span class="dock-nome">Pacientes</span></a>
+      </svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M12 .5L12.57 10.61L16.95 7.05L13.39 11.43L23.5 12L13.39 12.57L16.95 16.95L12.57 13.39L12 23.5L11.43 13.39L7.05 16.95L10.61 12.57L.5 12L10.61 11.43L7.05 7.05L11.43 10.61Z"
+              fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+      </svg>
+      {% endif %}<span class="dock-nome">Painel</span></a>
+    <a href="{% url 'pacientes:lista' %}" class="dock-item{% if secao == 'pacientes' %} ativo{% endif %}" aria-label="Pacientes"
+       {% if secao == 'pacientes' %}aria-current="page"{% endif %}>
+      <span class="simbolo" aria-hidden="true">group</span><span class="dock-nome">Pacientes</span></a>
 
     <div class="dock-separador"></div>
 
-    <a href="{% url 'atendimentos:agenda' %}" class="dock-item{% if request.resolver_match.app_name == 'atendimentos' or request.resolver_match.app_name == 'agenda' %} ativo{% endif %}"
-       {% if request.resolver_match.app_name == 'atendimentos' or request.resolver_match.app_name == 'agenda' %}aria-current="page"{% endif %}>
-      <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
-      </svg><span class="dock-nome">Agenda</span></a>
-    <a href="{% url 'prontuarios:lista' %}" class="dock-item{% if request.resolver_match.app_name == 'prontuarios' %} ativo{% endif %}"
-       {% if request.resolver_match.app_name == 'prontuarios' %}aria-current="page"{% endif %}>
-      <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
-        <path d="M14 3v5h5M9 13h6M9 17h4"/>
-      </svg><span class="dock-nome">Prontuários</span></a>
-    <a href="{% url 'financeiro:mes' %}" class="dock-item{% if request.resolver_match.app_name == 'financeiro' %} ativo{% endif %}"
-       {% if request.resolver_match.app_name == 'financeiro' %}aria-current="page"{% endif %}>
-      <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>
-        <path d="M6 12h.01M18 12h.01"/>
-      </svg><span class="dock-nome">Financeiro</span></a>
+    <a href="{% url 'atendimentos:agenda' %}" class="dock-item{% if secao == 'atendimentos' %} ativo{% endif %}" aria-label="Agenda"
+       {% if secao == 'atendimentos' %}aria-current="page"{% endif %}>
+      <span class="simbolo" aria-hidden="true">calendar_month</span><span class="dock-nome">Agenda</span></a>
+    <a href="{% url 'prontuarios:lista' %}" class="dock-item{% if secao == 'prontuarios' %} ativo{% endif %}" aria-label="Prontuários"
+       {% if secao == 'prontuarios' %}aria-current="page"{% endif %}>
+      <span class="simbolo" aria-hidden="true">clinical_notes</span><span class="dock-nome">Prontuários</span></a>
+    <a href="{% url 'financeiro:mes' %}" class="dock-item{% if secao == 'financeiro' %} ativo{% endif %}" aria-label="Financeiro"
+       {% if secao == 'financeiro' %}aria-current="page"{% endif %}>
+      <span class="simbolo" aria-hidden="true">payments</span><span class="dock-nome">Financeiro</span></a>
   </div>
 </nav>

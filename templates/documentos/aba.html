@@ -9,22 +9,14 @@
 ADR-096 e ADR-102: dentro da ficha do paciente esta aba é o **arquivo dele** — o que já foi produzido vem primeiro, e
 o que ele pode produzir vem depois, começando pelo prontuário geral, que deixou de ter aba própria.
 {% endcomment %}
-<div class="cabecalho-pagina mb-3">
-  <div>
-    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
-    {% comment %}ADR-112: a aba passou a ter duas origens, e o contador precisa dizer as duas — senão ele mostra
-    "0 guardados" com arquivos guardados logo abaixo.{% endcomment %}
-    <div class="text-muted small">Documentos ·
-      {{ documentos|length }} produzido{{ documentos|length|pluralize }} aqui{% if rascunhos %}, {{ rascunhos }} em rascunho{% endif %}
-      · {{ arquivos|length }} guardado{{ arquivos|length|pluralize }} de fora</div>
-  </div>
-  <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
-</div>
-
-{% include "pacientes/_abas.html" with aba="documentos" %}
+{% include "pacientes/_cabecalho_ficha.html" with aba="documentos" %}
 <div class="card border-top-0 rounded-top-0 mb-4">
   <div class="card-header bg-white py-2 d-flex align-items-center">
     <span class="fw-semibold">Documentos de {{ paciente.nome }}</span>
+    {% comment %}ADR-112: a aba tem duas origens, e o contador diz as duas — senão ele mostra "0 guardados" com
+    arquivos guardados logo abaixo. Mora aqui, e não no alto, porque o alto da ficha é igual nas quatro abas.{% endcomment %}
+    <span class="text-muted small ms-2">{{ documentos|length }} produzido{{ documentos|length|pluralize }} aqui{% if rascunhos %}, {{ rascunhos }} em rascunho{% endif %}
+      · {{ arquivos|length }} guardado{{ arquivos|length|pluralize }} de fora</span>
     <a href="{% url 'documentos:aba' %}" class="ms-auto small text-decoration-none">ver os de todos os pacientes</a>
   </div>
   {% include "documentos/_lista.html" %}
