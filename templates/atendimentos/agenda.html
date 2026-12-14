@@ -90,7 +90,6 @@ para **depois do calendário**, num bloco arrumado: a visão em quatro partes ig
 navegação ao lado do filtro. A legenda desce junto: o cartão já diz a situação em palavra, então ela é consulta, não
 leitura obrigatória. Quem arruma é a grade de `.agenda-tela`; a ordem no HTML não muda o que se vê.
 {% endcomment %}
-{% include "indicadores/_semana_e_mes.html" %}
 <div class="agenda-tela">
 <h1 class="h5 mb-0 agenda-titulo">Agenda
   <span class="text-muted fw-normal">
@@ -206,6 +205,9 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
 </div>
 </div>
 
+{% comment %}As horas da semana e do mês vêm depois do calendário (Flávia, 2026-12-14): quem abre a Agenda quer ver
+as sessões primeiro. Em Meus horários elas continuam no alto, porque lá são o assunto da tela.{% endcomment %}
+<div class="mt-3">{% include "indicadores/_semana_e_mes.html" %}</div>
 {% include "indicadores/_retrato_da_agenda.html" %}
 {% include "indicadores/_graficos.html" %}
 {% endblock %}

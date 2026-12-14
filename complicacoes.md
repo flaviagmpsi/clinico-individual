@@ -5425,6 +5425,8 @@ da lista de prontuários; as linhas de R$ 0,00; a busca Ctrl+K). Nenhuma migraç
   trecho; na hora vazia, o "horário livre" com o dia e a hora. Em **Férias**, "Ajustar todos" abre todos os que pagam
   por mês na pausa, com o valor sugerido de cada um (a mesma conta da ADR-157) e uma caixinha para quem paga
   normalmente; grava numa transação só — ou tudo, ou nada.
+  Depois de publicada, a pedido dela: na Agenda, o quadro das horas da semana e do mês (ADR-161) desce para
+  **depois do calendário** — as sessões vêm primeiro; em Meus horários ele continua no alto.
 - **(9) Documentos e Fluxo de caixa.** "Abrir prontuário de…" e "Guardar um arquivo" têm o mesmo peso (contorno). No
   Fluxo, o número grande é o **resultado realizado**; a previsão fica menor e escrita como previsão.
 

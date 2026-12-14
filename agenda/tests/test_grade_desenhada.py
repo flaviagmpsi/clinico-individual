@@ -107,3 +107,10 @@ class LegendaDaAgenda(TransactionTestCase):
         resposta = self.client.get(reverse("atendimentos:agenda"))
         regra = ".agenda-tela:not(:has(.agenda-calendario .cartao.faltou)) .agenda-legenda .cartao.faltou"
         self.assertContains(resposta, regra)
+
+    def test_as_horas_da_semana_vem_depois_do_calendario(self):
+        """Pedido da Flávia (2026-12-14): na Agenda, as sessões primeiro; o quadro de horas desce."""
+        ana = criar_psicologo("ana.horasdepois@exemplo.com", "55555555555", "959595")
+        self.assertTrue(self.client.login(username=ana.email, password="senha-de-teste-123"))
+        html = self.client.get(reverse("atendimentos:agenda")).content.decode()
+        self.assertLess(html.index('<div class="agenda-calendario">'), html.index("Nesta semana"))
