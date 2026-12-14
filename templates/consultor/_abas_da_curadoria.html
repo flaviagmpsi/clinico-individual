@@ -1,6 +1,7 @@
 {% comment %}As abas da curadoria (ADR-162, item 6). `aba` diz qual está aberta.{% endcomment %}
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link{% if aba == 'documentos' %} active{% endif %}" href="{% url 'consultor:acervo' %}"><i class="bi bi-files" aria-hidden="true"></i> Documentos</a></li>
+  <li class="nav-item"><a class="nav-link{% if aba == 'assuntos' %} active{% endif %}" href="{% url 'consultor:assuntos' %}"><i class="bi bi-tags" aria-hidden="true"></i> Assuntos</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'conversar' %} active{% endif %}" href="{% url 'consultor:conversar' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Conversar</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'orientacoes' %} active{% endif %}" href="{% url 'consultor:orientacoes' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Orientações</a></li>
 </ul>

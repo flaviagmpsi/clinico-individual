@@ -35,8 +35,6 @@ exceção, número, prazo nem fonte que ela não deu. Pode organizar em parágra
 
 Devolva só JSON: {"titulo": "título curto, até 80 caracteres", "texto": "o texto da regra"}"""
 
-_AREA_DO_ASSUNTO = {"tributario": Documento.Area.IMPOSTO, "crp": Documento.Area.ETICA,
-                    "livro": Documento.Area.TEORIA, "outro": Documento.Area.TEORIA}
 
 
 class RegraIlegivel(ValueError):
@@ -110,12 +108,15 @@ def _citacao_livre(titulo: str) -> str:
 def criar_rascunho(texto_ditado: str, rota: roteamento.Rota, *, por) -> tuple[Documento, str]:
     """A regra ditada vira documento em rascunho, já cortado e com os conflitos. Devolve (documento, recado)."""
     titulo, corpo = redigir_regra(texto_ditado)
-    livro = rota.assunto == "livro"
+    livro = rota.assunto == roteamento.LIVRO
+    # O assunto que a Decisions API escolheu, mesmo com pouca confiança; sem nenhum, "Teoria e leitura". A curadora
+    # troca no rascunho, se quiser.
+    area = rota.assunto if rota.assunto not in (roteamento.LIVRO, roteamento.OUTRO) else Documento.Area.TEORIA
     with transaction.atomic():
         documento = Documento.objects.create(
             titulo=titulo, citacao=_citacao_livre(titulo),
             tipo=Documento.Tipo.FICHA if livro else Documento.Tipo.MATERIAL,
-            area=_AREA_DO_ASSUNTO.get(rota.assunto, Documento.Area.TEORIA),
+            area_id=area,
             autoridade=(getattr(por, "nome_completo", "") or "Curadoria do Polaris")[:120],
             licenca=Documento.Licenca.PROPRIO, texto=f"# {titulo}\n{corpo}", regra_da_curadoria=True,
             observacao="Ditada no chat da curadoria.")

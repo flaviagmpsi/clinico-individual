@@ -3,11 +3,12 @@
 import io
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TransactionTestCase
+from django.test import SimpleTestCase
 from django.urls import reverse
 
 from consultor import cortes, pdf
 from consultor.models import Documento
+from consultor.tests import ComAssuntos
 from consultor.tests.pdfs import montar
 from consultor.tests.test_telas import SENHA, criar
 
@@ -66,7 +67,7 @@ class PaginaNosCortes(SimpleTestCase):
         self.assertEqual([c.pagina for c in cortes.cortar("# A\nTexto.", e_norma=False)], [None])
 
 
-class Upload(TransactionTestCase):
+class Upload(ComAssuntos):
     def setUp(self):
         chefe = criar("curadora.pdf@t.com", "7110", is_staff=True, is_superuser=True)
         self.assertTrue(self.client.login(username=chefe.email, password=SENHA))

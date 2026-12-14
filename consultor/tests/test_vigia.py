@@ -6,12 +6,13 @@ from unittest import mock
 
 from django.db import connection, transaction
 from django.db.utils import ProgrammingError
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from consultor import cnes, curadoria, rede_local, vigia
 from consultor.models import Documento, ImportacaoDoCnes, Municipio, ServicoDaRede
+from consultor.tests import ComAssuntos
 from contas.models import Psicologo
 from core import db
 
@@ -74,7 +75,7 @@ class Arquivo(SimpleTestCase):
                                    (310620, "0027627", "CAPS_AD_III")])
 
 
-class Importacao(TransactionTestCase):
+class Importacao(ComAssuntos):
     def test_importa_aos_poucos_e_so_vale_quando_completa(self):
         fonte = FonteFalsa(por_uf={"MG": MG})
         with curadoria.como_curadoria():
@@ -119,7 +120,7 @@ def guardar(citacao, url="https://exemplo.gov.br/norma", **extra):
     return documento
 
 
-class Fontes(TransactionTestCase):
+class Fontes(ComAssuntos):
     def test_primeira_igual_e_mudou(self):
         documento = guardar("Lei A")
         pagina = [b"<html><script>var x=1</script><p>Art. 1</p></html>"]
@@ -161,7 +162,7 @@ class Fontes(TransactionTestCase):
 
 
 @override_settings(CONSULTOR_CRON_SEGREDO="segredo-do-vigia")
-class Rota(TransactionTestCase):
+class Rota(ComAssuntos):
     def test_sem_segredo_e_403(self):
         self.assertEqual(self.client.post(reverse("consultor:vigiar")).status_code, 403)
         self.assertEqual(self.client.post(reverse("consultor:vigiar"), HTTP_X_CRON_SEGREDO="errado").status_code,
@@ -179,7 +180,7 @@ class Rota(TransactionTestCase):
         self.assertTrue(Municipio.objects.exists())
 
 
-class QuadroDaCidade(TransactionTestCase):
+class QuadroDaCidade(ComAssuntos):
     def setUp(self):
         with curadoria.como_curadoria():
             cnes.importar_municipios(FonteFalsa())
@@ -214,7 +215,7 @@ class QuadroDaCidade(TransactionTestCase):
         self.assertEqual(rede_local.montar("Atendo em Belo Horizonte, preciso de alvará?"), {})
 
 
-class TravaDoBanco(TransactionTestCase):
+class TravaDoBanco(ComAssuntos):
     """Todo mundo lê a lista de CAPS; só a curadoria (o vigia) escreve nela."""
 
     def setUp(self):
@@ -239,7 +240,7 @@ class TravaDoBanco(TransactionTestCase):
                                  "VALUES ('202610', 310620, '9999999', 'CAPS_I')")
 
 
-class FilaNaCuradoria(TransactionTestCase):
+class FilaNaCuradoria(ComAssuntos):
     def test_fila_aparece_e_conferido_tira(self):
         chefe = Psicologo.objects.create_user(email="chefe.vigia@t.com", password=SENHA, nome_completo="Chefe",
                                               crp_regiao="04", crp_numero="7401", is_staff=True, is_superuser=True)

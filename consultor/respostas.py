@@ -25,7 +25,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from consultor import busca, ia, rede_local, roteamento
-from consultor.models import Conversa, Documento, OrientacoesDaCuradoria, Pergunta
+from consultor.models import Conversa, OrientacoesDaCuradoria, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
 TRECHOS_PARA_A_IA = 8
@@ -39,11 +39,6 @@ A_QUEM_POR_TEMA = {
     "etica": A_QUEM_PERGUNTAR_PADRAO,
     "imposto": "um contador",
     "clinico": "a sua supervisão",
-}
-# Sem IA, sobra a área do trecho mais próximo como pista.
-A_QUEM_POR_AREA = {
-    Documento.Area.IMPOSTO: "um contador",
-    Documento.Area.TEORIA: "a sua supervisão",
 }
 A_QUEM_PERGUNTAR_SEM_PISTA = ("a Orientação Técnica (COF) do seu CRP, para ética e documentos; um contador, para "
                               "imposto; ou a sua supervisão, para o caso clínico")
@@ -156,12 +151,16 @@ def _cartao(trecho, numero: int) -> dict:
     }
 
 
-def _a_quem(trechos, tema: str | None = None) -> str:
+def _a_quem(trechos, tema: str | None = None, do_assunto: str = "") -> str:
+    """O do assunto roteado manda (ADR-162: a curadora diz a quem perguntar); depois o tema da IA; sem IA, o do
+    assunto do trecho mais próximo."""
+    if do_assunto:
+        return do_assunto
     if tema is not None:
         return A_QUEM_POR_TEMA.get(tema, A_QUEM_PERGUNTAR_SEM_PISTA)
     if not trechos:
         return A_QUEM_PERGUNTAR_SEM_PISTA
-    return A_QUEM_POR_AREA.get(trechos[0].documento.area, A_QUEM_PERGUNTAR_PADRAO)
+    return trechos[0].documento.area.a_quem_perguntar or A_QUEM_PERGUNTAR_PADRAO
 
 
 def tema_da_resposta(bruto: str) -> str | None:
@@ -288,11 +287,11 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
         trechos = _buscar_na_conversa(pergunta_limpa, historico)   # no assunto não achou: o acervo inteiro
     trechos = com_caput(trechos)
     if not trechos:
-        return Redacao(encontrou=False, a_quem_perguntar=_a_quem([]))
+        return Redacao(encontrou=False, a_quem_perguntar=_a_quem([], do_assunto=rota.a_quem_perguntar))
 
     if not ia.disponivel():
         return Redacao(
-            encontrou=False, a_quem_perguntar=_a_quem(trechos),
+            encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
             aviso="A resposta escrita não está disponível agora. Estes são os trechos do acervo mais próximos da "
                   "sua pergunta — leia a fonte.")
@@ -300,11 +299,11 @@ def redigir(pergunta_limpa: str, historico=()) -> Redacao:
         bruto = ia.redigir(instrucoes(), _pedido(pergunta_limpa, trechos, historico))
     except ia.IAIndisponivel:
         return Redacao(
-            encontrou=False, a_quem_perguntar=_a_quem(trechos),
+            encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
             aviso="Não consegui falar com a IA agora. Estes são os trechos do acervo mais próximos da sua "
                   "pergunta — leia a fonte, ou pergunte de novo daqui a pouco.")
-    a_quem = _a_quem(trechos, tema_da_resposta(bruto))
+    a_quem = _a_quem(trechos, tema_da_resposta(bruto), rota.a_quem_perguntar)
     try:
         encontrou, resposta, fontes = conferir(bruto, trechos)
     except RespostaSemApoio:

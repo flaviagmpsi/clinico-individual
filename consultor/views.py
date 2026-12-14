@@ -13,7 +13,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Count, Max
 from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
@@ -24,8 +24,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView
 
 from consultor import busca, cnes, curadoria, ia, regras, respostas, trilhas, vigia
-from consultor.forms import DocumentoForm, OrientacoesForm, RevogarForm
-from consultor.models import Conversa, Documento, ImportacaoDoCnes, OrientacoesDaCuradoria, Pergunta
+from consultor.forms import AssuntoForm, DocumentoForm, OrientacoesForm, RevogarForm
+from consultor.models import Assunto, Conversa, Documento, ImportacaoDoCnes, OrientacoesDaCuradoria, Pergunta
 from core import db as core_db
 
 _log = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ class Acervo(SoCuradoria, TemplateView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        documentos = Documento.objects.all()
+        documentos = Documento.objects.select_related("area")
         situacao = self.request.GET.get("situacao", "")
         if situacao in Documento.Situacao.values:
             documentos = documentos.filter(situacao=situacao)
@@ -197,6 +197,31 @@ class Orientacoes(SoCuradoria, TemplateView):
         return redirect("consultor:orientacoes")
 
 
+class Assuntos(SoCuradoria, TemplateView):
+    """As categorias do acervo, que a curadora cria (ADR-162, fatia 5). `?editar=<código>` abre um para editar."""
+
+    template_name = "consultor/assuntos.html"
+
+    def _assunto(self, codigo):
+        return get_object_or_404(Assunto, codigo=codigo) if codigo else None
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        editando = self._assunto(self.request.GET.get("editar"))
+        contexto.setdefault("form", AssuntoForm(instance=editando))
+        contexto.update(editando=editando, assuntos=Assunto.objects.annotate(quantos=Count("documentos")))
+        return contexto
+
+    def post(self, request):
+        editando = self._assunto(request.POST.get("codigo"))
+        form = AssuntoForm(request.POST, instance=editando)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(form=form, editando=editando))
+        assunto = form.save()
+        messages.success(request, f"Assunto “{assunto.nome}” salvo.")
+        return redirect("consultor:assuntos")
+
+
 class ConversarComOConsultor(SoCuradoria, TemplateView):
     """O chat da curadora (ADR-162): pergunta como uma psicóloga, ou dita uma regra nova que vira rascunho.
 
@@ -264,8 +289,8 @@ def temas_do_acervo() -> "OrderedDict[str, list[str]]":
     temas: OrderedDict[str, list[str]] = OrderedDict()
     contagens: dict[tuple[str, str], int] = {}
     publicados = Documento.objects.filter(situacao=Documento.Situacao.PUBLICADO, revogado_em__isnull=True)
-    for documento in publicados.order_by("area", "citacao"):
-        area = documento.get_area_display()
+    for documento in publicados.select_related("area").order_by("area__nome", "citacao"):
+        area = documento.area.nome
         temas.setdefault(area, [])
         if documento.tipo in (Documento.Tipo.MATERIAL, Documento.Tipo.FICHA):
             # O título inteiro de cada trilha e de cada ficha enchia o quadro (visto na tela): entram como contagem.

@@ -18,6 +18,33 @@ from django.db import models
 from core.models import TenantOwnedModel, ValidaAoSalvar
 
 
+class Assunto(models.Model):
+    """Uma categoria do acervo, que a curadora cria e edita (ADR-162, fatia 5).
+
+    O código é a chave e não muda: é ele que os documentos guardam (a coluna `area`) e que os arquivos do acervo
+    citam (`area: REDE`). "Quando usar" é o que a Decisions API lê para mandar a pergunta a este assunto. Assunto
+    não se apaga, se arquiva: os documentos continuam nele, e ele sai do roteamento e da lista de escolha.
+    """
+
+    codigo = models.CharField("Código", max_length=20, primary_key=True)
+    nome = models.CharField("Nome", max_length=80, unique=True)
+    quando_usar = models.CharField(
+        "Quando usar", max_length=300,
+        help_text="Do que tratam as dúvidas deste assunto. O Consultor lê isto para saber onde procurar.")
+    a_quem_perguntar = models.CharField(
+        "A quem perguntar", max_length=200, blank=True,
+        help_text="Quando o acervo não responde. Vazio: a Orientação Técnica (COF) do CRP.")
+    arquivado = models.BooleanField("Arquivado", default=False)
+
+    class Meta:
+        verbose_name = "Assunto do acervo"
+        verbose_name_plural = "Assuntos do acervo"
+        ordering = ["nome"]
+
+    def __str__(self):
+        return self.nome
+
+
 class Documento(ValidaAoSalvar):
     """Uma fonte do acervo: uma norma, um artigo de licença aberta, um material do time ou a ficha de um livro."""
 
@@ -27,6 +54,7 @@ class Documento(ValidaAoSalvar):
         MATERIAL = "MATERIAL", "Material do time"
         FICHA = "FICHA", "Ficha de leitura"
 
+    # Os códigos dos assuntos que vieram com o acervo; os novos a curadora cria na tela (`Assunto`).
     class Area(models.TextChoices):
         ETICA = "ETICA", "Ética e CRP"
         DOCUMENTOS = "DOCUMENTOS", "Documentos e prontuário"
@@ -54,7 +82,8 @@ class Documento(ValidaAoSalvar):
         "Como citar", max_length=120,
         help_text="Forma curta que abre a citação, como “Res. CFP 06/2019”.")
     tipo = models.CharField("Tipo", max_length=10, choices=Tipo.choices)
-    area = models.CharField("Área", max_length=20, choices=Area.choices)
+    area = models.ForeignKey(Assunto, on_delete=models.PROTECT, db_column="area", related_name="documentos",
+                             verbose_name="Assunto")
     autoridade = models.CharField("Quem publicou", max_length=120, help_text="CFP, Receita Federal, time do Polaris…")
     licenca = models.CharField("Licença", max_length=12, choices=Licenca.choices)
     fonte_url = models.URLField("Endereço da fonte", max_length=500, blank=True)

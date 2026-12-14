@@ -64,7 +64,7 @@
           <div class="w-100">
           <div class="fw-semibold">{{ documento.citacao }}</div>
           <div class="small text-muted">{{ documento.titulo }}</div>
-          <div class="small text-muted">{{ documento.get_area_display }} · {{ documento.get_tipo_display }} · {{ documento.autoridade }}</div>
+          <div class="small text-muted">{{ documento.area.nome }} · {{ documento.get_tipo_display }} · {{ documento.autoridade }}</div>
           <div class="d-flex flex-wrap gap-1 mt-1">{% include "consultor/_selos.html" %}</div>
           </div>
         </a>

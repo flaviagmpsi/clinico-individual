@@ -1,7 +1,9 @@
 from django import forms
+from django.db.models import Q
+from django.utils.text import slugify
 
 from consultor import pdf
-from consultor.models import Documento
+from consultor.models import Assunto, Documento
 
 
 def _com_classes(form: forms.Form) -> None:
@@ -20,6 +22,8 @@ class DocumentoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["texto"].required = False
+        # Assunto arquivado não se escolhe, mas o documento que já está nele continua podendo ser salvo.
+        self.fields["area"].queryset = Assunto.objects.filter(Q(arquivado=False) | Q(codigo=self.instance.area_id))
         _com_classes(self)
 
     class Meta:
@@ -69,3 +73,25 @@ class OrientacoesForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _com_classes(self)
+
+
+class AssuntoForm(forms.ModelForm):
+    class Meta:
+        model = Assunto
+        fields = ["nome", "quando_usar", "a_quem_perguntar", "arquivado"]
+        widgets = {"quando_usar": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _com_classes(self)
+        self.fields["arquivado"].widget.attrs["class"] = "form-check-input"
+
+    def save(self, commit=True):
+        """O código nasce do nome e nunca muda: é o que os documentos guardam."""
+        if not self.instance.codigo:
+            base = slugify(self.instance.nome).replace("-", "_").upper()[:16] or "ASSUNTO"
+            codigo, numero = base, 2
+            while Assunto.objects.filter(codigo=codigo).exists():
+                codigo, numero = f"{base}_{numero}", numero + 1
+            self.instance.codigo = codigo
+        return super().save(commit)

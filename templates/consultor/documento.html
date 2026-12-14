@@ -52,7 +52,7 @@
       <div class="card-header bg-white py-2 fw-semibold">Ficha</div>
       <div class="card-body small">
         <div><span class="text-muted">Tipo:</span> {{ documento.get_tipo_display }}</div>
-        <div><span class="text-muted">Área:</span> {{ documento.get_area_display }}</div>
+        <div><span class="text-muted">Assunto:</span> {{ documento.area.nome }}</div>
         <div><span class="text-muted">Quem publicou:</span> {{ documento.autoridade }}</div>
         <div><span class="text-muted">Licença:</span> {{ documento.get_licenca_display }}</div>
         {% if documento.publicado_na_fonte_em %}<div><span class="text-muted">Data na fonte:</span> {{ documento.publicado_na_fonte_em|date:"d/m/Y" }}</div>{% endif %}

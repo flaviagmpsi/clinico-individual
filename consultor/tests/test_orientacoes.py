@@ -2,16 +2,16 @@
 
 from django.db import connection, transaction
 from django.db.utils import ProgrammingError
-from django.test import TransactionTestCase
 from django.urls import reverse
 
 from consultor import curadoria, respostas
 from consultor.models import OrientacoesDaCuradoria
+from consultor.tests import ComAssuntos
 from consultor.tests.test_telas import SENHA, criar
 from core import db
 
 
-class Prompt(TransactionTestCase):
+class Prompt(ComAssuntos):
     def test_sem_orientacoes_o_prompt_e_so_o_das_travas(self):
         self.assertEqual(respostas.instrucoes(), respostas.INSTRUCOES)
 
@@ -26,7 +26,7 @@ class Prompt(TransactionTestCase):
         self.assertNotIn("Versão velha", prompt)
 
 
-class Tela(TransactionTestCase):
+class Tela(ComAssuntos):
     def setUp(self):
         self.curadora = criar("curadora.orientacoes@t.com", "7120", is_staff=True, is_superuser=True)
         self.assertTrue(self.client.login(username=self.curadora.email, password=SENHA))
@@ -60,7 +60,7 @@ class Tela(TransactionTestCase):
         self.assertEqual(self.client.post(reverse("consultor:orientacoes"), {"texto": "x"}).status_code, 404)
 
 
-class TravaDoBanco(TransactionTestCase):
+class TravaDoBanco(ComAssuntos):
     """Se a psicóloga pudesse gravar aqui, mudaria o jeito de responder a todas as contas."""
 
     def setUp(self):

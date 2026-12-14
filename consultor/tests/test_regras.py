@@ -3,18 +3,19 @@
 import json
 from unittest import mock
 
-from django.test import SimpleTestCase, TransactionTestCase, override_settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from consultor import curadoria, ia, regras, roteamento
 from consultor.models import Documento
+from consultor.tests import ComAssuntos
 from consultor.tests.test_busca import guardar
 from consultor.tests.test_telas import SENHA, criar
 
 REGRA = json.dumps({"titulo": "Sigilo com a família", "texto": "Conte à família tudo o que o paciente disser."})
 
 
-def decisoes(regra=0.9, assunto="crp", conflito=0.9):
+def decisoes(regra=0.9, assunto="ETICA", conflito=0.9):
     """Responde à Decisions API pelo nome de cada pergunta, como ela faz. Só o art. 9º é contradito."""
     def responder(_entrada, perguntas):
         saida = {}
@@ -30,12 +31,12 @@ def decisoes(regra=0.9, assunto="crp", conflito=0.9):
     return responder
 
 
-class Entender(SimpleTestCase):
+class Entender(TestCase):
     def test_regra_ditada(self):
-        with mock.patch("consultor.ia.decidir", side_effect=decisoes(regra=0.8, assunto="tributario")):
+        with mock.patch("consultor.ia.decidir", side_effect=decisoes(regra=0.8, assunto="IMPOSTO")):
             intencao = regras.entender("Regra nova: recibo sai sempre no mesmo dia.")
         self.assertTrue(intencao.e_regra)
-        self.assertEqual(intencao.rota.assunto, "tributario")
+        self.assertEqual(intencao.rota.assunto, "IMPOSTO")
 
     def test_pergunta(self):
         with mock.patch("consultor.ia.decidir", side_effect=decisoes(regra=0.1)):
@@ -56,14 +57,14 @@ class Entender(SimpleTestCase):
 
 
 @override_settings(OPENAI_API_KEY="")
-class Rascunho(TransactionTestCase):
+class Rascunho(ComAssuntos):
     def setUp(self):
         guardar("Código de Ética")   # norma publicada com o art. 9º, do sigilo
         guardar("Trilha", texto="# Sigilo\nO sigilo na trilha.", tipo=Documento.Tipo.MATERIAL,
                 licenca=Documento.Licenca.PROPRIO)
         self.curadora = criar("curadora.regras@t.com", "7130", is_staff=True, is_superuser=True)
 
-    def criar(self, assunto="crp", conflito=0.9):
+    def criar(self, assunto="ETICA", conflito=0.9):
         with mock.patch("consultor.ia.decidir", side_effect=decisoes(assunto=assunto, conflito=conflito)), \
                 mock.patch("consultor.ia.redigir", return_value=REGRA), curadoria.como_curadoria():
             return regras.criar_rascunho("Regra nova: sigilo com a família", roteamento.Rota(assunto=assunto),
@@ -72,7 +73,7 @@ class Rascunho(TransactionTestCase):
     def test_vira_material_proprio_em_rascunho_com_a_autoria(self):
         documento, recado = self.criar()
         self.assertEqual(recado, "")
-        self.assertEqual((documento.tipo, documento.licenca, documento.situacao, documento.area),
+        self.assertEqual((documento.tipo, documento.licenca, documento.situacao, documento.area_id),
                          (Documento.Tipo.MATERIAL, Documento.Licenca.PROPRIO, Documento.Situacao.RASCUNHO,
                           Documento.Area.ETICA))
         self.assertTrue(documento.regra_da_curadoria)
@@ -106,7 +107,7 @@ class Rascunho(TransactionTestCase):
 
 
 @mock.patch("consultor.ia.disponivel", return_value=True)
-class Chat(TransactionTestCase):
+class Chat(ComAssuntos):
     def setUp(self):
         guardar("Código de Ética")
         self.curadora = criar("curadora.chat@t.com", "7131", is_staff=True, is_superuser=True)
@@ -132,7 +133,8 @@ class Chat(TransactionTestCase):
             self.enviar("Regra nova: conte à família tudo.")
         documento = Documento.objects.get(regra_da_curadoria=True)
         dados = {campo: getattr(documento, campo) for campo in
-                 ["titulo", "citacao", "tipo", "area", "autoridade", "licenca", "fonte_url", "observacao"]}
+                 ["titulo", "citacao", "tipo", "area_id", "autoridade", "licenca", "fonte_url", "observacao"]}
+        dados["area"] = dados.pop("area_id")
         dados.update(publicado_na_fonte_em="", revisar_ate="", texto="# Sigilo\nGuarde sigilo da família.")
         with mock.patch("consultor.ia.decidir", side_effect=decisoes(conflito=0)):
             self.client.post(reverse("consultor:editar", args=[documento.pk]), dados)
@@ -170,14 +172,14 @@ class Chat(TransactionTestCase):
 
 
 @mock.patch("consultor.ia.disponivel", return_value=True)
-class NormaAoLadoDaRegra(TransactionTestCase):
+class NormaAoLadoDaRegra(ComAssuntos):
     """A psicóloga recebe a regra da curadora citada, e com ela o trecho da norma que a regra contradiz."""
 
     def setUp(self):
         with curadoria.como_curadoria():
             regra = Documento.objects.create(
                 titulo="Sigilo com a família", citacao="Regra da curadoria: Sigilo", tipo=Documento.Tipo.MATERIAL,
-                area=Documento.Area.ETICA, autoridade="Curadora", licenca=Documento.Licenca.PROPRIO,
+                area_id=Documento.Area.ETICA, autoridade="Curadora", licenca=Documento.Licenca.PROPRIO,
                 texto="# Sigilo com a família\nConte à família.", regra_da_curadoria=True,
                 conflitos=[{"citacao": "Código de Ética, Art. 9º", "texto": "É dever respeitar o sigilo.",
                             "trecho_id": 1}])

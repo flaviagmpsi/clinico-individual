@@ -25,6 +25,7 @@ urlpatterns = [
     path("curadoria/buscar/", views.BuscarNoAcervo.as_view(), name="buscar"),
     path("curadoria/orientacoes/", views.Orientacoes.as_view(), name="orientacoes"),
     path("curadoria/conversar/", views.ConversarComOConsultor.as_view(), name="conversar"),
+    path("curadoria/assuntos/", views.Assuntos.as_view(), name="assuntos"),
     path("curadoria/<int:pk>/", views.DetalheDoDocumento.as_view(), name="documento"),
     path("curadoria/<int:pk>/editar/", views.EditarDocumento.as_view(), name="editar"),
     path("curadoria/<int:pk>/acao/", views.AcaoNoDocumento.as_view(), name="acao"),
