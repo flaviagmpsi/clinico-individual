@@ -258,6 +258,15 @@ class Chave(_Base):
         super().setUp()
         self.cliente("force_login", self.psi)
 
+    def test_a_agenda_tem_a_aba_do_google(self):
+        """A tela das chaves só abria por Configurações, e a Flávia procurou na Agenda e não achou."""
+        for rota in ["atendimentos:agenda", "agenda:horarios", "atendimentos:ferias", "atendimentos:google"]:
+            with self.subTest(rota=rota):
+                resposta = self.cliente("get", reverse(rota))
+                self.assertContains(resposta, f'href="{reverse("atendimentos:google")}"')
+        resposta = self.cliente("get", reverse("atendimentos:google"))
+        self.assertContains(resposta, "Trazer meus compromissos do Google para o Polaris")
+
     def test_ligar_marca_so_a_principal(self):
         self.integracao.delete()
         self.cliente("post", reverse("atendimentos:google_trazer_ligar"))

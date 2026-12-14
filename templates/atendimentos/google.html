@@ -7,9 +7,12 @@ E a chave "Trazer meus compromissos do Google" (fatia 2): o médico e a reunião
 Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão, e a tela explica antes de ligar.
 {% endcomment %}
 {% block titulo %}Google Agenda{% endblock %}
-{% block secao %}Google Agenda{% endblock %}
+{% block secao %}Agenda{% endblock %}
+{% block pagina %}<span class="separa">›</span>Google Agenda{% endblock %}
 
 {% block conteudo %}
+{% include "atendimentos/_abas.html" with aba="google" %}
+<div class="mb-3"></div>
 {% include "atendimentos/_mudancas_google.html" %}
 <div class="mb-4">
   <h1 class="mb-0">Google Agenda</h1>
