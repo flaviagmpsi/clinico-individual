@@ -5288,7 +5288,7 @@ legenda por extenso.
 (trabalho), médico (não trabalho) e avulsa marcada, e prova a variação semana a semana, a soma das semanas igual ao
 mês, a mudança ao cadastrar e tirar, o relatório só com o feito e o isolamento entre psicólogas.
 
-## ADR-162 — Rodada de UX/UI: o dinheiro com as palavras dela, menos texto fixo e o que não se desfaz no fim da tela (revisa as ADR-114, ADR-121, ADR-123 e ADR-140)
+## ADR-163 — Rodada de UX/UI: o dinheiro com as palavras dela, menos texto fixo e o que não se desfaz no fim da tela (revisa as ADR-114, ADR-121, ADR-123 e ADR-140)
 
 **Status:** ✅ Aceita e construída — 2026-12-13 e 2026-12-14, em nove blocos aprovados um a um pela Flávia (cada um
 com "faça todo o recomendado" ou com a resposta dela). Mora na branch **`ux-ui-melhorias`**, ainda **não unida à

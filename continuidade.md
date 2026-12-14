@@ -1,6 +1,6 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-14**, com a rodada de UX/UI em nove blocos (ADR-162, na branch `ux-ui-melhorias`, ainda
+> **Atualizado em 2026-12-14**, com a rodada de UX/UI em nove blocos (ADR-163, na branch `ux-ui-melhorias`, ainda
 > não unida à `main`); antes, a fatia 1 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao
 > Google) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
 > decidido (ADR-160), o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
@@ -80,7 +80,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | **Lembrete de sessão remarcada** (2026-12-04) | Duas pacientes da Alice com lembrete ligado não receberam a confirmação em 03/12: as duas sessões eram **remarcadas** de outro dia, e o lembrete só olhava a frequência e as avulsas marcadas. O agendador rodou, a Meta entregou os outros e nada foi recusado. Agora o horário novo da remarcada também recebe lembrete (a linha entrou no commit `0a3c932`; o teste e o registro de falha do envio, no commit seguinte). Uma terceira paciente, remarcada para 04/12 08:00, também ficou sem. Depois, a pedido da Flávia, o lembrete **passa** da original para a nova: a original não recebe, a nova recebe mesmo que a original já tenha sido avisada, a remarcada em cima da hora recebe no disparo seguinte (exceção ao RF09) e a remarcada de remarcada avisa só o último horário (`lembretes/tests/test_remarcada.py`) | Nada a configurar. Conferir no próximo lembrete de uma sessão remarcada |
 | **Lembretes da Alice, segunda queixa** (2026-12-04) | Conferido na Meta e no banco: a Meta entregou 100% do que o Polaris mandou; conta, número e os 8 modelos aprovados. O que faltou: pacientes ligadas **depois** da hora do lembrete daquela semana (RF09), as remarcadas (já corrigido) e paciente sem frequência nem sessão marcada (o sistema não sabe quando avisar). O resumo de pendências da Alice (sexta, 18h) **não saía com a semana em dia**: agora sai sempre (RF14). A tela de WhatsApp do paciente avisa quando não há horário na agenda. Simulação com os dados de produção: todos os lembretes da semana de 07/12 saem Conferido em produção em 08/12: o resumo de sexta 18h, o lembrete de segunda e os quatro de terça saíram, e as pacientes responderam. Em 08/12, a pedido da Flávia, o lembrete **ligado tarde** (ou com a antecedência mudada depois da hora do aviso) sai no disparo seguinte, se a sessão não começou (exceção ao RF09, campo novo `whatsapp_lembrete_ajustado_em`, migração `pacientes/0015`) | Nada a configurar |
 | **Resumo da agenda e remarcação** (2026-12-08) | O resumo da agenda da manhã se reorganiza com a remarcação feita antes do envio: a original sai, a nova entra se for hoje (já vinha do `4d12fa8`, ADR-158); faltava tirar a remarcada sem data nova e a cancelada, que ainda contavam como sessão. Remarcada depois do envio não gera outro resumo. Testes em `lembretes/tests/test_agenda_remarcada.py` | Nada a configurar |
-| **Rodada de UX/UI** (2026-12-13 e 14, ADR-162) — branch `ux-ui-melhorias` | Nove blocos aprovados um a um: dinheiro com milhar e sem "(ADR-…)" na tela; Recebido · A receber · Total do mês e os selos Pago · A receber · Vence hoje · Atrasado (a mensalidade só atrasa no dia seguinte); dock com Material Symbols e cabeçalho único da ficha; o (?) no lugar do texto fixo, aviso de testes que fecha e "Tudo em dia"; recibos marcados um a um ou todos; cartões de paciente por gravidade, presença do mês igual na lista e na ficha, links de cadastro em abas; "Encerrar cadastro" no fim da ficha; legenda da agenda só com o que está na tela, Meus horários em grade com formulários recolhidos, "Ajustar todos" nas férias; botões de Documentos com o mesmo peso e o realizado em destaque no Fluxo. Testes das apps tocadas verdes no PostgreSQL local (bancos `ux_dev` e `ux_tela`); telas conferidas no computador, no celular e no Noturno; prints do tour refeitos | **Não unida à `main` e sem push, por pedido da Flávia.** Falta ela olhar e dar o OK para unir (item 5.9) |
+| **Rodada de UX/UI** (2026-12-13 e 14, ADR-163) — branch `ux-ui-melhorias` | Nove blocos aprovados um a um: dinheiro com milhar e sem "(ADR-…)" na tela; Recebido · A receber · Total do mês e os selos Pago · A receber · Vence hoje · Atrasado (a mensalidade só atrasa no dia seguinte); dock com Material Symbols e cabeçalho único da ficha; o (?) no lugar do texto fixo, aviso de testes que fecha e "Tudo em dia"; recibos marcados um a um ou todos; cartões de paciente por gravidade, presença do mês igual na lista e na ficha, links de cadastro em abas; "Encerrar cadastro" no fim da ficha; legenda da agenda só com o que está na tela, Meus horários em grade com formulários recolhidos, "Ajustar todos" nas férias; botões de Documentos com o mesmo peso e o realizado em destaque no Fluxo. Testes das apps tocadas verdes no PostgreSQL local (bancos `ux_dev` e `ux_tela`); telas conferidas no computador, no celular e no Noturno; prints do tour refeitos | **Não unida à `main` e sem push, por pedido da Flávia.** Falta ela olhar e dar o OK para unir (item 5.9) |
 | **Horas de trabalho semana a semana** (2026-12-13, ADR-161) | O compromisso pergunta "É trabalho?" (só o trabalho conta nas horas; o resto ocupa a agenda). A Agenda e Meus horários abrem com as horas da semana e do mês (feitas · por registrar · pela frente), e Meus horários mostra esta semana e as quatro seguintes no lugar da média da semana-tipo. O cartão "Sua agenda em…" traz as semanas do mês ou os meses do ano; o relatório, só o feito, semana a semana ou mês a mês. `agenda`, `indicadores`, `atendimentos` e `lembretes` no PostgreSQL local; conferido na tela (computador e celular, banco `horas_dev`) | Falta a Flávia ver no Render. Em aberto, esperando o uso: "não aconteceu nesta data" num compromisso (P-122) |
 
 ## 4. Estado dos épicos
@@ -100,7 +100,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | Férias e folgas (fora dos épicos, ideia da Alice) | ✅ 2026-12-04 (ADR-157, resolve a P-47): aba **Férias** na agenda; nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica a cadastrar, e tudo volta sozinho depois. Avulsa marcada sai só com o sim, sem virar cancelamento. **Ajuste temporário da mensalidade** por período, com a conta proporcional às sessões. Conferido na tela (banco local `pausa_dev`, conta `ana@exemplo.com` do `semear`). Falta a Flávia ver no Render |
 | Horas de trabalho (fora dos épicos, pedido da Flávia) | ✅ 2026-12-13 (ADR-161): horas de verdade na semana e no mês, em Agenda e Meus horários, e no relatório semana a semana (mensal) e mês a mês (anual); compromisso marcado como trabalho ou não. Falta a Flávia ver no Render |
-| UX/UI (fora dos épicos, pedido da Flávia) | ✅ construída em 2026-12-14 (ADR-162), na branch `ux-ui-melhorias`; **não unida à `main`** (item 5.9) |
+| UX/UI (fora dos épicos, pedido da Flávia) | ✅ construída em 2026-12-14 (ADR-163), na branch `ux-ui-melhorias`; **não unida à `main`** (item 5.9) |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
@@ -226,11 +226,11 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   pendência e situação de cobrança (`montar_vitrine`). Ferramenta nova no Polaris = passo novo + entrada nova no
   comando; o teste `test_todo_passo_do_tour_tem_os_dois_prints` acusa o print que faltar.
 - O registro do passo "O registro na linguagem do prontuário" é exemplo escrito à mão: a captura não chama a OpenAI.
-- Achados ao fotografar: ~~o cadastro de paciente mostra "(ADR-065)"~~ (corrigido na rodada de UX/UI, ADR-162, na
+- Achados ao fotografar: ~~o cadastro de paciente mostra "(ADR-065)"~~ (corrigido na rodada de UX/UI, ADR-163, na
   branch `ux-ui-melhorias`); ainda não corrigido: `semear_tour --apagar` quebra com `ProtectedError` (o `ReceitaExterna` protege
   o psicólogo) — para refazer a conta do tour, recrie o banco local.
 
-### 5.9 Rodada de UX/UI (ADR-162): unir a branch `ux-ui-melhorias`
+### 5.9 Rodada de UX/UI (ADR-163): unir a branch `ux-ui-melhorias`
 1. A Flávia olha as telas (no servidor local ou depois de unir) e dá o OK. Até lá, **nada de push nem merge**.
 2. Com o OK: trazer a `main` para a branch, resolver conflitos (este `continuidade.md`, `claude.md` e
    `_tema.html` são os prováveis, porque outras conversas editam os mesmos arquivos), rodar as suítes por app e unir.
@@ -242,7 +242,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    passar o mouse); e a falha antiga de `documentos` (item 5.1, 2) continua.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
-- ~~**Cobrança vencida com selo próprio?**~~ ✅ Resolvido na rodada de UX/UI (ADR-162): a cobrança tem os selos Pago ·
+- ~~**Cobrança vencida com selo próprio?**~~ ✅ Resolvido na rodada de UX/UI (ADR-163): a cobrança tem os selos Pago ·
   A receber · Vence hoje · Atrasado (na branch `ux-ui-melhorias`, até ser unida).
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
   `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
@@ -270,5 +270,5 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   caminho do vetor se pula sozinho.
   ⚠️ Com algum teste falhando, `--parallel` cai com "cannot pickle traceback". Rode por app, em série, até o item 5.1
   ser resolvido.
-- **Branches:** `main` (a que vale) · `ux-ui-melhorias` (ADR-162, não unida; item 5.9) · `mapa-do-caso` (E11, não unido) · `redesign` e `whatsapp-destravado` (antigos).
+- **Branches:** `main` (a que vale) · `ux-ui-melhorias` (ADR-163, não unida; item 5.9) · `mapa-do-caso` (E11, não unido) · `redesign` e `whatsapp-destravado` (antigos).
 - **Segredos:** só no `.env` (fora do Git) e no Environment do Render. Nunca em arquivo versionado.
