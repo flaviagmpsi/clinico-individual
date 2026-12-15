@@ -260,8 +260,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
   não confere as fontes nem importa o CNES. O Diário Oficial (INLABS) entra se ela criar uma conta lá.
 - **ADR-164, curadora do Consultor:** ✅ 2026-12-15, no ar (migrações aplicadas no deploy) e a conta dela
-  (`id 2`, a única superusuária de produção) marcada como curadora. **Falta:** separar a superusuária numa conta
-  só de administração e então desmarcar "Superusuário" na conta do dia a dia — nessa ordem, para não perder o admin.
+  (`id 2`, a única superusuária de produção) marcada como curadora. Separar a superusuária numa conta só de
+  administração foi oferecido e **a Flávia decidiu deixar como está** (2026-12-15): não insistir. Se um dia mudar,
+  primeiro a conta nova de administração, depois desmarcar "Superusuário" na do dia a dia.
 - **E7 / P-92:** preço e modelo de assinatura (com os sócios). Trava a seção de preço do E5.
 - **P-115:** as cartilhas e notas técnicas do CFP podem entrar no acervo com o texto? Hoje entram só como link + ficha.
 - **Conta Google do Polaris (`polaris.allos@gmail.com`):** decidido em 2026-12-08 que ela vira a dona de todos os
