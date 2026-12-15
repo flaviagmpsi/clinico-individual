@@ -92,7 +92,7 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
                 {% for tipo, n in relatorio.movimento.saidas_por_tipo %}<span class="badge text-bg-light fw-normal">{{ tipo }}: {{ n }}</span>{% endfor %}</div>
               {% if relatorio.movimento.pico_saidas %}<div class="text-muted mb-1">Pico: {{ relatorio.movimento.pico_saidas.0 }} ({{ relatorio.movimento.pico_saidas.1 }})</div>{% endif %}
               {% for saida in relatorio.movimento.saidas %}
-                <div class="mt-1"><span class="fw-semibold">{{ saida.caso }}</span> — {{ saida.tipo }} <span class="text-muted">({{ saida.iniciativa|lower }})</span>{% if saida.motivo %}: {{ saida.motivo }}{% endif %}</div>
+                <div class="mt-1"><a class="link-paciente fw-semibold" href="{{ saida.ficha }}">{{ saida.caso }}</a> — {{ saida.tipo }} <span class="text-muted">({{ saida.iniciativa|lower }})</span>{% if saida.motivo %}: {{ saida.motivo }}{% endif %}</div>
               {% endfor %}
             </div>
           </div>

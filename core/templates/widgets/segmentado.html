@@ -1,0 +1,3 @@
+{% comment %}O controle segmentado nas perguntas de 2 ou 3 opções (Etapa 5 da rodada de 2026-12-14): radios de verdade, para as
+setas do teclado andarem entre as opções, desenhados pelo `.segmentado` do tema. O rótulo do campo dá nome ao grupo
+(`aria-labelledby`, montado em `components/_campo.html`).{% endcomment %}{% with id=widget.attrs.id %}<div{% if id %} id="{{ id }}" aria-labelledby="rotulo-{{ id }}"{% endif %} class="segmentado no-formulario{% if widget.inteiro %} inteiro{% endif %}" role="radiogroup">{% for group, options, index in widget.optgroups %}{% for option in options %}{% include "django/forms/widgets/input.html" with widget=option %}<label for="{{ option.attrs.id }}">{{ option.label }}</label>{% endfor %}{% endfor %}</div>{% endwith %}

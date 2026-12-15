@@ -4,7 +4,7 @@
 {% block caminho %}<a href="{% url 'atendimentos:agenda' %}">Agenda</a><span class="separa">›</span>Cadastrar sessão{% endblock %}
 {% block titulo_pagina %}{{ titulo }}{% if prevista %}<span class="apoio-titulo">{{ prevista.caso }}, {{ prevista.data|date:"l, d/m/Y" }}</span>{% endif %}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'atendimentos:agenda' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'atendimentos:agenda' %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -75,7 +75,7 @@
       </div>
     </div>
   </div>
-  <button type="submit" class="btn btn-primary">Cadastrar</button>
+  <button type="submit" class="btn btn-grande btn-primary">Cadastrar sessão</button>
   {% include "atendimentos/_dinamica.html" %}
 </form>
 {% endblock %}

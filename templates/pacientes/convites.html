@@ -42,13 +42,11 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
 
 {% comment %}Rodada de UX de 2026-12-14: os links em abas por situação, cada uma com a contagem. A primeira é
 "Aguardando", que junta o que espera o paciente e o respondido que espera você (este vem no topo).{% endcomment %}
-<ul class="nav nav-pills small mb-3" aria-label="Links por situação">
+<nav class="segmentado mb-3" aria-label="Links por situação">
   {% for chave, nome, total in abas %}
-    <li class="nav-item"><a class="nav-link py-1{% if aba == chave %} active{% endif %}"
-        {% if aba == chave %}aria-current="page"{% endif %}
-        href="{% url 'pacientes:convites' %}{% if not forloop.first %}?aba={{ chave }}{% endif %}">{{ nome }} · {{ total }}</a></li>
+    <a href="{% url 'pacientes:convites' %}{% if not forloop.first %}?aba={{ chave }}{% endif %}"{% if aba == chave %} aria-current="true"{% endif %}>{{ nome }} <span class="conta">{{ total }}</span></a>
   {% endfor %}
-</ul>
+</nav>
 
 {% if convites %}
 <div class="card">

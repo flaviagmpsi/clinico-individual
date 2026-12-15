@@ -147,7 +147,7 @@
       <div class="card-header bg-white py-2 fw-semibold d-flex align-items-center">
         Responsáveis legais
         <a href="{% url 'pacientes:responsavel_novo' paciente.pk %}" class="ms-auto small fw-normal text-decoration-none">
-          <i class="bi bi-plus-lg"></i> Adicionar</a>
+          <i class="bi bi-plus-lg"></i> Adicionar responsável</a>
       </div>
       {% if responsaveis %}
         <ul class="list-group list-group-flush small">
@@ -161,7 +161,7 @@
             </div>
             <a href="{% url 'pacientes:responsavel_editar' r.pk %}" class="ms-auto btn btn-sm btn-link p-0 me-2" title="Editar">
               <i class="bi bi-pencil"></i></a>
-            <a href="{% url 'pacientes:responsavel_excluir' r.pk %}" class="btn btn-sm btn-link p-0 text-danger" title="Remover">
+            <a href="{% url 'pacientes:responsavel_excluir' r.pk %}" class="btn btn-sm btn-link btn-icone text-danger" title="Remover responsável" aria-label="Remover {{ r.nome }}">
               <i class="bi bi-trash"></i></a>
           </li>
           {% endfor %}
@@ -213,11 +213,11 @@
             <span class="titulo">Frequência {% ajuda "frequencia" %}Ausente é quem faltou sem avisar. Na presença contam presentes, faltas e o que o paciente cancelou; o que você cancelou e o que foi remarcado ficam de fora.{% fimajuda %}</span>
             <a href="{% url 'atendimentos:agenda' %}" class="ir">agenda <i class="bi bi-chevron-right"></i></a>
           </div>
-          <div class="btn-group btn-group-sm inteiro-no-celular mb-3" role="group" aria-label="Período da frequência">
-            <input type="radio" class="btn-check" name="freq-escopo" id="freq-mes" autocomplete="off" checked>
-            <label class="btn btn-outline-secondary" for="freq-mes">{{ freq.rotulo_mes|capfirst }}</label>
-            <input type="radio" class="btn-check ver-total" name="freq-escopo" id="freq-total" autocomplete="off">
-            <label class="btn btn-outline-secondary" for="freq-total">Desde o início</label>
+          <div class="segmentado mb-3" role="radiogroup" aria-label="Período da frequência">
+            <input type="radio" name="freq-escopo" id="freq-mes" autocomplete="off" checked>
+            <label for="freq-mes">{{ freq.rotulo_mes|capfirst }}</label>
+            <input type="radio" class="ver-total" name="freq-escopo" id="freq-total" autocomplete="off">
+            <label for="freq-total">Desde o início</label>
           </div>
           <div class="so-mes">
             {% include "pacientes/_frequencia.html" with freq=freq.mes escopo="neste mês" quando="em "|add:freq.rotulo_mes %}
@@ -285,7 +285,7 @@
       <div class="card-header bg-white py-2 fw-semibold d-flex align-items-center">
         Atendimentos de casal ou família
         <a href="{% url 'pacientes:caso_novo' %}?paciente={{ paciente.pk }}" class="ms-auto small fw-normal text-decoration-none">
-          <i class="bi bi-plus-lg"></i> Criar</a>
+          <i class="bi bi-plus-lg"></i> Criar atendimento de casal</a>
       </div>
       {% if casos_coletivos %}
         <ul class="list-group list-group-flush small">
@@ -329,7 +329,7 @@ com o motivo escrito embaixo (ADR-048) — esconder o botão deixaria a pessoa p
     <form method="post" action="{% url 'pacientes:excluir' paciente.pk %}"
           onsubmit="return confirm('Excluir {{ paciente.nome|escapejs }} de vez? Não há como desfazer.')">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger btn-sm"{% if motivo_para_nao_excluir %} disabled aria-describedby="motivo-nao-excluir"{% endif %}>
+      <button type="submit" class="btn btn-outline-danger btn-sm"{% if motivo_para_nao_excluir %} disabled aria-describedby="motivo-nao-excluir"{% endif %}>
         <i class="bi bi-trash"></i> Excluir</button>
     </form>
   </div>

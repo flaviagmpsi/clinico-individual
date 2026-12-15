@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load links_de_paciente %}
 {% load static %}
 {% load formatos %}
 {% block titulo %}Painel{% endblock %}
@@ -59,7 +60,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
             {% comment %}ADR-089: a próxima sessão é a única linha que se destaca; a que já passou recua.{% endcomment %}
             <div class="list-group-item d-flex align-items-center flex-wrap{% if item == proxima %} proxima{% elif item.cadastrada %} feita{% endif %}">
               <span class="hora me-2" style="min-width:46px">{{ item.inicio|date:"H:i" }}</span>
-              <span class="nome fw-medium nome-paciente">{{ item.caso }}</span>
+              <a class="nome fw-medium nome-paciente link-paciente" href="{{ item.caso|ficha_do_caso }}">{{ item.caso }}</a>
               <span class="text-muted ms-2" title="Modalidade">
                 {% if item.online %}<i class="bi bi-camera-video"></i> online{% else %}<i class="bi bi-person"></i> presencial{% endif %}
               </span>

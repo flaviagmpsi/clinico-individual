@@ -5,7 +5,7 @@
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>Cobrança{% endblock %}
 {% block titulo_pagina %}Cobrança de {{ paciente.nome }}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -50,7 +50,7 @@ estar escrito antes de gravar — não descoberto depois, na cobrança.
       </div>
     </div>
   </div>
-  <button type="submit" class="btn btn-primary">Salvar</button>
-  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-link text-muted">Cancelar</a>
+  <button type="submit" class="btn btn-grande btn-primary">Salvar cobrança</button>
+  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
 </form>
 {% endblock %}

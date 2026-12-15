@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load links_de_paciente %}
 {% load ajuda %}
 {% block titulo %}Férias e folgas{% endblock %}
 
@@ -62,7 +63,7 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
             </div>
           {% endif %}
 
-          <button type="submit" class="btn btn-primary">{% if marcadas %}Confirmar{% else %}Salvar{% endif %}</button>
+          <button type="submit" class="btn btn-grande btn-primary">{% if marcadas %}Confirmar férias{% else %}Salvar férias{% endif %}</button>
         </form>
         {% endif %}
       </div>
@@ -90,7 +91,7 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
                 <div class="text-muted mb-1">Pagam por mês nessas datas — a mensalidade continua a mesma até você ajustar:</div>
                 <ul class="list-unstyled mb-0">
                   {% for caso in item.mensalistas %}
-                    <li class="py-1">{{ caso }} · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a></li>
+                    <li class="py-1"><a class="link-paciente" href="{{ caso|ficha_do_caso }}">{{ caso }}</a> · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a></li>
                   {% endfor %}
                 </ul>
                 {% comment %}Rodada de UX de 2026-12-14: todos de uma vez, com o valor sugerido de cada um já preenchido.{% endcomment %}
@@ -101,13 +102,13 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
               </div>
             {% endif %}
             <div class="d-flex flex-wrap gap-2 mt-2">
-              <a href="{% url 'atendimentos:ferias_editar' p.pk %}" class="btn btn-sm btn-outline-secondary">Alterar</a>
+              <a href="{% url 'atendimentos:ferias_editar' p.pk %}" class="btn btn-sm btn-outline-secondary">Alterar férias</a>
               {% if p.inicio <= hoje %}
                 <form method="post" action="{% url 'atendimentos:ferias_voltei' p.pk %}" class="m-0">{% csrf_token %}
                   <button class="btn btn-sm btn-outline-secondary" type="submit">Voltei hoje</button></form>
               {% else %}
                 <form method="post" action="{% url 'atendimentos:ferias_apagar' p.pk %}" class="m-0">{% csrf_token %}
-                  <button class="btn btn-sm btn-outline-danger" type="submit">Apagar</button></form>
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Apagar férias</button></form>
               {% endif %}
             </div>
           </div>

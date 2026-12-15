@@ -169,7 +169,9 @@ modificadora, nem o gesto de selecionar texto.
 <script>
 (function () {
   const LINHAS = 'tbody tr, .list-group-item, .list-unstyled > li';
-  const ALVO = 'a[data-principal], a[href]:not(.btn):not(.dropdown-item)';
+  // O nome do paciente (`.link-paciente`, Etapa 5 da rodada de 2026-12-14) leva à ficha só quando é clicado: a linha
+  // continua levando à ação principal dela.
+  const ALVO = 'a[data-principal], a[href]:not(.btn):not(.dropdown-item):not(.link-paciente)';
   document.querySelectorAll(LINHAS).forEach(function (linha) {
     if (!linha.hasAttribute('data-sem-clique') && linha.querySelector(ALVO)) linha.classList.add('linha-clicavel');
   });

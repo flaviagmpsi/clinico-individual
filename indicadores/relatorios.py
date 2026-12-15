@@ -26,6 +26,7 @@ from atendimentos.models import Desfecho
 from core import exportacao
 from core.formatos import reais
 from indicadores import estatisticas
+from pacientes.templatetags.links_de_paciente import ficha_do_caso
 from indicadores.periodo import MESES_POR_EXTENSO, Periodo
 from pacientes.models import Paciente
 from pacientes.servicos import pacientes_ativos
@@ -88,6 +89,7 @@ class Saida:
     tipo: str
     iniciativa: str
     motivo: str
+    ficha: str = ""  # o link do nome na tela (Etapa 5 da rodada de UX); o PDF e o Word não usam
 
 
 @dataclass
@@ -195,7 +197,7 @@ def movimento_no_periodo(periodo: Periodo) -> Movimento:
     desfechos = (Desfecho.objects.filter(data__gte=inicio, data__lte=fim)
                  .select_related("caso").prefetch_related("caso__pacientes"))
     saidas = [Saida(caso=str(d.caso), tipo=d.get_tipo_display(), iniciativa=d.get_iniciativa_display(),
-                    motivo=(d.motivo or "").strip()) for d in desfechos]
+                    motivo=(d.motivo or "").strip(), ficha=ficha_do_caso(d.caso)) for d in desfechos]
     por_tipo = Counter(s.tipo for s in saidas)
     saidas_por_tipo = sorted(por_tipo.items(), key=lambda par: (-par[1], par[0]))
     pico_entradas = pico_saidas = None

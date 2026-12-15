@@ -4,7 +4,7 @@
 {% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span><a href="{% url 'consultor:acervo' %}">Acervo</a>{% endblock %}
 {% block titulo_pagina %}{{ documento.citacao }}<span class="apoio-titulo">{{ documento.titulo }}</span>{% endblock %}
 {% block acoes_pagina %}
-<a class="btn btn-outline-secondary" href="{% url 'consultor:editar' documento.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+<a class="btn btn-outline-secondary" href="{% url 'consultor:editar' documento.pk %}"><i class="bi bi-pencil"></i> Editar documento</a>
 <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
   <input type="hidden" name="acao" value="recortar">
   <button class="btn btn-outline-secondary"><i class="bi bi-scissors"></i> Cortar de novo</button>

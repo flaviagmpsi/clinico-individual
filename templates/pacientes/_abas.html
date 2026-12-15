@@ -6,9 +6,9 @@ São **quatro**, e o nome de cada uma é o que o psicólogo chama aquilo: "Pront
 sessão. O prontuário geral, que é documento de entrega, mora dentro de Documentos — junto com os outros que ele
 produz sobre a pessoa.
 {% endcomment %}
-<ul class="nav nav-tabs">
-  <li class="nav-item"><a class="nav-link{% if aba == 'cadastro' %} active{% endif %}" href="{% url 'pacientes:detalhe' paciente.pk %}"><i class="bi bi-person"></i> Cadastro</a></li>
-  <li class="nav-item"><a class="nav-link{% if aba == 'anamnese' %} active{% endif %}" href="{% url 'prontuarios:anamnese' paciente.pk %}"><i class="bi bi-clipboard2-heart"></i> Anamnese</a></li>
-  <li class="nav-item"><a class="nav-link{% if aba == 'registros' %} active{% endif %}" href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}"><i class="bi bi-journal-medical"></i> Prontuário</a></li>
-  <li class="nav-item"><a class="nav-link{% if aba == 'documentos' or aba == 'prontuario' %} active{% endif %}" href="{% url 'documentos:aba' %}?paciente={{ paciente.pk }}"><i class="bi bi-file-earmark-text"></i> Documentos</a></li>
+<ul class="nav nav-tabs" aria-label="Partes da ficha">
+  <li class="nav-item"><a class="nav-link{% if aba == 'cadastro' %} active" aria-current="page{% endif %}" href="{% url 'pacientes:detalhe' paciente.pk %}"><i class="bi bi-person"></i> Cadastro</a></li>
+  <li class="nav-item"><a class="nav-link{% if aba == 'anamnese' %} active" aria-current="page{% endif %}" href="{% url 'prontuarios:anamnese' paciente.pk %}"><i class="bi bi-clipboard2-heart"></i> Anamnese</a></li>
+  <li class="nav-item"><a class="nav-link{% if aba == 'registros' %} active" aria-current="page{% endif %}" href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}"><i class="bi bi-journal-medical"></i> Prontuário</a></li>
+  <li class="nav-item"><a class="nav-link{% if aba == 'documentos' or aba == 'prontuario' %} active" aria-current="page{% endif %}" href="{% url 'documentos:aba' %}?paciente={{ paciente.pk }}"><i class="bi bi-file-earmark-text"></i> Documentos</a></li>
 </ul>

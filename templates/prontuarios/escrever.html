@@ -71,7 +71,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     <div class="card-header bg-white py-2 small d-flex align-items-center">
       <span class="text-muted">Salvo em {{ registro.vigente.confirmada_em|date:"d/m/Y H:i" }}</span>
       <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="botao-editar">
-        <i class="bi bi-pencil"></i> Editar</button>
+        <i class="bi bi-pencil"></i> Editar registro</button>
     </div>
     <div class="card-body small leitura-clinica" id="texto-salvo" style="white-space: pre-wrap">{{ registro.vigente.texto }}</div>
   </div>
@@ -98,11 +98,11 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     </div>
   </div>
   {% if registro.confirmadas %}
-    <button type="submit" name="acao" value="confirmar" class="btn btn-primary">Salvar alterações</button>
-    <a href="{% url 'prontuarios:escrever' consulta.pk paciente.pk %}" class="btn btn-link">Cancelar</a>
+    <button type="submit" name="acao" value="confirmar" class="btn btn-grande btn-primary">Salvar alterações</button>
+    <a href="{% url 'prontuarios:escrever' consulta.pk paciente.pk %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
   {% else %}
-    <button type="submit" name="acao" value="rascunho" class="btn btn-outline-primary">Salvar rascunho</button>
-    <button type="submit" name="acao" value="confirmar" class="btn btn-primary">Salvar prontuário</button>
+    <button type="submit" name="acao" value="rascunho" class="btn btn-grande btn-outline-primary">Salvar rascunho</button>
+    <button type="submit" name="acao" value="confirmar" class="btn btn-grande btn-primary">Salvar prontuário</button>
   {% endif %}
 </form>
 

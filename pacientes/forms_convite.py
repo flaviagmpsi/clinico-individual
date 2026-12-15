@@ -14,7 +14,7 @@ from django import forms
 from django.utils import timezone
 
 from core.enderecos import codigo_postal_de_fora, no_brasil, telefone_de_qualquer_pais
-from core.formularios import LimpaMascara
+from core.formularios import LimpaMascara, Segmentado
 from pacientes import convites
 from pacientes.models import Paciente, cep_valido, cpf_valido, telefone_valido
 
@@ -29,7 +29,7 @@ _CHECK = {"class": "form-check-input"}
 GENEROS_SUGERIDOS = ["Mulher cisgênero", "Homem cisgênero", "Mulher transgênero", "Homem transgênero",
                      "Pessoa não binária", "Prefiro não informar"]
 
-_VAZIO = [("", "Selecione…")]
+_VAZIO = [("", "Selecione")]
 
 
 def _texto(rotulo, *, obrigatorio=False, tamanho=255, dica="", **atributos):
@@ -67,7 +67,7 @@ class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
     documento_tipo = forms.ChoiceField(
         label="Documento de identificação", required=False, initial="CPF",
         choices=[("CPF", "Brasileiro (CPF)"), ("ESTRANGEIRO", "Estrangeiro (passaporte ou RNM)")],
-        widget=forms.Select(attrs=_SELECT))
+        widget=Segmentado())
     cpf = _cpf()
     documento_estrangeiro = _texto("Passaporte ou RNM", tamanho=40)
     data_nascimento = forms.DateField(label="Data de nascimento",

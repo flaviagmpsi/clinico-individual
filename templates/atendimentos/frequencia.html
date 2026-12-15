@@ -5,9 +5,9 @@
 {% block titulo_pagina %}Frequência de atendimento<span class="apoio-titulo">{{ caso }}</span>{% endblock %}
 {% block acoes_pagina %}
 {% if individual %}
-    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-link">Cancelar</a>
   {% else %}
-    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-link">Cancelar</a>
   {% endif %}
 {% endblock %}
 
@@ -60,7 +60,7 @@
   </div>
   {% endif %}
 
-  <button type="submit" class="btn btn-primary">Salvar</button>
+  <button type="submit" class="btn btn-grande btn-primary">Salvar frequência</button>
 </form>
 <script>
   // As "semanas do mês" só valem na quinzenal; some nas outras. Sem JavaScript o campo fica à vista e o rótulo

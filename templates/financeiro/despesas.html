@@ -69,9 +69,9 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
               </form>
             {% endif %}
             <div class="dropdown d-inline">
-              <button class="btn btn-sm btn-link text-muted py-0" data-bs-toggle="dropdown" aria-label="Mais ações"><i class="bi bi-three-dots"></i></button>
+              <button class="btn btn-sm btn-link btn-icone text-muted" data-bs-toggle="dropdown" aria-label="Mais ações" title="Mais ações"><i class="bi bi-three-dots"></i></button>
               <ul class="dropdown-menu dropdown-menu-end small">
-                <li><a class="dropdown-item" href="{% url 'financeiro:despesa_editar' o.despesa.pk %}">Editar</a></li>
+                <li><a class="dropdown-item" href="{% url 'financeiro:despesa_editar' o.despesa.pk %}">Editar despesa</a></li>
                 {% if o.despesa.mensal and not o.despesa.fim %}
                 <li><form method="post" action="{% url 'financeiro:despesa_encerrar' o.despesa.pk %}"
                           onsubmit="return confirm('{{ o.despesa.descricao|escapejs }} deixa de aparecer depois de {{ inicio|date:"m/Y" }}. Continuar?')">
@@ -81,7 +81,7 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
                 <li><form method="post" action="{% url 'financeiro:despesa_excluir' o.despesa.pk %}"
                           onsubmit="return confirm('Excluir {{ o.despesa.descricao|escapejs }}{% if o.despesa.mensal %} de todos os meses{% endif %}?')">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
-                  <button type="submit" class="dropdown-item text-danger">Excluir</button></form></li>
+                  <button type="submit" class="dropdown-item text-danger">Excluir despesa</button></form></li>
               </ul>
             </div>
           </td>

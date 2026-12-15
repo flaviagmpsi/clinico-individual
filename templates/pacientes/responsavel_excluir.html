@@ -13,8 +13,8 @@
     </p>
     <form method="post">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger btn-sm">Remover</button>
-      <a href="{% url 'pacientes:detalhe' responsavel.paciente_id %}" class="btn btn-link btn-sm text-muted">Cancelar</a>
+      <button type="submit" class="btn btn-grande btn-danger">Remover responsável</button>
+      <a href="{% url 'pacientes:detalhe' responsavel.paciente_id %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
     </form>
   </div>
 </div>

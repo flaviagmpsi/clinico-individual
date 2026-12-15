@@ -7,7 +7,7 @@ sem JavaScript o texto de todas as categorias fica visível numa lista, e nada s
     {{ form.categoria.label }} <span class="text-danger">*</span>
   </label>
   <select name="{{ form.categoria.html_name }}" id="{{ form.categoria.id_for_label }}" class="form-select" required>
-    <option value="">Escolha a categoria</option>
+    <option value="">Selecione</option>
     {% for grupo, categorias in form.categorias %}
     <optgroup label="{{ grupo }}">
       {% for c in categorias %}

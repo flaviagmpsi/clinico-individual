@@ -5,7 +5,7 @@
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>Novo atendimento{% endblock %}
 {% block titulo_pagina %}Novo atendimento de casal ou família {% ajuda "casal" sozinho %}Os participantes precisam estar cadastrados como pacientes. Cada um continua com seu próprio cadastro e, se tiver, seu atendimento individual — este é um vínculo a mais, não um substituto.{% fimajuda %}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -37,7 +37,7 @@
     </div>
   </div>
 
-  <button type="submit" class="btn btn-primary">Criar</button>
-  <a href="{% url 'pacientes:lista' %}" class="btn btn-link text-muted">Cancelar</a>
+  <button type="submit" class="btn btn-grande btn-primary">Criar atendimento</button>
+  <a href="{% url 'pacientes:lista' %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
 </form>
 {% endblock %}

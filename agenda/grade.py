@@ -125,6 +125,17 @@ class Trecho:
         return self.fim - self.inicio
 
     @property
+    def ficha(self) -> str:
+        """O link do nome (Etapa 5 da rodada de UX): a ficha, quando há um paciente só no trecho. Com dois quinzenais
+        no mesmo horário não há uma ficha certa para abrir, e o bloco fica sem link."""
+        pacientes = [regra for regra in self.regras if isinstance(regra, Recorrencia)]
+        if len(pacientes) != 1:
+            return ""
+        from pacientes.templatetags.links_de_paciente import ficha_do_caso
+
+        return ficha_do_caso(pacientes[0].caso)
+
+    @property
     def tipo(self) -> str:
         """Para a cor na tela: "livre", "paciente" (há atendimento no trecho) ou "fora" (só compromisso)."""
         if self.livre:
@@ -261,6 +272,7 @@ class BlocoDaGrade:
     dia_semana: int
     inicio: time
     fim: time
+    ficha: str = ""  # o link para a ficha, quando o bloco é de um paciente só
 
     @property
     def duracao(self) -> int:
@@ -322,7 +334,7 @@ def grade_da_semana(mapa: Mapa) -> GradeDaSemana | None:
         for trecho in trechos_por_dia.get(numero, []):
             tipo, texto = _tipo_e_texto(trecho)
             blocos.append(BlocoDaGrade(coluna, linha(trecho.inicio), linha(trecho.fim), tipo, texto, numero,
-                                       trecho.hora_inicio, trecho.hora_fim))
+                                       trecho.hora_inicio, trecho.hora_fim, trecho.ficha))
     horas = [(_hora(minutos), linha(minutos)) for minutos in range(primeira, ultima, 60)]
     return GradeDaSemana(dias=dias, horas=horas, linhas=(ultima - primeira) // PASSO, blocos=blocos, vazios=vazios)
 

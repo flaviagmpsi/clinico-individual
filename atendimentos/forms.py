@@ -8,7 +8,7 @@ from django.utils import timezone
 from agenda.models import Recorrencia
 from atendimentos.models import DURACAO_MAXIMA, Consulta, Desfecho
 from atendimentos.servicos import AVULSO
-from core.formularios import LimpaMascara
+from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
 from pacientes.models import Caso, Paciente
 
 _TEXTO = {"class": "form-control"}
@@ -42,7 +42,7 @@ def _campo_valor() -> forms.DecimalField:
 def _campo_modalidade() -> forms.ChoiceField:
     return forms.ChoiceField(
         label="Modalidade", choices=Paciente.Modalidade.choices, required=False,
-        widget=forms.Select(attrs=_SELECT),
+        widget=Segmentado(),
         help_text="Vem do padrão do paciente; mude se esta sessão foi diferente.")
 
 
@@ -98,7 +98,7 @@ class CadastroPrevistaForm(_Remarcacao, _HoraEDuracao):
     field_order = ["estado", "cobrar", "modalidade", "hora", "duracao", "valor", "nova_data", "nova_hora"]
 
 
-class CadastroAvulsaForm(_Remarcacao, _HoraEDuracao):
+class CadastroAvulsaForm(SelecioneNoVazio, _Remarcacao, _HoraEDuracao):
     # `objetos_todos.none()` na declaração: o atributo de classe é avaliado na importação, fora de
     # requisição, e o `TenantManager` levantaria `EscopoNaoDefinido`. O queryset real vem no `__init__`.
     caso = forms.ModelChoiceField(
@@ -134,7 +134,7 @@ class SituacaoForm(_Remarcacao):
     field_order = ["estado", "cobrar", "modalidade", "valor", "nova_data", "nova_hora"]
 
 
-class FrequenciaForm(forms.Form):
+class FrequenciaForm(SelecioneNoVazio, forms.Form):
     frequencia = forms.ChoiceField(
         label="Frequência",
         choices=[(Recorrencia.Frequencia.SEMANAL, "Semanal"),
@@ -145,8 +145,8 @@ class FrequenciaForm(forms.Form):
         label="Dia da semana", choices=[("", "—")] + list(Recorrencia.DiaSemana.choices),
         coerce=int, empty_value=None, required=False, widget=forms.Select(attrs=_SELECT))
     semanas_do_mes = forms.ChoiceField(
-        label="Semanas do mês", choices=[("", "—")] + list(Recorrencia.SemanasDoMes.choices),
-        required=False, widget=forms.Select(attrs=_SELECT),
+        label="Semanas do mês", choices=Recorrencia.SemanasDoMes.choices,
+        required=False, widget=Segmentado(),
         help_text="Só na quinzenal: em quais duas semanas do mês cai a sessão.")
     hora = forms.TimeField(
         label="Horário", required=False, widget=forms.TimeInput(attrs={**_TEXTO, "type": "time"}, format="%H:%M"))

@@ -103,3 +103,44 @@ class ListaDeTextos(forms.Field):
             raise ValidationError(f"No máximo {self.maximo} itens.")
         if any(len(item) > self.tamanho for item in value):
             raise ValidationError(f"Cada item tem no máximo {self.tamanho} letras.")
+
+
+class Segmentado(forms.RadioSelect):
+    """Pergunta de 2 ou 3 opções como controle segmentado, no lugar do menu suspenso (Etapa 5 da rodada de UX).
+
+    A opção vazia ("---------") some: num radio ela viraria um botão sem nome. Ninguém sai com nada pré-marcado
+    quando o campo não tem valor, e o obrigatório continua barrado pelo formulário, como antes.
+    """
+
+    template_name = "widgets/segmentado.html"
+
+    def __init__(self, attrs=None, choices=(), inteiro=False):
+        super().__init__(attrs, choices)
+        self.inteiro = inteiro
+
+    def optgroups(self, name, value, attrs=None):
+        grupos = super().optgroups(name, value, attrs)
+        return [(grupo, [o for o in opcoes if o["value"] not in ("", None)], indice) for grupo, opcoes, indice in grupos]
+
+    def get_context(self, name, value, attrs):
+        contexto = super().get_context(name, value, attrs)
+        contexto["widget"]["inteiro"] = self.inteiro
+        return contexto
+
+
+SELECIONE = "Selecione"
+
+
+class SelecioneNoVazio:
+    """O valor vazio de todo menu suspenso diz "Selecione" (Etapa 5 da rodada de UX), no lugar do "---------" que o
+    Django escreve sozinho e dos "Escolha" e "—" que cada formulário inventava. Só o rótulo muda; o valor continua vazio.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            if isinstance(campo, forms.ModelChoiceField):
+                if campo.empty_label is not None:
+                    campo.empty_label = SELECIONE
+            elif isinstance(campo, forms.ChoiceField) and type(campo.widget) is forms.Select:
+                campo.choices = [(valor, SELECIONE if valor in ("", None) else rotulo) for valor, rotulo in campo.choices]

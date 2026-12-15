@@ -166,7 +166,7 @@ class ArquivoDoPaciente(BaseTelasDocumentos):
     def test_os_guardados_vem_antes_dos_modelos_e_a_ficha_leva_ate_eles(self):
         corpo = self.client.get(self.do_marcos).content.decode()
         self.assertLess(corpo.index("Documentos de Marcos Tela"), corpo.index("Produzir um documento sobre"))
-        self.assertLess(corpo.index('<ul class="nav nav-tabs">'), corpo.index("Documentos de Marcos Tela"))
+        self.assertLess(corpo.index('<ul class="nav nav-tabs" aria-label="Partes da ficha">'), corpo.index("Documentos de Marcos Tela"))
         self.assertIn("Nenhum documento produzido sobre Marcos Tela ainda", corpo)
         self.assertContains(self.client.get(reverse("pacientes:detalhe", args=[self.marcos.pk])), self.do_marcos)
 

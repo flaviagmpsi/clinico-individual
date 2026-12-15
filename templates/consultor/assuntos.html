@@ -20,7 +20,7 @@
                 <div class="small text-muted">{{ a.quando_usar }}</div>
                 <div class="small text-muted">{{ a.quantos }} documento{{ a.quantos|pluralize }}{% if a.a_quem_perguntar %} · sem resposta, procurar {{ a.a_quem_perguntar }}{% endif %}</div>
               </div>
-              <a class="btn btn-sm btn-outline-secondary" href="?editar={{ a.codigo }}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+              <a class="btn btn-sm btn-outline-secondary" href="?editar={{ a.codigo }}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar assunto</a>
             </div>
           {% endfor %}
         </div>
@@ -42,8 +42,8 @@
         </div>
       </div>
       <div class="card-footer bg-white d-flex gap-2">
-        <button class="btn btn-primary">Salvar</button>
-        {% if editando %}<a class="btn btn-outline-secondary" href="{% url 'consultor:assuntos' %}">Cancelar</a>{% endif %}
+        <button class="btn btn-grande btn-primary">Salvar assunto</button>
+        {% if editando %}<a class="btn btn-grande btn-outline-secondary" href="{% url 'consultor:assuntos' %}">Cancelar</a>{% endif %}
       </div>
     </form>
   </div>

@@ -62,12 +62,12 @@
       <div class="d-flex gap-1 mt-2" role="group" aria-label="Esta resposta ajudou?">
         <form method="post" action="{% url 'consultor:avaliar' p.pk %}" class="m-0" data-avaliar>{% csrf_token %}
           <input type="hidden" name="valor" value="1">
-          <button type="submit" class="btn btn-sm btn-link p-1" title="Ajudou" aria-label="Ajudou" aria-pressed="{% if p.avaliacao == 1 %}true{% else %}false{% endif %}">
+          <button type="submit" class="btn btn-sm btn-link btn-icone" title="Ajudou" aria-label="Ajudou" aria-pressed="{% if p.avaliacao == 1 %}true{% else %}false{% endif %}">
             <i class="bi bi-hand-thumbs-up{% if p.avaliacao == 1 %}-fill{% endif %}" aria-hidden="true"></i></button>
         </form>
         <form method="post" action="{% url 'consultor:avaliar' p.pk %}" class="m-0" data-avaliar>{% csrf_token %}
           <input type="hidden" name="valor" value="-1">
-          <button type="submit" class="btn btn-sm btn-link p-1" title="Não ajudou" aria-label="Não ajudou" aria-pressed="{% if p.avaliacao == -1 %}true{% else %}false{% endif %}">
+          <button type="submit" class="btn btn-sm btn-link btn-icone" title="Não ajudou" aria-label="Não ajudou" aria-pressed="{% if p.avaliacao == -1 %}true{% else %}false{% endif %}">
             <i class="bi bi-hand-thumbs-down{% if p.avaliacao == -1 %}-fill{% endif %}" aria-hidden="true"></i></button>
         </form>
       </div>

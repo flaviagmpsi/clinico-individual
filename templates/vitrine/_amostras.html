@@ -9,12 +9,19 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
   <section>
     <div class="rotulo mb-2">Botões</div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
-      <button class="btn btn-primary">Salvar</button>
-      <button class="btn btn-outline-secondary">Cancelar</button>
-      <button class="btn btn-link">Ver agenda</button>
-      <button class="btn btn-outline-danger">Excluir</button>
-      <button class="btn btn-primary" disabled>Salvando…</button>
+      <button class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Editar cadastro</button>
+      <button class="btn btn-outline-danger">Excluir despesa</button>
+      <button class="btn btn-link">Cancelar</button>
       <button class="btn btn-sm btn-outline-secondary">Botão pequeno</button>
+      <button class="btn btn-sm btn-link btn-icone text-muted" title="Mais ações" aria-label="Mais ações"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+    </div>
+    <div class="small text-muted mt-2">36px no dia a dia; 44px (<code>.btn-grande</code>) no fim do formulário e no celular. Cancelar no
+      cabeçalho é só texto; no rodapé, contorno.</div>
+    <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+      <button class="btn btn-grande btn-primary">Salvar paciente</button>
+      <button class="btn btn-grande btn-outline-secondary">Cancelar</button>
+      <button class="btn btn-grande btn-primary" disabled>Salvando…</button>
+      <button class="btn btn-grande btn-danger">Excluir definitivamente</button>
     </div>
   </section>
 
@@ -68,7 +75,7 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
       <p class="texto">Arquivar guarda o histórico e tira o paciente das listas. Excluir apaga de vez.</p>
       <div class="acoes">
         <button type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive"></i> Arquivar</button>
-        <button type="button" class="btn btn-danger btn-sm" disabled aria-describedby="motivo-amostra-{{ lado }}"><i class="bi bi-trash"></i> Excluir</button>
+        <button type="button" class="btn btn-outline-danger btn-sm" disabled aria-describedby="motivo-amostra-{{ lado }}"><i class="bi bi-trash"></i> Excluir</button>
       </div>
       <p class="motivo" id="motivo-amostra-{{ lado }}"><i class="bi bi-shield-lock"></i> Não dá para excluir: já há atendimento registrado. Arquive.</p>
     </div>
@@ -95,8 +102,8 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
     <div class="com-controles d-flex align-items-baseline gap-1 small">
       <span class="fw-semibold flex-grow-1">Queixa principal <span class="text-muted fw-normal">(passe o mouse ou use Tab)</span></span>
       <span class="controles">
-        <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1" aria-label="Subir">↑</button>
-        <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1" aria-label="Descer">↓</button>
+        <button type="button" class="btn btn-sm btn-link btn-icone text-muted" title="Subir" aria-label="Subir">↑</button>
+        <button type="button" class="btn btn-sm btn-link btn-icone text-muted" title="Descer" aria-label="Descer">↓</button>
         <button type="button" class="btn btn-sm btn-link text-muted py-0 px-1">arquivar</button>
       </span>
     </div>
@@ -131,7 +138,19 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
       <div class="form-check"><input class="form-check-input" type="checkbox" checked id="v1-{{ lado }}"><label class="form-check-label" for="v1-{{ lado }}">Cobrar esta sessão</label></div>
       <div class="form-check"><input class="form-check-input" type="radio" checked name="vr-{{ lado }}" id="v2-{{ lado }}"><label class="form-check-label" for="v2-{{ lado }}">Online</label></div>
       <div class="form-check form-switch"><input class="form-check-input" type="checkbox" checked id="v3-{{ lado }}"><label class="form-check-label" for="v3-{{ lado }}">Controlar despesas</label></div>
-      <div class="segmentado"><button class="ativo">Mês</button><button>Ano</button></div>
+    </div>
+    <div class="d-flex flex-wrap gap-4 align-items-end mt-3">
+      <nav class="segmentado" aria-label="Filtro de exemplo">
+        <a href="#" aria-current="true">Todas <span class="conta">13</span></a><a href="#">Atrasadas <span class="conta">5</span></a><a href="#">Pagas <span class="conta">7</span></a>
+      </nav>
+      <div>
+        <div class="form-label small mb-1" id="rotulo-seg-{{ lado }}">Modalidade</div>
+        <div class="segmentado no-formulario" role="radiogroup" aria-labelledby="rotulo-seg-{{ lado }}">
+          <input type="radio" name="seg-{{ lado }}" id="seg-a-{{ lado }}" checked><label for="seg-a-{{ lado }}">Presencial</label>
+          <input type="radio" name="seg-{{ lado }}" id="seg-b-{{ lado }}"><label for="seg-b-{{ lado }}">Online</label>
+        </div>
+      </div>
+      <span>Paciente: <a href="#" class="link-paciente fw-medium">Otávio Siqueira Melo</a></span>
     </div>
   </section>
 

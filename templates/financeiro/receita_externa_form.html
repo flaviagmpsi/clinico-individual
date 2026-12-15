@@ -4,7 +4,7 @@
 {% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span><a href="{% url 'financeiro:outros_ganhos' %}">Outros ganhos</a>{% endblock %}
 {% block titulo_pagina %}{% if object %}Editar ganho{% else %}Novo ganho{% endif %}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'financeiro:outros_ganhos' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'financeiro:outros_ganhos' %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -47,8 +47,8 @@
         {% endif %}
       </div>
     </div>
-    <button type="submit" class="btn btn-primary">Salvar</button>
-    <a href="{% url 'financeiro:outros_ganhos' %}" class="btn btn-link text-muted">Cancelar</a>
+    <button type="submit" class="btn btn-grande btn-primary">Salvar ganho</button>
+    <a href="{% url 'financeiro:outros_ganhos' %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
   </form>
 </div>
 

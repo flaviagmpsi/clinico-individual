@@ -63,9 +63,9 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
               </form>
             {% endif %}
             <div class="dropdown d-inline">
-              <button class="btn btn-sm btn-link text-muted py-0" data-bs-toggle="dropdown" aria-label="Mais ações"><i class="bi bi-three-dots"></i></button>
+              <button class="btn btn-sm btn-link btn-icone text-muted" data-bs-toggle="dropdown" aria-label="Mais ações" title="Mais ações"><i class="bi bi-three-dots"></i></button>
               <ul class="dropdown-menu dropdown-menu-end small">
-                <li><a class="dropdown-item" href="{% url 'financeiro:receita_editar' o.receita.pk %}">Editar</a></li>
+                <li><a class="dropdown-item" href="{% url 'financeiro:receita_editar' o.receita.pk %}">Editar ganho</a></li>
                 {% if o.receita.mensal and not o.receita.fim %}
                 <li><form method="post" action="{% url 'financeiro:receita_encerrar' o.receita.pk %}"
                           onsubmit="return confirm('{{ o.receita.descricao|escapejs }} deixa de aparecer depois de {{ inicio|date:"m/Y" }}. Continuar?')">
@@ -75,7 +75,7 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
                 <li><form method="post" action="{% url 'financeiro:receita_excluir' o.receita.pk %}"
                           onsubmit="return confirm('Excluir {{ o.receita.descricao|escapejs }}{% if o.receita.mensal %} de todos os meses{% endif %}?')">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
-                  <button type="submit" class="dropdown-item text-danger">Excluir</button></form></li>
+                  <button type="submit" class="dropdown-item text-danger">Excluir ganho</button></form></li>
               </ul>
             </div>
           </td>

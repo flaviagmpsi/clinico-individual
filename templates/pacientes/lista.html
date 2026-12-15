@@ -15,12 +15,10 @@
 {% block conteudo %}
 
 {% comment %}ADR-055: encerrado não some — sai da lista padrão e fica numa aba própria.{% endcomment %}
-<ul class="nav nav-pills small mb-3">
-  <li class="nav-item"><a class="nav-link py-1{% if situacao == 'ativos' %} active{% endif %}"
-      href="{% url 'pacientes:lista' %}">Em atendimento ({{ total_ativos }})</a></li>
-  <li class="nav-item"><a class="nav-link py-1{% if situacao == 'encerrados' %} active{% endif %}"
-      href="{% url 'pacientes:lista' %}?situacao=encerrados">Encerrados ({{ total_encerrados }})</a></li>
-</ul>
+<nav class="segmentado mb-3" aria-label="Situação dos pacientes">
+  <a href="{% url 'pacientes:lista' %}"{% if situacao == 'ativos' %} aria-current="true"{% endif %}>Em atendimento <span class="conta">{{ total_ativos }}</span></a>
+  <a href="{% url 'pacientes:lista' %}?situacao=encerrados"{% if situacao == 'encerrados' %} aria-current="true"{% endif %}>Encerrados <span class="conta">{{ total_encerrados }}</span></a>
+</nav>
 
 <form method="get" class="mb-3">
   {% if situacao == 'encerrados' %}<input type="hidden" name="situacao" value="encerrados">{% endif %}
@@ -49,18 +47,18 @@ junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual a
 <div class="alterna-periodo">
 <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
   <span class="nome-da-escolha">Presença</span>
-  <div class="btn-group btn-group-sm" role="group" aria-label="Período da presença nos cartões">
-    <input type="radio" class="btn-check" name="presenca-escopo" id="presenca-mes" autocomplete="off" checked>
-    <label class="btn btn-outline-secondary" for="presenca-mes">{{ rotulo_mes|capfirst }}</label>
-    <input type="radio" class="btn-check ver-total" name="presenca-escopo" id="presenca-total" autocomplete="off">
-    <label class="btn btn-outline-secondary" for="presenca-total">Desde o início</label>
+  <div class="segmentado" role="radiogroup" aria-label="Período da presença nos cartões">
+    <input type="radio" name="presenca-escopo" id="presenca-mes" autocomplete="off" checked>
+    <label for="presenca-mes">{{ rotulo_mes|capfirst }}</label>
+    <input type="radio" class="ver-total" name="presenca-escopo" id="presenca-total" autocomplete="off">
+    <label for="presenca-total">Desde o início</label>
   </div>
 </div>
 <div class="blocos">
   {% for f in fichas %}
     <div class="paciente {{ f.frequencia }} {{ f.situacao }}">
       <div class="acoes">
-        <a href="{% url 'pacientes:editar' f.paciente.pk %}" class="btn btn-sm btn-link p-1" title="Editar">
+        <a href="{% url 'pacientes:editar' f.paciente.pk %}" class="btn btn-sm btn-link btn-icone" title="Editar cadastro" aria-label="Editar cadastro de {{ f.paciente.nome }}">
           <i class="bi bi-pencil"></i></a>
       </div>
       <a href="{% url 'pacientes:detalhe' f.paciente.pk %}" class="cabeca text-decoration-none text-reset stretched-link">

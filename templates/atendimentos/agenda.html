@@ -55,13 +55,12 @@ leitura obrigatória. Quem arruma é a grade de `.agenda-tela`; a ordem no HTML 
 <div class="agenda-controles">
   {% comment %}Rodada 80: "Próximos" é a visão em que a agenda abre — de hoje para a frente. "Semana" continua
   sendo a semana do calendário, de segunda a domingo, que é a grade da rotina (ADR-073).{% endcomment %}
-  <div class="btn-group btn-group-sm agenda-visao" role="group" aria-label="Visão">
-    <a href="{{ rota_dia }}" class="btn btn-outline-secondary{% if visao == 'dia' %} active{% endif %}">Dia</a>
-    <a href="{{ rota_proximos }}" class="btn btn-outline-secondary{% if visao == 'proximos' %} active{% endif %}"
-       title="De hoje em diante">Próximos</a>
-    <a href="{{ rota_semana }}" class="btn btn-outline-secondary{% if visao == 'semana' or visao == 'periodo' %} active{% endif %}">Semana</a>
-    <a href="{{ rota_mes }}" class="btn btn-outline-secondary{% if visao == 'mes' %} active{% endif %}">Mês</a>
-  </div>
+  <nav class="segmentado agenda-visao" aria-label="Visão">
+    <a href="{{ rota_dia }}"{% if visao == 'dia' %} aria-current="true"{% endif %}>Dia</a>
+    <a href="{{ rota_proximos }}"{% if visao == 'proximos' %} aria-current="true"{% endif %} title="De hoje em diante">Próximos</a>
+    <a href="{{ rota_semana }}"{% if visao == 'semana' or visao == 'periodo' %} aria-current="true"{% endif %}>Semana</a>
+    <a href="{{ rota_mes }}"{% if visao == 'mes' %} aria-current="true"{% endif %}>Mês</a>
+  </nav>
   <div class="btn-group btn-group-sm" role="group" aria-label="Navegar">
     <a href="{{ rota_anterior }}" class="btn btn-outline-secondary" title="Anterior" aria-label="Anterior"><i class="bi bi-chevron-left"></i></a>
     <a href="{{ rota_hoje }}" class="btn btn-outline-secondary">Hoje</a>

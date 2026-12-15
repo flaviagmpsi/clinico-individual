@@ -54,8 +54,8 @@ a promessa é ter tudo num lugar só: quem abre esta aba procura o arquivo do pa
     </div>
     <div class="form-text small mt-2">PDF, JPG ou PNG, até 10 MB. O arquivo fica guardado no banco, junto com o
       resto do registro do paciente — não num disco que some no próximo deploy.</div>
-    <button type="submit" class="btn btn-primary btn-sm mt-3">Guardar</button>
-    <button type="button" class="btn btn-link btn-sm mt-3" data-fechar-upload>Cancelar</button>
+    <button type="submit" class="btn btn-grande btn-primary mt-3">Guardar arquivo</button>
+    <button type="button" class="btn btn-grande btn-outline-secondary mt-3" data-fechar-upload>Cancelar</button>
   </form>
 
   {% if arquivos %}
@@ -68,12 +68,12 @@ a promessa é ter tudo num lugar só: quem abre esta aba procura o arquivo do pa
             {% if a.restrito %}<span class="badge text-bg-warning ms-1" title="Não compõe o que o paciente pode solicitar">somente eu</span>{% endif %}
             <div class="text-muted small">{{ a.get_tipo_display }} · {{ a.tamanho_legivel }} · guardado em {{ a.criado_em|date:"d/m/Y" }}</div>
           </div>
-          <a href="{% url 'documentos:baixar_arquivo' a.pk %}" class="btn btn-sm btn-link p-1" title="Baixar">
+          <a href="{% url 'documentos:baixar_arquivo' a.pk %}" class="btn btn-sm btn-link btn-icone" title="Baixar" aria-label="Baixar {{ a.titulo }}">
             <i class="bi bi-download"></i></a>
           <form method="post" action="{% url 'documentos:excluir_arquivo' a.pk %}" class="d-inline"
                 onsubmit="return confirm('Excluir “{{ a.titulo|escapejs }}”? O arquivo é apagado do sistema; o original continua com você.');">
             {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-link p-1 text-danger" title="Excluir">
+            <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Excluir" aria-label="Excluir {{ a.titulo }}">
               <i class="bi bi-trash"></i></button>
           </form>
         </li>

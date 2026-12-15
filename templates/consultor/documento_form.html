@@ -30,8 +30,8 @@
     </div>
   </div>
   <div class="card-footer bg-white d-flex gap-2">
-    <button class="btn btn-primary">{% if documento %}Salvar{% else %}Criar rascunho{% endif %}</button>
-    <a class="btn btn-outline-secondary" href="{% if documento %}{% url 'consultor:documento' documento.pk %}{% else %}{% url 'consultor:acervo' %}{% endif %}">Voltar</a>
+    <button class="btn btn-grande btn-primary">{% if documento %}Salvar documento{% else %}Criar rascunho{% endif %}</button>
+    <a class="btn btn-grande btn-outline-secondary" href="{% if documento %}{% url 'consultor:documento' documento.pk %}{% else %}{% url 'consultor:acervo' %}{% endif %}">Voltar</a>
   </div>
 </form>
 {% endblock %}

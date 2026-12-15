@@ -1,12 +1,14 @@
 """Formulários da agenda. Sem campo de dono: ele vem do contexto da requisição (ADR-001)."""
 
 from django import forms
+
+from core.formularios import Segmentado, SelecioneNoVazio
 from django.utils import timezone
 
 from agenda.models import Compromisso, HorarioDisponivel, Pausa
 
 
-class HorarioDisponivelForm(forms.ModelForm):
+class HorarioDisponivelForm(SelecioneNoVazio, forms.ModelForm):
     class Meta:
         model = HorarioDisponivel
         fields = ["dia_semana", "inicio", "fim"]
@@ -17,7 +19,7 @@ class HorarioDisponivelForm(forms.ModelForm):
         }
 
 
-class CompromissoForm(forms.ModelForm):
+class CompromissoForm(SelecioneNoVazio, forms.ModelForm):
     """O compromisso da agenda (ADR-122). O dia da semana some no de uma vez só — quem manda é a data.
 
     "É trabalho?" (ADR-161) é obrigatória e, no compromisso novo, vem sem nada marcado: a resposta decide se ele
@@ -37,7 +39,7 @@ class CompromissoForm(forms.ModelForm):
         fields = ["titulo", "trabalho", "frequencia", "dia_semana", "inicio", "hora", "duracao", "fim"]
         widgets = {
             "titulo": forms.TextInput(attrs={"class": "form-control", "placeholder": "Supervisão do Arthur"}),
-            "frequencia": forms.Select(attrs={"class": "form-select", "data-frequencia": ""}),
+            "frequencia": Segmentado(attrs={"data-frequencia": ""}),
             "dia_semana": forms.Select(attrs={"class": "form-select"}),
             "inicio": forms.DateInput(attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"),
             "hora": forms.TimeInput(attrs={"class": "form-control", "type": "time"}, format="%H:%M"),

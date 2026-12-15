@@ -9,7 +9,7 @@ mão, e raramente o CEP. O que é obrigatório fica no topo; o resto pode espera
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>{% if object %}{{ object.nome }}{% else %}Novo paciente{% endif %}{% endblock %}
 {% block titulo_pagina %}{% if object %}Editar {{ object.nome }}{% else %}Novo paciente{% endif %}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -126,14 +126,15 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
       </div>
       <script>
         document.addEventListener("DOMContentLoaded", () => {
-          const modalidade = document.querySelector('[name="cobranca-modalidade"]');
-          if (!modalidade) return;
+          const opcoes = document.querySelectorAll('[name="cobranca-modalidade"]');
+          if (!opcoes.length) return;
           const ajustar = () => {
-            const mensal = modalidade.value === "MENSAL";
+            const marcada = document.querySelector('[name="cobranca-modalidade"]:checked');
+            const mensal = marcada && marcada.value === "MENSAL";
             document.querySelectorAll("[data-so-mensal]").forEach((p) => { p.hidden = !mensal; });
             document.querySelectorAll("[data-so-por-sessao]").forEach((p) => { p.hidden = mensal; });
           };
-          modalidade.addEventListener("change", ajustar);
+          opcoes.forEach((o) => o.addEventListener("change", ajustar));
           ajustar();
         });
       </script>
@@ -152,8 +153,8 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
     </div>
   </div>
 
-  <button type="submit" class="btn btn-primary">Salvar</button>
-  <a href="{% url 'pacientes:lista' %}" class="btn btn-link text-muted">Cancelar</a>
+  <button type="submit" class="btn btn-grande btn-primary">Salvar paciente</button>
+  <a href="{% url 'pacientes:lista' %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
 </form>
 {% include "components/_endereco_por_pais.html" %}
 {% endblock %}

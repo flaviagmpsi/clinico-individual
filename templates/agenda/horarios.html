@@ -79,9 +79,15 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
                  title="Livre, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Clique para marcar algo fora da clínica aqui.">
                 <b>livre</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
             {% else %}
+              {% if b.ficha %}
+              <a class="bloco-grade tipo-{{ b.tipo }}" href="{{ b.ficha }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+                 title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Abrir a ficha.">
+                <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
+              {% else %}
               <div class="bloco-grade tipo-{{ b.tipo }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
                    title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}">
                 <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></div>
+              {% endif %}
             {% endif %}
           {% endfor %}
         </div>
@@ -104,9 +110,9 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
                      title="Marcar algo fora da clínica neste horário">
                     {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} · livre</a>
                 {% else %}
-                  <span class="bloco-grade tipo-{{ t.tipo }} em-linha">
+                  <{% if t.ficha %}a href="{{ t.ficha }}"{% else %}span{% endif %} class="bloco-grade tipo-{{ t.tipo }} em-linha">
                     {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} ·
-                    {% for r in t.regras %}{{ r.rotulo }}{% if r.frequencia == 'QUINZENAL' %} (quinzenal){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                    {% for r in t.regras %}{{ r.rotulo }}{% if r.frequencia == 'QUINZENAL' %} (quinzenal){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</{% if t.ficha %}a{% else %}span{% endif %}>
                 {% endif %}
               {% endfor %}
             </div>
@@ -146,7 +152,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
             <div class="col-6">{% include "components/_campo.html" with campo=form.inicio %}</div>
             <div class="col-6">{% include "components/_campo.html" with campo=form.fim %}</div>
           </div>
-          <button type="submit" class="btn btn-primary btn-sm">Adicionar</button>
+          <button type="submit" class="btn btn-grande btn-primary">Adicionar horário livre</button>
         </form>
       </div></div>
     </details>
@@ -206,7 +212,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
             </span>
             <form method="post" action="{% url 'agenda:compromisso_excluir' c.pk %}" class="ms-auto m-0">
               {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-link p-0 text-danger" title="Remover"><i class="bi bi-trash"></i></button>
+              <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>
           </li>
           {% endfor %}
@@ -227,7 +233,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
             {{ b }}
             <form method="post" action="{% url 'agenda:excluir' b.pk %}" class="ms-auto m-0">
               {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-link p-0 text-danger" title="Remover"><i class="bi bi-trash"></i></button>
+              <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>
           </li>
           {% endfor %}
@@ -243,13 +249,14 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
 <script>
   // O compromisso de uma vez só não tem dia da semana nem data de término: quem manda é a data dele.
   document.addEventListener("DOMContentLoaded", () => {
-    const escolha = document.querySelector('[data-frequencia]');
-    if (!escolha) return;
+    const opcoes = document.querySelectorAll('[data-frequencia]');
+    if (!opcoes.length) return;
     const ajustar = () => {
-      const unico = escolha.value === "UNICO";
+      const marcada = document.querySelector('[data-frequencia]:checked');
+      const unico = marcada && marcada.value === "UNICO";
       document.querySelectorAll("[data-so-repete]").forEach((parte) => { parte.hidden = unico; });
     };
-    escolha.addEventListener("change", ajustar);
+    opcoes.forEach((o) => o.addEventListener("change", ajustar));
     ajustar();
   });
 </script>

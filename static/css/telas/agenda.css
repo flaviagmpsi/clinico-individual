@@ -41,8 +41,7 @@
   /* Os controles, depois do calendário: a visão de ponta a ponta em quatro partes iguais; embaixo, a navegação
      com o filtro ocupando o resto da linha. Tudo com alvo de toque de 44px. */
   .agenda-controles { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 8px; }
-  .agenda-visao { grid-column: 1 / -1; display: flex; }
-  .agenda-visao .btn { flex: 1 1 0; }
+  .agenda-visao { grid-column: 1 / -1; }
   .agenda-controles .btn, .agenda-controles .form-select { min-height: 44px; }
   .agenda-filtro .form-select { width: 100%; }
   .agenda-legenda { justify-content: flex-start; }

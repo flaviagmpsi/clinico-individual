@@ -136,18 +136,18 @@ campos de texto longo. À esquerda continua a orientação do CFP para a modalid
       </div>
 
       <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-        <button type="submit" name="acao" value="rascunho" class="btn btn-outline-primary">Salvar rascunho</button>
-        <button type="submit" name="acao" value="emitir" class="btn btn-primary"
+        <button type="submit" name="acao" value="rascunho" class="btn btn-grande btn-outline-primary">Salvar rascunho</button>
+        <button type="submit" name="acao" value="emitir" class="btn btn-grande btn-primary"
                 onclick="return confirm('Emitir congela o documento: a cópia fica guardada como foi entregue e não se altera mais. Emitir agora?')">Emitir</button>
         {% comment %}ADR-078: salvar em arquivo. Só depois do primeiro "Salvar rascunho": o download acontece sem
         sair da página, e numa página de documento novo cada clique criaria outro rascunho.{% endcomment %}
         {% if documento %}
           <div class="btn-group ms-2" role="group" aria-label="Salvar em arquivo">
-            <button type="submit" name="acao" value="pdf" class="btn btn-outline-secondary" title="Salva o rascunho e baixa em PDF">
+            <button type="submit" name="acao" value="pdf" class="btn btn-grande btn-outline-secondary" title="Salva o rascunho e baixa em PDF">
               <i class="bi bi-file-earmark-pdf"></i> PDF</button>
             <button type="submit" name="acao" value="docx" class="btn btn-outline-secondary" title="Salva o rascunho e baixa em DOCX (Word)">
               <i class="bi bi-file-earmark-word"></i> DOCX</button>
-            <a href="{% url 'documentos:imprimir' documento.pk %}" class="btn btn-outline-secondary" target="_blank" title="Abre a folha para imprimir">
+            <a href="{% url 'documentos:imprimir' documento.pk %}" class="btn btn-grande btn-outline-secondary btn-icone" target="_blank" title="Abre a folha para imprimir" aria-label="Imprimir">
               <i class="bi bi-printer"></i></a>
           </div>
         {% else %}

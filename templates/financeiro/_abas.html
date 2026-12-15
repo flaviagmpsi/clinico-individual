@@ -1,25 +1,26 @@
-{% comment %}ADR-083: o financeiro tem três vistas do mesmo mês — o que entra, o que sai, e o saldo dos dois.{% endcomment %}
-<ul class="nav nav-pills small mb-3">
-  <li class="nav-item"><a class="nav-link py-1{% if aba == 'receitas' %} active{% endif %}"
+{% comment %}ADR-083: o financeiro tem três vistas do mesmo mês — o que entra, o que sai, e o saldo dos dois. Abas sublinhadas,
+como as da Agenda e da ficha (Etapa 5 da rodada de 2026-12-14).{% endcomment %}
+<ul class="nav nav-tabs mb-3" aria-label="Seções do financeiro">
+  <li class="nav-item"><a class="nav-link{% if aba == 'receitas' %} active" aria-current="page{% endif %}"
       href="{% url 'financeiro:mes' %}?mes={{ inicio|date:'Y-m' }}"><i class="bi bi-arrow-down-circle"></i> Receitas</a></li>
   {% comment %}ADR-136: ganhos fora da clínica (supervisão, ONG, CLT). Visível para todos — ganho não depende de
   controlar despesas.{% endcomment %}
-  <li class="nav-item"><a class="nav-link py-1{% if aba == 'outros_ganhos' %} active{% endif %}"
+  <li class="nav-item"><a class="nav-link{% if aba == 'outros_ganhos' %} active" aria-current="page{% endif %}"
       href="{% url 'financeiro:outros_ganhos' %}?mes={{ inicio|date:'Y-m' }}"><i class="bi bi-briefcase"></i> Outros ganhos</a></li>
   {% comment %}ADR-100: quem não controla despesas não vê estas duas — o fluxo de caixa sem despesa seria a
   aba de receitas outra vez. Liga-se de novo em Configurações.{% endcomment %}
   {% if user.usa_despesas %}
-  <li class="nav-item"><a class="nav-link py-1{% if aba == 'despesas' %} active{% endif %}"
+  <li class="nav-item"><a class="nav-link{% if aba == 'despesas' %} active" aria-current="page{% endif %}"
       href="{% url 'financeiro:despesas' %}?mes={{ inicio|date:'Y-m' }}"><i class="bi bi-arrow-up-circle"></i> Despesas</a></li>
-  <li class="nav-item"><a class="nav-link py-1{% if aba == 'fluxo' %} active{% endif %}"
+  <li class="nav-item"><a class="nav-link{% if aba == 'fluxo' %} active" aria-current="page{% endif %}"
       href="{% url 'financeiro:fluxo' %}?mes={{ inicio|date:'Y-m' }}"><i class="bi bi-arrow-left-right"></i> Fluxo de caixa</a></li>
   {% else %}
-  <li class="nav-item"><a class="nav-link py-1 text-muted" href="{% url 'contas:configuracoes' %}"
+  <li class="nav-item"><a class="nav-link text-muted" href="{% url 'contas:configuracoes' %}"
       title="Ligar o controle de despesas"><i class="bi bi-plus-circle"></i> Controlar despesas</a></li>
   {% endif %}
   {% comment %}E9: calculadora de Fator R — só para PJ (Simples Nacional). PF não cai no Fator R.{% endcomment %}
   {% if user.emite_nota_fiscal %}
-  <li class="nav-item"><a class="nav-link py-1{% if aba == 'fator_r' %} active{% endif %}"
+  <li class="nav-item"><a class="nav-link{% if aba == 'fator_r' %} active" aria-current="page{% endif %}"
       href="{% url 'financeiro:fator_r' %}"><i class="bi bi-calculator"></i> Fator R</a></li>
   {% endif %}
 </ul>

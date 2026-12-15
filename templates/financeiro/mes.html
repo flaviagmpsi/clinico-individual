@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load links_de_paciente %}
 {% load formatos %}
 {% block titulo %}Financeiro{% endblock %}
 
@@ -35,12 +36,12 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
 <div class="card mb-3">
   <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
     <span class="fw-semibold">Cobranças do mês</span>
-    <ul class="nav nav-pills ms-auto">
-      <li class="nav-item"><a class="nav-link py-0{% if not filtro %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}">Todas · {{ total_de_cobrancas }}</a></li>
-      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'atrasadas' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=atrasadas">Atrasadas · {{ contagem.atrasadas }}</a></li>
-      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'a_receber' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=a_receber">A receber · {{ contagem.a_receber }}</a></li>
-      <li class="nav-item"><a class="nav-link py-0{% if filtro == 'pagas' %} active{% endif %}" href="?mes={{ inicio|date:'Y-m' }}&situacao=pagas">Pagas · {{ contagem.pagas }}</a></li>
-    </ul>
+    <nav class="segmentado ms-auto" aria-label="Filtrar cobranças">
+      <a href="?mes={{ inicio|date:'Y-m' }}"{% if not filtro %} aria-current="true"{% endif %}>Todas <span class="conta">{{ total_de_cobrancas }}</span></a>
+      <a href="?mes={{ inicio|date:'Y-m' }}&situacao=atrasadas"{% if filtro == 'atrasadas' %} aria-current="true"{% endif %}>Atrasadas <span class="conta">{{ contagem.atrasadas }}</span></a>
+      <a href="?mes={{ inicio|date:'Y-m' }}&situacao=a_receber"{% if filtro == 'a_receber' %} aria-current="true"{% endif %}>A receber <span class="conta">{{ contagem.a_receber }}</span></a>
+      <a href="?mes={{ inicio|date:'Y-m' }}&situacao=pagas"{% if filtro == 'pagas' %} aria-current="true"{% endif %}>Pagas <span class="conta">{{ contagem.pagas }}</span></a>
+    </nav>
   </div>
   {% if cobrancas %}
   <div class="table-responsive">
@@ -51,7 +52,7 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
       <tbody>
       {% for c in cobrancas %}
         <tr class="{% if c.quitada %}estado-feito{% elif c.vencida or c.vence_hoje %}estado-atencao{% endif %}">
-          <td class="fw-medium" data-rotulo="">{{ c.caso }}</td>
+          <td class="fw-medium" data-rotulo=""><a class="link-paciente" href="{{ c.caso|ficha_do_caso }}">{{ c.caso }}</a></td>
           <td data-rotulo="Cobrança">{{ c.descricao }}</td>
           <td class="text-muted valor" data-rotulo="Vence">{{ c.vencimento|date:"d/m" }}</td>
           <td class="text-end text-nowrap valor" data-rotulo="Recebido / total">{{ c.pago|reais }} / {{ c.devido|reais }}</td>
@@ -72,7 +73,7 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
             {% if not c.quitada %}<a data-painel href="{{ c.url_pagar }}" class="text-decoration-none" data-principal>registrar pagamento</a>{% endif %}
             {% if c.pagamentos or c.e_mensalidade %}
             <div class="dropdown d-inline">
-              <button class="btn btn-sm btn-link text-muted py-0" data-bs-toggle="dropdown" aria-label="Mais ações desta cobrança"><i class="bi bi-three-dots"></i></button>
+              <button class="btn btn-sm btn-link btn-icone text-muted" data-bs-toggle="dropdown" aria-label="Mais ações desta cobrança" title="Mais ações"><i class="bi bi-three-dots"></i></button>
               <ul class="dropdown-menu dropdown-menu-end">
                 {% comment %}ADR-133: dar o mês como quitado quando o saldo restante não é dívida (ex.: primeira
                 mensalidade pela metade). Some a pendência; o que foi pago continua no faturamento.{% endcomment %}

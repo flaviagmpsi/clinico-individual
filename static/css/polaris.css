@@ -283,6 +283,11 @@ b, strong { font-weight: 600; }   /* o navegador põe 700; a escala só tem 400,
    número vira o rótulo embaixo dele ("7h40" / "de trabalho"). */
 .apoio-titulo { display: block; font-size: var(--t-apoio); font-weight: 400; color: var(--suave-fundo); font-family: var(--f-texto);
   margin-top: .15rem; }
+/* O nome do paciente leva à ficha, em toda tela (Etapa 5 da rodada de 2026-12-14): discreto, na cor do texto, com o
+   sublinhado fino ao passar o mouse e o foco visível no teclado. */
+a.link-paciente { color: inherit; text-decoration: none; }
+a.link-paciente:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a.link-paciente:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; border-radius: 4px; }
 /* Texto clínico para ler e escrever (prontuário e anamnese): ~70 caracteres por linha e entrelinha 1,6 — com 110 o
    olho se perdia na volta da linha. */
 .leitura-clinica { max-width: 70ch; line-height: 1.6; }
@@ -433,11 +438,19 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .card .stretched-link:focus-visible { outline: none; box-shadow: none !important; }
 
 /* ---------- botões ---------- */
-.btn { border-radius: var(--raio-controle); font-size: var(--t-texto); font-weight: 600; --bs-btn-padding-y: .55rem; --bs-btn-padding-x: 1.15rem;
-       min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+/* Dois tamanhos de botão (Etapa 5 da rodada de 2026-12-14). 36px é o padrão: cabeçalho, cartão, tabela, filtro.
+   44px (.btn-grande) é o botão final de formulário e de folha lateral, e todo botão no celular. Botões lado a lado
+   têm a mesma altura; só com ícone, .btn-icone, quadrado de 36px, com title e aria-label. */
+.btn { border-radius: var(--raio-controle); font-size: var(--t-texto); font-weight: 600; --bs-btn-padding-y: .34rem; --bs-btn-padding-x: 1rem;
+       min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
        transition: transform var(--rapido), box-shadow var(--rapido), background-color var(--rapido), border-color var(--rapido); }
-:root[data-densidade="compacta"] .btn { min-height: 40px; font-size: var(--t-apoio); }
-.btn-sm { font-size: var(--t-apoio); --bs-btn-padding-y: .34rem; --bs-btn-padding-x: .85rem; min-height: 36px; }
+.btn-sm { font-size: var(--t-apoio); --bs-btn-padding-y: .3rem; --bs-btn-padding-x: .85rem; min-height: 36px; }
+.btn-grande { font-size: var(--t-texto); --bs-btn-padding-y: .55rem; --bs-btn-padding-x: 1.15rem; min-height: 44px; }
+.btn.btn-icone { min-width: 36px; min-height: 36px; --bs-btn-padding-x: 0; --bs-btn-padding-y: 0; }
+.btn-grande.btn-icone { min-width: 44px; min-height: 44px; }
+:root[data-densidade="compacta"] .btn { font-size: var(--t-apoio); }
+:root[data-densidade="compacta"] .btn-grande { min-height: 40px; }
+@media (max-width: 767.98px) { .btn:not(.btn-link), .btn-grande, .btn.btn-icone { min-height: 44px; } .btn.btn-icone { min-width: 44px; } }
 .btn-primary, .bg-primary { --bs-btn-bg: var(--tinta); --bs-btn-border-color: var(--tinta); --bs-btn-color: var(--sobre-tinta);
   --bs-btn-hover-bg: var(--tinta-hover); --bs-btn-hover-border-color: var(--tinta-hover); --bs-btn-hover-color: var(--sobre-tinta);
   --bs-btn-active-bg: var(--tinta-escura); --bs-btn-active-border-color: var(--tinta-escura); --bs-btn-active-color: var(--sobre-tinta);
@@ -533,13 +546,44 @@ td > a.text-decoration-none:hover, .list-unstyled > li > a:hover { text-decorati
 .card-header.com-acoes > .acoes { margin-left: auto; display: inline-flex; gap: 1rem; font-size: var(--t-apoio); font-weight: 500; white-space: nowrap; }
 .card-header.com-acoes > .acoes a { text-decoration: none; }
 
-/* ---------- segmentado (Online/Presencial, Mês/Ano, tema) ---------- */
-.segmentado { display: inline-flex; background: var(--linha-fina); border-radius: var(--raio-controle); padding: 3px; gap: 2px; }
-.segmentado > * { border: 0; background: transparent; color: var(--suave); font-weight: 600; font-size: var(--t-apoio);
-  padding: .35rem .85rem; border-radius: calc(var(--raio-controle) - 3px); cursor: pointer; }
-.segmentado > .ativo, .segmentado > [aria-pressed="true"], .segmentado > [aria-checked="true"] { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+/* ---------- segmentado (Etapa 5 da rodada de 2026-12-14) ----------
+   Um componente só para escolher entre poucas opções, com a ativa em fundo claro sobre o trilho:
+   - modo de ver e filtro que muda a URL: <nav class="segmentado"> com links, a ativa com aria-current="true";
+   - pergunta de formulário e alternância na tela: <div class="segmentado" role="radiogroup"> com input radio + label
+     (as setas do teclado andam entre as opções, como em todo radio);
+   - o tema, no menu da conta: botões role="radio" com aria-checked.
+   A contagem de um filtro vai em <span class="conta">. No celular o trilho ocupa a largura e cada opção divide igual. */
+.segmentado { display: inline-flex; align-items: stretch; max-width: 100%; min-height: 36px; background: var(--linha-fina);
+  border-radius: var(--raio-controle); padding: 3px; gap: 2px; }
+.segmentado > a, .segmentado > button, .segmentado > label { display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  margin: 0; border: 0; background: transparent; color: var(--suave); font-weight: 600; font-size: var(--t-apoio); line-height: 1.2;
+  padding: .25rem .85rem; border-radius: calc(var(--raio-controle) - 3px); cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background-color var(--rapido), color var(--rapido), box-shadow var(--rapido); }
+.segmentado > a:hover, .segmentado > button:hover, .segmentado > label:hover { color: var(--texto); }
+.segmentado > input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.segmentado > .ativo, .segmentado > [aria-pressed="true"], .segmentado > [aria-checked="true"], .segmentado > [aria-current],
+.segmentado > input:checked + label { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+.segmentado > a:focus-visible, .segmentado > button:focus-visible, .segmentado > input:focus-visible + label {
+  outline: 2px solid var(--tinta); outline-offset: 1px; }
+.segmentado .conta { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--suave); }
+.segmentado > [aria-current] .conta, .segmentado > input:checked + label .conta { color: var(--texto); }
+/* Na pergunta de formulário, a mesma altura do campo ao lado. */
+.segmentado.no-formulario { display: flex; width: max-content; min-height: 44px; }
+:root[data-densidade="compacta"] .segmentado.no-formulario { min-height: 40px; }
+.segmentado.inteiro { display: flex; width: 100%; }
+.segmentado.inteiro > a, .segmentado.inteiro > button, .segmentado.inteiro > label { flex: 1 1 0; }
+.was-validated .segmentado:has(:invalid), .segmentado.is-invalid { box-shadow: 0 0 0 1px var(--erro); }
+@media (max-width: 767.98px) {
+  .segmentado { display: flex; width: 100%; min-height: 44px; }
+  .segmentado > a, .segmentado > button, .segmentado > label { flex: 1 1 0; padding-inline: .5rem; white-space: normal; text-align: center; }
+  /* Com contagem, o número desce para baixo do nome: quatro filtros cabem lado a lado sem quebrar "A receber". */
+  .segmentado > a:has(.conta) { flex-direction: column; gap: 0; padding-inline: .25rem; white-space: nowrap; line-height: 1.15; }
+  .menu-conta .segmentado { min-height: 36px; }
+}
 
 /* ---------- formulário ---------- */
+/* A data inteira sempre cabe, com o ícone do calendário (Etapa 5: "Pago em" aparecia como "13/12/202" na folha). */
+input[type="date"].form-control { min-width: 10.5rem; font-variant-numeric: tabular-nums; }
 .form-label { font-size: var(--t-apoio); font-weight: 500; color: var(--suave); margin-bottom: .25rem; }
 .form-control, .form-select { border-radius: var(--raio-controle); border: 1px solid var(--linha-campo); font-size: var(--t-texto); padding: .5rem .7rem;
   color: var(--texto); background-color: var(--superficie); min-height: 44px; box-shadow: var(--sombra-campo);
@@ -660,7 +704,7 @@ td > a.text-decoration-none:hover, .list-unstyled > li > a:hover { text-decorati
 .bloco-grade.tipo-paciente { background: var(--tinta-fundo); border-color: var(--tinta); color: var(--tinta-escura); }
 .bloco-grade.tipo-fora { background: var(--compromisso-fundo); border-color: var(--compromisso); color: var(--compromisso); }
 .bloco-grade.tipo-livre { background: var(--ok-fundo); border: 1px dashed var(--ok-forte); color: var(--ok); }
-a.bloco-grade.tipo-livre:hover { box-shadow: var(--sombra-hover); }
+a.bloco-grade.tipo-livre:hover, a.bloco-grade.tipo-paciente:hover { box-shadow: var(--sombra-hover); }
 .bloco-grade.em-linha { display: inline-block; font-size: var(--t-apoio); padding: 2px 8px; }
 .legenda-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .legenda-grade .bloco-grade { display: inline-block; font-size: var(--t-apoio); padding: 0 8px; }

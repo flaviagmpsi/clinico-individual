@@ -74,7 +74,7 @@ dos dois se está fazendo.
       <div class="card-body py-2 small d-flex align-items-center flex-wrap gap-2">
         <label for="id_paciente" class="mb-0 fw-semibold">Paciente</label>
         <select name="paciente" id="id_paciente" class="form-select form-select-sm" style="max-width:320px" onchange="this.form.submit()">
-          {% if not paciente %}<option value="">Escolha o paciente…</option>{% endif %}
+          {% if not paciente %}<option value="">Selecione o paciente</option>{% endif %}
           {% for p in pacientes %}
             <option value="{{ p.pk }}"{% if paciente and paciente.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>
           {% endfor %}
@@ -180,11 +180,11 @@ dos dois se está fazendo.
       </div>
 
       <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-        <button type="submit" name="acao" value="salvar" class="btn btn-primary">Salvar prontuário</button>
+        <button type="submit" name="acao" value="salvar" class="btn btn-grande btn-primary">Salvar prontuário</button>
         <div class="btn-group ms-2" role="group" aria-label="Salvar em arquivo">
-          <button type="submit" name="acao" value="pdf" class="btn btn-outline-secondary" title="Salva e baixa em PDF">
+          <button type="submit" name="acao" value="pdf" class="btn btn-grande btn-outline-secondary" title="Salva e baixa em PDF">
             <i class="bi bi-file-earmark-pdf"></i> PDF</button>
-          <button type="submit" name="acao" value="docx" class="btn btn-outline-secondary" title="Salva e baixa em DOCX (Word)">
+          <button type="submit" name="acao" value="docx" class="btn btn-grande btn-outline-secondary" title="Salva e baixa em DOCX (Word)">
             <i class="bi bi-file-earmark-word"></i> DOCX</button>
         </div>
         <span class="text-muted small ms-auto" style="max-width:420px">

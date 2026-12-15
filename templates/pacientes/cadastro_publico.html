@@ -148,7 +148,7 @@ regra de verdade está no formulário, no servidor.
       </div>
     </div>
 
-    <button type="submit" class="btn btn-primary w-100">Enviar cadastro</button>
+    <button type="submit" class="btn btn-grande btn-primary w-100">Enviar cadastro</button>
     <div class="text-muted small text-center mt-2">Depois de enviar, este link deixa de funcionar.</div>
   </form>
 </div>
@@ -166,14 +166,15 @@ regra de verdade está no formulário, no servidor.
     mostrar('[data-so-para-adulto]', !sim);
   }
   function documento() {
-    const tipo = campo('documento_tipo').value || 'CPF';
+    const marcado = f.querySelector('[name="documento_tipo"]:checked');
+    const tipo = marcado ? marcado.value : 'CPF';
     f.querySelectorAll('[data-so-para-documento]').forEach((el) =>
       el.classList.toggle('d-none', el.dataset.soParaDocumento !== tipo));
   }
   function pagador() { mostrar('[data-so-com-pagador]', campo('pagador_outro').checked); }
 
   campo('menor').addEventListener('change', menor);
-  campo('documento_tipo').addEventListener('change', documento);
+  f.querySelectorAll('[name="documento_tipo"]').forEach((o) => o.addEventListener('change', documento));
   campo('pagador_outro').addEventListener('change', pagador);
   menor(); documento(); pagador();
 

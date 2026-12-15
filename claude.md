@@ -118,7 +118,7 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   dias"); a faixa de cima continua a frequência. **Mês ou desde o início** é `.alterna-periodo` (radio `.ver-total`,
   recortes `.so-mes`/`.so-total`), o mesmo na lista e na ficha, com o período escrito junto do número.
   **O que não se desfaz** mora numa `.zona-de-perigo` no fim da tela (borda vermelha; na ficha, "Encerrar cadastro":
-  Arquivar neutro, Excluir vermelho com confirmação, desativado com o motivo quando há guarda obrigatória), nunca nos
+  Arquivar neutro, Excluir em contorno vermelho com confirmação, desativado com o motivo quando há guarda obrigatória), nunca nos
   atalhos do dia a dia. **Controle secundário repetido** por item (subir, descer, arquivar tema) vai em `.controles`
   dentro de `.com-controles`: aparece ao passar o mouse ou no foco do teclado, e no celular fica sempre.
   **Formulário que não é o assunto da tela** fica recolhido em `details.recolhido` (o `summary` é o botão "+ …") e
@@ -133,6 +133,20 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Toda cor nova é medida antes de entrar**: 4,5:1 para texto, 3:1 para borda e elemento de interface (por isso a
   borda de campo é `#8E8CA4`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
   relance — agenda, frequência (ADR-110 continua valendo; a barra lateral de 5px da cor do estado saiu).
+- **Botões e escolhas** (Etapa 5 da rodada de UX de 2026-12-14). **Dois tamanhos:** `.btn` tem 36px (cabeçalho,
+  cartão, tabela, filtro); `.btn-grande` tem 44px (o botão final de formulário e de folha lateral, com o Cancelar ao
+  lado) e no celular todo botão tem 44px. Só ícone é `.btn-icone` (quadrado de 36px), sempre com `title` e
+  `aria-label`. **Hierarquia:** um botão cheio por área; Cancelar no rodapé é contorno, no cabeçalho é só texto
+  (`.btn-link`); destrutivo é contorno vermelho, e vermelho cheio só dentro da confirmação. **O rótulo diz verbo e
+  objeto** ("Salvar paciente", "Apagar férias", "Editar registro"), nunca "Salvar" sozinho. **Escolher entre poucas
+  opções é `.segmentado`** (a ativa em fundo claro): modo de ver e filtro que mudam a URL são links com
+  `aria-current`, com a contagem em `.conta`; pergunta de formulário de 2 ou 3 opções usa o widget
+  `core.formularios.Segmentado` (radios de verdade, nada vazio, nomeado pelo rótulo do `_campo.html`). Menu suspenso
+  diz **"Selecione"** no vazio: o formulário herda `core.formularios.SelecioneNoVazio`. **O nome do paciente leva à
+  ficha** em toda tela: `a.link-paciente` (na cor do texto, sublinha ao passar o mouse), com o filtro
+  `ficha_do_caso` (`{% load links_de_paciente %}`) quando o que se tem é o caso — casal vai à página do casal; a linha
+  clicável continua levando à ação dela. Abas de seção (Agenda, Financeiro, ficha) são `.nav-tabs` sublinhadas com
+  `aria-current="page"`.
 - **Seis tamanhos, três pesos** (Etapa 2 da rodada de UX de 2026-12-14): `--t-apoio` 14px (rótulo, legenda, data,
   dica, cabeçalho de tabela, caminho), `--t-texto` 15px, `--t-secao` 18px (título de seção e de cartão),
   `--t-destaque` 22px (número de destaque), `--t-pagina` 28px (título de página, todo `h1`, Newsreader 500) e

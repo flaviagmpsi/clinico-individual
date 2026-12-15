@@ -5,9 +5,9 @@
 {% block titulo_pagina %}Encerrar atendimento<span class="apoio-titulo">{{ caso }}</span>{% endblock %}
 {% block acoes_pagina %}
 {% if individual %}
-    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-link">Cancelar</a>
   {% else %}
-    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-link">Cancelar</a>
   {% endif %}
 {% endblock %}
 
@@ -61,6 +61,6 @@ continua pendente.
       </div>
     </div>
   </div>
-  <button type="submit" class="btn btn-danger">Encerrar atendimento</button>
+  <button type="submit" class="btn btn-grande btn-danger">Encerrar atendimento</button>
 </form>
 {% endblock %}

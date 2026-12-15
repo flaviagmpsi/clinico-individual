@@ -101,8 +101,8 @@ class Navegacao(TransactionTestCase):
                 self.assertNotContains(resposta, "Registros de sessão")
                 self.assertNotContains(resposta, ">Prontuário geral<")
         # Sem paciente, a lista de registros e a aba de documentos não mostram as sub-abas de ninguém.
-        self.assertNotContains(self.client.get(reverse("prontuarios:lista")), '<ul class="nav nav-tabs">')
-        self.assertNotContains(self.client.get(reverse("documentos:aba")), '<ul class="nav nav-tabs">')
+        self.assertNotContains(self.client.get(reverse("prontuarios:lista")), 'aria-label="Partes da ficha"')
+        self.assertNotContains(self.client.get(reverse("documentos:aba")), 'aria-label="Partes da ficha"')
 
     def test_as_quatro_abas_da_ficha_tem_o_mesmo_alto_e_o_dock_em_pacientes(self):
         """Rodada de UX de 2026-12-13: trocar de aba não muda o alto, e o dock não pula para Prontuários."""

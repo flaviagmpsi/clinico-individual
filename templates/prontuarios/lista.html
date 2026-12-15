@@ -34,7 +34,7 @@ do dia a dia; o prontuário geral, que reúne tudo, é documento. A explicação
       {% for r in registros %}
         <tr>
           <td class="text-nowrap" data-rotulo="Sessão">{{ r.consulta.inicio|date:"d/m/Y H:i" }}</td>
-          <td class="fw-medium" data-rotulo="">{{ r.paciente.nome }}</td>
+          <td class="fw-medium" data-rotulo=""><a class="link-paciente" href="{% url 'pacientes:detalhe' r.paciente.pk %}">{{ r.paciente.nome }}</a></td>
           <td class="text-muted" data-rotulo="Atendimento">{{ r.consulta.caso }}</td>
           <td data-rotulo="Situação">
             {% if r.situacao == "confirmado" %}<span class="badge text-bg-success">Confirmado</span>

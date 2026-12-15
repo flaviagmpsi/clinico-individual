@@ -39,7 +39,7 @@
       {% if pode_excluir %}
         <form method="post" class="m-0">
           {% csrf_token %}
-          <button type="submit" class="btn btn-danger btn-sm">
+          <button type="submit" class="btn btn-grande btn-danger">
             <i class="bi bi-trash"></i> Excluir definitivamente</button>
         </form>
       {% else %}
@@ -51,7 +51,7 @@
   </div>
 
   <div class="mt-3">
-    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-link btn-sm text-muted">Cancelar</a>
+    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
   </div>
 </div>
 {% endblock %}

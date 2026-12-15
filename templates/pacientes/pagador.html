@@ -4,7 +4,7 @@
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>Quem paga{% endblock %}
 {% block titulo_pagina %}Quem paga o atendimento de {{ paciente.nome }}{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+<a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -31,7 +31,7 @@
     </div>
   </div>
 
-  <button type="submit" class="btn btn-primary">Salvar</button>
-  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-link text-muted">Cancelar</a>
+  <button type="submit" class="btn btn-grande btn-primary">Salvar quem paga</button>
+  <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
 </form>
 {% endblock %}

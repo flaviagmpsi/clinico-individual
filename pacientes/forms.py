@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 
 from core.calendario import MAIOR_DIA_UTIL, TipoDia, descrever_dia
 from core.enderecos import no_brasil, telefone_de_qualquer_pais
-from core.formularios import LimpaMascara
+from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
 from pacientes import servicos
 from pacientes.models import Caso, CondicaoCobranca, Paciente, ResponsavelLegal
 
@@ -39,7 +39,7 @@ class CondicaoCobrancaForm(LimpaMascara, forms.Form):
     modalidade = forms.ChoiceField(
         label="Forma de cobrança", choices=CondicaoCobranca.Modalidade.choices,
         initial=CondicaoCobranca.Modalidade.POR_SESSAO, required=False,
-        widget=forms.Select(attrs=_SELECT),
+        widget=Segmentado(),
         # Rodada 80: a diferença entre as duas decide **quando** a cobrança aparece no financeiro, e era
         # invisível. Por sessão só cobra o que já foi registrado; mensal cobra o mês no dia 1º.
         help_text="Por sessão cobra o que você registrar como realizado. Mensal cobra o mês no dia 1º, "
@@ -53,7 +53,7 @@ class CondicaoCobrancaForm(LimpaMascara, forms.Form):
         help_text="Opcional. Pode ser combinado depois.")
     tipo_vencimento = forms.ChoiceField(
         label="Vence em", required=False, choices=TipoDia.choices, initial=TipoDia.DIA_FIXO,
-        widget=forms.Select(attrs={**_SELECT, "data-so-mensal": ""}),
+        widget=Segmentado(),
         # ADR-123: por sessão não tem o que escolher — vence no dia do atendimento. O campo some na tela, em vez
         # de ficar visível sem efeito, que foi o que fez o usuário perguntar para que ele servia.
         help_text="Só para mensalidade.")
@@ -149,7 +149,7 @@ class ResponsavelLegalForm(LimpaMascara, forms.ModelForm):
             "cpf": forms.TextInput(attrs=_CPF),
             "telefone": forms.TextInput(attrs=_TELEFONE),
             "email": forms.EmailInput(attrs=_TEXTO),
-            "guarda": forms.Select(attrs=_SELECT),
+            "guarda": Segmentado(),
             "detem_guarda": forms.CheckboxInput(attrs=_CHECK),
         }
         # O texto do model cita a decisão de origem, que só interessa a quem programa; na tela vai sem ela.
@@ -199,7 +199,7 @@ def _campo_de_emergencia(rotulo: str, **atributos) -> forms.CharField:
                            widget=forms.TextInput(attrs={**_TEXTO, **atributos}))
 
 
-class PacienteForm(LimpaMascara, forms.ModelForm):
+class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
     """O cadastro feito pelo psicólogo. Traz os mesmos dados que o paciente pode informar pelo link (ADR-081):
     as duas portas chegam ao mesmo cadastro. Os contatos de emergência têm model próprio e entram aqui como
     campos avulsos — até dois, que é o que a tela pública pede."""
@@ -253,7 +253,7 @@ class PacienteForm(LimpaMascara, forms.ModelForm):
             "uf": forms.Select(attrs={"class": "form-select"}),
             "medicamento": forms.Textarea(attrs={**_TEXTO, "rows": 2,
                 "placeholder": "O que o paciente relata usar. Deixe vazio se não houver."}),
-            "modalidade": forms.Select(attrs=_SELECT),
+            "modalidade": Segmentado(),
             "data_primeira_sessao": forms.DateInput(attrs=_DATA, format="%Y-%m-%d"),
             "observacoes": forms.Textarea(attrs={**_TEXTO, "rows": 3}),
         }

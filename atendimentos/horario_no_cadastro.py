@@ -14,6 +14,8 @@ com a mesma checagem de colisão. Muda só **onde** se pergunta.
 from datetime import timedelta
 
 from django import forms
+
+from core.formularios import Segmentado, SelecioneNoVazio
 from django.contrib import messages
 from django.utils import timezone
 
@@ -26,7 +28,7 @@ _TEXTO = {"class": "form-control"}
 _SELECT = {"class": "form-select"}
 
 
-class HorarioDoPacienteForm(forms.Form):
+class HorarioDoPacienteForm(SelecioneNoVazio, forms.Form):
     """Dia da semana e horário são **os campos** — sempre à vista. Os horários livres da tela são atalhos que os
     preenchem; quem digita um horário que não estava entre os livres está informando "outro horário", e é só isso.
     """
@@ -44,8 +46,8 @@ class HorarioDoPacienteForm(forms.Form):
     hora = forms.TimeField(
         label="Horário", required=False, widget=forms.TimeInput(attrs={**_TEXTO, "type": "time"}, format="%H:%M"))
     semanas_do_mes = forms.ChoiceField(
-        label="Semanas do mês", choices=[("", "Escolha")] + list(Recorrencia.SemanasDoMes.choices),
-        required=False, widget=forms.Select(attrs=_SELECT))
+        label="Semanas do mês", choices=Recorrencia.SemanasDoMes.choices,
+        required=False, widget=Segmentado())
 
     def clean(self):
         dados = super().clean()

@@ -1,4 +1,6 @@
 from django import forms
+
+from core.formularios import SelecioneNoVazio
 from django.db.models import Q
 from django.utils.text import slugify
 
@@ -12,7 +14,7 @@ def _com_classes(form: forms.Form) -> None:
         campo.widget.attrs["class"] = f"{classe} {campo.widget.attrs.get('class', '')}".strip()
 
 
-class DocumentoForm(forms.ModelForm):
+class DocumentoForm(SelecioneNoVazio, forms.ModelForm):
     # ADR-162: o PDF vira o texto do rascunho, com a página marcada. O arquivo em si não se guarda.
     arquivo_pdf = forms.FileField(
         label="Ou suba o PDF", required=False,
@@ -55,7 +57,7 @@ class DocumentoForm(forms.ModelForm):
         return dados
 
 
-class RevogarForm(forms.Form):
+class RevogarForm(SelecioneNoVazio, forms.Form):
     revogado_em = forms.DateField(label="Revogado em", widget=forms.DateInput(attrs={"type": "date"}))
     revogado_por = forms.ModelChoiceField(
         label="Pelo documento (opcional)", queryset=Documento.objects.all(), required=False)

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django import forms
 
-from core.formularios import LimpaMascara
+from core.formularios import LimpaMascara, SelecioneNoVazio
 from financeiro import carne_leao
 from financeiro.models import Despesa, Pagamento, ReceitaExterna
 
@@ -64,7 +64,7 @@ class DespesaForm(LimpaMascara, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["categoria"].choices = [("", "Escolha a categoria")] + list(carne_leao.ESCOLHAS)
+        self.fields["categoria"].choices = [("", "Selecione")] + list(carne_leao.ESCOLHAS)
         self.fields["categoria"].required = True
         # A tela precisa saber, para cada opção, o que a Receita diz dela — sem repetir o catálogo no template.
         self.categorias = carne_leao.por_grupo()
@@ -76,7 +76,7 @@ class DespesaForm(LimpaMascara, forms.ModelForm):
         return dados
 
 
-class ReceitaExternaForm(LimpaMascara, forms.ModelForm):
+class ReceitaExternaForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
     """Um ganho fora da clínica (ADR-136): supervisão, ONG, CLT, bico. Lançado à mão, sem vínculo com paciente."""
 
     CAMPOS_DECIMAIS = ("valor",)

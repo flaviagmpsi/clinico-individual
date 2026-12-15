@@ -502,7 +502,9 @@ class AbasDosLinks(BaseTelas):
         resposta = self.client.get(reverse("pacientes:convites"))
         self.assertEqual(resposta.context["aba"], "aguardando")
         self.assertEqual([c.pk for c in resposta.context["convites"]], [self.respondido.pk, self.convite.pk])
-        for texto in ("Aguardando · 2", "Cadastrados · 0", "Vencidos · 1", "Respondido — revisar"):
+        # Etapa 5 da rodada de 2026-12-14: as abas viraram o controle segmentado, com a contagem em `.conta`.
+        for texto in ('Aguardando <span class="conta">2</span>', 'Cadastrados <span class="conta">0</span>',
+                      'Vencidos <span class="conta">1</span>', "Respondido — revisar"):
             self.assertContains(resposta, texto)
         self.assertNotContains(resposta, "Venceu sem resposta")
 
@@ -524,5 +526,5 @@ class AbasDosLinks(BaseTelas):
     def test_o_outro_psicologo_ve_as_abas_vazias(self):
         self.entrar(self.bruno)
         resposta = self.client.get(reverse("pacientes:convites"))
-        self.assertContains(resposta, "Aguardando · 0")
+        self.assertContains(resposta, 'Aguardando <span class="conta">0</span>')
         self.assertNotContains(resposta, "Respondido Fictício")

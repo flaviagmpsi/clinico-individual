@@ -1,5 +1,6 @@
-{% comment %}Um campo de formulário com rótulo, erro e ajuda. Evita repetir isso 15 vezes.{% endcomment %}
-<label class="form-label small mb-1" for="{{ campo.id_for_label }}">
+{% comment %}Um campo de formulário com rótulo, erro e ajuda. Evita repetir isso 15 vezes. O `id` do rótulo dá nome ao
+grupo do controle segmentado, que não tem um campo só para o `for` apontar.{% endcomment %}
+<label class="form-label small mb-1"{% if campo.id_for_label %} for="{{ campo.id_for_label }}"{% endif %} id="rotulo-{{ campo.auto_id }}">
   {{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}
 </label>
 {{ campo }}

@@ -12,7 +12,7 @@ from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm
 from contas import abordagens as catalogo
 from contas.models import Psicologo
 from core.calendario import MAIOR_DIA_UTIL, TipoDia
-from core.formularios import LimpaMascara
+from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
 
 
 class LoginForm(AuthenticationForm):
@@ -77,7 +77,7 @@ class _QuemEVoce:
     # responderia sempre "não existe". Quem recusa é a coluna única; a view traduz a recusa (`GravaSemRepetir`).
 
 
-class PerfilForm(EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
+class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
     CAMPOS_NUMERICOS = ("cpf", "telefone", "cnpj", "telefone_clinica", "cep")
     CATALOGOS = {"abordagens": "abordagem_outra", "outras_areas": "area_outra"}
 
@@ -113,7 +113,7 @@ class PerfilForm(EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
                                                  "placeholder": "Escreva qual"}),
             "atende_online": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "atende_presencial": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "regime": forms.Select(attrs={"class": "form-select"}),
+            "regime": Segmentado(),
             "cnpj": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
                                            "data-mascara": "cnpj", "placeholder": "00.000.000/0000-00"}),
             "razao_social": forms.TextInput(attrs={"class": "form-control"}),
@@ -134,7 +134,7 @@ class PerfilForm(EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
             "uf": forms.Select(attrs={"class": "form-select"}),
             "duracao_sessao": forms.NumberInput(attrs={"class": "form-control", "min": 10, "max": 240,
                                                        "step": 5}),
-            "tipo_vencimento_mensalidade": forms.Select(attrs={"class": "form-select"}),
+            "tipo_vencimento_mensalidade": Segmentado(),
             "dia_vencimento_mensalidade": forms.NumberInput(attrs={"class": "form-control", "min": 1, "max": 31}),
         }
         # O texto do model cita a decisão de origem, que só interessa a quem programa; na tela vai sem ela.
@@ -318,7 +318,7 @@ class ComoAtendeForm(EscolhasComOutra, forms.ModelForm):
         return dados
 
 
-class ClinicaForm(LimpaMascara, forms.ModelForm):
+class ClinicaForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
     """Passo 4: onde atende. O endereço só é obrigatório para quem atende presencialmente."""
 
     CAMPOS_NUMERICOS = ("telefone_clinica", "cep")
