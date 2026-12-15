@@ -96,7 +96,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | E7 Assinatura (Asaas, preço) | ⏸️ parado: a Flávia vai decidir o modelo de negócio com os sócios |
 | E8 Google Agenda | ✅ **no ar desde 2026-12-08** (ADR-159): projeto no Google Cloud da conta do Polaris, só o escopo não sensível, app publicado sem verificação, política de privacidade em `/privacidade/`. A chave de cada psicóloga fica cifrada. Falta o primeiro teste de conexão de verdade (item 5.7). **2026-12-12: v2 nos dois sentidos decidida (ADR-160). 2026-12-13: fatias 1 e 2 construídas** — a agenda inteira vai ao Google (frequências como evento que se repete, compromissos, férias e remarcações), desligar apaga o calendário, e a sessão arrastada lá vira pergunta na agenda; e a chave "Trazer" mostra os compromissos do Google na agenda (lidos na hora, nunca guardados), avisa conflito ao salvar e tira vaga. Conferido com o Google simulado; falta o teste de verdade e declarar os escopos novos no Google Cloud (item 5.7) |
 | E9 Financeiro PJ | ✅ calculadora de Fator R entregue; NFS-e é do Paulo ([nfse.md](nfse.md)) |
-| E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6) |
+| E10 Consultor (IA de conhecimento) | ✅ fatias 1 a 5 entregues (ADR-151, 154, 150, 155 e 156). Para ligar o vigia em produção, falta a Flávia cadastrar `/consultor/vigiar/` no agendador externo (item 6). **2026-12-14: o Paulo construiu a ADR-162** (a Flávia alimenta o Consultor: PDF, orientações, assuntos, chat da curadora, roteamento pela Decisions API), unida à `main`; a reescrita da pergunta na língua das normas (`ia.consultas_de_busca`) foi juntada ao roteamento dele (item 5.6) |
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | Férias e folgas (fora dos épicos, ideia da Alice) | ✅ 2026-12-04 (ADR-157, resolve a P-47): aba **Férias** na agenda; nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica a cadastrar, e tudo volta sozinho depois. Avulsa marcada sai só com o sim, sem virar cancelamento. **Ajuste temporário da mensalidade** por período, com a conta proporcional às sessões. Conferido na tela (banco local `pausa_dev`, conta `ana@exemplo.com` do `semear`). Falta a Flávia ver no Render |
 | Horas de trabalho (fora dos épicos, pedido da Flávia) | ✅ 2026-12-13 (ADR-161): horas de verdade na semana e no mês, em Agenda e Meus horários, e no relatório semana a semana (mensal) e mês a mês (anual); compromisso marcado como trabalho ou não. Falta a Flávia ver no Render |
@@ -196,11 +196,19 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 - 2026-12-09: "texto esquisito e não gera" era áudio mudo que o Whisper transcreve como "Legendas pela comunidade
   Amara.org" (adendo 3 da ADR-153). Corrigido e no ar; falta só a Flávia gravar um relato de verdade na tela e
   confirmar. Se acontecer de novo, a tela agora diz "a gravação ficou muda": é o microfone (mudo ou o errado).
+- 2026-12-11: no ar, a IA dizia "Não consegui falar com a OpenAI agora"; daqui, com a chave do `.env`, tudo
+  funcionava, e o código engolia o erro real sem log. Commits `e1d7bc1` (o erro vai para o log do Render e o recado
+  traz o código entre colchetes) e `e94901e` (chave e modelo chegam limpos de aspas, espaço, quebra de linha e
+  caractere invisível; modelo recusado cai para o `gpt-4o`; espera de 100 s). A causa no ar **não foi vista**: falta
+  a Flávia testar no ar. Se o recado voltar, o código entre colchetes, ou o log do Render, diz a causa. O
+  `render.yaml` não define `OPENAI_MODELO`: no ar o modelo é o `gpt-4o`, a menos que o painel diga outro.
 - Para ver a tela: o banco local `consultor_dev` tem a conta fictícia `guia.registro@exemplo.com` (senha no script
   `rodar_guia.py` da conversa de 2026-12-02; se ele sumiu, crie outra), com uma sessão realizada.
 
 ### 5.6 Fatias seguintes do E10
 ~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · ~~(4) vigia de normas e do CNES~~ ✅ construída em 2026-12-02 (ADR-156) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
+- 2026-12-14: a busca da pergunta agora junta, por posição, a pergunta escrita, até 3 versões dela na língua das normas (`ia.consultas_de_busca`, `gpt-4o-mini`) e a pergunta somada à anterior, todas dentro do assunto que o roteamento da ADR-162 escolheu. Testes do app: 157/161 verdes; os 3 de `test_busca` que falham supõem máquina **sem** chave da OpenAI e falham em qualquer máquina com `.env` completo (consertar com `mock` de `ia.disponivel`). A Decisions API (`gpt-6-luna`) ainda não foi testada com a chave real.
+- **Próximo:** a Flávia quer ser construtora do Consultor pela conta do dia a dia, sem entrar como superusuária. Proposta em discussão: permissão própria de curadora, separada da ADR-115, com uma marca de sessão que libera gravação só nas tabelas do acervo; botão na página do Consultor visível só para ela.
 
 ### 5.7 Google Agenda (E8): o que falta depois de ligado (ADR-159)
 1. **Primeiro teste de verdade:** a Flávia entra no Polaris de produção, vai em Agenda › Google, clica em Conectar e
