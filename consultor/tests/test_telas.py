@@ -29,6 +29,36 @@ class Porta(ComAssuntos):
         resposta = self.client.get(reverse("consultor:acervo"))
         self.assertEqual(resposta.status_code, 302)
 
+    def test_so_a_curadoria_ve_o_botao_construir(self):
+        ana = criar("ana.botao@t.com", "7103")
+        flavia = criar("flavia.botao@t.com", "7104", curadora_do_consultor=True)
+        for pessoa, ve in [(ana, False), (flavia, True)]:
+            with self.subTest(pessoa=pessoa.email):
+                self.assertTrue(self.client.login(username=pessoa.email, password=SENHA))
+                resposta = self.client.get(reverse("consultor:inicio"))
+                (self.assertContains if ve else self.assertNotContains)(resposta, "Construir o Consultor")
+
+
+class CuradoraSemSerSuperusuaria(ComAssuntos):
+    """ADR-164: a conta do dia a dia, marcada como curadora, cura o acervo pela tela — e o banco deixa gravar."""
+
+    def test_entra_cria_e_publica(self):
+        flavia = criar("flavia.curadora@t.com", "7105", curadora_do_consultor=True)
+        self.assertTrue(self.client.login(username=flavia.email, password=SENHA))
+        for rota in ["consultor:acervo", "consultor:assuntos", "consultor:orientacoes", "consultor:conversar"]:
+            with self.subTest(rota=rota):
+                self.assertEqual(self.client.get(reverse(rota)).status_code, 200)
+        self.client.post(reverse("consultor:novo"), {
+            "titulo": "Código de Ética Profissional do Psicólogo", "citacao": "Código de Ética", "tipo": "NORMA",
+            "area": "ETICA", "autoridade": "CFP", "licenca": "ATO_OFICIAL", "fonte_url": "",
+            "publicado_na_fonte_em": "", "revisar_ate": "", "observacao": "",
+            "texto": "Art. 1º São deveres.\nArt. 9º É dever respeitar o sigilo."})
+        documento = Documento.objects.get()
+        self.client.post(reverse("consultor:acao", args=[documento.pk]), {"acao": "publicar"})
+        documento.refresh_from_db()
+        self.assertTrue(documento.publicado)
+        self.assertEqual(documento.publicado_por, flavia)
+
 
 class Curadora(ComAssuntos):
     def setUp(self):

@@ -1,8 +1,8 @@
 """As telas do Consultor: a página da psicóloga (fatia 2) e a curadoria do acervo (fatia 1).
 
-A curadoria (ADR-149, item 3) é tela só da equipe do Polaris. Quem não é da curadoria recebe 404, e não 403 — a
-psicóloga não precisa saber que ela existe. A trava de verdade está no banco (RLS da migração 0003); esta é a da
-porta.
+A curadoria (ADR-149, item 3) é tela da equipe do Polaris: a superusuária e a curadora do Consultor (ADR-164). Quem
+não é da curadoria recebe 404, e não 403 — a psicóloga não precisa saber que ela existe. A trava de verdade está no
+banco (RLS das migrações 0003 e 0017); esta é a da porta.
 """
 
 import hmac
@@ -33,7 +33,7 @@ _log = logging.getLogger(__name__)
 
 class SoCuradoria(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and not request.user.is_superuser:
+        if request.user.is_authenticated and not curadoria.pode_curar(request.user):
             raise Http404
         return super().dispatch(request, *args, **kwargs)
 
@@ -314,7 +314,7 @@ class _PaginaDoConsultor(LoginRequiredMixin, TemplateView):
         pergunta_inicial = self.request.GET.get("pergunta", "")[:300]
         contexto.update(exemplos=EXEMPLOS, temas=temas_do_acervo(), restam=respostas.restam_no_mes(),
                         teto=respostas.teto_do_mes(), tamanho_maximo=TAMANHO_MAXIMO_DA_PERGUNTA,
-                        pergunta_inicial=pergunta_inicial)
+                        pergunta_inicial=pergunta_inicial, pode_curar=curadoria.pode_curar(self.request.user))
         return contexto
 
 

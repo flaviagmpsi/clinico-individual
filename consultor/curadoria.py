@@ -19,6 +19,12 @@ from consultor.models import Documento, Trecho
 from core.rls import VARIAVEL_ADMINISTRADORA
 
 
+def pode_curar(usuario) -> bool:
+    """A superusuária (ADR-115) e a curadora do Consultor (ADR-164) entram na curadoria. Esta é a trava da porta;
+    a de verdade é a policy de escrita do acervo (`migrations/0017_curadora.py`)."""
+    return bool(getattr(usuario, "is_superuser", False) or getattr(usuario, "curadora_do_consultor", False))
+
+
 class NaoPublicavel(ValueError):
     """O documento não pode ir ao ar como está. A mensagem diz o que falta, em português."""
 

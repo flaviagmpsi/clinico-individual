@@ -5452,6 +5452,37 @@ da lista de prontuários; as linhas de R$ 0,00; a busca Ctrl+K). Nenhuma migraç
 antes da rodada (`ArquivoDoPaciente`, "1 guardado"). Telas conferidas no computador, no celular (375px) e no Noturno;
 prints do tour refeitos para cada tela que mudou.
 
+## ADR-164 — A curadora do Consultor cura o acervo pela conta do dia a dia, sem ser superusuária (revisa a ADR-149, item 3, e a ADR-162, item 6)
+
+**Status:** ✅ Aceita e construída — 2026-12-14 (as três perguntas da rodada, todas no recomendado).
+
+**Pedido da Flávia:** "eu preciso ter acesso a ela, e se possível direto na minha conta do Polaris, sem precisar entrar
+como administradora, e ainda assim conseguir ter a função de construtora dessa IA".
+
+**O que havia:** a curadoria (`/consultor/curadoria/`) abria só para a superusuária, e a escrita no acervo exigia a
+marca da administradora (ADR-115), a mesma que abre o prontuário de todas as contas. Nenhuma tela tinha link para ela.
+
+**Decidido:**
+1. **Permissão própria, separada da superusuária.** O campo `Psicologo.curadora_do_consultor`, marcado no admin. Um
+   campo, e não uma permissão do Django, porque o middleware lê a conta antes de trocar de papel no banco, e o campo
+   vem com ela, sem consulta a mais.
+2. **Uma terceira marca de sessão, `hamilton.curadora`**, posta pelo middleware para essa conta, com o mesmo
+   `is_local` das outras duas (não vaza pelo pool, I-01). Só a policy de **escrita** das tabelas do acervo a aceita
+   (`consultor/migrations/0017_curadora.py`, sete tabelas). Nenhuma policy de dado de psicólogo a conhece: a curadora
+   continua vendo só os próprios pacientes e a própria conta. A curadoria não lê dado de outra conta, então não perde
+   nada com isso. Quem publicou um documento aparece só para quem pode ver aquela conta.
+3. **A porta:** "Construir o Consultor", no alto da página do Consultor, visível só para quem pode curar. A
+   superusuária continua entrando, como antes.
+4. **A conta da Flávia:** ela acha que a conta em que atende é a mesma superusuária. A recomendação aceita é deixar a
+   superusuária numa conta separada, usada só para mexer em tudo, e a do dia a dia só com a marca de curadora. A troca
+   é feita em produção, com o OK dela, depois do deploy.
+
+**Consequências:**
+- Migrações `contas/0018` (o campo) e `consultor/0017` (as policies). Tabela nova do acervo usa o `trancar` da 0017,
+  não o da 0003, que só conhece a administradora.
+- Teste do par em `consultor/tests/test_curadora.py`: a curadora grava no acervo e não vê o paciente nem a conta de
+  outra pessoa; a psicóloga comum não grava.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |
