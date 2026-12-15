@@ -208,7 +208,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 ### 5.6 Fatias seguintes do E10
 ~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · ~~(4) vigia de normas e do CNES~~ ✅ construída em 2026-12-02 (ADR-156) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
 - 2026-12-14: a busca da pergunta agora junta, por posição, a pergunta escrita, até 3 versões dela na língua das normas (`ia.consultas_de_busca`, `gpt-4o-mini`) e a pergunta somada à anterior, todas dentro do assunto que o roteamento da ADR-162 escolheu. Testes do app: 157/161 verdes; os 3 de `test_busca` que falham supõem máquina **sem** chave da OpenAI e falham em qualquer máquina com `.env` completo (consertar com `mock` de `ia.disponivel`). A Decisions API (`gpt-6-luna`) ainda não foi testada com a chave real.
-- 2026-12-14, **ADR-164 construída:** campo `curadora_do_consultor` na conta (marcado no admin), marca de sessão `hamilton.curadora` que só a escrita das sete tabelas do acervo aceita, e o botão "Construir o Consultor" na página do Consultor, só para quem pode curar. Depois do deploy, falta marcar a conta da Flávia (item 6).
+- 2026-12-14, **ADR-164 construída:** campo `curadora_do_consultor` na conta (marcado no admin), marca de sessão `hamilton.curadora` que só a escrita das sete tabelas do acervo aceita, e o botão "Construir o Consultor" na página do Consultor, só para quem pode curar. No ar desde 2026-12-15, com a conta da Flávia marcada (item 6).
 
 ### 5.7 Google Agenda (E8): o que falta depois de ligado (ADR-159)
 1. **Primeiro teste de verdade:** a Flávia entra no Polaris de produção, vai em Agenda › Google, clica em Conectar e
@@ -259,8 +259,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota
   `/consultor/vigiar/`, a cada 15 minutos, com o mesmo cabeçalho `X-Cron-Segredo`. Sem isso o Consultor funciona, mas
   não confere as fontes nem importa o CNES. O Diário Oficial (INLABS) entra se ela criar uma conta lá.
-- **ADR-164, curadora do Consultor:** depois do deploy, marcar `Curadora do Consultor` na conta em que ela atende (admin › Psicólogos › Permissões). Ela acha que essa conta é também a superusuária; a recomendação aceita é
-  deixar a superusuária numa conta separada. Conferir no admin qual conta tem "Superusuário" antes de tirar.
+- **ADR-164, curadora do Consultor:** ✅ 2026-12-15, no ar (migrações aplicadas no deploy) e a conta dela
+  (`id 2`, a única superusuária de produção) marcada como curadora. **Falta:** separar a superusuária numa conta
+  só de administração e então desmarcar "Superusuário" na conta do dia a dia — nessa ordem, para não perder o admin.
 - **E7 / P-92:** preço e modelo de assinatura (com os sócios). Trava a seção de preço do E5.
 - **P-115:** as cartilhas e notas técnicas do CFP podem entrar no acervo com o texto? Hoje entram só como link + ficha.
 - **Conta Google do Polaris (`polaris.allos@gmail.com`):** decidido em 2026-12-08 que ela vira a dona de todos os
