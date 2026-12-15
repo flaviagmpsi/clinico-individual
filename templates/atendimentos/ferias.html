@@ -107,7 +107,8 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
                 <form method="post" action="{% url 'atendimentos:ferias_voltei' p.pk %}" class="m-0">{% csrf_token %}
                   <button class="btn btn-sm btn-outline-secondary" type="submit">Voltei hoje</button></form>
               {% else %}
-                <form method="post" action="{% url 'atendimentos:ferias_apagar' p.pk %}" class="m-0">{% csrf_token %}
+                <form method="post" action="{% url 'atendimentos:ferias_apagar' p.pk %}" class="m-0"
+                      data-confirmar="Apagar estas férias?" data-confirmar-texto="As sessões desses dias voltam a ser previstas e lembradas." data-confirmar-botao="Apagar férias">{% csrf_token %}
                   <button class="btn btn-sm btn-outline-danger" type="submit">Apagar férias</button></form>
               {% endif %}
             </div>

@@ -26,6 +26,7 @@ from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from core import auditoria
+from pacientes import busca
 from core.models import RegistroAuditoria
 from pacientes.forms import (
     CasoColetivoForm,
@@ -65,12 +66,7 @@ class ListaPacientes(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         pacientes = pacientes_encerrados() if self.situacao() == "encerrados" else pacientes_ativos()
-        busca = self.request.GET.get("q", "").strip()
-        if busca:
-            pacientes = pacientes.filter(
-                Q(nome__icontains=busca) | Q(cpf__contains=busca) | Q(email__icontains=busca)
-            )
-        return pacientes
+        return busca.buscar(pacientes, self.request.GET.get("q", ""))
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)

@@ -73,3 +73,29 @@ class NomeLevaAFicha(TransactionTestCase):
         """A linha da tabela continua levando à ação dela; só o nome leva à ficha."""
         resposta = self.client.get(reverse("financeiro:mes"))
         self.assertContains(resposta, ":not(.link-paciente)")
+
+
+class ConfirmacaoDoPolaris(SimpleTestCase):
+    """Etapa 6: nenhuma tela usa o `confirm()` do navegador; a confirmação é a janela do Polaris (`data-confirmar`)."""
+
+    def test_nenhum_template_usa_confirm_do_navegador(self):
+        from pathlib import Path
+        raiz = Path(__file__).resolve().parents[2] / "templates"
+        com_confirm = [str(a.relative_to(raiz)) for a in raiz.rglob("*.html")
+                       if "confirm('" in a.read_text(encoding="utf-8") and "vitrine" not in a.parts]
+        self.assertEqual(com_confirm, [])
+
+    def test_as_acoes_que_apagam_pedem_confirmacao(self):
+        from pathlib import Path
+        raiz = Path(__file__).resolve().parents[2] / "templates"
+        for arquivo, rota in [("atendimentos/editar.html", "atendimentos:excluir"),
+                              ("agenda/horarios.html", "agenda:excluir"),
+                              ("agenda/horarios.html", "agenda:compromisso_excluir"),
+                              ("atendimentos/ferias.html", "atendimentos:ferias_apagar"),
+                              ("consultor/conversas.html", "consultor:apagar"),
+                              ("documentos/modelo.html", "documentos:excluir"),
+                              ("prontuarios/escrever.html", "prontuarios:descartar"),
+                              ("pacientes/detalhe.html", "pacientes:excluir")]:
+            texto = (raiz / arquivo).read_text(encoding="utf-8")
+            trecho = texto[texto.index(f"{{% url '{rota}'"):][:600]
+            self.assertIn("data-confirmar=", trecho, f"{arquivo}: {rota}")

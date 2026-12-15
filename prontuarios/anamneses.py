@@ -5,6 +5,7 @@ from django.db import transaction
 
 from core import auditoria
 
+from prontuarios import rascunho_automatico
 from prontuarios.models import Anamnese, RespostaDeAnamnese, TemaDeAnamnese
 from prontuarios.temas import TEMAS_SUGERIDOS
 
@@ -47,6 +48,7 @@ def salvar(paciente, textos: dict[int, str]) -> Anamnese | None:
     Anamnese que ainda não existe e chega sem uma linha escrita **não é criada**: é o mesmo cuidado da ADR-085 —
     abrir a aba e sair não deve deixar registro clínico vazio para trás.
     """
+    rascunho_automatico.apagar(paciente)   # o que estava na tela vai ser salvo agora; o guardado sozinho sai
     anamnese = Anamnese.objects.filter(paciente=paciente).first()
     escreveu = any((texto or "").strip() for texto in textos.values())
     criada = anamnese is None

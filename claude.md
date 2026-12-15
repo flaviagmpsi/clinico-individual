@@ -133,6 +133,17 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Toda cor nova é medida antes de entrar**: 4,5:1 para texto, 3:1 para borda e elemento de interface (por isso a
   borda de campo é `#8E8CA4`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
   relance — agenda, frequência (ADR-110 continua valendo; a barra lateral de 5px da cor do estado saiu).
+- **Confirmar, travar, buscar e guardar** (Etapa 6 da rodada de UX de 2026-12-14). **Nada de `confirm()` do
+  navegador:** quem apaga ou não se desfaz põe no `<form>` (ou no botão) `data-confirmar` (a pergunta),
+  `data-confirmar-texto` (a consequência), `data-confirmar-botao` (o nome da ação: "Excluir pagamento", nunca "OK") e
+  `data-confirmar-tom="neutro"` quando não apaga nada; a janela é o `<dialog>` do `base.html`, foco no Cancelar, Esc
+  fecha. **Clique duplo:** todo formulário POST trava os botões ao sair (o clicado vai junto); quem trata o envio por
+  fetch cancela o evento, e `data-sem-trava` desliga. **Busca de lista:** `form[data-busca-ao-digitar="#alvo"]` com
+  `.campo-de-busca` (lupa, ✕ `.limpar-busca`), troca só o alvo 0,3s depois de digitar e põe o `?q=` na URL; no
+  servidor, sem acento por `translate` (sem extensão no banco) e documento com ou sem pontuação (`pacientes.busca`).
+  **Rascunho automático:** `RascunhoAutomatico`, no servidor, nunca no navegador; a tela inclui
+  `prontuarios/_rascunho_automatico.html` e `_cancelar_edicao.html`, e todo serviço que salva o texto chama
+  `rascunho_automatico.apagar`.
 - **Botões e escolhas** (Etapa 5 da rodada de UX de 2026-12-14). **Dois tamanhos:** `.btn` tem 36px (cabeçalho,
   cartão, tabela, filtro); `.btn-grande` tem 44px (o botão final de formulário e de folha lateral, com o Cancelar ao
   lado) e no celular todo botão tem 44px. Só ícone é `.btn-icone` (quadrado de 36px), sempre com `title` e

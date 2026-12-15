@@ -44,7 +44,9 @@ class ZonaDePerigo(TransactionTestCase):
         self.assertContains(resposta, "Encerrar cadastro")
         self.assertContains(resposta, "Arquivar guarda o histórico e tira o paciente das listas. Excluir apaga de vez.")
         self.assertContains(resposta, reverse("atendimentos:desfecho", args=[self.caso_novo.pk]))
-        self.assertContains(resposta, "Excluir Cadastro Novo Fictício de vez? Não há como desfazer.")
+        # Etapa 6: a pergunta vai para a janela de confirmação do Polaris, com a consequência à parte.
+        self.assertContains(resposta, 'data-confirmar="Excluir Cadastro Novo Fictício de vez?"')
+        self.assertContains(resposta, "Não há como desfazer.")
         self.assertNotContains(resposta, "Não dá para excluir")
         self.assertNotContains(resposta, "Arquivar ou excluir este paciente")
 

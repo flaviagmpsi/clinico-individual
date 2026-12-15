@@ -181,7 +181,7 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
           O que já foi cobrado, recebido e emitido antes dessa data continua como está — o passado não é reescrito.
         </div>
         <button type="submit" class="btn btn-outline-primary btn-sm mt-3"
-                onclick="return confirm('Passar a atender como {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %} a partir da data informada?')">
+                data-confirmar="Passar a atender como {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %}?" data-confirmar-texto="A mudança vale a partir da data informada." data-confirmar-botao="Mudar para {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %}" data-confirmar-tom="neutro">
           Mudar para {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %}
         </button>
       </form>

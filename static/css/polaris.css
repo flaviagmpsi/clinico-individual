@@ -263,6 +263,7 @@ body > * { position: relative; z-index: 1; }
   @view-transition { navigation: none; }
   .abertura { animation: abertura-fim-rm 1s step-end forwards; }
   .abertura .marca-loader { animation: none; opacity: 1; }
+  .dialogo-confirmar[open] { animation: none; }
 }
 @keyframes abertura-fim-rm { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 /* Barra fina de progresso no topo, durante navegações que demoram (cold start, telas lentas). */
@@ -582,6 +583,17 @@ td > a.text-decoration-none:hover, .list-unstyled > li > a:hover { text-decorati
 }
 
 /* ---------- formulário ---------- */
+/* Campo de busca (Etapa 6): lupa dentro, ✕ para limpar, e o botão Buscar só para quem está sem JavaScript. */
+.busca { display: flex; gap: 8px; align-items: center; max-width: 460px; }
+.campo-de-busca { position: relative; flex: 1 1 auto; }
+.campo-de-busca > .bi-search { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--suave); pointer-events: none; }
+.campo-de-busca > .form-control { padding-left: 2.3rem; padding-right: 2.6rem; }
+.campo-de-busca > .form-control::-webkit-search-cancel-button { display: none; }
+.campo-de-busca > .limpar-busca { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: inline-flex;
+  align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--raio-controle); color: var(--suave); }
+.campo-de-busca > .limpar-busca:hover { color: var(--texto); background: var(--tinta-fundo); }
+.campo-de-busca > .limpar-busca:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+@media (max-width: 767.98px) { .busca { max-width: none; } }
 /* A data inteira sempre cabe, com o ícone do calendário (Etapa 5: "Pago em" aparecia como "13/12/202" na folha). */
 input[type="date"].form-control { min-width: 10.5rem; font-variant-numeric: tabular-nums; }
 .form-label { font-size: var(--t-apoio); font-weight: 500; color: var(--suave); margin-bottom: .25rem; }
@@ -848,6 +860,21 @@ a.bloco-grade.tipo-livre:hover, a.bloco-grade.tipo-paciente:hover { box-shadow: 
 .rounded { border-radius: var(--raio) !important; }
 .rounded-top-0 { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 hr { border-color: var(--linha); opacity: 1; }
+/* Rascunho automático (Etapa 6): a hora em que o texto foi guardado, discreta ao lado dos botões. */
+.rascunho-estado { font-size: var(--t-apoio); color: var(--suave); font-variant-numeric: tabular-nums; }
+/* Confirmação do Polaris (Etapa 6): flutua como painel, vermelho cheio só no botão de quem apaga. */
+.dialogo-confirmar { border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--painel); color: var(--texto);
+  box-shadow: var(--sombra-flutuante); padding: 1.5rem; width: min(440px, calc(100vw - 2rem)); }
+.dialogo-confirmar::backdrop { background: rgba(21, 18, 63, .38); }
+.dialogo-confirmar[open] { animation: dialogo-abre 160ms var(--curva); }
+@keyframes dialogo-abre { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+.dialogo-confirmar .titulo { font-family: var(--f-texto); font-size: var(--t-secao); font-weight: 600; margin: 0 0 .5rem; }
+.dialogo-confirmar .texto { font-size: var(--t-texto); color: var(--suave); margin: 0 0 1.25rem; }
+.dialogo-confirmar .acoes { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 767.98px) {
+  .dialogo-confirmar { margin: auto auto 0; width: 100%; max-width: none; border-radius: var(--raio-grande) var(--raio-grande) 0 0; }
+  .dialogo-confirmar .acoes { flex-direction: column-reverse; } .dialogo-confirmar .acoes .btn { width: 100%; }
+}
 .modal-content { border-radius: var(--raio-grande); border-color: var(--linha); background: var(--painel); box-shadow: var(--sombra-flutuante); }
 
 /* ---------- entrada da página ---------- */

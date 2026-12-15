@@ -68,12 +68,12 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
                 <li><a class="dropdown-item" href="{% url 'financeiro:receita_editar' o.receita.pk %}">Editar ganho</a></li>
                 {% if o.receita.mensal and not o.receita.fim %}
                 <li><form method="post" action="{% url 'financeiro:receita_encerrar' o.receita.pk %}"
-                          onsubmit="return confirm('{{ o.receita.descricao|escapejs }} deixa de aparecer depois de {{ inicio|date:"m/Y" }}. Continuar?')">
+                          data-confirmar="Parar de repetir {{ o.receita.descricao }}?" data-confirmar-texto="Deixa de aparecer depois de {{ inicio|date:'m/Y' }}. Os meses anteriores não mudam." data-confirmar-botao="Parar de repetir" data-confirmar-tom="neutro">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
                   <button type="submit" class="dropdown-item">Este é o último mês</button></form></li>
                 {% endif %}
                 <li><form method="post" action="{% url 'financeiro:receita_excluir' o.receita.pk %}"
-                          onsubmit="return confirm('Excluir {{ o.receita.descricao|escapejs }}{% if o.receita.mensal %} de todos os meses{% endif %}?')">
+                          data-confirmar="Excluir {{ o.receita.descricao }}{% if o.receita.mensal %} de todos os meses{% endif %}?" data-confirmar-texto="Não há como desfazer." data-confirmar-botao="Excluir ganho">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
                   <button type="submit" class="dropdown-item text-danger">Excluir ganho</button></form></li>
               </ul>

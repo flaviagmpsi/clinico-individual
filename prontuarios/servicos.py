@@ -16,6 +16,7 @@ from django.utils.formats import date_format
 
 from atendimentos.models import Consulta
 from pacientes.models import Caso, Paciente
+from prontuarios import rascunho_automatico
 from prontuarios.models import FichaDoProntuario, Prontuario, VersaoProntuario
 
 
@@ -112,6 +113,7 @@ def salvar_rascunho(consulta: Consulta, paciente: Paciente, *, texto: str, motiv
     if origem is not None:
         rascunho.origem = origem
     rascunho.save()
+    rascunho_automatico.apagar(paciente, consulta)   # o texto da tela agora está salvo; o guardado sozinho sai
     return rascunho
 
 
@@ -135,6 +137,7 @@ def descartar_rascunho(consulta: Consulta, paciente: Paciente) -> None:
     rascunho.delete()
     if not prontuario.versoes.exists():
         prontuario.delete()
+    rascunho_automatico.apagar(paciente, consulta)
 
 
 

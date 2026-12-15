@@ -1,0 +1,5 @@
+{% comment %}"Cancelar edição" (Etapa 6): apaga o rascunho automático e volta à tela como estava da última vez que foi
+salva. Pergunta antes só se há algo escrito e não salvo — o script do rascunho põe ou tira o `data-confirmar`.{% endcomment %}
+<button type="submit" formaction="{{ url }}" formnovalidate name="acao" value="cancelar" class="btn btn-grande btn-outline-secondary"
+        data-cancelar-edicao data-pergunta="Cancelar a edição?" data-confirmar-texto="O que você escreveu depois da última vez que salvou é apagado."
+        data-confirmar-botao="Apagar o que escrevi">Cancelar edição</button>

@@ -18,8 +18,9 @@ obrigatório. Diferente do registro de sessão, ela se edita.
     <div class="small text-muted mb-3">Anamnese{% if anamnese %} · atualizada em {{ anamnese.atualizado_em|date:"d/m/Y H:i" }} · {{ anamnese.preenchidos }} de {{ form.blocos|length }} temas preenchidos{% endif %}
       {% ajuda "anamnese" sozinho %}A anamnese é <strong>opcional</strong>: use se fizer parte do seu jeito de trabalhar. Preencha só os temas que fizerem sentido e volte quando quiser — ela pode ser editada. É registro seu: <strong>não entra no prontuário geral</strong> que se entrega ao paciente.{% fimajuda %}</div>
 
-    <form method="post" novalidate>
+    <form method="post" novalidate id="formulario-anamnese"{% if recuperado %} data-recuperado{% endif %}>
       {% csrf_token %}
+      {% if recuperado %}{% include "prontuarios/_texto_recuperado.html" %}{% endif %}
       {% if form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>{% endif %}
       <div class="row g-3">
         {% for tema, campo in form.campos_dos_blocos %}
@@ -73,11 +74,15 @@ obrigatório. Diferente do registro de sessão, ela se edita.
         </div>
       {% endif %}
 
-      <div class="mt-3">
+      <div class="mt-3 d-flex flex-wrap align-items-center gap-2">
         <button type="submit" class="btn btn-grande btn-primary">Salvar anamnese</button>
-        <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-grande btn-outline-secondary">Cancelar</a>
+        {% url 'prontuarios:anamnese_rascunho' paciente.pk as url_rascunho %}
+        {% include "prontuarios/_cancelar_edicao.html" with url=url_rascunho %}
+        <span class="rascunho-estado" data-rascunho-estado aria-live="polite"></span>
       </div>
     </form>
+    {% url 'prontuarios:anamnese_rascunho' paciente.pk as url_rascunho %}
+    {% include "prontuarios/_rascunho_automatico.html" with form="#formulario-anamnese" url=url_rascunho %}
   </div>
 </div>
 {% endblock %}

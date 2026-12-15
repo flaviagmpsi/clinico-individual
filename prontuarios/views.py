@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html
 from django.views import View
 from django.views.generic import FormView, TemplateView
@@ -19,7 +20,7 @@ from atendimentos.models import Consulta
 from core import auditoria
 from pacientes.models import Paciente
 from contas import abordagens as catalogo
-from prontuarios import anamneses, guia, ia, redacao, servicos
+from prontuarios import anamneses, guia, ia, rascunho_automatico, redacao, servicos
 from prontuarios.forms import AnamneseForm, ProntuarioForm, TemaDeAnamneseForm
 from prontuarios.models import Anamnese, TemaDeAnamnese, VersaoProntuario
 
@@ -72,8 +73,15 @@ class EscreverProntuario(_ComConviteDeIA, LoginRequiredMixin, _ComAlvo, FormView
             auditoria.registrar(auditoria.Acao.VER, self.registro().prontuario)
         return resposta
 
+    def automatico(self):
+        if not hasattr(self, "_automatico"):
+            self._automatico = rascunho_automatico.de(self.alvo()[1], self.alvo()[0])
+        return self._automatico
+
     def get_initial(self):
         registro = self.registro()
+        if self.automatico() is not None:
+            return {"texto": self.automatico().textos.get("texto", "")}
         if registro.rascunho is not None:
             return {"texto": registro.rascunho.texto}
         if registro.vigente is not None:
@@ -84,6 +92,7 @@ class EscreverProntuario(_ComConviteDeIA, LoginRequiredMixin, _ComAlvo, FormView
         contexto = super().get_context_data(**kwargs)
         consulta, paciente = self.alvo()
         contexto.update(registro=self.registro(), consulta=consulta, paciente=paciente,
+                        recuperado=self.automatico(),
                         # ADR-111: o recurso só aparece com as duas chaves — a do servidor e a da psicóloga.
                         **self.contexto_da_ia(),
                         pontos=ia.PONTOS, aviso_de_sigilo=ia.AVISO_DE_SIGILO,
@@ -207,11 +216,20 @@ class AnamneseDoPaciente(LoginRequiredMixin, FormView):
             auditoria.registrar(auditoria.Acao.VER, self.anamnese())
         return resposta
 
+    def automatico(self):
+        if not hasattr(self, "_automatico"):
+            self._automatico = rascunho_automatico.de(self.paciente())
+        return self._automatico
+
+    def get_initial(self):
+        return dict(self.automatico().textos) if self.automatico() is not None else {}
+
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "blocos": anamneses.blocos(self.anamnese())}
 
     def get_context_data(self, **kwargs):
-        contexto = {**super().get_context_data(**kwargs), "paciente": self.paciente(), "anamnese": self.anamnese()}
+        contexto = {**super().get_context_data(**kwargs), "paciente": self.paciente(), "anamnese": self.anamnese(),
+                    "recuperado": self.automatico()}
         contexto.setdefault("tema_novo", TemaDeAnamneseForm())
         contexto["arquivados"] = TemaDeAnamnese.objects.filter(arquivado=True)
         return contexto
@@ -224,6 +242,16 @@ class AnamneseDoPaciente(LoginRequiredMixin, FormView):
 
     def _mexer_no_roteiro(self, request, acao: str):
         """`tema:novo`, `tema:arquivar:<pk>`, `tema:voltar:<pk>`, `tema:subir:<pk>`, `tema:descer:<pk>`."""
+        # O que estava escrito e não foi salvo vira rascunho automático antes de a tela recarregar: mexer no roteiro
+        # não leva o texto embora (Etapa 6 da rodada de UX de 2026-12-14).
+        # Só os campos que vieram: um envio sem eles não é texto apagado, e não pode cobrir o que está salvo.
+        blocos = anamneses.blocos(self.anamnese())
+        textos = {f"tema_{tema.pk}": request.POST[f"tema_{tema.pk}"] for tema, _ in blocos
+                  if f"tema_{tema.pk}" in request.POST}
+        if textos:
+            rascunho_automatico.guardar_se_mudou(
+                self.paciente(), None, textos,
+                {f"tema_{tema.pk}": resposta.texto if resposta else "" for tema, resposta in blocos})
         partes = acao.split(":")
         if partes[1] == "novo":
             formulario = TemaDeAnamneseForm(request.POST)
@@ -274,3 +302,73 @@ class AtivarEscritaAssistida(LoginRequiredMixin, View):
             "Para desligar, vá em <a href=\"{}\" class=\"alert-link\">Configurações</a>.",
             reverse("contas:configuracoes")))
         return redirect(request.POST.get("voltar") or "prontuarios:lista")
+
+
+class _RascunhoAutomatico(LoginRequiredMixin, View):
+    """Guarda o que está na tela, sozinho, enquanto a psicóloga escreve (Etapa 6 da rodada de UX de 2026-12-14).
+
+    O script da tela manda os campos alguns segundos depois de ela parar de digitar e responde a hora. Texto igual ao
+    que já está salvo não é guardado — e apaga o que houver: é o que impede uma gravação atrasada, chegada depois do
+    "Salvar", de oferecer de volta um texto que já está salvo. `acao=cancelar` é o "Cancelar edição": apaga o rascunho
+    e volta para a tela, como estava da última vez que foi salva.
+    """
+
+    http_method_names = ["post"]
+    campos: tuple[str, ...] = ()
+
+    def post(self, request, *args, **kwargs):
+        paciente, consulta = self.alvo_do_rascunho()
+        if request.POST.get("acao") == "cancelar":
+            rascunho_automatico.apagar(paciente, consulta)
+            return redirect(self.depois_de_cancelar())
+        # Só os campos que vieram: um envio sem eles não é texto apagado, e não pode cobrir o que está salvo.
+        textos = {nome: request.POST[nome] for nome in self.nomes(request) if nome in request.POST}
+        if not textos:
+            return JsonResponse({"guardado": False})
+        try:
+            rascunho = rascunho_automatico.guardar_se_mudou(paciente, consulta, textos, self.textos_salvos())
+        except ValueError as erro:
+            return JsonResponse({"guardado": False, "erro": str(erro)}, status=400)
+        if rascunho is None:
+            return JsonResponse({"guardado": False})
+        return JsonResponse({"guardado": True, "hora": timezone.localtime(rascunho.atualizado_em).strftime("%H:%M")})
+
+
+class RascunhoDoRegistro(_ComAlvo, _RascunhoAutomatico):
+    def alvo_do_rascunho(self):
+        consulta, paciente = self.alvo()
+        return paciente, consulta
+
+    def nomes(self, request):
+        return ["texto"]
+
+    def textos_salvos(self) -> dict[str, str]:
+        registro = servicos.registro_de(*self.alvo())
+        versao = registro.rascunho or registro.vigente
+        return {"texto": versao.texto if versao else ""}
+
+    def depois_de_cancelar(self) -> str:
+        consulta, paciente = self.alvo()
+        return reverse("prontuarios:escrever", kwargs={"consulta_pk": consulta.pk, "paciente_pk": paciente.pk})
+
+
+class RascunhoDaAnamnese(_RascunhoAutomatico):
+    def paciente(self) -> Paciente:
+        if not hasattr(self, "_paciente"):
+            self._paciente = get_object_or_404(Paciente, pk=self.kwargs["pk"])
+        return self._paciente
+
+    def alvo_do_rascunho(self):
+        return self.paciente(), None
+
+    def blocos(self):
+        return anamneses.blocos(Anamnese.objects.filter(paciente=self.paciente()).first())
+
+    def nomes(self, request):
+        return [f"tema_{tema.pk}" for tema, _ in self.blocos()]
+
+    def textos_salvos(self) -> dict[str, str]:
+        return {f"tema_{tema.pk}": resposta.texto if resposta else "" for tema, resposta in self.blocos()}
+
+    def depois_de_cancelar(self) -> str:
+        return reverse("pacientes:detalhe", kwargs={"pk": self.paciente().pk})

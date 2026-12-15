@@ -46,7 +46,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
               <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Sincronizar agora</button>
             </form>
             <form method="post" action="{% url 'atendimentos:google_desconectar' %}"
-                  onsubmit="return confirm('Desligar? O calendário Polaris — Atendimentos sai da sua conta Google, com todos os eventos dele. Sua agenda no Polaris não muda.');">{% csrf_token %}
+                  data-confirmar="Desligar o envio para o Google?" data-confirmar-texto="O calendário Polaris — Atendimentos sai da sua conta Google, com todos os eventos dele. Sua agenda no Polaris não muda." data-confirmar-botao="Desligar envio">{% csrf_token %}
               <button class="btn btn-sm btn-outline-secondary">Desligar</button>
             </form>
           </div>
@@ -108,7 +108,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
             </form>
           {% endif %}
           <form method="post" action="{% url 'atendimentos:google_trazer_desligar' %}"
-                onsubmit="return confirm('Desligar? Os compromissos do Google somem da sua agenda do Polaris. Nada muda no seu Google.');">{% csrf_token %}
+                data-confirmar="Parar de trazer do Google?" data-confirmar-texto="Os compromissos do Google somem da sua agenda do Polaris. Nada muda no seu Google." data-confirmar-botao="Parar de trazer">{% csrf_token %}
             <button class="btn btn-sm btn-outline-secondary">Desligar</button>
           </form>
         {% else %}

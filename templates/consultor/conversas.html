@@ -18,7 +18,8 @@
               <span class="d-block">{{ c.titulo }}</span>
               <span class="small text-muted">{{ c.atualizado_em|date:"d/m/Y" }}</span>
             </a>
-            <form method="post" action="{% url 'consultor:apagar' c.pk %}" class="m-0">{% csrf_token %}
+            <form method="post" action="{% url 'consultor:apagar' c.pk %}" class="m-0"
+                  data-confirmar="Apagar a conversa “{{ c.titulo }}”?" data-confirmar-texto="As perguntas e as respostas dela somem. Não há como desfazer." data-confirmar-botao="Apagar conversa">{% csrf_token %}
               <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Apagar a conversa {{ c.titulo }}">
                 <i class="bi bi-trash" aria-hidden="true"></i> Apagar conversa</button>
             </form>

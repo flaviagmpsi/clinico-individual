@@ -76,7 +76,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
             {% endif %}
             {% if c.situacao != "cadastrado" %}
               <form method="post" action="{% url 'pacientes:convite_cancelar' c.pk %}" class="d-inline"
-                    onsubmit="return confirm('{% if c.situacao == "respondido" %}Cancelar apaga o que o paciente respondeu. Continuar?{% else %}Cancelar este link?{% endif %}')">
+                    data-confirmar="{% if c.situacao == 'expirado' %}Remover este link?{% else %}Cancelar este link?{% endif %}" data-confirmar-texto="{% if c.situacao == 'respondido' %}O que o paciente respondeu é apagado.{% else %}O link deixa de funcionar.{% endif %}" data-confirmar-botao="{% if c.situacao == 'expirado' %}Remover link{% else %}Cancelar link{% endif %}">
                 {% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}"><button type="submit" class="btn btn-sm btn-link text-danger py-0">{% if c.situacao == "expirado" %}remover{% else %}cancelar{% endif %}</button>
               </form>
             {% endif %}

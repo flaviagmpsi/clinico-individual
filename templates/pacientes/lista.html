@@ -2,7 +2,8 @@
 {% load formatos %}
 {% block titulo %}Pacientes{% endblock %}
 
-{% block titulo_pagina %}Pacientes<span class="apoio-titulo">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ pacientes|length }}{% endif %} {% if situacao == "encerrados" %}encerrado{% else %}em atendimento{% endif %}</span>{% endblock %}
+{% comment %}O total não segue a busca: a busca troca só a lista, enquanto se digita, e o título ficaria desencontrado dela.{% endcomment %}
+{% block titulo_pagina %}Pacientes<span class="apoio-titulo">{% if situacao == "encerrados" %}{{ total_encerrados }} encerrado{{ total_encerrados|pluralize }}{% else %}{{ total_ativos }} em atendimento{% endif %}</span>{% endblock %}
 {% block acoes_pagina %}
 {% comment %}ADR-081: duas portas para o mesmo cadastro — o psicólogo escreve, ou o paciente preenche pelo link.{% endcomment %}
   <a href="{% url 'pacientes:convites' %}" class="btn btn-outline-primary btn-sm position-relative">
@@ -20,16 +21,21 @@
   <a href="{% url 'pacientes:lista' %}?situacao=encerrados"{% if situacao == 'encerrados' %} aria-current="true"{% endif %}>Encerrados <span class="conta">{{ total_encerrados }}</span></a>
 </nav>
 
-<form method="get" class="mb-3">
+{% comment %}Etapa 6 da rodada de 2026-12-14: a busca acontece enquanto se digita (0,3s depois de parar), troca só a
+lista e deixa o `?q=` na URL. Sem JavaScript, o botão Buscar continua enviando o formulário.{% endcomment %}
+<form method="get" class="busca mb-3" role="search" data-busca-ao-digitar="#resultado-da-busca">
   {% if situacao == 'encerrados' %}<input type="hidden" name="situacao" value="encerrados">{% endif %}
-  <div class="input-group input-group-sm" style="max-width:420px">
-    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-    <input type="search" name="q" value="{{ busca }}" class="form-control"
-           placeholder="Buscar por nome, CPF ou e-mail">
-    {% if busca %}<a href="{% url 'pacientes:lista' %}{% if situacao == 'encerrados' %}?situacao=encerrados{% endif %}" class="btn btn-outline-secondary">Limpar</a>{% endif %}
-    <button class="btn btn-outline-primary">Buscar</button>
+  <div class="campo-de-busca">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label class="visually-hidden" for="busca-pacientes">Buscar paciente</label>
+    <input type="search" id="busca-pacientes" name="q" value="{{ busca }}" class="form-control" autocomplete="off"
+           placeholder="Nome, CPF, e-mail ou telefone">
+    <a href="{% url 'pacientes:lista' %}{% if situacao == 'encerrados' %}?situacao=encerrados{% endif %}"
+       class="limpar-busca"{% if not busca %} hidden{% endif %} title="Limpar busca" aria-label="Limpar busca"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
   </div>
+  <button class="btn btn-outline-primary sem-js">Buscar</button>
 </form>
+<div id="resultado-da-busca" aria-live="polite">
 
 {% comment %}
 ADR-109: a lista virou blocos. A tabela tratava todo paciente como uma linha igual às outras; o bloco dá ao nome
@@ -113,12 +119,12 @@ junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual a
 {% if is_paginated %}
 <nav class="mt-3"><ul class="pagination pagination-sm mb-0">
   {% if page_obj.has_previous %}
-    <li class="page-item"><a class="page-link" href="?situacao={{ situacao }}&q={{ busca }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+    <li class="page-item"><a class="page-link" href="?situacao={{ situacao }}&amp;q={{ busca|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a></li>
   {% endif %}
   <li class="page-item disabled"><span class="page-link">
     {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
   {% if page_obj.has_next %}
-    <li class="page-item"><a class="page-link" href="?situacao={{ situacao }}&q={{ busca }}&page={{ page_obj.next_page_number }}">Próxima</a></li>
+    <li class="page-item"><a class="page-link" href="?situacao={{ situacao }}&amp;q={{ busca|urlencode }}&amp;page={{ page_obj.next_page_number }}">Próxima</a></li>
   {% endif %}
 </ul></nav>
 {% endif %}
@@ -126,7 +132,16 @@ junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual a
 {% else %}
 <div class="card"><div class="card-body text-center text-muted py-5">
   {% if busca %}
-    Nenhum paciente encontrado para <strong>{{ busca }}</strong>.
+    <p class="mb-3">Nenhum paciente {% if situacao == 'encerrados' %}encerrado {% endif %}encontrado para <strong>{{ busca }}</strong>.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a href="{% url 'pacientes:lista' %}{% if situacao == 'encerrados' %}?situacao=encerrados{% endif %}" class="btn btn-sm btn-outline-secondary">Limpar busca</a>
+      {% if situacao == 'encerrados' %}
+        <a href="{% url 'pacientes:lista' %}?q={{ busca|urlencode }}" class="btn btn-sm btn-outline-secondary">Procurar em atendimento</a>
+      {% else %}
+        <a href="{% url 'pacientes:lista' %}?situacao=encerrados&amp;q={{ busca|urlencode }}" class="btn btn-sm btn-outline-secondary">Procurar nos encerrados</a>
+      {% endif %}
+      <a data-painel="largo" href="{% url 'pacientes:novo' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary">Cadastrar novo paciente</a>
+    </div>
   {% elif situacao == 'encerrados' %}
     Nenhum atendimento encerrado.
   {% else %}
@@ -135,6 +150,7 @@ junto do número. Os dois recortes já vêm no HTML; o botão só escolhe qual a
   {% endif %}
 </div></div>
 {% endif %}
+</div>
 
 {% include "indicadores/_presenca_dos_pacientes.html" %}
 {% include "indicadores/_graficos.html" %}

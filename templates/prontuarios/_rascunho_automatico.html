@@ -1,0 +1,61 @@
+{% comment %}
+Etapa 6 da rodada de UX de 2026-12-14: o rascunho que se guarda sozinho, no servidor. Incluído logo depois do
+formulário que ele vigia, com `url` (para onde mandar) e `form` (o seletor do formulário). Vigia os campos de texto
+que o servidor conhece (`texto` e `tema_*`), espera 3s sem digitar e manda; ao esconder a aba manda o que faltou.
+Ao salvar, não manda mais nada. O botão `[data-cancelar-edicao]` só pergunta antes se há algo ainda não salvo.
+{% endcomment %}
+<script>
+(function () {
+  var form = document.querySelector("{{ form }}");
+  if (!form || !window.fetch) return;
+  var url = "{{ url }}";
+  var estado = form.querySelector("[data-rascunho-estado]");
+  var cancelar = form.querySelector("[data-cancelar-edicao]");
+  var campos = Array.prototype.filter.call(form.querySelectorAll("textarea[name]"), function (c) {
+    return c.name === "texto" || c.name.indexOf("tema_") === 0;
+  });
+  if (!campos.length) return;
+  var foto = function () { return campos.map(function (c) { return c.value; }).join("\u0000"); };
+  var guardado = foto(), espera = null, saindo = false;
+  var sujo = form.hasAttribute("data-recuperado");
+  var dados = function () {
+    var d = new FormData();
+    d.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    campos.forEach(function (c) { d.append(c.name, c.value); });
+    return d;
+  };
+  var avisar = function (texto) { if (estado) estado.textContent = texto; };
+  var mandar = function () {
+    clearTimeout(espera);
+    var agora = foto();
+    if (saindo || agora === guardado) return;
+    fetch(url, { method: "POST", body: dados(), headers: { "X-Requested-With": "fetch" } })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        guardado = agora;
+        avisar(r.guardado ? "Rascunho guardado às " + r.hora : (r.erro || ""));
+      })
+      .catch(function () { avisar("Sem conexão: o rascunho não foi guardado. Ele é guardado quando a conexão voltar."); });
+  };
+  form.addEventListener("input", function (e) {
+    if (campos.indexOf(e.target) < 0) return;
+    sujo = true;
+    clearTimeout(espera);
+    espera = setTimeout(mandar, 3000);
+  });
+  window.addEventListener("online", mandar);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "hidden" || saindo || foto() === guardado || !navigator.sendBeacon) return;
+    clearTimeout(espera);
+    if (navigator.sendBeacon(url, dados())) guardado = foto();
+  });
+  form.addEventListener("submit", function (e) {
+    // Salvar e mexer no roteiro levam os campos junto: o servidor cuida deles, e daqui não sai mais nada.
+    if (!e.defaultPrevented) { saindo = true; clearTimeout(espera); }
+  });
+  if (cancelar) cancelar.addEventListener("click", function () {
+    if (sujo) { cancelar.setAttribute("data-confirmar", cancelar.dataset.pergunta); }
+    else { cancelar.removeAttribute("data-confirmar"); }
+  });
+})();
+</script>

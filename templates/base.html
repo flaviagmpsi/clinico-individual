@@ -118,6 +118,22 @@ fora do `main` para não pular o conteúdo, e some e volta sem mexer no resto da
   {% endif %}
 </main>
 
+{% comment %}
+Etapa 6 da rodada de 2026-12-14: a confirmação do Polaris, no lugar do `confirm()` do navegador. Quem pede é o
+formulário (ou o botão que envia) com `data-confirmar` (a pergunta), `data-confirmar-texto` (a consequência),
+`data-confirmar-botao` (o nome da ação) e `data-confirmar-tom="neutro"` quando não apaga nada. O foco começa no
+Cancelar, Esc fecha e o foco volta para quem abriu. Sem JavaScript, o formulário envia direto, como antes.
+{% endcomment %}
+<dialog class="dialogo-confirmar" id="dialogoConfirmar" aria-labelledby="dialogoConfirmarTitulo" aria-describedby="dialogoConfirmarTexto">
+  <form method="dialog">
+    <h2 class="titulo" id="dialogoConfirmarTitulo"></h2>
+    <p class="texto" id="dialogoConfirmarTexto"></p>
+    <div class="acoes">
+      <button type="submit" value="cancelar" class="btn btn-grande btn-outline-secondary" autofocus>Cancelar</button>
+      <button type="submit" value="sim" class="btn btn-grande btn-danger" data-confirmar-sim></button>
+    </div>
+  </form>
+</dialog>
 {% comment %}ADR-140: aviso flutuante com Desfazer. Nasce de uma ação de cadastro (guardada na sessão) e aparece na
 tela de origem. O Desfazer é um POST real (funciona sem JavaScript); o aviso some sozinho em alguns segundos.{% endcomment %}
 {% if desfazer %}
@@ -539,6 +555,123 @@ navegador que já foram vistos. Esc ou um clique fora fecham o balão; o foco vo
     var dados = new FormData(form);
     dados.set("tema", valor);
     fetch(form.action, { method: "POST", body: dados, headers: { "X-Requested-With": "fetch" } });
+  });
+})();
+</script>
+<script>
+/* A confirmação do Polaris (Etapa 6). Escuta o envio na captura, antes de qualquer outro tratamento (folha lateral,
+   barra de progresso, clique duplo): sem a resposta, nada daquilo começa. Confirmado, reenvia com o mesmo botão. */
+(function () {
+  var dialogo = document.getElementById("dialogoConfirmar");
+  if (!dialogo || typeof dialogo.showModal !== "function") return;
+  var titulo = document.getElementById("dialogoConfirmarTitulo");
+  var texto = document.getElementById("dialogoConfirmarTexto");
+  var sim = dialogo.querySelector("[data-confirmar-sim]");
+  var pendente = null;
+  var pedido = function (form, botao) {
+    var fonte = botao && botao.hasAttribute("data-confirmar") ? botao : form;
+    return fonte.hasAttribute("data-confirmar") ? fonte : null;
+  };
+  document.addEventListener("submit", function (e) {
+    var form = e.target, botao = e.submitter;
+    if (form.dataset.confirmado === "1") { delete form.dataset.confirmado; return; }
+    var fonte = pedido(form, botao);
+    if (!fonte) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    pendente = { form: form, botao: botao, volta: botao || document.activeElement };
+    titulo.textContent = fonte.dataset.confirmar;
+    texto.textContent = fonte.dataset.confirmarTexto || "";
+    texto.hidden = !fonte.dataset.confirmarTexto;
+    sim.textContent = fonte.dataset.confirmarBotao || "Confirmar";
+    var neutro = fonte.dataset.confirmarTom === "neutro";
+    sim.classList.toggle("btn-danger", !neutro);
+    sim.classList.toggle("btn-primary", neutro);
+    dialogo.showModal();
+  }, true);
+  dialogo.addEventListener("close", function () {
+    var p = pendente; pendente = null;
+    if (!p) return;
+    if (dialogo.returnValue === "sim") {
+      p.form.dataset.confirmado = "1";
+      if (p.form.requestSubmit) { p.form.requestSubmit(p.botao || undefined); }
+      else { p.form.submit(); }
+    } else if (p.volta && p.volta.focus) {
+      p.volta.focus();
+    }
+    dialogo.returnValue = "";
+  });
+  // Clique fora da janela é o mesmo que Cancelar.
+  dialogo.addEventListener("click", function (e) { if (e.target === dialogo) dialogo.close("cancelar"); });
+})();
+</script>
+<script>
+/* Clique duplo (Etapa 6): o formulário que grava trava os botões assim que sai, para o segundo clique não gravar
+   duas vezes. Trava depois do envio (setTimeout 0) para o botão clicado ainda ir junto — "Salvar rascunho" e
+   "Salvar prontuário" são o mesmo formulário. Destrava ao voltar pelo navegador e, por garantia, depois de alguns
+   segundos: o formulário que baixa um arquivo não sai da tela. Quem já trata o envio (folha lateral, busca, tema)
+   cancela o evento, e aqui nada acontece. */
+(function () {
+  var travados = [];
+  var destravar = function () {
+    travados.forEach(function (b) { b.disabled = false; b.removeAttribute("aria-busy"); });
+    travados = [];
+  };
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || (form.method || "").toLowerCase() !== "post" || form.hasAttribute("data-sem-trava")) return;
+    var botoes = Array.prototype.slice.call(form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]'));
+    if (form.id) botoes = botoes.concat(Array.prototype.slice.call(document.querySelectorAll('[form="' + form.id + '"]')));
+    var clicado = e.submitter;
+    setTimeout(function () {
+      botoes.forEach(function (b) { if (!b.disabled) { b.disabled = true; travados.push(b); } });
+      if (clicado) clicado.setAttribute("aria-busy", "true");
+      setTimeout(destravar, 8000);
+    }, 0);
+  });
+  window.addEventListener("pageshow", destravar);
+})();
+</script>
+<script>
+/* Busca enquanto se digita (Etapa 6 da rodada de 2026-12-14). O formulário de busca diz, em `data-busca-ao-digitar`,
+   qual pedaço da tela troca. Espera 0,3s depois da última tecla, busca a página com o `?q=`, troca só aquele pedaço e
+   deixa a URL igual à do resultado — voltar, recarregar e mandar o link dão no mesmo lugar. Sem fetch, nada muda:
+   o botão Buscar envia o formulário como sempre. */
+(function () {
+  document.querySelectorAll("form[data-busca-ao-digitar]").forEach(function (form) {
+    if (!window.fetch || !window.DOMParser) return;
+    var alvo = document.querySelector(form.dataset.buscaAoDigitar);
+    var campo = form.querySelector('input[type="search"]');
+    var limpar = form.querySelector(".limpar-busca");
+    if (!alvo || !campo) return;
+    form.querySelectorAll(".sem-js").forEach(function (b) { b.hidden = true; });
+    var espera = null, pedido = 0;
+    var buscar = function () {
+      var url = new URL(form.action || location.href, location.href);
+      url.search = new URLSearchParams(new FormData(form)).toString();
+      if (!campo.value.trim()) url.searchParams.delete("q");
+      var meu = ++pedido;
+      alvo.setAttribute("aria-busy", "true");
+      fetch(url, { headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+          if (meu !== pedido) return;          // uma resposta velha não apaga a mais nova
+          var novo = new DOMParser().parseFromString(html, "text/html").querySelector(form.dataset.buscaAoDigitar);
+          if (novo) alvo.innerHTML = novo.innerHTML;
+          history.replaceState(null, "", url.pathname + url.search);
+        })
+        .catch(function () { if (meu === pedido) form.submit(); })   // falhou: a página inteira resolve
+        .finally(function () { if (meu === pedido) alvo.removeAttribute("aria-busy"); });
+    };
+    campo.addEventListener("input", function () {
+      if (limpar) limpar.hidden = !campo.value;
+      clearTimeout(espera);
+      espera = setTimeout(buscar, 300);
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(espera); buscar(); });
+    if (limpar) limpar.addEventListener("click", function (e) {
+      e.preventDefault(); campo.value = ""; limpar.hidden = true; campo.focus(); clearTimeout(espera); buscar();
+    });
   });
 })();
 </script>

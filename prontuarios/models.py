@@ -243,3 +243,54 @@ class RespostaDeAnamnese(TenantOwnedModel):
         super().clean()
         exigir_mesmo_dono(self, anamnese=self.anamnese if self.anamnese_id else None,
                           tema=self.tema if self.tema_id else None)
+
+
+class RascunhoAutomatico(Auditado, TenantOwnedModel):
+    """O que está sendo escrito e ainda não foi salvo — na anamnese ou no registro de uma sessão (Etapa 6 da rodada
+    de UX de 2026-12-14).
+
+    A tela guarda sozinha, alguns segundos depois de a psicóloga parar de digitar, para uma queda de conexão ou uma
+    aba fechada não levar o texto embora. Fica **no servidor**, com dono e RLS como todo dado clínico — nunca no
+    navegador, que pode ser de outra pessoa ou de um computador compartilhado.
+
+    **Não é registro.** Não vira versão do prontuário (ADR-005: a versão nasce quando ela salva), não entra no
+    prontuário geral nem em exportação. Some quando ela salva a tela, quando cancela a edição e, esquecido, depois de
+    30 dias (`prontuarios.rascunho_automatico`).
+
+    `consulta` vazia é o rascunho da anamnese; preenchida, o do registro daquela sessão. `textos` guarda
+    `{"texto": …}` no registro e `{"tema_<id>": …}` na anamnese — os mesmos nomes dos campos da tela.
+    """
+
+    paciente = models.ForeignKey(Paciente, on_delete=models.CASCADE, related_name="rascunhos_automaticos")
+    consulta = models.ForeignKey(Consulta, on_delete=models.CASCADE, null=True, blank=True,
+                                 related_name="rascunhos_automaticos")
+    textos = models.JSONField("Textos", default=dict, blank=True)
+    atualizado_em = models.DateTimeField("Guardado em", auto_now=True)
+
+    class Meta:
+        verbose_name = "Rascunho automático"
+        verbose_name_plural = "Rascunhos automáticos"
+        constraints = [
+            models.UniqueConstraint(fields=["paciente"], condition=models.Q(consulta__isnull=True),
+                                    name="um_rascunho_automatico_por_anamnese"),
+            models.UniqueConstraint(fields=["paciente", "consulta"], condition=models.Q(consulta__isnull=False),
+                                    name="um_rascunho_automatico_por_registro"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Rascunho automático · {self.paciente}"
+
+    def auditoria_titular(self):
+        return self.paciente
+
+    def save(self, *args, **kwargs):
+        # A trilha registra que um rascunho começou e que foi apagado — não cada gravação automática, que viria a
+        # cada pausa na digitação e afogaria o que importa nela (ADR-057). O texto nunca entra na trilha.
+        if self._state.adding:
+            return super().save(*args, **kwargs)
+        return super(Auditado, self).save(*args, **kwargs)
+
+    def clean(self):
+        super().clean()
+        exigir_mesmo_dono(self, paciente=self.paciente if self.paciente_id else None,
+                          consulta=self.consulta if self.consulta_id else None)

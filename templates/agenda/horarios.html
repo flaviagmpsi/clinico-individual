@@ -210,7 +210,8 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
               {% if c.trabalho %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-briefcase" aria-hidden="true"></i> trabalho</span>
               {% else %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-person" aria-hidden="true"></i> não é trabalho</span>{% endif %}
             </span>
-            <form method="post" action="{% url 'agenda:compromisso_excluir' c.pk %}" class="ms-auto m-0">
+            <form method="post" action="{% url 'agenda:compromisso_excluir' c.pk %}" class="ms-auto m-0"
+                  data-confirmar="Remover {{ c.titulo }}?" data-confirmar-texto="O compromisso sai da agenda{% if not c.unico %}, em todas as semanas{% endif %}." data-confirmar-botao="Remover compromisso">
               {% csrf_token %}
               <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>
@@ -231,7 +232,8 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
           {% for b in blocos %}
           <li class="list-group-item d-flex align-items-center">
             {{ b }}
-            <form method="post" action="{% url 'agenda:excluir' b.pk %}" class="ms-auto m-0">
+            <form method="post" action="{% url 'agenda:excluir' b.pk %}" class="ms-auto m-0"
+                  data-confirmar="Remover este horário livre?" data-confirmar-texto="Ele deixa de aparecer como vaga na agenda. As sessões já marcadas não mudam." data-confirmar-botao="Remover horário">
               {% csrf_token %}
               <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </form>

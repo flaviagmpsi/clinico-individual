@@ -70,7 +70,8 @@
   {% include "atendimentos/_dinamica.html" %}
 </form>
 
-<form method="post" action="{% url 'atendimentos:excluir' consulta.pk %}" class="mt-4" style="max-width:640px">
+<form method="post" action="{% url 'atendimentos:excluir' consulta.pk %}" class="mt-4" style="max-width:640px"
+      data-confirmar="Excluir o cadastro desta sessão?" data-confirmar-texto="{% if consulta.avulsa %}A sessão sai da agenda.{% else %}A sessão volta a ficar por cadastrar na agenda.{% endif %} Use para um cadastro feito por engano." data-confirmar-botao="Excluir cadastro">
   {% csrf_token %}
   <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Excluir este cadastro</button>
   <div class="form-text small">Só para cadastro feito por engano.{% if not consulta.avulsa %} A sessão volta a aparecer como pendente.{% endif %}</div>

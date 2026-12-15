@@ -246,7 +246,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               </ul>
               {% if total_recibos_pendentes > 1 %}
                 <form method="post" action="{% url 'financeiro:recibos_emitidos' %}" class="marcar-todos mb-1"
-                      onsubmit="return confirm('Marcar os {{ total_recibos_pendentes }} recibos como emitidos? Faça isso depois de emiti-los no Receita Saúde.');">{% csrf_token %}
+                      data-confirmar="Marcar os {{ total_recibos_pendentes }} recibos como emitidos?" data-confirmar-texto="Faça isso depois de emiti-los no Receita Saúde." data-confirmar-botao="Marcar como emitidos" data-confirmar-tom="neutro">{% csrf_token %}
                   <input type="hidden" name="todos" value="1">
                   <input type="hidden" name="origem" value="{{ request.get_full_path }}">
                   <button type="submit" class="btn btn-sm btn-outline-primary">Marcar todos como emitidos ({{ total_recibos_pendentes }})</button>

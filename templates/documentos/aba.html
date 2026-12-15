@@ -71,7 +71,7 @@ a promessa é ter tudo num lugar só: quem abre esta aba procura o arquivo do pa
           <a href="{% url 'documentos:baixar_arquivo' a.pk %}" class="btn btn-sm btn-link btn-icone" title="Baixar" aria-label="Baixar {{ a.titulo }}">
             <i class="bi bi-download"></i></a>
           <form method="post" action="{% url 'documentos:excluir_arquivo' a.pk %}" class="d-inline"
-                onsubmit="return confirm('Excluir “{{ a.titulo|escapejs }}”? O arquivo é apagado do sistema; o original continua com você.');">
+                data-confirmar="Excluir “{{ a.titulo }}”?" data-confirmar-texto="O arquivo é apagado do sistema; o original continua com você." data-confirmar-botao="Excluir arquivo">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Excluir" aria-label="Excluir {{ a.titulo }}">
               <i class="bi bi-trash"></i></button>

@@ -345,4 +345,29 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
     </div>
   </section>
 
+  <section>
+    <div class="rotulo mb-2">Confirmação, busca e rascunho (Etapa 6)</div>
+    <div class="d-flex flex-column gap-3" style="max-width:520px">
+      <form method="get" action="#" class="busca" role="search" onsubmit="return false">
+        <div class="campo-de-busca">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <label class="visually-hidden" for="vitrine-busca">Buscar paciente</label>
+          <input type="search" id="vitrine-busca" class="form-control" value="joao" placeholder="Nome, CPF, e-mail ou telefone">
+          <a href="#" class="limpar-busca" title="Limpar busca" aria-label="Limpar busca" onclick="return false"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
+        </div>
+      </form>
+      <form method="get" action="#" onsubmit="return false" class="d-flex flex-wrap gap-2"
+            data-confirmar="Excluir o pagamento de R$ 200,00 de 09/12/2026?" data-confirmar-texto="A cobrança volta a ficar em aberto." data-confirmar-botao="Excluir pagamento">
+        <button type="submit" class="btn btn-outline-danger">Abrir a confirmação (apaga)</button>
+        <button type="submit" class="btn btn-outline-secondary" data-confirmar="Dar a mensalidade como quitada?"
+                data-confirmar-texto="O saldo sai da pendência." data-confirmar-botao="Dar como quitada" data-confirmar-tom="neutro">Abrir a confirmação (neutra)</button>
+      </form>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-grande btn-primary">Salvar anamnese</button>
+        <button type="button" class="btn btn-grande btn-outline-secondary">Cancelar edição</button>
+        <span class="rascunho-estado">Rascunho guardado às 14:32</span>
+      </div>
+    </div>
+  </section>
+
 </div>

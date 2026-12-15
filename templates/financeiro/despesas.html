@@ -74,12 +74,12 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
                 <li><a class="dropdown-item" href="{% url 'financeiro:despesa_editar' o.despesa.pk %}">Editar despesa</a></li>
                 {% if o.despesa.mensal and not o.despesa.fim %}
                 <li><form method="post" action="{% url 'financeiro:despesa_encerrar' o.despesa.pk %}"
-                          onsubmit="return confirm('{{ o.despesa.descricao|escapejs }} deixa de aparecer depois de {{ inicio|date:"m/Y" }}. Continuar?')">
+                          data-confirmar="Parar de repetir {{ o.despesa.descricao }}?" data-confirmar-texto="Deixa de aparecer depois de {{ inicio|date:'m/Y' }}. Os meses anteriores não mudam." data-confirmar-botao="Parar de repetir" data-confirmar-tom="neutro">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
                   <button type="submit" class="dropdown-item">Este é o último mês</button></form></li>
                 {% endif %}
                 <li><form method="post" action="{% url 'financeiro:despesa_excluir' o.despesa.pk %}"
-                          onsubmit="return confirm('Excluir {{ o.despesa.descricao|escapejs }}{% if o.despesa.mensal %} de todos os meses{% endif %}?')">
+                          data-confirmar="Excluir {{ o.despesa.descricao }}{% if o.despesa.mensal %} de todos os meses{% endif %}?" data-confirmar-texto="Não há como desfazer." data-confirmar-botao="Excluir despesa">
                   {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
                   <button type="submit" class="dropdown-item text-danger">Excluir despesa</button></form></li>
               </ul>
