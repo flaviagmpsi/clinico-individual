@@ -35,7 +35,7 @@ dia foram para a Agenda, que é onde se faz alguma coisa com eles.
           <div class="col-7 small">
             {% comment %}ADR-106: o número sozinho não dizia o que contava.{% endcomment %}
             <div class="h4 mb-1">{{ retrato.pacientes_ativos }}
-              <span class="fs-6 fw-normal">paciente{{ retrato.pacientes_ativos|pluralize }} ativo{{ retrato.pacientes_ativos|pluralize }}</span></div>
+              <span class="rotulo-numero">paciente{{ retrato.pacientes_ativos|pluralize }} ativo{{ retrato.pacientes_ativos|pluralize }}</span></div>
             {% if retrato.tem_atendimento_coletivo %}
               <div class="text-muted">em {{ retrato.composicao.total }} atendimento{{ retrato.composicao.total|pluralize }} — casal e família contam como um</div>
             {% endif %}

@@ -4,4 +4,4 @@
 .vitrine-claro { background: #F0F0FD; }
 .vitrine-escuro { background: #0A0C18; }
 .vitrine-compacta { font-size: 90%; }
-.vitrine-cabeca { font-family: var(--f-titulo); font-size: .95rem; color: var(--suave); margin-bottom: 10px; }
+.vitrine-cabeca { font-family: var(--f-titulo); font-size: var(--t-texto); color: var(--suave); margin-bottom: 10px; }

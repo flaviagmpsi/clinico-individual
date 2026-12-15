@@ -3,17 +3,17 @@
 /* ADR-140: só o layout do calendário mora aqui; as cores dos cartões de situação vêm do _tema
 (seção 2.2), sem a barra lateral de estado (ADR-110, revista). */
 .calendario { display: grid; gap: 10px; }
-.coluna .cabecalho { background: var(--superficie-2); color: var(--suave); font-size: .82rem; font-weight: 600;
+.coluna .cabecalho { background: var(--superficie-2); color: var(--suave); font-size: var(--t-apoio); font-weight: 600;
                      text-align: center; padding: 8px 6px; border: 1px solid var(--linha); border-bottom: 0;
                      border-radius: var(--raio) var(--raio) 0 0; }
 .coluna .cabecalho.hoje { background: var(--tinta); color: var(--sobre-tinta); border-color: var(--tinta); }
 .coluna .corpo { border: 1px solid var(--linha); border-top: 0; min-height: 120px; padding: 8px;
                  display: flex; flex-direction: column; gap: 6px; border-radius: 0 0 var(--raio) var(--raio); background: var(--superficie); }
 .mes .coluna .corpo { min-height: 96px; padding: 5px; gap: 4px; }
-.mes .cartao { font-size: .72rem; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mes .cartao { font-size: var(--t-apoio); padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mes .cartao small { display: none; }
-.mes .numero { font-variant-numeric: tabular-nums; font-size: .82rem; font-weight: 600; color: var(--suave); }
-.mes .numero.hoje { color: var(--tinta); font-weight: 700; }
+.mes .numero { font-variant-numeric: tabular-nums; font-size: var(--t-apoio); font-weight: 600; color: var(--suave); }
+.mes .numero.hoje { color: var(--tinta); font-weight: 600; }
 /* A arrumação da tela: quem fica onde, por faixa. A ordem no HTML é a mesma nas duas. */
 .agenda-tela { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 8px; align-items: center;
                grid-template-areas: "titulo controles acao" "resumo legenda legenda" "cal cal cal"; }
@@ -40,8 +40,6 @@
   .coluna .corpo { min-height: 0; }
   .agenda-tela { grid-template-columns: 1fr auto; row-gap: 12px;
                  grid-template-areas: "titulo acao" "resumo resumo" "cal cal" "controles controles" "legenda legenda"; }
-  .agenda-titulo > .text-muted { display: block; font-size: .95rem; margin-top: 2px; }
-  .agenda-periodo { display: block; }
   /* Os controles, depois do calendário: a visão de ponta a ponta em quatro partes iguais; embaixo, a navegação
      com o filtro ocupando o resto da linha. Tudo com alvo de toque de 44px. */
   .agenda-controles { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 8px; }

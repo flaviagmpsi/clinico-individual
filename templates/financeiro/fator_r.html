@@ -10,7 +10,7 @@ mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labor
 
 {% block conteudo %}
 <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-  <h1 class="h5 mb-0">Financeiro <span class="text-muted fw-normal">· Fator R</span></h1>
+  <h1 class="h5 mb-0">Financeiro<span class="apoio-titulo">Fator R</span></h1>
 </div>
 {% include "financeiro/_abas.html" %}
 
@@ -43,7 +43,7 @@ mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labor
       <div class="card-header bg-white py-2 fw-semibold">Pró-labore mínimo para o Anexo III</div>
       <div class="card-body">
         {% if resultado.tem_faturamento %}
-          <div class="h4 mb-1">{{ resultado.pro_labore_minimo|reais }}<span class="fs-6 fw-normal"> / mês</span></div>
+          <div class="h4 mb-1">{{ resultado.pro_labore_minimo|reais }}<span class="rotulo-numero">por mês</span></div>
           <div class="text-muted small">É o pró-labore mensal que leva o Fator R a {{ limiar_pct }}% — o piso para ficar no Anexo III (6%) em vez do V (15,5%).</div>
         {% else %}
           <div class="text-muted">Ainda não há faturamento lançado nos últimos 12 meses para calcular.</div>
@@ -81,9 +81,9 @@ mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labor
           <div>
             <div class="rotulo mb-1">Anexo</div>
             {% if resultado.no_anexo_iii %}
-              <span class="badge text-bg-success fs-6"><i class="bi bi-check-circle"></i> Anexo III (6%)</span>
+              <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Anexo III (6%)</span>
             {% else %}
-              <span class="badge text-bg-danger fs-6"><i class="bi bi-exclamation-triangle"></i> Anexo V (15,5%)</span>
+              <span class="badge text-bg-danger"><i class="bi bi-exclamation-triangle"></i> Anexo V (15,5%)</span>
             {% endif %}
           </div>
         </div>

@@ -5,7 +5,7 @@
 
 {% block conteudo %}
 <div class="d-flex align-items-center mb-3">
-  <h1 class="h5 mb-0">Frequência de atendimento <span class="text-muted fw-normal">· {{ caso }}</span></h1>
+  <h1 class="h5 mb-0">Frequência de atendimento<span class="apoio-titulo">{{ caso }}</span></h1>
   {% if individual %}
     <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
   {% else %}

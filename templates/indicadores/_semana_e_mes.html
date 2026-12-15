@@ -12,7 +12,7 @@ Recebe `horas_agora` (`horas.SemanaEMes`).
         <div class="col-6">
           <div class="small text-muted">{{ titulo }}</div>
           <div class="h3 numero mb-0">{{ faixa.horas.texto_total }}
-            <span class="fs-6 fw-normal text-muted d-none d-md-inline">de trabalho</span></div>
+            <span class="rotulo-numero d-none d-md-block">de trabalho</span></div>
           <div class="small text-muted">
             {{ faixa.horas.texto_feitas }} feitas{% if faixa.horas.por_registrar %} · <span class="text-warning-emphasis"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ faixa.horas.texto_por_registrar }} por registrar</span>{% endif %} · {{ faixa.horas.texto_pela_frente }} pela frente
           </div>

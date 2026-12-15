@@ -6,7 +6,7 @@
 
 {% block conteudo %}
 <div class="cabecalho-pagina mb-3">
-  <h1 class="h5 mb-0">Histórico de acesso e alterações <span class="text-muted fw-normal">· {{ paciente.nome }}</span> {% ajuda "historico" sozinho %}Cada vez que os dados deste paciente são vistos, criados, alterados ou excluídos, fica uma linha aqui. A trilha não pode ser editada nem apagada, e registra <strong>quais</strong> campos mudaram — nunca o conteúdo.{% fimajuda %}</h1>
+  <h1 class="h5 mb-0">Histórico de acesso e alterações {% ajuda "historico" sozinho %}Cada vez que os dados deste paciente são vistos, criados, alterados ou excluídos, fica uma linha aqui. A trilha não pode ser editada nem apagada, e registra <strong>quais</strong> campos mudaram — nunca o conteúdo.{% fimajuda %}<span class="apoio-titulo">{{ paciente.nome }}</span></h1>
   <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar</a></div>
 </div>
 

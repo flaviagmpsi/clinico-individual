@@ -25,7 +25,7 @@
                                transition: transform var(--rapido); }
 .pendencia[open] > summary::before { transform: rotate(90deg); }
 .pendencia > summary:hover { color: var(--tinta-escura); }
-.pendencia .quantas { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.05rem; color: var(--atencao); }
+.pendencia .quantas { font-family: var(--f-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--t-secao); color: var(--atencao); }
 .pendencia[open] > summary { color: var(--texto); }
 /* Rodada 80: pagamento vencido é alerta, e tem de se distinguir do resto da lista sem precisar abrir. O que
    está a receber é o contrário — existe, não é susto, e fica em tom neutro. */

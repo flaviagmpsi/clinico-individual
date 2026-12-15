@@ -56,12 +56,12 @@ cobrança (o modelo não guarda — ADR-012).
   <div class="card"><div class="card-body" style="padding:26px">
     <span class="badge text-bg-success mb-3"><i class="bi bi-check-lg"></i> Ativa</span>
     <dl class="mb-3" style="display:grid; grid-template-columns:140px minmax(0,1fr); gap:0 16px">
-      <dt class="fw-normal text-muted py-2" style="font-size:.9rem">Desde</dt>
+      <dt class="fw-normal text-muted py-2 small">Desde</dt>
       <dd class="m-0 py-2 valor">{{ assinatura.ativa_desde|date:"d/m/Y" }}</dd>
-      <dt class="fw-normal text-muted py-2 border-top" style="font-size:.9rem">Pagamento</dt>
+      <dt class="fw-normal text-muted py-2 border-top small">Pagamento</dt>
       <dd class="m-0 py-2 border-top">{{ assinatura.get_meio_display }}</dd>
       {% if valor_mensal %}
-      <dt class="fw-normal text-muted py-2 border-top" style="font-size:.9rem">Valor</dt>
+      <dt class="fw-normal text-muted py-2 border-top small">Valor</dt>
       <dd class="m-0 py-2 border-top"><span class="valor">{{ valor_mensal|reais }}</span> por mês</dd>
       {% endif %}
     </dl>
@@ -77,7 +77,7 @@ cobrança (o modelo não guarda — ADR-012).
     <span class="badge text-bg-light border mb-3">Teste grátis</span>
     {% with dias=assinatura.dias_de_teste_restantes %}
     <div class="d-flex align-items-baseline gap-2 mb-3">
-      <span class="valor" style="font-size:44px; font-weight:600; line-height:1">{{ dias }}</span>
+      <span class="valor h3 mb-0">{{ dias }}</span>
       <span class="text-muted">dia{{ dias|pluralize }} de teste ainda, vai até
         <span class="valor">{{ assinatura.teste_termina_em|date:"d/m/Y \à\s H:i" }}</span></span>
     </div>

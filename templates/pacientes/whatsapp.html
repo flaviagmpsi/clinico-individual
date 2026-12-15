@@ -6,7 +6,7 @@
 {% block conteudo %}
 <div class="mx-auto" style="max-width:620px">
   <div class="cabecalho-pagina mb-3">
-    <h1 class="h5 mb-0">Lembretes por WhatsApp <span class="text-muted fw-normal">· {{ paciente.nome }}</span></h1>
+    <h1 class="h5 mb-0">Lembretes por WhatsApp<span class="apoio-titulo">{{ paciente.nome }}</span></h1>
     <div class="acoes"><a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar à ficha</a></div>
   </div>
 

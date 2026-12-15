@@ -6,7 +6,7 @@
 {% block conteudo %}
 <div class="d-flex align-items-center mb-3">
   <div>
-    <h1 class="h5 mb-0">Prontuário <span class="text-muted fw-normal">· {{ paciente.nome }}</span></h1>
+    <h1 class="h5 mb-0">Prontuário<span class="apoio-titulo">{{ paciente.nome }}</span></h1>
     <div class="text-muted small">Sessão de {{ consulta.inicio|date:"d/m/Y" }}, {{ consulta.inicio|date:"H:i" }} · {{ consulta.caso }}</div>
   </div>
   <a href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}" class="btn btn-sm btn-outline-secondary ms-auto">Prontuários do paciente</a>
@@ -41,7 +41,7 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
       <span class="small text-muted" data-estado></span>
     </div>
     <label class="form-label small mb-1" for="relato">Relato da sessão</label>
-    <textarea id="relato" class="form-control" rows="6"
+    <textarea id="relato" class="form-control leitura-clinica" rows="6"
               placeholder="O texto do áudio aparece aqui — e você pode escrever ou corrigir à mão antes de gerar."></textarea>
     <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
       <button type="button" class="btn btn-sm btn-primary" data-redigir>
@@ -76,7 +76,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
       <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="botao-editar">
         <i class="bi bi-pencil"></i> Editar</button>
     </div>
-    <div class="card-body small" id="texto-salvo" style="white-space: pre-wrap">{{ registro.vigente.texto }}</div>
+    <div class="card-body small leitura-clinica" id="texto-salvo" style="white-space: pre-wrap">{{ registro.vigente.texto }}</div>
   </div>
 {% endif %}
 
@@ -125,7 +125,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
       <div class="card-header bg-white py-1 text-muted">Versão {{ v.numero }} · salva em {{ v.confirmada_em|date:"d/m/Y H:i" }}</div>
       <div class="card-body py-2">
         {% if v.motivo %}<div class="text-muted mb-1"><strong>Motivo registrado:</strong> {{ v.motivo }}</div>{% endif %}
-        <div style="white-space: pre-wrap">{{ v.texto }}</div>
+        <div class="leitura-clinica" style="white-space: pre-wrap">{{ v.texto }}</div>
       </div>
     </div>
     {% endif %}

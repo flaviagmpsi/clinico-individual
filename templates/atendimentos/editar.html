@@ -6,7 +6,7 @@
 
 {% block conteudo %}
 <div class="d-flex align-items-center mb-3">
-  <h1 class="h5 mb-0">Consulta <span class="text-muted fw-normal">· {{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span></h1>
+  <h1 class="h5 mb-0">Consulta<span class="apoio-titulo">{{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span></h1>
   <a href="{% url 'atendimentos:agenda' %}?semana={{ consulta.inicio|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary ms-auto">Voltar</a>
 </div>
 

@@ -8,7 +8,7 @@ body { padding: 0; min-height: 100vh; color: #E8EBF2;
   background-attachment: fixed; }
 body::before { display: none; }
 .entrada-estrela { filter: drop-shadow(0 0 18px rgba(100,150,232,.55)); }
-.entrada-marca { color: #fff; font-family: var(--f-titulo); font-weight: 500; font-size: 1.7rem; letter-spacing: -.01em; }
+.entrada-marca { color: #fff; font-family: var(--f-titulo); font-weight: 500; font-size: var(--t-pagina); letter-spacing: -.01em; }
 .entrada-sub, .entrada-pe { color: #BAB9F9; }
 .entrada-pe a { color: #fff; }
 .entrada-card { background: #fff; color: #15123F; border: 0; border-radius: var(--raio-grande);

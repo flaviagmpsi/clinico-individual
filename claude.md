@@ -130,6 +130,14 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Toda cor nova é medida antes de entrar**: 4,5:1 para texto, 3:1 para borda e elemento de interface (por isso a
   borda de campo é `#8E8CA4`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
   relance — agenda, frequência (ADR-110 continua valendo; a barra lateral de 5px da cor do estado saiu).
+- **Seis tamanhos, três pesos** (Etapa 2 da rodada de UX de 2026-12-14): `--t-apoio` 14px (rótulo, legenda, data,
+  dica, cabeçalho de tabela, caminho), `--t-texto` 15px, `--t-secao` 18px (título de seção e de cartão),
+  `--t-destaque` 22px (número de destaque), `--t-pagina` 28px (título de página, todo `h1`, Newsreader 500) e
+  `--t-saudacao` 34px (só o "Olá" do Painel, `.saudacao`). Pesos 400, 500 e 600 — `strong` e `b` são 600. Tamanho
+  solto não entra: o que não couber corta com "…" e mostra inteiro ao passar o mouse. Exceções de propósito: ícone,
+  folha impressa/PDF, nome do item no dock do celular e campo no celular (16px, por causa do zoom do iPhone).
+  **Uma linha, um estilo:** o complemento de um título desce para `.apoio-titulo`, e a unidade de um número vira
+  `.rotulo-numero` embaixo dele. Texto clínico para ler e escrever usa `.leitura-clinica` (~70 caracteres, entrelinha 1,6).
 - **Número em tabular.** Hora, data e dinheiro em Figtree com `font-variant-numeric: tabular-nums` (`--f-num`); não
   há família monoespaçada.
 - **Cadastrar e registrar é painel lateral** (folha que sobe no celular), por cima da tela onde a pessoa está. **Ao

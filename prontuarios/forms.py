@@ -13,7 +13,7 @@ from prontuarios.models import Anamnese
 
 class ProntuarioForm(forms.Form):
     texto = forms.CharField(label="Registro da sessão",
-                            widget=forms.Textarea(attrs={"class": "form-control", "rows": 14}))
+                            widget=forms.Textarea(attrs={"class": "form-control leitura-clinica", "rows": 14}))
 
 
 def _na_folha(rotulo: str, ajuda: str, dica: str) -> forms.Textarea:
@@ -45,7 +45,7 @@ class AnamneseForm(forms.Form):
             self.fields[f"tema_{tema.pk}"] = forms.CharField(
                 label=tema.titulo, required=False, help_text=tema.ajuda,
                 initial=resposta.texto if resposta else "",
-                widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}))
+                widget=forms.Textarea(attrs={"class": "form-control leitura-clinica", "rows": 3}))
 
     def campos_dos_blocos(self):
         """(tema, campo) na ordem do roteiro — é assim que a tela desenha, sem adivinhar nome de campo."""

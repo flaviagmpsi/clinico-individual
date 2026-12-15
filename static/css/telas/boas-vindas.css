@@ -8,7 +8,7 @@
   backdrop-filter: var(--painel-desfoque); border-radius: var(--raio-grande); box-shadow: var(--sombra-flutuante);
   overflow: hidden; }
 .bv header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 8px; }
-.bv header h2 { font-family: var(--f-titulo); font-size: 1.35rem; margin: 0; }
+.bv header h2 { font-family: var(--f-titulo); font-size: var(--t-destaque); margin: 0; }
 .bv .bv-fechar { margin-left: auto; background: none; border: 0; color: var(--suave); min-width: 44px; min-height: 44px;
   border-radius: var(--raio-medio); cursor: pointer; font-size: 1.1rem; }
 .bv .bv-fechar:hover, .bv .bv-fechar:focus-visible { color: var(--texto); background: var(--tinta-fundo-leve); }
@@ -17,7 +17,7 @@
   overflow-x: auto; scrollbar-width: none; }
 .bv .bv-capitulos::-webkit-scrollbar { display: none; }
 .bv .bv-capitulos button { flex: none; border: 1px solid var(--linha); background: var(--superficie); color: var(--suave);
-  border-radius: var(--raio-pilula); padding: 4px 12px; font-size: .85rem; cursor: pointer; }
+  border-radius: var(--raio-pilula); padding: 4px 12px; font-size: var(--t-apoio); cursor: pointer; }
 .bv .bv-capitulos button:hover, .bv .bv-capitulos button:focus-visible { color: var(--texto); border-color: var(--tinta); }
 .bv .bv-capitulos button[aria-current="step"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 .bv .bv-corpo { padding: 16px 18px; overflow-y: auto; }
@@ -30,21 +30,21 @@
 .bv .bv-quadro-cel { display: none; max-width: 320px; margin-inline: auto; }
 /* embaixo: no alto dos prints costumam estar os filtros e botões de que o passo fala */
 .bv .bv-ficticio { position: absolute; bottom: 8px; right: 8px; background: var(--superficie); color: var(--suave);
-  border: 1px solid var(--linha); border-radius: var(--raio-pilula); padding: 2px 10px; font-size: .75rem;
+  border: 1px solid var(--linha); border-radius: var(--raio-pilula); padding: 2px 10px; font-size: var(--t-apoio);
   box-shadow: var(--sombra); }
 .bv .bv-call { margin: 12px auto 0; display: flex; align-items: flex-start; gap: 8px; background: var(--tinta-fundo-leve);
-  color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: 9px 13px; font-size: .92rem; }
+  color: var(--texto); border: 1px solid var(--linha); border-radius: var(--raio-medio); padding: 9px 13px; font-size: var(--t-texto); }
 .bv .bv-call .bi { color: var(--tinta); font-size: 1.1rem; line-height: 1.2; flex: none; }
 .bv .bv-illu { height: 170px; display: flex; align-items: center; justify-content: center; background: var(--tinta-fundo-leve);
   border: 1px solid var(--linha); border-radius: var(--raio-medio); }
 .bv .bv-illu i { font-size: 4.2rem; color: var(--tinta); }
 .bv .bv-texto { margin-top: 14px; }
-.bv .bv-texto h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+.bv .bv-texto h3 { font-size: var(--t-secao); font-weight: 600; margin-bottom: 6px; }
 .bv .bv-texto p { color: var(--suave); margin: 0; }
 .bv .bv-texto ul { color: var(--suave); margin: 8px 0 0; padding-left: 1.2rem; }
 .bv .bv-texto li { margin-bottom: 4px; }
 .bv footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--linha); }
-.bv footer .bv-progresso { margin-right: auto; color: var(--suave); font-size: .85rem; }
+.bv footer .bv-progresso { margin-right: auto; color: var(--suave); font-size: var(--t-apoio); }
 @media (max-width: 767.98px) {
   .bv { padding: 0; align-items: flex-end; }
   .bv .bv-folha { max-height: 94vh; border-radius: var(--raio-dock) var(--raio-dock) 0 0; }

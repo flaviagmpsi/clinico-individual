@@ -32,7 +32,7 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
       <div class="card-header bg-white py-2 fw-semibold">Atendimentos e presença</div>
       <div class="card-body small">
         <div class="h4 mb-1">{% if relatorio.retrato.presenca.percentual is not None %}{{ relatorio.retrato.presenca.percentual }}%{% else %}—{% endif %}
-          <span class="fs-6 fw-normal">de presença</span></div>
+          <span class="rotulo-numero">de presença</span></div>
         <div><span class="fw-semibold">{{ relatorio.retrato.presenca.presentes }}</span> de {{ relatorio.retrato.presenca.esperadas }} sess{{ relatorio.retrato.presenca.esperadas|pluralize:"ão,ões" }} esperada{{ relatorio.retrato.presenca.esperadas|pluralize }}</div>
         <div><span class="fw-semibold">{{ relatorio.retrato.presenca.faltas }}</span> falta{{ relatorio.retrato.presenca.faltas|pluralize }} sem avisar · <span class="fw-semibold">{{ relatorio.retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ relatorio.retrato.presenca.canceladas_pelo_cliente|pluralize }} pelo paciente</div>
         <div class="text-muted mt-2">Fora da conta de frequência: {{ relatorio.retrato.presenca.canceladas_pelo_profissional }} cancelada{{ relatorio.retrato.presenca.canceladas_pelo_profissional|pluralize }} por você, {{ relatorio.retrato.presenca.remarcadas }} remarcada{{ relatorio.retrato.presenca.remarcadas|pluralize }}.</div>
@@ -54,7 +54,7 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
         semana (onde a quinzenal aparece); no ano, mês a mês.{% endcomment %}
         {% with horas=relatorio.agenda.horas %}
         <div class="h4 mb-1">{{ horas.total.texto_feitas }}
-          <span class="fs-6 fw-normal">trabalhadas</span></div>
+          <span class="rotulo-numero">trabalhadas</span></div>
         {% if horas.total.outro_feito %}
           <div class="text-muted">{{ horas.total.texto_sessao_feita }} em sessão e {{ horas.total.texto_outro_feito }} em outros trabalhos</div>
         {% endif %}
@@ -88,12 +88,12 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
           <div class="row g-3">
             <div class="col-md-4">
               <div class="rotulo mb-1">Entradas</div>
-              <div class="h5 mb-0">{{ relatorio.movimento.entradas }} <span class="fs-6 fw-normal">novo{{ relatorio.movimento.entradas|pluralize }} paciente{{ relatorio.movimento.entradas|pluralize }}</span></div>
+              <div class="h5 mb-0">{{ relatorio.movimento.entradas }} <span class="rotulo-numero">novo{{ relatorio.movimento.entradas|pluralize }} paciente{{ relatorio.movimento.entradas|pluralize }}</span></div>
               {% if relatorio.movimento.pico_entradas %}<div class="text-muted mt-1">Pico: {{ relatorio.movimento.pico_entradas.0 }} ({{ relatorio.movimento.pico_entradas.1 }})</div>{% endif %}
             </div>
             <div class="col-md-8">
               <div class="rotulo mb-1">Saídas</div>
-              <div class="h5 mb-1">{{ relatorio.movimento.total_saidas }} <span class="fs-6 fw-normal">encerramento{{ relatorio.movimento.total_saidas|pluralize }}</span>
+              <div class="h5 mb-1">{{ relatorio.movimento.total_saidas }} <span class="rotulo-numero">encerramento{{ relatorio.movimento.total_saidas|pluralize }}</span>
                 {% for tipo, n in relatorio.movimento.saidas_por_tipo %}<span class="badge text-bg-light fw-normal">{{ tipo }}: {{ n }}</span>{% endfor %}</div>
               {% if relatorio.movimento.pico_saidas %}<div class="text-muted mb-1">Pico: {{ relatorio.movimento.pico_saidas.0 }} ({{ relatorio.movimento.pico_saidas.1 }})</div>{% endif %}
               {% for saida in relatorio.movimento.saidas %}
