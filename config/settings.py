@@ -69,6 +69,8 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
+# Etapa 7 da rodada de UX de 2026-12-14: o envio recusado por token vencido ganha uma página em português, com saída.
+CSRF_FAILURE_VIEW = "core.erros.formulario_vencido"
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [

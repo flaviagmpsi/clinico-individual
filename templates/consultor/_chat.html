@@ -52,6 +52,17 @@ Sem JavaScript, tudo continua funcionando como formulário comum (a página reca
     corpo.innerHTML = '<p class="fw-semibold mb-2"></p><p class="mb-0 text-danger" role="alert"></p>';
     corpo.querySelector("p").textContent = texto;
     corpo.querySelector(".text-danger").textContent = recado;
+    // Etapa 7 da rodada de UX de 2026-12-14: a mesma pergunta, de novo, sem precisar copiar e colar.
+    var tentar = document.createElement("button");
+    tentar.type = "button";
+    tentar.className = "btn btn-sm btn-outline-danger mt-2";
+    tentar.textContent = "Tentar de novo";
+    tentar.addEventListener("click", function () {
+      card.remove();
+      campo.value = texto;
+      if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+    corpo.appendChild(tentar);
   }
 
   form.addEventListener("submit", function (evento) {

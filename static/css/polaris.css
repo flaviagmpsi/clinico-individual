@@ -860,6 +860,34 @@ a.bloco-grade.tipo-livre:hover, a.bloco-grade.tipo-paciente:hover { box-shadow: 
 .rounded { border-radius: var(--raio) !important; }
 .rounded-top-0 { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 hr { border-color: var(--linha); opacity: 1; }
+/* Faixa de sem conexão (Etapa 7): no alto, por cima de tudo; verde por 3s quando a conexão volta. */
+.faixa-conexao { position: fixed; top: 0; left: 0; right: 0; z-index: 2100; display: flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 10px 16px; font-size: var(--t-apoio); font-weight: 500; text-align: center;
+  /* O fundo de atenção é translúcido no Noturno: por baixo vai o fundo do painel, que é cheio, para o texto da página não vazar. */
+  background: linear-gradient(var(--atencao-fundo), var(--atencao-fundo)), var(--painel); color: var(--atencao); border-bottom: 1px solid var(--atencao-borda);
+  box-shadow: var(--sombra-flutuante); }
+.faixa-conexao.voltou { background: linear-gradient(var(--ok-fundo), var(--ok-fundo)), var(--painel); color: var(--ok); border-bottom-color: var(--ok-fundo); }
+.faixa-conexao[hidden] { display: none; }
+/* Pedido que falhou (Etapa 7): o recado e o "Tentar de novo" na mesma linha. */
+.falha-de-pedido { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--t-apoio); }
+.falha-de-pedido > span { flex: 1 1 14rem; }
+/* Espera da IA (Etapa 7): uma faixa que anda sem dizer quanto falta, o relógio e o Cancelar. */
+.espera-da-ia .andamento { height: 4px; border-radius: var(--raio-pilula); background: var(--tinta-fundo); overflow: hidden; margin-bottom: 6px; }
+.espera-da-ia .andamento > span { display: block; height: 100%; width: 35%; border-radius: inherit; background: var(--tinta);
+  animation: andamento-ia 1.6s var(--curva) infinite; }
+@keyframes andamento-ia { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.espera-da-ia [data-espera-texto] { font-variant-numeric: tabular-nums; color: var(--suave); }
+@media (prefers-reduced-motion: reduce) { .espera-da-ia .andamento > span { animation: none; width: 100%; opacity: .5; } }
+/* Páginas de erro (Etapa 7): no meio do céu, sem dock, com a estrela da marca e as saídas. */
+.pagina-de-erro { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 2rem 1.25rem; max-width: 34rem; margin: 0 auto; position: relative; z-index: 1; }
+.pagina-de-erro .marca { color: var(--tinta); margin-bottom: 1.25rem; }
+.pagina-de-erro .titulo { font-family: var(--f-titulo); font-size: var(--t-pagina); font-weight: 500; margin: 0 0 .75rem; }
+.pagina-de-erro .texto { font-size: var(--t-texto); color: var(--suave-fundo); margin: 0 0 1.5rem; }
+.pagina-de-erro .acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pagina-de-erro .contato { font-size: var(--t-apoio); color: var(--suave-fundo); margin: 1.25rem 0 0; }
+.pagina-de-erro .codigo { font-size: var(--t-apoio); color: var(--suave-fundo); margin: 1.5rem 0 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 767.98px) { .pagina-de-erro .acoes { flex-direction: column; width: 100%; } .pagina-de-erro .acoes .btn { width: 100%; } }
 /* Rascunho automático (Etapa 6): a hora em que o texto foi guardado, discreta ao lado dos botões. */
 .rascunho-estado { font-size: var(--t-apoio); color: var(--suave); font-variant-numeric: tabular-nums; }
 /* Confirmação do Polaris (Etapa 6): flutua como painel, vermelho cheio só no botão de quem apaga. */

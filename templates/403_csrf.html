@@ -1,0 +1,6 @@
+{% extends "_erro.html" %}
+{% block titulo %}Envio não aceito{% endblock %}
+{% block titulo_erro %}A página ficou aberta muito tempo{% endblock %}
+{% block texto %}Por segurança, o envio não foi aceito. Volte, recarregue a página e envie de novo — o rascunho do que você estava escrevendo, se havia, continua guardado.{% endblock %}
+{% block acoes %}<a href="/" class="btn btn-grande btn-primary" data-voltar>Voltar</a>{% endblock %}
+{% block codigo %}Erro 403 · formulário vencido{% endblock %}

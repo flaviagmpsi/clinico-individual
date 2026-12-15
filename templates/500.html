@@ -1,0 +1,8 @@
+{% extends "_erro.html" %}
+{% block titulo %}Algo deu errado{% endblock %}
+{% block titulo_erro %}Algo deu errado do nosso lado{% endblock %}
+{% block texto %}O que você já tinha salvo está guardado. Espere alguns segundos e tente de novo.{% endblock %}
+{% block acoes %}<a href="" class="btn btn-grande btn-primary" onclick="location.reload(); return false;">Tentar de novo</a>
+<a href="/" class="btn btn-grande btn-outline-secondary">Ir para o Painel</a>{% endblock %}
+{% block depois %}<p class="contato">Se continuar acontecendo, escreva para <a href="mailto:polaris.allos@gmail.com">polaris.allos@gmail.com</a>.</p>{% endblock %}
+{% block codigo %}Erro 500{% endblock %}

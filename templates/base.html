@@ -408,7 +408,14 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
         ligarForm(wrap, urlDaTela);
         var foco = wrap.querySelector(".is-invalid, .alert-danger, input, select, textarea");
         if (foco && foco.focus) foco.focus();
-      }).catch(function () { if (botao) botao.disabled = false; });
+      }).catch(function () {
+        if (botao) botao.disabled = false;
+        // Etapa 7: o que foi digitado fica na folha, e o mesmo botão é apertado de novo.
+        var submetido = e.submitter;
+        window.Polaris.falhou(form, "Não deu para salvar: o pedido não chegou ao Polaris.", function () {
+          if (form.requestSubmit) form.requestSubmit(submetido || undefined); else form.submit();
+        });
+      });
     });
   }
 
@@ -558,6 +565,60 @@ navegador que já foram vistos. Esc ou um clique fora fecham o balão; o foco vo
   });
 })();
 </script>
+{% comment %}Etapa 7 da rodada de 2026-12-14: a faixa de sem conexão, no alto e por cima de tudo. Nasce escondida e só o
+navegador a mostra — sem JavaScript não há como saber, e nada muda.{% endcomment %}
+<div class="faixa-conexao" id="faixaConexao" role="status" aria-live="polite" hidden>
+  <i class="bi bi-wifi-off" aria-hidden="true"></i> <span>Sem conexão. O que está na tela continua aqui; salve quando a conexão voltar.</span>
+</div>
+<script>
+(function () {
+  var faixa = document.getElementById("faixaConexao");
+  if (!faixa) return;
+  var texto = faixa.querySelector("span"), icone = faixa.querySelector("i"), some = null;
+  var semConexao = function () {
+    clearTimeout(some);
+    faixa.classList.remove("voltou");
+    icone.className = "bi bi-wifi-off";
+    texto.textContent = "Sem conexão. O que está na tela continua aqui; salve quando a conexão voltar.";
+    faixa.hidden = false;
+  };
+  var voltou = function () {
+    if (faixa.hidden) return;
+    faixa.classList.add("voltou");
+    icone.className = "bi bi-wifi";
+    texto.textContent = "Conexão de volta.";
+    some = setTimeout(function () { faixa.hidden = true; }, 3000);
+  };
+  window.addEventListener("offline", semConexao);
+  window.addEventListener("online", voltou);
+  if (navigator.onLine === false) semConexao();
+})();
+
+/* Pedido que falhou (Etapa 7): um aviso só, com "Tentar de novo", para todo pedido feito por fetch. `lugar` é onde o
+   aviso entra (no começo dele), `texto` diz o que não aconteceu e `tentar` refaz o mesmo pedido. Um aviso por lugar:
+   o novo troca o anterior, e tentar de novo o tira da tela. */
+window.Polaris = window.Polaris || {};
+window.Polaris.falhou = function (lugar, texto, tentar) {
+  if (!lugar) return null;
+  var velho = lugar.querySelector(":scope > .falha-de-pedido");
+  if (velho) velho.remove();
+  var aviso = document.createElement("div");
+  aviso.className = "alert alert-danger falha-de-pedido";
+  aviso.setAttribute("role", "alert");
+  aviso.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span></span>';
+  aviso.querySelector("span").textContent = texto + (navigator.onLine === false ? " Você está sem conexão." : "");
+  if (tentar) {
+    var botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "btn btn-sm btn-outline-danger";
+    botao.textContent = "Tentar de novo";
+    botao.addEventListener("click", function () { aviso.remove(); tentar(); });
+    aviso.appendChild(botao);
+  }
+  lugar.insertBefore(aviso, lugar.firstChild);
+  return aviso;
+};
+</script>
 <script>
 /* A confirmação do Polaris (Etapa 6). Escuta o envio na captura, antes de qualquer outro tratamento (folha lateral,
    barra de progresso, clique duplo): sem a resposta, nada daquilo começa. Confirmado, reenvia com o mesmo botão. */
@@ -660,7 +721,10 @@ navegador que já foram vistos. Esc ou um clique fora fecham o balão; o foco vo
           if (novo) alvo.innerHTML = novo.innerHTML;
           history.replaceState(null, "", url.pathname + url.search);
         })
-        .catch(function () { if (meu === pedido) form.submit(); })   // falhou: a página inteira resolve
+        .catch(function () {
+          // Etapa 7: sem recarregar a página — sem conexão, isso trocaria a tela pelo erro do navegador.
+          if (meu === pedido) window.Polaris.falhou(alvo, "Não deu para buscar agora.", buscar);
+        })
         .finally(function () { if (meu === pedido) alvo.removeAttribute("aria-busy"); });
     };
     campo.addEventListener("input", function () {

@@ -133,6 +133,13 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Toda cor nova é medida antes de entrar**: 4,5:1 para texto, 3:1 para borda e elemento de interface (por isso a
   borda de campo é `#8E8CA4`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
   relance — agenda, frequência (ADR-110 continua valendo; a barra lateral de 5px da cor do estado saiu).
+- **Quando algo falha** (Etapa 7 da rodada de UX de 2026-12-14). As páginas de erro (`400`, `403`, `404`, `500` e
+  `403_csrf`, o formulário vencido via `CSRF_FAILURE_VIEW`) estendem `templates/_erro.html`, que **não toca o banco nem
+  a conta** — a 500 tem teste com o banco fora do ar; não ponha `request`, `user` nem tag que consulte nela. A faixa
+  `.faixa-conexao` do `base.html` avisa sem conexão. Pedido por fetch que falha chama
+  `window.Polaris.falhou(lugar, texto, tentar)`: o recado e "Tentar de novo" (`.falha-de-pedido`); cancelar não é erro
+  (`alert-info`). Espera longa (a IA) é `.espera-da-ia`: faixa que anda sem porcentagem, relógio e Cancelar, que só
+  para de esperar e diz isso.
 - **Confirmar, travar, buscar e guardar** (Etapa 6 da rodada de UX de 2026-12-14). **Nada de `confirm()` do
   navegador:** quem apaga ou não se desfaz põe no `<form>` (ou no botão) `data-confirmar` (a pergunta),
   `data-confirmar-texto` (a consequência), `data-confirmar-botao` (o nome da ação: "Excluir pagamento", nunca "OK") e

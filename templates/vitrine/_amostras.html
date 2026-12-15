@@ -346,6 +346,20 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
   </section>
 
   <section>
+    <div class="rotulo mb-2">Quando algo falha (Etapa 7)</div>
+    <div class="d-flex flex-column gap-3" style="max-width:520px">
+      <div class="faixa-conexao" style="position:static; box-shadow:none"><i class="bi bi-wifi-off" aria-hidden="true"></i> <span>Sem conexão. O que está na tela continua aqui; salve quando a conexão voltar.</span></div>
+      <div class="alert alert-danger falha-de-pedido mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span>Não deu para salvar: o pedido não chegou ao Polaris.</span><button type="button" class="btn btn-sm btn-outline-danger">Tentar de novo</button></div>
+      <div class="alert alert-info falha-de-pedido mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> <span>Cancelado. Se a IA terminar mesmo assim, o texto fica como rascunho deste registro.</span></div>
+      <div class="espera-da-ia">
+        <div class="andamento" aria-hidden="true"><span></span></div>
+        <div class="d-flex align-items-center gap-2"><span class="small" data-espera-texto>Escrevendo o registro · 0:42 · costuma levar de 30 segundos a 2 minutos</span>
+          <button type="button" class="btn btn-sm btn-link ms-auto">Cancelar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <div class="rotulo mb-2">Confirmação, busca e rascunho (Etapa 6)</div>
     <div class="d-flex flex-column gap-3" style="max-width:520px">
       <form method="get" action="#" class="busca" role="search" onsubmit="return false">

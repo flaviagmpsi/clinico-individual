@@ -45,6 +45,17 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
         <i class="bi bi-stars"></i> Gerar o registro</button>
       <span class="small text-muted">O texto volta no campo abaixo, para você revisar e salvar.</span>
     </div>
+    {% comment %}Etapa 7 da rodada de UX de 2026-12-14: a espera da IA mostra que está andando (sem porcentagem — não há
+    como saber quanto falta), quanto tempo já passou e um Cancelar. Cancelar só para de esperar: o pedido já está na
+    OpenAI e não há como pará-lo lá, e a tela diz isso.{% endcomment %}
+    <div class="espera-da-ia mt-2" data-espera hidden>
+      <div class="andamento" aria-hidden="true"><span></span></div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="small" data-espera-texto role="status"></span>
+        <button type="button" class="btn btn-sm btn-link ms-auto" data-cancelar-ia>Cancelar</button>
+      </div>
+    </div>
+    <div class="mt-2" data-falhas></div>
     <div class="alert alert-danger py-2 small mt-2 d-none" data-erro></div>
     <p class="form-text small mt-2 mb-0">
       O áudio é transcrito e <strong>descartado na hora</strong> — nada de áudio fica guardado. Antes de a síntese
@@ -228,6 +239,58 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     estado.textContent = texto || '';
   };
 
+  // Etapa 7: a espera, com relógio e Cancelar. `esperar` devolve o sinal que o fetch usa para parar de esperar.
+  const espera = bloco.querySelector('[data-espera]');
+  const esperaTexto = bloco.querySelector('[data-espera-texto]');
+  const falhas = bloco.querySelector('[data-falhas]');
+  let controle = null, cronometro = null;
+  const relogioDe = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const esperar = (rotulo, previsao) => {
+    controle = new AbortController();
+    const inicio = Date.now();
+    ocupado(true, '');
+    avisar('');
+    const falha = falhas.querySelector('.falha-de-pedido');
+    if (falha) falha.remove();
+    const tique = () => {
+      esperaTexto.textContent = `${rotulo} · ${relogioDe(Math.floor((Date.now() - inicio) / 1000))} · ${previsao}`;
+    };
+    tique();
+    cronometro = setInterval(tique, 1000);
+    espera.hidden = false;
+    return controle.signal;
+  };
+  const pararDeEsperar = () => {
+    clearInterval(cronometro);
+    controle = null;
+    espera.hidden = true;
+    ocupado(false, '');
+  };
+  bloco.querySelector('[data-cancelar-ia]').addEventListener('click', () => { if (controle) controle.abort(); });
+  const cancelou = (e) => e && e.name === 'AbortError';
+
+  // Transcrever é uma função para o "Tentar de novo" mandar o mesmo áudio. Ele fica só na memória desta página,
+  // nunca no disco (ADR-111), e some ao sair dela.
+  const transcrever = async (audio) => {
+    const sinal = esperar('Transcrevendo o áudio', 'costuma levar menos de um minuto');
+    const dados = new FormData();
+    dados.append('audio', audio, 'sessao.webm');
+    try {
+      const r = await fetch('{% url "prontuarios:transcrever" consulta.pk paciente.pk %}',
+                            { method: 'POST', body: dados, headers: { 'X-CSRFToken': csrf }, signal: sinal });
+      const corpo = await r.json();
+      if (!r.ok) { avisar(corpo.erro || 'Não consegui transcrever.'); return; }
+      relato.value = relato.value ? relato.value + '\n\n' + corpo.texto : corpo.texto;
+    } catch (e) {
+      const texto = cancelou(e) ? 'Transcrição cancelada. O áudio continua só nesta página.'
+                                : 'A transcrição não chegou ao servidor.';
+      const aviso = window.Polaris.falhou(falhas, texto, () => transcrever(audio));
+      if (aviso && cancelou(e)) aviso.classList.replace('alert-danger', 'alert-info');   // cancelar não é erro
+    } finally {
+      pararDeEsperar();
+    }
+  };
+
   botaoGravar.addEventListener('click', async () => {
     if (gravador && gravador.state === 'recording') { gravador.stop(); return; }
     avisar('');
@@ -252,20 +315,7 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
                  + 'navegador está usando o microfone certo, e grave de novo — ou escreva o relato à mão.');
           return;
         }
-        ocupado(true, 'Transcrevendo…');
-        const dados = new FormData();
-        dados.append('audio', audio, 'sessao.webm');
-        try {
-          const r = await fetch('{% url "prontuarios:transcrever" consulta.pk paciente.pk %}',
-                                { method: 'POST', body: dados, headers: { 'X-CSRFToken': csrf } });
-          const corpo = await r.json();
-          if (!r.ok) { avisar(corpo.erro || 'Não consegui transcrever.'); return; }
-          relato.value = relato.value ? relato.value + '\n\n' + corpo.texto : corpo.texto;
-        } catch (e) {
-          avisar('A transcrição não chegou ao servidor. Verifique a conexão.');
-        } finally {
-          ocupado(false, '');
-        }
+        await transcrever(audio);
       };
       gravador.start();
       desde = Date.now();
@@ -282,15 +332,14 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     }
   });
 
-  botaoRedigir.addEventListener('click', async () => {
+  const redigir = async () => {
     if (!relato.value.trim()) { avisar('Grave ou escreva o relato antes de gerar.'); return; }
-    avisar('');
-    ocupado(true, 'Escrevendo o registro… pode levar até um ou dois minutos.');
+    const sinal = esperar('Escrevendo o registro', 'costuma levar de 30 segundos a 2 minutos');
     const dados = new FormData();
     dados.append('relato', relato.value);
     try {
       const r = await fetch('{% url "prontuarios:redigir" consulta.pk paciente.pk %}',
-                            { method: 'POST', body: dados, headers: { 'X-CSRFToken': csrf } });
+                            { method: 'POST', body: dados, headers: { 'X-CSRFToken': csrf }, signal: sinal });
       const corpo = await r.json();
       if (!r.ok) { avisar(corpo.erro || 'Não consegui escrever o registro.'); return; }
       const campo = document.querySelector('#formulario textarea');
@@ -299,15 +348,21 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
       mostrarConferencia(corpo);
       campo.focus();
       campo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      pararDeEsperar();
       estado.textContent = 'Pronto — revise o texto abaixo antes de salvar.';
     } catch (e) {
-      avisar('O pedido não chegou ao servidor. Verifique a conexão.');
+      if (cancelou(e)) {
+        const aviso = window.Polaris.falhou(falhas, 'Cancelado. Se a IA terminar mesmo assim, o texto fica como '
+                                                    + 'rascunho deste registro e conta no limite do mês.', null);
+        if (aviso) aviso.classList.replace('alert-danger', 'alert-info');   // cancelar não é erro
+      } else {
+        window.Polaris.falhou(falhas, 'O pedido não chegou ao servidor.', redigir);
+      }
     } finally {
-      botaoGravar.disabled = false;
-      botaoRedigir.disabled = false;
-      trabalhando.classList.add('d-none');
+      if (controle) pararDeEsperar();
     }
-  });
+  };
+  botaoRedigir.addEventListener('click', redigir);
 })();
 </script>
 {% endif %}
