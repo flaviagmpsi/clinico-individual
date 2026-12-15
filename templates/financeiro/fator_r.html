@@ -6,12 +6,11 @@ não o contador (ADR-094). Mostra o faturamento dos 12 meses fechados (RBT12 pel
 mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labore atual — em qual anexo ele está hoje.
 {% endcomment %}
 {% block titulo %}Fator R{% endblock %}
-{% block secao %}Financeiro{% endblock %}
+
+{% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span>Fator R{% endblock %}
+{% block titulo_pagina %}Fator R{% endblock %}
 
 {% block conteudo %}
-<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-  <h1 class="h5 mb-0">Financeiro<span class="apoio-titulo">Fator R</span></h1>
-</div>
 {% include "financeiro/_abas.html" %}
 
 <div class="alert alert-light border small">

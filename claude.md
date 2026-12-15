@@ -92,8 +92,11 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Dois lugares, duas faixas de largura, um template.** Toda tela entrega computador e celular no mesmo HTML, com
   CSS por faixa: **até 767px é celular** (dock embaixo, cadastro em folha que sobe, agenda um dia por vez, alvo de
   toque ≥44px, campo com 16px, nada que dependa de passar o mouse); de 768px em diante, computador (dock na lateral).
-  O **cabeçalho de página** é `.cabecalho-pagina` (título primeiro, botões dentro de `.acoes`): no celular os botões
-  descem para uma linha própria e dividem a largura. As **abas** (`.nav-tabs`) no celular viram uma faixa de colunas
+  O **cabeçalho de página** mora no `base.html` (`.topo-pagina`, Etapa 4 da rodada de UX de 2026-12-14): a tela
+  preenche `{% block titulo_pagina %}` (o texto do `h1`), `{% block acoes_pagina %}` (os botões) e, se for uma tela
+  dentro de outra, `{% block caminho %}` ("Pacientes › {nome} › Anamnese", níveis anteriores clicáveis). **Tela nova não
+  escreve `<h1>` próprio.** No computador largo fica tudo numa linha; em tela média e no celular os botões descem para
+  a linha de baixo e dividem a largura. O Painel troca o `{% block cabecalho %}` inteiro (linha de marca e saudação). As **abas** (`.nav-tabs`) no celular viram uma faixa de colunas
   iguais, ícone em cima e nome embaixo — nunca quebram em duas linhas. **Dentro do cartão**, cada parte abre com
   `.cabeca-secao` (título à esquerda, link `.ir` para a tela do assunto à direita); o que se escolhe vem na linha de
   baixo (`.btn-group.inteiro-no-celular`); cobrança é `.cobranca-linha` (o quê e quanto, e embaixo quando vence);
@@ -155,8 +158,11 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Sem caixa alta na interface**: a `.rotulo` (caixa alta) não se usa nas telas novas; rótulo é frase normal 13px.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
-  topo com o caminho (ADR-088) e a conta, e o **CRP sempre vem da conta**, nunca fixo; faixa da rodada de testes
-  (ADR-114) **no pé da página**, não no alto, e **fecha com "Entendi"** para não voltar naquele navegador. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui.
+  **sem faixa fixa no topo**: o Consultor e a pílula da conta (iniciais e nome curto) ficam à direita do cabeçalho, e o
+  menu da conta traz nome, **CRP sempre vindo da conta** (nunca fixo), Meu perfil, Tema (o mesmo campo de Aparência),
+  Configurações e Sair (`components/_conta.html`); ao rolar, a barra compacta mostra o título menor, o ícone do
+  Consultor e o avatar. Não use a classe `.cabecalho`: ela é do cabeçalho de cada dia na Agenda. Faixa da rodada de testes
+  (ADR-114) **no pé da página**, não no alto, e **fecha com "Entendi"** para não voltar naquele navegador. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui e, de novo, na Etapa 4 da rodada de UX.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
   vira tudo em troca imediata.
 - **Ícones:** o dock usa **Material Symbols Rounded** (`.simbolo`), cheio na tela em que se está e vazado e fino nas

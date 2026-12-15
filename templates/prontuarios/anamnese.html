@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% load ajuda %}
 {% block titulo %}Anamnese · {{ paciente.nome }}{% endblock %}
-{% block secao %}Pacientes{% endblock %}
-{% block pagina %}<span class="separa">›</span>{{ paciente.nome }} · Anamnese{% endblock %}
+
+{% block caminho %}{% include "pacientes/_ficha_caminho.html" with aba="anamnese" %}{% endblock %}
+{% block titulo_pagina %}{% include "pacientes/_ficha_titulo.html" %}{% endblock %}
+{% block acoes_pagina %}{% include "pacientes/_ficha_acoes.html" %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}

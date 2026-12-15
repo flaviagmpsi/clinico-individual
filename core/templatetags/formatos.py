@@ -28,3 +28,27 @@ def cnpj(valor: str) -> str:
 def reais(valor) -> str:
     """"R$ 4.030,01" — a mesma função de todo o sistema (`core.formatos`)."""
     return _reais(valor)
+
+
+# --- Nome na pílula da conta (Etapa 4 da rodada de UX de 2026-12-14) ------------------------------------------
+_LIGACOES = {"de", "da", "do", "das", "dos", "e"}
+
+
+def _palavras(nome: str) -> list[str]:
+    return [p for p in (nome or "").split() if p.lower() not in _LIGACOES]
+
+
+@register.filter
+def nome_curto(nome: str) -> str:
+    """"Flávia Gonçalves Moreira" → "Flávia G. Moreira": o primeiro, as iniciais do meio e o último."""
+    partes = _palavras(nome)
+    if len(partes) <= 2:
+        return " ".join(partes)
+    return " ".join([partes[0], *[p[0] + "." for p in partes[1:-1]], partes[-1]])
+
+
+@register.filter
+def iniciais(nome: str) -> str:
+    """"Flávia Gonçalves Moreira" → "FG": o primeiro nome e o seguinte, como se assina à mão."""
+    partes = _palavras(nome)
+    return "".join(p[0] for p in partes[:2]).upper()

@@ -1,0 +1,1 @@
+{% comment %}O título da ficha no cabeçalho (Etapa 4 da rodada de UX de 2026-12-14): o nome e, embaixo, idade e data.{% endcomment %}{{ paciente.nome }}<span class="apoio-titulo">{% if paciente.idade is not None %}{{ paciente.idade }} anos · {% endif %}cadastrado em {{ paciente.criado_em|date:"d/m/Y" }}</span>

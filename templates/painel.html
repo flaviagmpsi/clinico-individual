@@ -2,24 +2,35 @@
 {% load static %}
 {% load formatos %}
 {% block titulo %}Painel{% endblock %}
-{% block secao %}Painel{% endblock %}
 
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/painel.css' %}">{% endblock %}
 
-{% block conteudo %}
-{% comment %}ADR-140: título de página em Newsreader grande, com a data em apoio.{% endcomment %}
-<div class="d-flex align-items-end flex-wrap gap-2 mb-4">
-  <div>
-    <h1 class="mb-0 saudacao">Olá, {{ user.nome_completo.split.0 }}</h1>
-    <div class="text-muted">{{ hoje|date:"l, d \d\e F \d\e Y"|capfirst }}</div>
+{% block cabecalho %}
+{% comment %}
+Etapa 4 da rodada de UX de 2026-12-14: o Painel abre com a linha de marca — "✦ Polaris" à esquerda, o Consultor e a conta
+à direita — e, 20px abaixo, a saudação (Newsreader 34px) com a data, o mês em minúsculas. Os atalhos ficam na linha da
+saudação, à direita. Ao rolar, a barra compacta diz "Painel".
+{% endcomment %}
+<header class="topo-pagina topo-painel" data-cabecalho data-titulo-compacto="Painel">
+  <div class="linha-marca">
+    <a href="{% url 'painel' %}" class="marca-painel"><svg class="marca-estrela" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".55"/></svg><span>Polaris</span></a>
+    <div class="cabecalho-global">{% include "components/_global.html" %}</div>
   </div>
-  <div class="ms-auto d-flex gap-2">
-    <a href="{% url 'atendimentos:agenda' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-week"></i> Agenda</a>
-    <a href="{% url 'financeiro:mes' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cash-stack"></i> Financeiro</a>
-    <a href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-mortarboard"></i> All_os</a>
+  <div class="linha-saudacao">
+    <div>
+      <h1 class="saudacao">Olá, {{ user.nome_completo.split.0 }}</h1>
+      <div class="data-de-hoje">{{ hoje|date:"l, d \d\e F \d\e Y"|lower|capfirst }}</div>
+    </div>
+    <div class="cabecalho-acoes">
+      <a href="{% url 'atendimentos:agenda' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-week"></i> Agenda</a>
+      <a href="{% url 'financeiro:mes' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cash-stack"></i> Financeiro</a>
+      <a href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-mortarboard"></i> All_os</a>
+    </div>
   </div>
-</div>
+</header>
+{% endblock %}
 
+{% block conteudo %}
 {% comment %}
 ADR-069 e ADR-072: o painel responde "o que eu faço agora", e cada informação aparece uma vez só.
 Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.

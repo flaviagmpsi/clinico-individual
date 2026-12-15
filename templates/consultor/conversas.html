@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block titulo %}Suas conversas{% endblock %}
-{% block secao %}Consultor{% endblock %}
-{% block pagina %}<span class="mx-1">›</span>Suas conversas{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span>Suas conversas{% endblock %}
+{% block titulo_pagina %}Suas conversas{% endblock %}
+{% block acoes_pagina %}
+<a href="{% url 'consultor:inicio' %}" class=" small text-nowrap"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nova conversa</a>
+{% endblock %}
 
 {% block conteudo %}
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
-    <div class="d-flex align-items-baseline gap-2 mb-3">
-      <h1 class="mb-0">Suas conversas</h1>
-      <a href="{% url 'consultor:inicio' %}" class="ms-auto small text-nowrap"><i class="bi bi-plus-circle" aria-hidden="true"></i> Nova conversa</a>
-    </div>
     {% if conversas %}
       <div class="card"><div class="list-group list-group-flush">
         {% for c in conversas %}

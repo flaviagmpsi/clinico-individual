@@ -2,13 +2,11 @@
 {% load consultor %}
 {% comment %}ADR-162: a curadora pergunta como uma psicóloga, ou dita uma regra nova, que vira rascunho do acervo.{% endcomment %}
 {% block titulo %}Conversar com o Consultor{% endblock %}
-{% block secao %}Consultor{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span>Acervo{% endblock %}
+{% block titulo_pagina %}Acervo do Consultor<span class="apoio-titulo">O que o Consultor pode citar e como ele responde.</span>{% endblock %}
 
 {% block conteudo %}
-<div class="mb-3">
-  <h1 class="mb-0">Acervo do Consultor</h1>
-  <div class="text-muted">O que o Consultor pode citar e como ele responde.</div>
-</div>
 {% include "consultor/_abas_da_curadoria.html" with aba="conversar" %}
 
 <p class="text-muted small">Pergunte o que uma psicóloga perguntaria para ver o que o Consultor responde. Para ensinar

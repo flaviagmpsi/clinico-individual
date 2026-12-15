@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block titulo %}{{ paciente.nome }}{% endblock %}
-{% block secao %}Pacientes{% endblock %}
-{% block pagina %}<span class="separa">›</span>{{ paciente.nome }}{% endblock %}
 {% load formatos ajuda %}
+
+{% block caminho %}{% include "pacientes/_ficha_caminho.html" with aba="cadastro" %}{% endblock %}
+{% block titulo_pagina %}{% include "pacientes/_ficha_titulo.html" %}{% endblock %}
+{% block acoes_pagina %}{% include "pacientes/_ficha_acoes.html" %}{% endblock %}
 
 {% block conteudo %}
 {% include "pacientes/_cabecalho_ficha.html" with aba="cadastro" %}

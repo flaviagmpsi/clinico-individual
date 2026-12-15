@@ -1,16 +1,13 @@
 {% extends "base.html" %}
 {% load ajuda %}
 {% block titulo %}Meus horários{% endblock %}
-{% block secao %}Agenda{% endblock %}
-{% block pagina %}<span class="separa">›</span>Meus horários{% endblock %}
+
+{% block titulo_pagina %}Meus horários {% ajuda "horarios" sozinho %}Declare quando você atende. O que já tem paciente fixo o sistema descobre sozinho, pela frequência de cada atendimento — não é preciso apagar um horário ao marcar alguém. Marcar fora da grade continua possível: só aparece um aviso.{% fimajuda %}{% endblock %}
 
 {% block conteudo %}
 {% url 'agenda:compromisso_novo' as acao_padrao %}
 {% include "atendimentos/_abas.html" with aba="horarios" %}
 <div class="mb-3"></div>
-<div class="d-flex align-items-center mb-2">
-  <h1 class="h5 mb-0">Meus horários {% ajuda "horarios" sozinho %}Declare quando você atende. O que já tem paciente fixo o sistema descobre sozinho, pela frequência de cada atendimento — não é preciso apagar um horário ao marcar alguém. Marcar fora da grade continua possível: só aparece um aviso.{% fimajuda %}</h1>
-</div>
 
 {% comment %}
 ADR-161: as horas de trabalho de verdade, e não mais a média da semana-tipo. A média contava a quinzenal como meia

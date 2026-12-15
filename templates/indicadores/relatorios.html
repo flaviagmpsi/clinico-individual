@@ -6,24 +6,19 @@ sob demanda: o período vem da URL, pelo mesmo seletor das outras telas. Só-lei
 de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recolhe o que não tem.
 {% endcomment %}
 {% block titulo %}Relatório{% endblock %}
-{% block secao %}Relatório{% endblock %}
 
-{% block conteudo %}
-<div class="d-flex align-items-end flex-wrap gap-2 mb-4">
-  <div>
-    <h1 class="mb-0">Relatório</h1>
-    <div class="text-muted">A atividade da clínica em {{ relatorio.periodo.rotulo }}.</div>
-  </div>
-  <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
-    {% include "indicadores/_periodo.html" %}
+{% block titulo_pagina %}Relatório<span class="apoio-titulo">A atividade da clínica em {{ relatorio.periodo.rotulo }}.</span>{% endblock %}
+{% block acoes_pagina %}
+{% include "indicadores/_periodo.html" %}
     <div class="btn-group btn-group-sm" role="group" aria-label="Baixar">
       <a href="{% url 'relatorio_exportar' 'pdf' %}?{{ relatorio.periodo.na_url }}" class="btn btn-outline-secondary">
         <i class="bi bi-file-earmark-pdf"></i> PDF</a>
       <a href="{% url 'relatorio_exportar' 'docx' %}?{{ relatorio.periodo.na_url }}" class="btn btn-outline-secondary">
         <i class="bi bi-file-earmark-word"></i> Word</a>
     </div>
-  </div>
-</div>
+{% endblock %}
+
+{% block conteudo %}
 
 <div class="row g-3">
   {% comment %}Atendimentos e presença{% endcomment %}

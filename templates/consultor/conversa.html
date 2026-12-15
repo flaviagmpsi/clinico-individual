@@ -5,15 +5,16 @@ Uma conversa com o Consultor. Cada resposta mostra as fontes com o trecho litera
 quando a resposta saiu. Quando não encontra, diz a quem perguntar — sempre (decisão de 2026-12-02).
 {% endcomment %}
 {% block titulo %}Consultor{% endblock %}
-{% block secao %}Consultor{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span><a href="{% url 'consultor:conversas' %}">Suas conversas</a>{% endblock %}
+{% block titulo_pagina %}{{ conversa.titulo }}{% endblock %}
+{% block acoes_pagina %}
+<a href="{% url 'consultor:conversas' %}" class=" small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
+{% endblock %}
 
 {% block conteudo %}
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
-    <div class="d-flex align-items-baseline gap-2 mb-3">
-      <h1 class="mb-0 h3">{{ conversa.titulo }}</h1>
-      <a href="{% url 'consultor:conversas' %}" class="ms-auto small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
-    </div>
 
     <div id="conversa">
     {% for p in perguntas %}{% include "consultor/_pergunta.html" %}{% endfor %}

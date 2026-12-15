@@ -1,25 +1,12 @@
 {% comment %}
-O cabeçalho da ficha do paciente, igual nas quatro abas — Cadastro, Anamnese, Prontuário e Documentos (rodada de UX
+O alto da ficha do paciente, igual nas quatro abas — Cadastro, Anamnese, Prontuário e Documentos (rodada de UX
 de 2026-12-13). Trocar de aba não muda o alto da tela: o nome, a idade, Editar e Voltar ficam no mesmo lugar, e
 só o que está embaixo das abas muda. Por isso não há "Voltar à ficha": a ficha é a tela inteira, e a aba Cadastro
 está a um clique.
 
 O que é de cada aba (a data da anamnese, a contagem de documentos) vai dentro do cartão da aba, nunca aqui.
 Recebe `paciente` e `aba` (cadastro, anamnese, registros, documentos ou prontuario).
+Etapa 4 da rodada de UX de 2026-12-14: o nome, a idade e o Editar subiram para o cabeçalho da página (os blocos
+`caminho`, `titulo_pagina` e `acoes_pagina`, com `_ficha_caminho`, `_ficha_titulo` e `_ficha_acoes`); aqui ficam as abas.
 {% endcomment %}
-<div class="cabecalho-pagina mb-3">
-  <div>
-    <h1 class="h5 mb-0">{{ paciente.nome }}</h1>
-    <div class="text-muted small">
-      {% if paciente.idade is not None %}{{ paciente.idade }} anos · {% endif %}
-      cadastrado em {{ paciente.criado_em|date:"d/m/Y" }}
-    </div>
-  </div>
-  <div class="acoes">
-    <a href="{% url 'pacientes:editar' paciente.pk %}" class="btn btn-sm btn-outline-primary">
-      <i class="bi bi-pencil"></i> Editar</a>
-    <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Voltar</a>
-  </div>
-</div>
-
 {% include "pacientes/_abas.html" %}

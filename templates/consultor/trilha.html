@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 {% comment %}O sumário de uma trilha: as lições, as que ela já leu e por onde continuar. Nada aqui avisa ou cobra.{% endcomment %}
 {% block titulo %}{{ trilha.titulo|cut:"Trilha: " }}{% endblock %}
-{% block secao %}Consultor{% endblock %}
-{% block pagina %}<span class="mx-1">›</span><a href="{% url 'consultor:trilhas' %}">Trilhas</a>{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span><a href="{% url 'consultor:trilhas' %}">Trilhas</a>{% endblock %}
+{% block titulo_pagina %}{{ trilha.titulo|cut:"Trilha: " }}<span class="apoio-titulo">{{ licoes|length }} lições{% if quantas_lidas %} · {{ quantas_lidas }} lida{{ quantas_lidas|pluralize }}{% endif %}</span>{% endblock %}
 
 {% block conteudo %}
 <div class="row justify-content-center">
   <div class="col-lg-8 col-xl-7">
-    <h1 class="mb-1">{{ trilha.titulo|cut:"Trilha: " }}</h1>
-    <p class="text-muted mb-3">{{ licoes|length }} lições{% if quantas_lidas %} · {{ quantas_lidas }} lida{{ quantas_lidas|pluralize }}{% endif %}</p>
     {% if trilha.em_revisao %}<p><span class="badge text-bg-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Em revisão: alguma regra desta trilha pode ter mudado</span></p>{% endif %}
 
     {% if licoes %}

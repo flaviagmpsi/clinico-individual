@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}{{ modelo.nome }}{% endblock %}
-{% block secao %}Documentos{% endblock %}
-{% block pagina %}<span class="separa">›</span>{{ modelo.nome }}{% endblock %}
+
+{% block caminho %}<a href="{% url 'documentos:aba' %}{% if paciente %}?paciente={{ paciente.pk }}{% endif %}">Documentos</a><span class="separa">›</span>{{ modelo.nome }}{% endblock %}
+{% block titulo_pagina %}{{ modelo.nome }}{% endblock %}
 
 {% block conteudo %}
 {% comment %}

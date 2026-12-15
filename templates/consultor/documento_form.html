@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 {% block titulo %}{% if documento %}Editar {{ documento.citacao }}{% else %}Novo documento{% endif %}{% endblock %}
-{% block secao %}Consultor{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span><a href="{% url 'consultor:acervo' %}">Acervo</a>{% endblock %}
+{% block titulo_pagina %}{% if documento %}Editar {{ documento.citacao }}{% else %}Novo documento do acervo{% endif %}<span class="apoio-titulo">Suba o PDF ou cole o texto literal da fonte. Norma é cortada por artigo e parágrafo; o resto, pelos títulos (<code>#</code>, <code>##</code>).</span>{% endblock %}
 
 {% block conteudo %}
-<div class="mb-3">
-  <h1 class="mb-0">{% if documento %}Editar {{ documento.citacao }}{% else %}Novo documento do acervo{% endif %}</h1>
-  <div class="text-muted">Suba o PDF ou cole o texto literal da fonte. Norma é cortada por artigo e parágrafo; o resto, pelos títulos (<code>#</code>, <code>##</code>).</div>
-</div>
 
 <div class="alert alert-light border small">
   <i class="bi bi-info-circle"></i> Livro e artigo com direito autoral <strong>não entram com o texto</strong>: entram

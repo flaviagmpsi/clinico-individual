@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load ajuda %}
 {% block titulo %}Férias e folgas{% endblock %}
-{% block secao %}Agenda{% endblock %}
-{% block pagina %}<span class="separa">›</span>Férias e folgas{% endblock %}
+
+{% block titulo_pagina %}Férias e folgas {% ajuda "ferias" sozinho %}Cadastre os dias em que você não atende. Neles a agenda fica limpa, os pacientes não recebem confirmação e nada aparece como sessão a cadastrar. No dia seguinte ao último, tudo volta sozinho. A cobrança não muda: se você não recebe nas férias, ajuste cada paciente que paga por mês.{% fimajuda %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -12,9 +12,6 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
 {% endcomment %}
 {% include "atendimentos/_abas.html" with aba="ferias" %}
 <div class="mb-3"></div>
-<div class="cabecalho-pagina mb-2">
-  <h1 class="h5 mb-0">Férias e folgas {% ajuda "ferias" sozinho %}Cadastre os dias em que você não atende. Neles a agenda fica limpa, os pacientes não recebem confirmação e nada aparece como sessão a cadastrar. No dia seguinte ao último, tudo volta sozinho. A cobrança não muda: se você não recebe nas férias, ajuste cada paciente que paga por mês.{% fimajuda %}</h1>
-</div>
 
 <div class="row g-3">
   <div class="col-lg-5 order-lg-2">

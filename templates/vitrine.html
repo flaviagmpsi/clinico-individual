@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
 {% block titulo %}Vitrine{% endblock %}
-{% block secao %}Vitrine{% endblock %}
 
 {% comment %}
 ADR-140 (guia §13): a vitrine de componentes. Cada peça do `_tema.html` com texto fictício, nos dois temas lado a
@@ -10,9 +9,10 @@ as mesmas classes do tema, muda junto. Só conta logada (a view exige login).
 {% endcomment %}
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/vitrine.css' %}">{% endblock %}
 
+{% block titulo_pagina %}Vitrine de componentes{% endblock %}
+
 {% block conteudo %}
 
-<h1 class="mb-1">Vitrine de componentes</h1>
 <p class="text-muted" style="max-width:720px">Cada peça do tema, nos dois temas lado a lado. É a referência do visual
 do Polaris (ADR-140): muda junto com o <code>_tema.html</code>. Textos, nomes e valores são fictícios. O CRP sai
 sempre da conta — "CRP 00/00000" é só marcador.</p>

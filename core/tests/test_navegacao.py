@@ -69,11 +69,15 @@ class Navegacao(TransactionTestCase):
         # e sair é um botão dentro de Configurações, não uma entrada da barra
         self.assertContains(self.client.get(reverse("contas:configuracoes")), "Sair da minha conta")
 
-    def test_o_caminho_no_topo_leva_a_raiz_da_secao_e_nomeia_a_pagina(self):
-        resposta = self.client.get(reverse("pacientes:detalhe", args=[self.marcos.pk]))
-        self.assertContains(resposta, f'<a href="{reverse("pacientes:lista")}">Pacientes</a>')
-        self.assertContains(resposta, '<span class="separa">›</span>Marcos Nav')
-        self.assertContains(self.client.get(reverse("financeiro:fluxo")), '<span class="separa">›</span>Fluxo de caixa')
+    def test_o_caminho_fica_so_nas_telas_de_dentro_e_leva_aos_niveis_anteriores(self):
+        """Etapa 4 da rodada de 2026-12-14: o caminho acima do título, só onde a tela fica dentro de outra."""
+        ficha = reverse("pacientes:detalhe", args=[self.marcos.pk])
+        resposta = self.client.get(ficha)
+        self.assertContains(resposta, f'<a href="{reverse("pacientes:lista")}">Pacientes</a><span class="separa">›</span>Marcos Nav')
+        anamnese = self.client.get(reverse("prontuarios:anamnese", args=[self.marcos.pk]))
+        self.assertContains(anamnese, f'<a href="{ficha}">Marcos Nav</a><span class="separa">›</span>Anamnese')
+        # As abas do Financeiro e da Agenda não têm caminho: o cabeçalho abre direto no título.
+        self.assertContains(self.client.get(reverse("financeiro:fluxo")), '<nav class="caminho" aria-label="Caminho"></nav>')
 
     def test_raiz_de_cada_secao(self):
         self.assertEqual(raiz_da_secao(Pedido(Rota("pacientes", "detalhe"))), reverse("pacientes:lista"))
@@ -111,9 +115,11 @@ class Navegacao(TransactionTestCase):
         for rota in abas:
             with self.subTest(rota=rota):
                 resposta = self.client.get(rota)
-                self.assertContains(resposta, '<h1 class="h5 mb-0">Marcos Nav</h1>', html=True)
+                # Etapa 4 da rodada de 2026-12-14: o nome sobe para o cabeçalho da página, e o "Voltar" sai.
+                self.assertContains(resposta, '<h1 class="titulo-pagina">Marcos Nav')
                 self.assertContains(resposta, f'href="{editar}"')
                 self.assertNotContains(resposta, "Voltar à ficha")
+                self.assertNotContains(resposta, f'href="{lista}" class="btn btn-sm btn-outline-secondary">Voltar</a>')
                 self.assertContains(resposta, f'href="{lista}" class="dock-item ativo"')
                 self.assertNotContains(resposta, f'href="{reverse("prontuarios:lista")}" class="dock-item ativo"')
                 self.assertContains(resposta, f'<a href="{lista}">Pacientes</a>')

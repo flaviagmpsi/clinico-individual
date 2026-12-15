@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load formatos %}
 {% block titulo %}Fluxo de caixa{% endblock %}
-{% block secao %}Financeiro{% endblock %}
-{% block pagina %}<span class="separa">›</span>Fluxo de caixa{% endblock %}
+
+{% block titulo_pagina %}Fluxo de caixa<span class="apoio-titulo">{{ inicio|date:"F"|capfirst }} de {{ inicio|date:"Y" }}</span>{% endblock %}
+{% block acoes_pagina %}{% include "financeiro/_setas_do_mes.html" %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
 ADR-083: receitas, despesas e o resultado do mês. Por competência, como o resto do financeiro: a receita do mês é a
 das cobranças dele, recebida ou não. "A receber" inclui previsão — a tela diz quanto (ADR-061).
 {% endcomment %}
-{% include "financeiro/_cabecalho.html" with titulo="Fluxo de caixa" %}
 {% include "financeiro/_abas.html" %}
 
 <div class="row g-3">

@@ -8,7 +8,6 @@
   --dock-largura: 64px;          /* a barra flutuante dentro da coluna */
   --barra-margem: 16px;
   --barra-aberta: 96px;          /* o dock não abre; mantido para quem lê a variável */
-  --topo: 48px;
   --largura-max: 1240px;
 
   /* ---------- céu ---------- */
@@ -18,7 +17,6 @@
     linear-gradient(180deg, #D9DBFA 0%, #DFE0FA 38%, #E4E3F8 72%, #E7E6F7 100%);
   --grao-opacidade: .12;
   --fundo: #E2E2F9; --superficie: #FFFFFF; --superficie-2: #F8F8FC;
-  --topo-fundo: rgba(217,219,250,.78);   /* barra do topo: fosca translúcida, para o conteúdo não embaralhar ao rolar */
   --suave-fundo: #4F5269;   /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 na luz mais escura do topo */
   --veu: rgba(21,18,63,.18);
 
@@ -139,7 +137,6 @@
     radial-gradient(800px 420px at 12% 108%, rgba(70,104,206,.18), rgba(70,104,206,0) 70%),
     linear-gradient(180deg, #06070D 0%, #0A0C18 52%, #15122A 100%);
   --grao-opacidade: 0; --fundo: #0A0C18;   /* sem grão no Noturno: a textura virava estática em tela de alta densidade (decisão da usuária) */
-  --topo-fundo: rgba(10,12,24,.72);
   --superficie: rgba(18,21,31,.74); --superficie-2: rgba(255,255,255,.025); --veu: rgba(0,0,0,.35);
   --texto: #E8EBF2; --texto-corrido: #D5D8E4; --suave: #ABB1C2; --placeholder: #8A90A3;
   --suave-fundo: #ABB1C2;   /* no Noturno o céu já é escuro: texto sobre ele segue igual ao --suave */
@@ -189,7 +186,7 @@
 
 /* ---------- o céu e o grão ---------- */
 body { background: var(--ceu); background-color: var(--fundo); color: var(--texto);
-       min-height: 100vh; padding-top: var(--topo); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+       min-height: 100vh; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 :root[data-bs-theme="dark"] body { background-attachment: fixed; }
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--grao-opacidade);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -314,29 +311,71 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .numero-destaque, .h3.numero, .h2.numero { font-family: var(--f-num); font-weight: 600; letter-spacing: -.02em; }
 .rotulo { font-size: var(--t-apoio); font-weight: 500; color: var(--suave); letter-spacing: 0; text-transform: none; }
 
-/* ---------- topo ---------- */
-/* No computador o topo começa depois da dock, para a marca não cair sobre a coluna da barra (left: var(--barra)).
-   Sem barra (quiz de cadastro) e no celular, volta à largura cheia. */
-.topo { position: fixed; top: 0; left: var(--barra); right: 0; height: var(--topo); z-index: 1030; color: var(--texto);
-        background: var(--topo-fundo); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); }
-.topo.sem-barra { left: 0; }
-.topo .marca { color: var(--texto); font-weight: 600; font-size: var(--t-texto); letter-spacing: 0; text-decoration: none;
-               display: inline-flex; align-items: center; gap: .4rem; }
-.topo .marca i, .topo .marca svg { color: var(--tinta); }
-.topo .marca .marca-estrela { width: 1.15em; height: 1.15em; flex: none; }
-.topo .quem { color: var(--suave-fundo); font-size: var(--t-apoio); text-decoration: none; display: inline-flex; align-items: center;
-              gap: .45rem; padding: .3rem .55rem; border-radius: var(--raio-controle); line-height: 1.2;
-              transition: background-color var(--rapido), color var(--rapido); position: relative; }
-.topo .quem:hover, .topo .quem:focus-visible, .topo .quem.ativo { color: var(--texto); background: var(--tinta-fundo); }
-.topo .quem .crp { color: var(--suave-fundo); }
-.topo .quem i { font-size: 1.05rem; }
-.topo .quem .dica-do-perfil { position: absolute; top: calc(100% - 2px); right: 0; white-space: nowrap;
-  background: var(--dica-fundo); color: var(--dica-texto); font-weight: 600; font-size: var(--t-apoio);
-  padding: .22rem .5rem; border-radius: 9px; opacity: 0; transform: translateY(-3px); pointer-events: none;
-  transition: opacity var(--rapido), transform var(--rapido); z-index: 5; }
-.topo .quem:hover .dica-do-perfil, .topo .quem:focus-visible .dica-do-perfil { opacity: 1; transform: translateY(0); }
-@media (max-width: 575.98px) { .topo .quem .nome-de-quem { display: none; } }
-.caminho { font-size: var(--t-apoio); color: var(--suave-fundo); }
+/* ---------- cabeçalho (Etapa 4 da rodada de UX de 2026-12-14) ----------
+   A primeira linha da página, sem fundo próprio: título à esquerda; os botões da tela, o Consultor e a conta à direita.
+   Ao rolar, a barra compacta (fora do fluxo) mostra o título menor, o ícone do Consultor e o avatar. */
+.topo-pagina { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "titulo acoes global";
+  align-items: center; gap: 12px 16px; margin-bottom: 20px; min-height: 44px; }
+.cabecalho-titulo { grid-area: titulo; min-width: 0; }
+.topo-pagina > .cabecalho-acoes { grid-area: acoes; }
+.topo-pagina > .cabecalho-global { grid-area: global; }
+/* Tela média: os botões da tela descem para a linha de baixo; o Consultor e a conta ficam ao lado do título. */
+@media (max-width: 1199.98px) {
+  .topo-pagina { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titulo global" "acoes acoes"; }
+}
+.cabecalho-titulo .titulo-pagina { margin: 0; }
+.titulo-pagina:empty, .caminho:empty, .cabecalho-acoes:empty { display: none; }
+.cabecalho-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cabecalho-acoes > form { margin: 0; }
+.cabecalho-global { display: flex; align-items: center; gap: 8px; flex: none; }
+.caminho { font-size: var(--t-apoio); color: var(--suave-fundo); margin-bottom: 2px; }
+.pilula-consultor { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--linha-campo); border-radius: var(--raio-pilula); color: var(--texto); background: transparent;
+  font-size: var(--t-texto); font-weight: 500; text-decoration: none; transition: background-color var(--rapido); }
+.pilula-consultor:hover, .pilula-consultor:focus-visible, .pilula-consultor.ativo { background: var(--tinta-fundo); color: var(--texto); }
+.pilula-consultor.so-icone { width: 36px; padding: 0; justify-content: center; }
+.pilula-conta { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 14px 3px 3px;
+  border: 1px solid var(--linha); border-radius: var(--raio-pilula); background: var(--superficie); color: var(--texto);
+  font-size: var(--t-texto); font-weight: 500; transition: background-color var(--rapido); }
+.pilula-conta:hover, .pilula-conta:focus-visible, .pilula-conta[aria-expanded="true"] { background: var(--tinta-fundo); }
+.pilula-conta.so-avatar { padding: 3px; }
+.pilula-conta .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--tinta-fundo); color: var(--tinta-escura); font-size: var(--t-apoio); font-weight: 600; letter-spacing: .02em; }
+.menu-conta { min-width: 270px; padding: 6px; }
+.menu-conta-quem { display: flex; flex-direction: column; padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--linha); }
+.menu-conta-quem .nome { font-weight: 600; color: var(--texto); }
+.menu-conta-quem .crp { font-size: var(--t-apoio); color: var(--suave); }
+.menu-conta .dropdown-item { border-radius: var(--raio-controle); padding: 8px 12px; }
+.menu-conta .dropdown-item .bi { margin-right: 6px; color: var(--suave); }
+.menu-conta-tema { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; margin: 0; }
+.menu-conta-tema .rotulo-tema { font-size: var(--t-apoio); color: var(--suave); }
+.barra-compacta { position: fixed; top: 0; left: var(--barra); right: 0; z-index: 1030; min-height: 56px;
+  display: flex; align-items: center; gap: 12px; padding: 8px 24px;
+  background: var(--fundo); background: color-mix(in srgb, var(--fundo) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linha-forte);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity 170ms var(--curva), transform 170ms var(--curva), visibility 0s linear 170ms; }
+.barra-compacta.visivel { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.titulo-compacto { flex: 1; min-width: 0; font-family: var(--f-titulo); font-size: var(--t-secao); font-weight: 500;
+  color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* O Painel: a linha de marca e, 20px abaixo, a saudação com a data e os atalhos à direita. */
+.topo-pagina.topo-painel { display: block; }
+.topo-painel .linha-marca { display: flex; align-items: center; gap: 12px; }
+.marca-painel { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; text-decoration: none;
+  color: var(--tinta-escura); font-family: var(--f-titulo); font-size: var(--t-destaque); font-weight: 500; line-height: 28px; }
+.marca-painel .marca-estrela { width: 16px; height: 16px; color: var(--tinta); flex: none; }
+.topo-painel .linha-saudacao { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.topo-painel .linha-saudacao > div:first-child { margin-right: auto; }
+.topo-painel .saudacao { margin: 0; line-height: 40px; }
+.topo-painel .data-de-hoje { margin-top: 4px; font-size: var(--t-texto); line-height: 22px; color: var(--suave-fundo); }
+/* Fora da conta (o link de cadastro) ou antes de ela estar pronta: a marca discreta. */
+.marca-solta { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--tinta-escura);
+  font-family: var(--f-titulo); font-size: var(--t-secao); font-weight: 500; }
+.marca-solta .marca-estrela { width: 16px; height: 16px; color: var(--tinta); flex: none; }
+/* Na folha lateral o cabeçalho da tela vira o título da folha: sem caminho, sem Consultor e sem conta. */
+.painel-lateral .topo-pagina { margin-bottom: 14px; }
+.painel-lateral .cabecalho-global, .painel-lateral .caminho { display: none; }
+.painel-lateral .titulo-pagina { font-size: var(--t-destaque); }
 .caminho a { color: var(--suave-fundo); text-decoration: none; }
 .caminho a:hover { color: var(--texto); text-decoration: underline; }
 .caminho .separa { color: var(--suave-fundo); margin: 0 .35rem; }   /* era --linha-forte, 1,3:1 — Etapa 3 */
@@ -498,7 +537,7 @@ td > a.text-decoration-none:hover, .list-unstyled > li > a:hover { text-decorati
 .segmentado { display: inline-flex; background: var(--linha-fina); border-radius: var(--raio-controle); padding: 3px; gap: 2px; }
 .segmentado > * { border: 0; background: transparent; color: var(--suave); font-weight: 600; font-size: var(--t-apoio);
   padding: .35rem .85rem; border-radius: calc(var(--raio-controle) - 3px); cursor: pointer; }
-.segmentado > .ativo, .segmentado > [aria-pressed="true"] { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+.segmentado > .ativo, .segmentado > [aria-pressed="true"], .segmentado > [aria-checked="true"] { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
 
 /* ---------- formulário ---------- */
 .form-label { font-size: var(--t-apoio); font-weight: 500; color: var(--suave); margin-bottom: .25rem; }
@@ -779,8 +818,13 @@ hr { border-color: var(--linha); opacity: 1; }
 
 /* ---------- celular: dock embaixo, conteúdo em coluna (≤767px) ---------- */
 @media (max-width: 767.98px) {
-  body { padding-top: 60px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .topo { height: 60px; left: 0; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .topo-pagina { align-items: start; gap: 10px 12px; }
+  .cabecalho-acoes > .btn, .cabecalho-acoes > a.btn { flex: 1 1 0; min-height: 44px; }
+  .pilula-consultor .rotulo, .pilula-conta .nome-curto { display: none; }
+  .pilula-consultor { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .pilula-conta { min-height: 44px; padding: 7px; }
+  .barra-compacta { left: 0; padding: 8px 16px; }
   .form-control, .form-select { font-size: 1rem; }   /* 16px: abaixo disso o iPhone amplia a tela ao tocar */
   .conteudo, .conteudo.sem-barra { margin-left: 0; padding: 16px 16px 24px; max-width: 100%; }
   .dock { top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: auto; justify-content: stretch;

@@ -1,9 +1,19 @@
 {% extends "base.html" %}
 {% load static %}
 {% block titulo %}Agenda{% endblock %}
-{% block secao %}Agenda{% endblock %}
 
 {% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/agenda.css' %}">{% endblock %}
+
+{% block titulo_pagina %}Agenda
+  <span class="apoio-titulo">
+    {% if visao == "mes" %}{{ de|date:"F \d\e Y"|capfirst }}
+    {% elif visao == "dia" %}{{ de|date:"l, d/m/Y"|capfirst }}
+    {% elif visao == "proximos" %}próximos 7 dias · {{ de|date:"d/m" }} a {{ ate|date:"d/m" }}
+    {% else %}{{ de|date:"d/m/Y" }} a {{ ate|date:"d/m/Y" }}{% endif %}
+  </span>{% endblock %}
+{% block acoes_pagina %}
+<a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> <span><span class="d-none d-md-inline">Cadastrar consulta</span><span class="d-md-none">Consulta</span> avulsa</span></a>
+{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -41,15 +51,6 @@ navegação ao lado do filtro. A legenda desce junto: o cartão já diz a situa�
 leitura obrigatória. Quem arruma é a grade de `.agenda-tela`; a ordem no HTML não muda o que se vê.
 {% endcomment %}
 <div class="agenda-tela">
-<h1 class="mb-0 agenda-titulo">Agenda
-  <span class="apoio-titulo">
-    {% if visao == "mes" %}{{ de|date:"F \d\e Y"|capfirst }}
-    {% elif visao == "dia" %}{{ de|date:"l, d/m/Y"|capfirst }}
-    {% elif visao == "proximos" %}próximos 7 dias · {{ de|date:"d/m" }} a {{ ate|date:"d/m" }}
-    {% else %}{{ de|date:"d/m/Y" }} a {{ ate|date:"d/m/Y" }}{% endif %}
-  </span>
-</h1>
-<a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary agenda-acao"><i class="bi bi-plus-lg"></i> <span><span class="d-none d-md-inline">Cadastrar consulta</span><span class="d-md-none">Consulta</span> avulsa</span></a>
 
 <div class="agenda-controles">
   {% comment %}Rodada 80: "Próximos" é a visão em que a agenda abre — de hoje para a frente. "Semana" continua

@@ -1,0 +1,5 @@
+{% comment %}O que fica à direita do cabeçalho em toda tela (Etapa 4 da rodada de UX de 2026-12-14): o Consultor e a conta.{% endcomment %}
+<a href="{% url 'consultor:inicio' %}" class="pilula-consultor{% if request.resolver_match.namespace == 'consultor' %} ativo{% endif %}"
+   title="Consultor: dúvidas da profissão">
+  <i class="bi bi-lightbulb" aria-hidden="true"></i><span class="rotulo">Consultor</span></a>
+{% include "components/_conta.html" %}

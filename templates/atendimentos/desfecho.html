@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block titulo %}Encerrar atendimento · {{ caso }}{% endblock %}
-{% block secao %}Pacientes{% endblock %}
-{% block pagina %}<span class="separa">›</span>Desfecho{% endblock %}
+
+{% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>{% if individual %}<a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ caso }}</a>{% else %}<a href="{% url 'pacientes:caso' caso.pk %}">{{ caso }}</a>{% endif %}<span class="separa">›</span>Encerrar atendimento{% endblock %}
+{% block titulo_pagina %}Encerrar atendimento<span class="apoio-titulo">{{ caso }}</span>{% endblock %}
+{% block acoes_pagina %}
+{% if individual %}
+    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+  {% else %}
+    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+  {% endif %}
+{% endblock %}
 
 {% block conteudo %}
-<div class="d-flex align-items-center mb-3">
-  <h1 class="h5 mb-0">Encerrar atendimento<span class="apoio-titulo">{{ caso }}</span></h1>
-  {% if individual %}
-    <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
-  {% else %}
-    <a href="{% url 'pacientes:caso' caso.pk %}" class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
-  {% endif %}
-</div>
 
 {% comment %}
 ADR-055 e ADR-060: a tela diz o que muda **antes** de gravar — a frequência acaba, e o que ficou pendente

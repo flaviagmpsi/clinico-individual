@@ -1,32 +1,27 @@
 {% extends "base.html" %}
 {% block titulo %}{{ documento.citacao }}{% endblock %}
-{% block secao %}Consultor{% endblock %}
+
+{% block caminho %}<a href="{% url 'consultor:inicio' %}">Consultor</a><span class="separa">›</span><a href="{% url 'consultor:acervo' %}">Acervo</a>{% endblock %}
+{% block titulo_pagina %}{{ documento.citacao }}<span class="apoio-titulo">{{ documento.titulo }}</span>{% endblock %}
+{% block acoes_pagina %}
+<a class="btn btn-outline-secondary" href="{% url 'consultor:editar' documento.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+<form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+  <input type="hidden" name="acao" value="recortar">
+  <button class="btn btn-outline-secondary"><i class="bi bi-scissors"></i> Cortar de novo</button>
+</form>
+<form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
+  {% if documento.publicado %}
+    <input type="hidden" name="acao" value="despublicar">
+    <button class="btn btn-outline-secondary"><i class="bi bi-eye-slash"></i> Voltar a rascunho</button>
+  {% else %}
+    <input type="hidden" name="acao" value="publicar">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Publicar</button>
+  {% endif %}
+</form>
+{% endblock %}
 
 {% block conteudo %}
-<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
-  <div>
-    <div class="small"><a href="{% url 'consultor:acervo' %}">Acervo</a></div>
-    <h1 class="mb-1">{{ documento.citacao }}</h1>
-    <div class="text-muted">{{ documento.titulo }}</div>
-    <div class="d-flex flex-wrap gap-1 mt-2">{% include "consultor/_selos.html" %}</div>
-  </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary" href="{% url 'consultor:editar' documento.pk %}"><i class="bi bi-pencil"></i> Editar</a>
-    <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
-      <input type="hidden" name="acao" value="recortar">
-      <button class="btn btn-outline-secondary"><i class="bi bi-scissors"></i> Cortar de novo</button>
-    </form>
-    <form method="post" action="{% url 'consultor:acao' documento.pk %}">{% csrf_token %}
-      {% if documento.publicado %}
-        <input type="hidden" name="acao" value="despublicar">
-        <button class="btn btn-outline-secondary"><i class="bi bi-eye-slash"></i> Voltar a rascunho</button>
-      {% else %}
-        <input type="hidden" name="acao" value="publicar">
-        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Publicar</button>
-      {% endif %}
-    </form>
-  </div>
-</div>
+<div class="d-flex flex-wrap gap-1 mb-3">{% include "consultor/_selos.html" %}</div>
 
 {% if documento.regra_da_curadoria %}{% include "consultor/_conflitos.html" with conflitos=documento.conflitos %}<div class="mb-3"></div>{% endif %}
 <div class="row g-3">

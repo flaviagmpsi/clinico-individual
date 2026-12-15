@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% load formatos %}
 {% block titulo %}Outros ganhos{% endblock %}
-{% block secao %}Financeiro{% endblock %}
-{% block pagina %}<span class="separa">›</span>Outros ganhos{% endblock %}
+
+{% block titulo_pagina %}Outros ganhos<span class="apoio-titulo">{{ inicio|date:"F"|capfirst }} de {{ inicio|date:"Y" }}</span>{% endblock %}
+{% block acoes_pagina %}{% include "financeiro/_setas_do_mes.html" %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -10,7 +11,6 @@ ADR-136: os ganhos do psicólogo fora da clínica particular — supervisão, ON
 sem vínculo com paciente. O ganho mensal (salário, supervisão fixa) é cadastrado uma vez e aparece todo mês; aqui
 só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o que completa "quanto eu ganho no mês".
 {% endcomment %}
-{% include "financeiro/_cabecalho.html" with titulo="Outros ganhos" %}
 {% include "financeiro/_abas.html" %}
 
 <div class="row g-3 mb-3">

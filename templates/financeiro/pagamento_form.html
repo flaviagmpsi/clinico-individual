@@ -1,19 +1,17 @@
 {% extends "base.html" %}
 {% load formatos %}
 {% block titulo %}{% if editando %}Editar pagamento{% else %}Registrar pagamento{% endif %}{% endblock %}
-{% block secao %}Financeiro{% endblock %}
-{% block pagina %}<span class="separa">›</span>{% if editando %}Editar{% else %}Registrar{% endif %} pagamento{% endblock %}
+
+{% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span>Pagamento{% endblock %}
+{% block titulo_pagina %}{% if editando %}Editar pagamento<span class="apoio-titulo">{{ pagamento.caso }}</span> {% else %}Registrar pagamento<span class="apoio-titulo">{{ cobranca.caso }}</span>{% endif %}{% endblock %}
+{% block acoes_pagina %}
+<a href="{% url 'financeiro:mes' %}{% if editando %}{% if pagamento.mes_referencia %}?mes={{ pagamento.mes_referencia|date:'Y-m' }}{% endif %}{% else %}?mes={% if cobranca.mes %}{{ cobranca.mes|date:'Y-m' }}{% else %}{{ cobranca.vencimento|date:'Y-m' }}{% endif %}{% endif %}"
+     class="btn btn-sm btn-outline-secondary">Cancelar</a>
+{% endblock %}
 
 {% block conteudo %}
 {% comment %}Uma tela, dois usos: registrar um pagamento novo (recebe `cobranca`) e editar um já feito (recebe
 `pagamento` e `editando`). A edição é por onde o lembrete de recibo a emitir deságua (ADR-132).{% endcomment %}
-<div class="d-flex align-items-center mb-3">
-  <h1 class="h5 mb-0">
-    {% if editando %}Editar pagamento <span class="text-muted fw-normal">· {{ pagamento.caso }}</span>
-    {% else %}Registrar pagamento <span class="text-muted fw-normal">· {{ cobranca.caso }}</span>{% endif %}</h1>
-  <a href="{% url 'financeiro:mes' %}{% if editando %}{% if pagamento.mes_referencia %}?mes={{ pagamento.mes_referencia|date:'Y-m' }}{% endif %}{% else %}?mes={% if cobranca.mes %}{{ cobranca.mes|date:'Y-m' }}{% else %}{{ cobranca.vencimento|date:'Y-m' }}{% endif %}{% endif %}"
-     class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
-</div>
 
 {% if not editando %}
 <div class="alert alert-light border py-2 small" style="max-width:640px">

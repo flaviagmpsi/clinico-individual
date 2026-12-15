@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block titulo %}{% if object %}Editar{% else %}Nova{% endif %} despesa{% endblock %}
-{% block secao %}Financeiro{% endblock %}
-{% block pagina %}<span class="separa">›</span>{% if object %}Editar despesa{% else %}Nova despesa{% endif %}{% endblock %}
+
+{% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span><a href="{% url 'financeiro:despesas' %}">Despesas</a>{% endblock %}
+{% block titulo_pagina %}{% if object %}Editar despesa{% else %}Nova despesa{% endif %}{% endblock %}
+{% block acoes_pagina %}
+<a href="{% url 'financeiro:despesas' %}" class="btn btn-sm btn-outline-secondary">Cancelar</a>
+{% endblock %}
 
 {% block conteudo %}
 <div style="max-width:620px">
-  <div class="d-flex align-items-center mb-3">
-    <h1 class="h5 mb-0">{% if object %}Editar despesa{% else %}Nova despesa{% endif %}</h1>
-    <a href="{% url 'financeiro:despesas' %}" class="btn btn-sm btn-outline-secondary ms-auto">Cancelar</a>
-  </div>
 
   <form method="post" novalidate>
     {% csrf_token %}

@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block titulo %}Configurações{% endblock %}
-{% block secao %}Configurações{% endblock %}
+
+{% block titulo_pagina %}Configurações{% endblock %}
+{% block acoes_pagina %}
+<a href="{% url 'contas:perfil' %}" class=" small text-decoration-none"><i class="bi bi-person-gear"></i> Meu perfil</a>
+{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -8,10 +12,6 @@ ADR-100: o que muda o funcionamento do sistema mora aqui — e não no perfil, q
 controlar despesas ou não, e trocar de pessoa física para jurídica (ou o contrário), com data.
 {% endcomment %}
 <div style="max-width:760px">
-  <div class="d-flex align-items-center mb-3">
-    <h1 class="h5 mb-0">Configurações</h1>
-    <a href="{% url 'contas:perfil' %}" class="ms-auto small text-decoration-none"><i class="bi bi-person-gear"></i> Meu perfil</a>
-  </div>
 
   <form method="post" class="card mb-3">
     {% csrf_token %}

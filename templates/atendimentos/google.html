@@ -8,17 +8,13 @@ E a chave "Trazer meus compromissos do Google" (fatia 2): o médico e a reunião
 Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão, e a tela explica antes de ligar.
 {% endcomment %}
 {% block titulo %}Google Agenda{% endblock %}
-{% block secao %}Agenda{% endblock %}
-{% block pagina %}<span class="separa">›</span>Google Agenda{% endblock %}
+
+{% block titulo_pagina %}Google Agenda {% ajuda "google" sozinho %}<strong>O Polaris é o dono da sua agenda de atendimentos.</strong> Se você arrastar uma sessão no Google, o Polaris pergunta, na Agenda, se traz a mudança — só aquela semana ou daqui em diante. Ele nunca muda nada sozinho. As férias cadastradas no Polaris tiram as sessões daqueles dias do Google também.{% fimajuda %}<span class="apoio-titulo">Duas chaves, cada uma num sentido. Ligue uma, as duas ou nenhuma.</span>{% endblock %}
 
 {% block conteudo %}
 {% include "atendimentos/_abas.html" with aba="google" %}
 <div class="mb-3"></div>
 {% include "atendimentos/_mudancas_google.html" %}
-<div class="mb-4">
-  <h1 class="mb-0">Google Agenda {% ajuda "google" sozinho %}<strong>O Polaris é o dono da sua agenda de atendimentos.</strong> Se você arrastar uma sessão no Google, o Polaris pergunta, na Agenda, se traz a mudança — só aquela semana ou daqui em diante. Ele nunca muda nada sozinho. As férias cadastradas no Polaris tiram as sessões daqueles dias do Google também.{% fimajuda %}</h1>
-  <div class="text-muted">Duas chaves, cada uma num sentido. Ligue uma, as duas ou nenhuma.</div>
-</div>
 
 {% if simulado %}
   <div class="alert alert-warning small"><i class="bi bi-cone-striped"></i>

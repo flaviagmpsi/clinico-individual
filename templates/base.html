@@ -45,49 +45,47 @@ Sem JavaScript ou sob movimento reduzido, nada trava: a estrela fica parada e o 
   <svg class="estrela e6 so-largo" viewBox="0 0 24 24" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".6"/></svg>
 </div>
 
-<header class="topo d-flex align-items-center px-3{% if esconder_barra %} sem-barra{% endif %}">
-  <a href="{% url 'painel' %}" class="marca me-3"><svg class="marca-estrela" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".55"/></svg> Polaris</a>
-  {% comment %}ADR-088: o caminho. A seção leva à raiz dela; a página, quando o template a nomeia, vem depois.{% endcomment %}
-  {% load navegacao %}{% raiz_da_secao request as raiz %}
-  <span class="caminho small d-none d-md-inline">
-    {% if raiz %}<a href="{{ raiz }}">{% endif %}{% block secao %}{% endblock %}{% if raiz %}</a>{% endif %}
-    {% block pagina %}{% endblock %}
-  </span>
-  {% comment %}
-  ADR-105: a conta mora no topo, não na barra. O **nome** é o caminho para o perfil — passando o mouse, ele diz
-  "Meu perfil", que é como a barra lateral já ensina os ícones dela (ADR-088). A **engrenagem** ao lado leva a
-  Configurações, e é de lá que se sai. Com isso a barra perde três entradas e fica só com o trabalho.
-  {% endcomment %}
-  <div class="ms-auto d-flex align-items-center gap-1">
-    {% if user.is_authenticated %}
-      {% comment %}E10: o Consultor mora no topo, em toda tela, e leva à página dele (decisão de 2026-12-02). O dock
-      segue com as 5 entradas do trabalho (ADR-105).{% endcomment %}
-      {% if not esconder_barra %}
-      <a href="{% url 'consultor:inicio' %}" class="quem{% if request.resolver_match.namespace == 'consultor' %} ativo{% endif %}"
-         title="Consultor: dúvidas da profissão" aria-label="Consultor">
-        <i class="bi bi-lightbulb" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Consultor</span></a>
-      {% endif %}
-      <a href="{% url 'contas:perfil' %}" class="quem{% if request.resolver_match.url_name == 'perfil' %} ativo{% endif %}"
-         title="Meu perfil">
-        <i class="bi bi-person-circle"></i>
-        <span class="nome-de-quem">{{ user.nome_completo|default:user.email }} <span class="crp">· CRP {{ user.crp }}</span></span>
-        <span class="dica-do-perfil">Meu perfil</span>
-      </a>
-      <a href="{% url 'contas:configuracoes' %}" class="quem{% if request.resolver_match.url_name == 'configuracoes' %} ativo{% endif %}"
-         title="Configurações" aria-label="Configurações"><i class="bi bi-sliders"></i></a>
-      {% comment %}Enquanto não há barra nem configurações (cadastro, escolha do plano), a saída fica à mão aqui.{% endcomment %}
-      {% if esconder_barra %}
-      <form action="{% url 'contas:sair' %}" method="post" class="m-0">{% csrf_token %}
-        <button type="submit" class="quem border-0 bg-transparent" title="Sair"><i class="bi bi-box-arrow-right"></i></button></form>
-      {% endif %}
-    {% endif %}
+{% comment %}
+Etapa 4 da rodada de UX de 2026-12-14: a faixa fixa do topo saiu. O cabeçalho agora é a primeira linha da página, sem
+fundo próprio — o título à esquerda, os botões da tela, o Consultor e a conta à direita (ele mora dentro do `main`, mais
+abaixo). Ao rolar, aparece a barra compacta abaixo: o título menor, só o ícone do Consultor e só o avatar. Ela fica
+fora do `main` para não pular o conteúdo, e some e volta sem mexer no resto da página.
+{% endcomment %}
+{% if user.is_authenticated and not esconder_barra %}
+<div class="barra-compacta" data-barra-compacta aria-hidden="true">
+  <span class="titulo-compacto"></span>
+  <div class="cabecalho-global">
+    <a href="{% url 'consultor:inicio' %}" class="pilula-consultor so-icone" title="Consultor: dúvidas da profissão" aria-label="Consultor">
+      <i class="bi bi-lightbulb" aria-hidden="true"></i></a>
+    {% include "components/_conta.html" with so_avatar=True %}
   </div>
-</header>
+</div>
+{% endif %}
 
 {% comment %}O quiz de cadastro esconde a barra: enquanto ele não termina não há para onde ir (ADR-071).{% endcomment %}
 {% if user.is_authenticated and not esconder_barra %}{% include "components/_barra.html" %}{% endif %}
 
 <main class="conteudo{% if esconder_barra %} sem-barra{% endif %}">
+  {% if user.is_authenticated and not esconder_barra %}
+  {% block cabecalho %}
+  <header class="topo-pagina" data-cabecalho>
+    <div class="cabecalho-titulo">
+      {% comment %}O caminho só nas telas que ficam dentro de outra (a ficha, o prontuário de uma sessão).{% endcomment %}
+      <nav class="caminho" aria-label="Caminho">{% block caminho %}{% endblock %}</nav>
+      <h1 class="titulo-pagina">{% block titulo_pagina %}{% endblock %}</h1>
+    </div>
+    <div class="cabecalho-acoes">{% block acoes_pagina %}{% endblock %}</div>
+    <div class="cabecalho-global">{% include "components/_global.html" %}</div>
+  </header>
+  {% endblock %}
+  {% else %}
+  {% comment %}Fora da conta (o link de cadastro que o paciente abre) ou antes de ela estar pronta (cadastro, escolha do
+  plano): a marca discreta, para saber onde se está, e a saída à mão enquanto não há menu.{% endcomment %}
+  <div class="marca-solta"><svg class="marca-estrela" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12L11.43 10.61L12.00 0.50ZM12 12L12.57 10.61L16.95 7.05ZM12 12L13.39 11.43L23.50 12.00ZM12 12L13.39 12.57L16.95 16.95ZM12 12L12.57 13.39L12.00 23.50ZM12 12L11.43 13.39L7.05 16.95ZM12 12L10.61 12.57L0.50 12.00ZM12 12L10.61 11.43L7.05 7.05Z" fill="currentColor"/><path d="M12 12L12.00 0.50L12.57 10.61ZM12 12L16.95 7.05L13.39 11.43ZM12 12L23.50 12.00L13.39 12.57ZM12 12L16.95 16.95L12.57 13.39ZM12 12L12.00 23.50L11.43 13.39ZM12 12L7.05 16.95L10.61 12.57ZM12 12L0.50 12.00L10.61 11.43ZM12 12L7.05 7.05L11.43 10.61Z" fill="currentColor" fill-opacity=".55"/></svg> Polaris
+    {% if user.is_authenticated %}<form action="{% url 'contas:sair' %}" method="post" class="ms-auto m-0">{% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-link"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair</button></form>{% endif %}
+  </div>
+  {% endif %}
   {% comment %}ADR-094: durante o teste grátis, o prazo fica à vista em toda tela — menos na da própria assinatura.{% endcomment %}
   {% if request.assinatura and request.assinatura.em_teste and request.resolver_match.namespace != "assinaturas" and not esconder_barra %}
     {% with dias=request.assinatura.dias_de_teste_restantes %}
@@ -484,6 +482,62 @@ navegador que já foram vistos. Esc ou um clique fora fecham o balão; o foco vo
     if (visto("aviso:rodada-de-testes")) { aviso.remove(); }
     else aviso.querySelector("button").addEventListener("click", function () { marcar("aviso:rodada-de-testes"); aviso.remove(); });
   }
+})();
+</script>
+<script>
+/* Etapa 4 da rodada de UX de 2026-12-14. (1) Barra compacta: depois de 8px rolados ela aparece no alto com o título
+   da página; volta a sumir ao subir. Fica fora do fluxo, então o conteúdo não pula. (2) Tema pelo menu da conta: troca
+   na hora e grava o mesmo campo de Configurações > Aparência; sem JavaScript, o formulário grava e volta. */
+(function () {
+  var barra = document.querySelector("[data-barra-compacta]");
+  if (barra) {
+    var titulo = barra.querySelector(".titulo-compacto");
+    var aparecendo = false;
+    var tituloDaPagina = function () {
+      var cab = document.querySelector("main [data-cabecalho]");
+      if (!cab) return "";
+      if (cab.dataset.tituloCompacto) return cab.dataset.tituloCompacto;
+      var h = cab.querySelector("h1");
+      if (!h) return "";
+      var copia = h.cloneNode(true);
+      copia.querySelectorAll(".apoio-titulo, .ajuda").forEach(function (n) { n.remove(); });
+      return copia.textContent.replace(/\s+/g, " ").trim();
+    };
+    var conferir = function () {
+      var deve = window.scrollY > 8;
+      if (deve === aparecendo) return;
+      aparecendo = deve;
+      if (deve) titulo.textContent = tituloDaPagina();
+      barra.classList.toggle("visivel", deve);
+      barra.setAttribute("aria-hidden", deve ? "false" : "true");
+      if (!deve && window.bootstrap) {
+        barra.querySelectorAll('[data-bs-toggle="dropdown"]').forEach(function (b) {
+          var menu = bootstrap.Dropdown.getInstance(b); if (menu) menu.hide();
+        });
+      }
+    };
+    window.addEventListener("scroll", conferir, { passive: true });
+    conferir();
+  }
+
+  var aplicarTema = function (valor) {
+    var escuro = valor === "noturno" ||
+      (valor === "sistema" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-bs-theme", escuro ? "dark" : "light");
+  };
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest && e.target.closest("[data-tema-form]");
+    if (!form || !window.fetch || !e.submitter || !e.submitter.value) return;
+    e.preventDefault();
+    var valor = e.submitter.value;
+    aplicarTema(valor);
+    document.querySelectorAll("[data-tema-form] [role=radio]").forEach(function (b) {
+      b.setAttribute("aria-checked", b.value === valor ? "true" : "false");
+    });
+    var dados = new FormData(form);
+    dados.set("tema", valor);
+    fetch(form.action, { method: "POST", body: dados, headers: { "X-Requested-With": "fetch" } });
+  });
 })();
 </script>
 </body>

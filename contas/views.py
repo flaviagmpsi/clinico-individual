@@ -323,3 +323,26 @@ class MarcarBoasVindasVistas(LoginRequiredMixin, View):
             request.user.boas_vindas_vistas_em = timezone.now()
             request.user.save(update_fields=["boas_vindas_vistas_em"])
         return HttpResponse(status=204)
+
+
+
+class TrocarTema(LoginRequiredMixin, View):
+    """O tema pelo menu da conta (Etapa 4 da rodada de UX de 2026-12-14). Grava no mesmo campo de Configurações >
+    Aparência — uma preferência só. Com JavaScript a tela troca na hora e o pedido só confirma (204); sem ele, o
+    formulário volta para a tela de onde veio."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        from django.utils.http import url_has_allowed_host_and_scheme
+
+        tema = request.POST.get("tema", "")
+        if tema in dict(request.user.Tema.choices):
+            request.user.tema = tema
+            request.user.save(update_fields=["tema"])
+        if request.headers.get("X-Requested-With") == "fetch":
+            return HttpResponse(status=204)
+        volta = request.POST.get("volta", "")
+        if not url_has_allowed_host_and_scheme(volta, allowed_hosts={request.get_host()}):
+            volta = reverse("painel")
+        return redirect(volta)

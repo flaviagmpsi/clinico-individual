@@ -1,0 +1,37 @@
+{% load formatos %}
+{% comment %}
+A conta no cabeçalho (Etapa 4 da rodada de UX de 2026-12-14): a pílula com as iniciais e o nome curto abre o menu com
+o nome completo e o CRP, Meu perfil, o tema, Configurações e Sair. O CRP saiu do topo e mora aqui, sempre vindo da
+conta (ADR-088). O tema é o mesmo campo de Configurações > Aparência: com JavaScript troca na hora; sem ele, o
+formulário grava e volta para a mesma tela. Sem `id` aqui dentro: o componente aparece duas vezes (cabeçalho e barra
+compacta), e a folha lateral copia o cabeçalho.
+Recebe `so_avatar` (a barra compacta mostra só as iniciais).
+{% endcomment %}
+<div class="dropdown conta">
+  <button type="button" class="pilula-conta{% if so_avatar %} so-avatar{% endif %}" data-bs-toggle="dropdown"
+          data-bs-auto-close="outside" aria-expanded="false" aria-label="Sua conta: {{ user.nome_completo|default:user.email }}">
+    <span class="avatar" aria-hidden="true">{{ user.nome_completo|default:user.email|iniciais }}</span>
+    {% if not so_avatar %}<span class="nome-curto">{{ user.nome_completo|default:user.email|nome_curto }}</span>{% endif %}
+  </button>
+  <div class="dropdown-menu dropdown-menu-end menu-conta">
+    <div class="menu-conta-quem">
+      <span class="nome">{{ user.nome_completo|default:user.email }}</span>
+      <span class="crp">CRP {{ user.crp }}</span>
+    </div>
+    <a class="dropdown-item" href="{% url 'contas:perfil' %}"><i class="bi bi-person" aria-hidden="true"></i> Meu perfil</a>
+    <form method="post" action="{% url 'contas:tema' %}" class="menu-conta-tema" data-tema-form>
+      {% csrf_token %}<input type="hidden" name="volta" value="{{ request.get_full_path }}">
+      <span class="rotulo-tema">Tema</span>
+      <div class="segmentado" role="radiogroup" aria-label="Tema">
+        {% for valor, nome in temas_do_menu %}
+          <button type="submit" name="tema" value="{{ valor }}" role="radio"
+                  aria-checked="{% if tema_escolhido == valor %}true{% else %}false{% endif %}">{{ nome }}</button>
+        {% endfor %}
+      </div>
+    </form>
+    <a class="dropdown-item" href="{% url 'contas:configuracoes' %}"><i class="bi bi-gear" aria-hidden="true"></i> Configurações</a>
+    <form method="post" action="{% url 'contas:sair' %}" class="m-0">{% csrf_token %}
+      <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair</button>
+    </form>
+  </div>
+</div>

@@ -49,4 +49,7 @@ def aparencia(request) -> dict:
         "tema_fixo": {"claro": "light", "noturno": "dark"}.get(tema, ""),
         "segue_o_sistema": tema == "sistema",
         "densidade": densidade,
+        # O menu da conta (Etapa 4 da rodada de UX de 2026-12-14): as mesmas três opções de Configurações > Aparência.
+        "tema_escolhido": tema,
+        "temas_do_menu": [("claro", "Claro"), ("noturno", "Noturno"), ("sistema", "Auto")],
     }

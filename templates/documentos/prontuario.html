@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block titulo %}Prontuário psicológico{% if paciente %} · {{ paciente.nome }}{% endif %}{% endblock %}
-{% block secao %}{% if paciente %}Pacientes{% else %}Documentos{% endif %}{% endblock %}
-{% block pagina %}<span class="separa">›</span>{% if paciente %}{{ paciente.nome }} · {% endif %}Prontuário psicológico{% endblock %}
+
+{% block caminho %}{% if paciente %}{% include "pacientes/_ficha_caminho.html" with aba="prontuario" %}{% else %}<a href="{% url 'documentos:aba' %}">Documentos</a><span class="separa">›</span>Prontuário psicológico{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if paciente %}{% include "pacientes/_ficha_titulo.html" %}{% else %}Prontuário psicológico{% endif %}{% endblock %}
+{% block acoes_pagina %}{% if paciente %}{% include "pacientes/_ficha_acoes.html" %}{% endif %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}

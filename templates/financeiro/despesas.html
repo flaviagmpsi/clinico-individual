@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% load formatos %}
 {% block titulo %}Despesas{% endblock %}
-{% block secao %}Financeiro{% endblock %}
-{% block pagina %}<span class="separa">›</span>Despesas{% endblock %}
+
+{% block titulo_pagina %}Despesas<span class="apoio-titulo">{{ inicio|date:"F"|capfirst }} de {{ inicio|date:"Y" }}</span>{% endblock %}
+{% block acoes_pagina %}{% include "financeiro/_setas_do_mes.html" %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
 ADR-083: as despesas da clínica no mês. A despesa mensal é cadastrada uma vez e aparece em todo mês; aqui só se
 marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta repetindo a tabela (ADR-074).
 {% endcomment %}
-{% include "financeiro/_cabecalho.html" with titulo="Despesas" %}
 {% include "financeiro/_abas.html" %}
 
 <div class="row g-3 mb-3">
