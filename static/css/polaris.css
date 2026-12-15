@@ -43,7 +43,7 @@
   --sobre-erro: #FFFFFF;   /* texto no selo vermelho cheio: 7,0:1 */
   --falta: #8A2D2D; --falta-fundo: #FAD9DA; --falta-borda: #F3CACA;
   --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;
-  --cancelada: #66647A;
+  --cancelada: #5A586E;          /* 5,4:1 sobre o lavanda (era #66647A, 4,49:1) — Etapa 3 da rodada de 2026-12-14 */
   --compromisso: #4A4760; --compromisso-fundo: #E0DFE8;
   --remarcada-borda: #DCDDF3;
   /* Agenda: cor própria por tipo de horário, para a diferença ser visual (pedido da usuária). Prevista = azul
@@ -57,7 +57,9 @@
 
   /* ---------- frequência (ADR-109) ---------- */
   --f-semanal: #3F37C4; --f-semanal-fundo: #ECEBFD; --f-semanal-traco: #544CE8;
-  --f-quinzenal: #7A5410; --f-quinzenal-fundo: #FBF0DC; --f-quinzenal-traco: #C98A2B;
+  /* Quinzenal em verde-azulado (Etapa 3 da rodada de 2026-12-14): no laranja, um quinzenal em dia parecia pedir
+     atenção ao lado da escala de gravidade dos cartões. Texto 5,5:1; traço 3,4:1; ΔE 16 do verde de sucesso. */
+  --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;
   --f-avulso: #1F5F96; --f-avulso-fundo: #E6F1FB; --f-avulso-traco: #3E8FD9;
 
   /* ---------- gráficos ---------- */
@@ -142,7 +144,7 @@
   --texto: #E8EBF2; --texto-corrido: #D5D8E4; --suave: #ABB1C2; --placeholder: #8A90A3;
   --suave-fundo: #ABB1C2;   /* no Noturno o céu já é escuro: texto sobre ele segue igual ao --suave */
   --linha: rgba(255,255,255,.07); --linha-fina: rgba(255,255,255,.05); --linha-forte: rgba(255,255,255,.22);
-  --linha-campo: rgba(255,255,255,.22); --linha-livre: rgba(255,255,255,.22);
+  --linha-campo: rgba(255,255,255,.42); --linha-livre: rgba(255,255,255,.22);   /* campo e botão de contorno: 4,1:1 (era 2:1) */
   --tinta: #929BF5; --tinta-hover: #A3AAF7; --tinta-escura: #BAB9F9; --tinta-clara: #A3AAF7;
   --tinta-fundo: rgba(146,155,245,.09); --tinta-brilho: rgba(146,155,245,.22);
   --link: #BAB9F9; --link-hover: #D6D5FC; --sobre-tinta: #0E1024;
@@ -159,7 +161,7 @@
   --desligado: rgba(255,255,255,.08); --desligado-texto: #7D8296;
   --ok-brilho: rgba(60,160,95,.35); --erro-brilho: rgba(230,100,100,.35);
   --f-semanal: #BAB9F9; --f-semanal-fundo: rgba(116,122,237,.18); --f-semanal-traco: #747AED;
-  --f-quinzenal: #F2CB83; --f-quinzenal-fundo: rgba(192,133,31,.18); --f-quinzenal-traco: #C0851F;
+  --f-quinzenal: #9FE1CB; --f-quinzenal-fundo: rgba(29,158,117,.16); --f-quinzenal-traco: #5DCAA5;
   --f-avulso: #8CC8EE; --f-avulso-fundo: rgba(36,143,204,.18); --f-avulso-traco: #248FCC;
   --g-1: #747AED; --g-2: #C0851F; --g-3: #248FCC; --g-ok: #3D9C5E; --g-neutro: #67635C; --g-erro: #E06255; --g-trilho: rgba(255,255,255,.08);
   --dock: rgba(35,27,113,.38); --dock-desfoque: blur(18px); --dock-ativo: rgba(146,155,245,.16); --dock-texto: #ABB1C2;
@@ -337,7 +339,7 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .caminho { font-size: var(--t-apoio); color: var(--suave-fundo); }
 .caminho a { color: var(--suave-fundo); text-decoration: none; }
 .caminho a:hover { color: var(--texto); text-decoration: underline; }
-.caminho .separa { color: var(--linha-forte); margin: 0 .35rem; }
+.caminho .separa { color: var(--suave-fundo); margin: 0 .35rem; }   /* era --linha-forte, 1,3:1 — Etapa 3 */
 
 /* ---------- dock (a barra lateral; vira barra embaixo no celular) ---------- */
 .dock { position: fixed; top: 0; left: 0; width: var(--barra); height: 100vh; z-index: 1020;

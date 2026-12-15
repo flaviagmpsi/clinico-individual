@@ -64,7 +64,7 @@
   --erro: #A8281E;        --erro-fundo: #FDECEA;     --erro-texto: #8A2D2D;     /* vencido, erro de campo, excluir */
   --falta: #8A2D2D;       --falta-fundo: #FAD9DA;    --falta-borda: #F3CACA;    /* novo: faltou (6,4:1) */
   --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;  /* novo: prontuário não escrito (8,2:1) */
-  --cancelada: #66647A;                                                 /* novo: texto riscado (5,7:1) */
+  --cancelada: #5A586E;                                                 /* texto riscado: 5,4:1 no lavanda (2026-12-14) */
   --compromisso: #4A4760; --compromisso-fundo: #E0DFE8;                 /* novo: outro compromisso na agenda (6,7:1) */
   --remarcada-borda: #DCDDF3;                                           /* novo */
   --agendada: #18507F;    --agendada-fundo: #C9E1F7; --agendada-borda: #9EC5EC;   /* ADR-139 (6,3:1) */
@@ -72,7 +72,7 @@
 
   /* ---------- frequência do paciente (ADR-109) ---------- */
   --f-semanal: #3F37C4;   --f-semanal-fundo: #ECEBFD;   --f-semanal-traco: #544CE8;
-  --f-quinzenal: #7A5410; --f-quinzenal-fundo: #FBF0DC; --f-quinzenal-traco: #C98A2B;
+  --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;   /* verde-azulado (2026-12-14) */
   --f-avulso: #1F5F96;    --f-avulso-fundo: #E6F1FB;    --f-avulso-traco: #3E8FD9;
 
   /* ---------- gráficos ---------- */
@@ -172,7 +172,7 @@
   --veu: rgba(0,0,0,.35);
   --texto: #E8EBF2;  --texto-corrido: #D5D8E4;  --suave: #ABB1C2;  --placeholder: #8A90A3;
   --linha: rgba(255,255,255,.07);  --linha-fina: rgba(255,255,255,.05);  --linha-forte: rgba(255,255,255,.22);
-  --linha-campo: rgba(255,255,255,.10);  --linha-livre: rgba(255,255,255,.22);
+  --linha-campo: rgba(255,255,255,.42);  --linha-livre: rgba(255,255,255,.22);   /* 4,1:1 (2026-12-14) */
   --tinta: #929BF5;  --tinta-hover: #A3AAF7;  --tinta-escura: #BAB9F9;  --tinta-clara: #A3AAF7;
   --tinta-fundo: rgba(146,155,245,.09);  --tinta-brilho: rgba(146,155,245,.22);
   --link: #BAB9F9;  --link-hover: #D6D5FC;
@@ -187,7 +187,7 @@
   --agendada: #8CC8EE;  --agendada-fundo: rgba(60,150,230,.22);  --agendada-borda: rgba(60,150,230,.45);
   --desligado: rgba(255,255,255,.08);  --desligado-texto: #7D8296;
   --f-semanal: #BAB9F9;  --f-semanal-fundo: rgba(116,122,237,.18);  --f-semanal-traco: #747AED;
-  --f-quinzenal: #F2CB83; --f-quinzenal-fundo: rgba(192,133,31,.18); --f-quinzenal-traco: #C0851F;
+  --f-quinzenal: #9FE1CB; --f-quinzenal-fundo: rgba(29,158,117,.16); --f-quinzenal-traco: #5DCAA5;
   --f-avulso: #8CC8EE;   --f-avulso-fundo: rgba(36,143,204,.18);   --f-avulso-traco: #248FCC;
   --g-1: #747AED; --g-2: #C0851F; --g-3: #248FCC;
   --g-ok: #3D9C5E; --g-neutro: #67635C; --g-erro: #E06255;
