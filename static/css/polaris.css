@@ -933,7 +933,8 @@ hr { border-color: var(--linha); opacity: 1; }
   .dock-item { flex: 1; height: 54px; flex-direction: column; gap: 2px; border-radius: 14px; }
   .dock-item .icone, .dock-item svg { width: 22px; height: 22px; }
   .dock-item .dock-nome { position: static; transform: none; opacity: 1; background: none; color: inherit;
-          font-size: .68rem; font-weight: 600; padding: 0; }
+          font-size: .75rem; font-weight: 600; padding: 0; }   /* 12px: exceção aos 14px da rodada de UX — com 14px
+          "Prontuários" e "Financeiro" encostam um no outro em 375px (decisão da usuária, ADR-165) */
   .dock-item .dock-nome::before { display: none; }
   .dock-separador { display: none; }
   .aviso-flutuante { left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); max-width: none; }
@@ -974,3 +975,5 @@ hr { border-color: var(--linha); opacity: 1; }
   .tabela-cartoes td[data-rotulo=""]::before, .tabela-cartoes td:not([data-rotulo])::before { content: none; }
   .tabela-cartoes td:not([data-rotulo]) { margin-top: .3rem; }
 }
+/* Em celular de 320px nem 12px cabe: "Prontuários" e "Financeiro" se sobrepõem. Ali volta ao tamanho antigo. */
+@media (max-width: 359.98px) { .dock-item .dock-nome { font-size: .68rem; } }

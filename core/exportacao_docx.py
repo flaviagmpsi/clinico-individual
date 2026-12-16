@@ -8,7 +8,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from core.exportacao import _AVISO_DE_RASCUNHO, _TRACOS, _assinaturas, _paragrafos
+from core.exportacao import _AVISO_DE_RASCUNHO, PROGRAMA, _TRACOS, _assinaturas, _paragrafos
 
 
 def _linha_embaixo(paragrafo, cor: str = "999999") -> None:
@@ -124,5 +124,19 @@ def gerar_docx(folha: dict) -> bytes:
         _escrever(paragrafo, "_" * 38 + "\n" + "\n".join(linhas))
 
     saida = io.BytesIO()
+    _propriedades(documento, folha)
     documento.save(saida)
     return saida.getvalue()
+
+
+def _propriedades(documento, folha: dict) -> None:
+    """Autora, título e programa nas propriedades do arquivo, no lugar do que o modelo do python-docx traz."""
+    propriedades = documento.core_properties
+    propriedades.author = propriedades.last_modified_by = folha.get("assinatura_nome", "")
+    propriedades.title = folha.get("titulo", "")
+    propriedades.comments = ""
+    # O "aplicativo" mora em outra parte do arquivo, que a biblioteca não expõe; o modelo dela diz "Microsoft
+    # Macintosh Word".
+    for parte in documento.part.package.iter_parts():
+        if str(parte.partname) == "/docProps/app.xml":
+            parte._blob = parte.blob.replace(b"Microsoft Macintosh Word", PROGRAMA.encode())

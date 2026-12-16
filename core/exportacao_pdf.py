@@ -10,7 +10,7 @@ from reportlab.lib.units import cm
 from reportlab.pdfgen import canvas
 from reportlab.platypus import HRFlowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from core.exportacao import _TRACOS, _assinaturas, _paragrafos
+from core.exportacao import PROGRAMA, _TRACOS, _assinaturas, _paragrafos
 
 def _latim(texto: str) -> str:
     """As fontes-padrão do PDF vão até o Windows-1252. O que passar disso vira "?", em vez de erro."""
@@ -124,7 +124,8 @@ def gerar_pdf(folha: dict) -> bytes:
 
     saida = io.BytesIO()
     documento = SimpleDocTemplate(saida, pagesize=A4, leftMargin=2.5 * cm, rightMargin=2.5 * cm, topMargin=2.5 * cm,
-                                  bottomMargin=2.3 * cm, title=_latim(folha["titulo"]))
+                                  bottomMargin=2.3 * cm, title=_latim(folha["titulo"]),
+                                  author=_latim(folha.get("assinatura_nome", "")), creator=PROGRAMA, producer=PROGRAMA)
     tela = type("Laudas", (_LaudasNumeradas,), {"rascunho": bool(folha.get("rascunho"))})
     documento.build(historia, canvasmaker=tela)
     return saida.getvalue()

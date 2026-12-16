@@ -76,6 +76,31 @@ class MarcasDaFolha(SimpleTestCase):
         self.assertTrue(exportacao.gerar_pdf(folha).startswith(b"%PDF"))
 
 
+
+class PropriedadesDoArquivo(SimpleTestCase):
+    """O que o leitor mostra em "Propriedades": quem assina é a autora, e o programa é o Polaris."""
+
+    def test_pdf_tem_a_autora_e_o_polaris(self):
+        import pdfplumber
+
+        with pdfplumber.open(io.BytesIO(exportacao.gerar_pdf(FOLHA))) as pdf:
+            dados = pdf.metadata
+        self.assertEqual(dados["Author"], "Ana Souza")
+        self.assertEqual(dados["Creator"], "Polaris")
+        self.assertEqual(dados["Producer"], "Polaris")
+        self.assertEqual(dados["Title"], "DECLARAÇÃO")
+
+    def test_docx_tem_a_autora_e_o_polaris(self):
+        import zipfile
+
+        conteudo = exportacao.gerar_docx(FOLHA)
+        propriedades = Document(io.BytesIO(conteudo)).core_properties
+        self.assertEqual(propriedades.author, "Ana Souza")
+        self.assertEqual(propriedades.title, "DECLARAÇÃO")
+        self.assertNotIn("python-docx", propriedades.comments)
+        aplicativo = zipfile.ZipFile(io.BytesIO(conteudo)).read("docProps/app.xml")
+        self.assertIn(b"<Application>Polaris</Application>", aplicativo)
+
 class Timbre(SimpleTestCase):
     def test_timbre_vem_do_perfil(self):
         perfil = SimpleNamespace(nome_clinica="Clínica Exemplo", logradouro="Rua das Flores", numero="10",

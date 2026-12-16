@@ -265,10 +265,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    OpenAI) e rode `gerar_prints_tour --base-url …`.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
-- **Segunda rodada de UX/UI (ADR-165):** quando unir à `main` e publicar (item 5.10). E quatro propostas que ficaram
-  com ela: o favicon com a estrela ✦; "Polaris" nos metadados do PDF; a exceção do nome do item no dock do celular
-  (14px não cabe em cinco colunas); e a borda de campo do Claro direto sobre o céu (2,56:1), que a rodada pediu para
-  não mexer.
+- **Segunda rodada de UX/UI (ADR-165):** quando unir à `main` e publicar (item 5.10), e o favicon com a estrela ✦.
+  As outras três propostas ela decidiu em 2026-12-16 (já na branch): autora e "Polaris" nas propriedades do PDF e do
+  Word; dock do celular com 12px; a borda de campo sobre o céu fica como está.
 - ~~**Cobrança vencida com selo próprio?**~~ ✅ Resolvido na rodada de UX/UI (ADR-163): a cobrança tem os selos Pago ·
   A receber · Vence hoje · Atrasado.
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota

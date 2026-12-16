@@ -30,6 +30,9 @@ TIPO_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 # editor o joga inteiro para a linha de baixo, deixando um buraco justamente onde os traços deviam estar.
 _TRACOS = " ".join(["----"] * 28)
 _AVISO_DE_RASCUNHO = "RASCUNHO — documento ainda não emitido"
+# Nas propriedades do arquivo, a autora é quem assina e o programa é o Polaris. Sem isso o PDF dizia "(anonymous)" e
+# o nome de uma biblioteca, e o Word dizia "python-docx" — num documento que a psicóloga assina e entrega.
+PROGRAMA = "Polaris"
 
 
 def timbre_de(usuario) -> dict:
