@@ -1,7 +1,8 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-14**, com a rodada de UX/UI em nove blocos (ADR-163, unida à `main` em 2026-12-14);
-> antes, as fatias 1 e 2 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao Google, e os
+> **Atualizado em 2026-12-16**, com a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
+> `ux-ui-melhorias-4-a-8`, **ainda não unida à `main`**); antes, a rodada de UX/UI em nove blocos (ADR-163, unida à
+> `main` em 2026-12-14); antes, as fatias 1 e 2 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao Google, e os
 > compromissos do Google aparecem no Polaris) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
 > decidido (ADR-160), o Google Agenda no ar e a política de privacidade pública (ADR-159), férias
 > e folgas (ADR-157), o tour de 6 passos (E4), o conserto do
@@ -82,6 +83,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | **Resumo da agenda e remarcação** (2026-12-08) | O resumo da agenda da manhã se reorganiza com a remarcação feita antes do envio: a original sai, a nova entra se for hoje (já vinha do `4d12fa8`, ADR-158); faltava tirar a remarcada sem data nova e a cancelada, que ainda contavam como sessão. Remarcada depois do envio não gera outro resumo. Testes em `lembretes/tests/test_agenda_remarcada.py` | Nada a configurar |
 | **Rodada de UX/UI** (2026-12-13 e 14, ADR-163) — feita na branch `ux-ui-melhorias` | Nove blocos aprovados um a um: dinheiro com milhar e sem "(ADR-…)" na tela; Recebido · A receber · Total do mês e os selos Pago · A receber · Vence hoje · Atrasado (a mensalidade só atrasa no dia seguinte); dock com Material Symbols e cabeçalho único da ficha; o (?) no lugar do texto fixo, aviso de testes que fecha e "Tudo em dia"; recibos marcados um a um ou todos; cartões de paciente por gravidade, presença do mês igual na lista e na ficha, links de cadastro em abas; "Encerrar cadastro" no fim da ficha; legenda da agenda só com o que está na tela, Meus horários em grade com formulários recolhidos, "Ajustar todos" nas férias; botões de Documentos com o mesmo peso e o realizado em destaque no Fluxo. Testes das apps tocadas verdes no PostgreSQL local (bancos `ux_dev` e `ux_tela`); telas conferidas no computador, no celular e no Noturno; prints do tour refeitos | **Unida à `main` e enviada em 2026-12-14**, com o OK da Flávia; o Render publica sozinho. Falta ela olhar no Render (item 5.9) |
 | **Horas de trabalho semana a semana** (2026-12-13, ADR-161) | O compromisso pergunta "É trabalho?" (só o trabalho conta nas horas; o resto ocupa a agenda). A Agenda e Meus horários abrem com as horas da semana e do mês (feitas · por registrar · pela frente), e Meus horários mostra esta semana e as quatro seguintes no lugar da média da semana-tipo. O cartão "Sua agenda em…" traz as semanas do mês ou os meses do ano; o relatório, só o feito, semana a semana ou mês a mês. `agenda`, `indicadores`, `atendimentos` e `lembretes` no PostgreSQL local; conferido na tela (computador e celular, banco `horas_dev`) | Falta a Flávia ver no Render. Em aberto, esperando o uso: "não aconteceu nesta data" num compromisso (P-122) |
+| **Segunda rodada de UX/UI** (2026-12-14 a 16, ADR-165) — feita na branch `ux-ui-melhorias-4-a-8` | Nove etapas, cada uma com plano e aprovação: (0) levantamento; (1) estilos em `static/css`, com cache; (2) seis tamanhos de letra e três pesos; (3) contraste medido e a quinzenal em verde-azulado; (4) cabeçalho integrado à página, barra compacta ao rolar e menu da conta; (5) nome do paciente leva à ficha, botões em dois tamanhos, um controle segmentado só; (6) busca sem acento, rascunho automático da anamnese e do registro (migrações `prontuarios/0010` e `0011`), janela de confirmação do Polaris e trava de clique duplo; (7) páginas de erro próprias, faixa de sem conexão, "Tentar de novo" e espera da IA com Cancelar; (8) Painel de 69 para 44 consultas ao banco com a página idêntica, Word e PDF carregados só ao exportar e `--preload` no gunicorn. Prints do tour refeitos (58). Suítes verdes no PostgreSQL local, fora as falhas antigas | **Na branch, um commit por etapa; sem push, merge nem deploy** — a Flávia pediu para só fazer quando ela mandar (item 5.10) |
 
 ## 4. Estado dos épicos
 
@@ -100,7 +102,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | Férias e folgas (fora dos épicos, ideia da Alice) | ✅ 2026-12-04 (ADR-157, resolve a P-47): aba **Férias** na agenda; nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica a cadastrar, e tudo volta sozinho depois. Avulsa marcada sai só com o sim, sem virar cancelamento. **Ajuste temporário da mensalidade** por período, com a conta proporcional às sessões. Conferido na tela (banco local `pausa_dev`, conta `ana@exemplo.com` do `semear`). Falta a Flávia ver no Render |
 | Horas de trabalho (fora dos épicos, pedido da Flávia) | ✅ 2026-12-13 (ADR-161): horas de verdade na semana e no mês, em Agenda e Meus horários, e no relatório semana a semana (mensal) e mês a mês (anual); compromisso marcado como trabalho ou não. Falta a Flávia ver no Render |
-| UX/UI (fora dos épicos, pedido da Flávia) | ✅ 2026-12-14 (ADR-163), unida à `main`. Falta a Flávia ver no Render (item 5.9) |
+| UX/UI (fora dos épicos, pedido da Flávia) | ✅ 2026-12-14 (ADR-163), unida à `main`. Falta a Flávia ver no Render (item 5.9). **Segunda rodada (ADR-165) construída em 2026-12-16 na branch `ux-ui-melhorias-4-a-8`, não unida** (item 5.10) |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
@@ -245,7 +247,28 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 4. Fica da rodada: no Meus horários em janela estreita, "quinzenal" pode cortar no bloco (o nome inteiro aparece ao
    passar o mouse); e a falha antiga de `documentos` (item 5.1, 2) continua.
 
+### 5.10 Segunda rodada de UX/UI (ADR-165): unir e conferir no Render
+1. Está na branch `ux-ui-melhorias-4-a-8` (worktree `.claude/worktrees/ux-ui-melhorias`), um commit por etapa, de
+   `f58f7ff` (Etapa 1) a `70ce0c9` (Etapa 8) mais o do fechamento. **Nada foi enviado ao GitHub.** Unir à `main`,
+   enviar e publicar só quando a Flávia pedir.
+2. Ao unir: a `main` ganhou a ADR-164 (curadora do Consultor) depois que a branch saiu, e as duas acrescentam uma ADR
+   no mesmo ponto do `complicacoes.md` — o conflito é só de ordem (164 antes de 165). Rodar as suítes de novo depois.
+3. Depois do deploy: conferir no painel do Render se o "Start Command" ganhou `--preload` (só muda sozinho se o serviço
+   segue o `render.yaml`) e ler no log a linha "Polaris carregado em X s". A migração `prontuarios/0011` liga o RLS da
+   tabela nova; o build já roda `migrate`.
+4. Para conferir na tela: o cabeçalho de qualquer página e a barra compacta ao rolar; o menu da conta; a busca de
+   Pacientes (com e sem acento); o registro de sessão e a anamnese (escrever, sair e voltar: "Recuperei…"); excluir
+   um pagamento (a janela do Polaris); um endereço que não existe (a página 404); o Painel (deve estar igual, mais
+   rápido).
+5. Fica da rodada: `semear_tour --apagar` continua quebrando (item 5.8) — para refazer os prints, crie um banco local
+   novo, rode `migrate` e `semear_tour`, suba o servidor com uma `OPENAI_API_KEY` falsa (a captura não chama a
+   OpenAI) e rode `gerar_prints_tour --base-url …`.
+
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **Segunda rodada de UX/UI (ADR-165):** quando unir à `main` e publicar (item 5.10). E quatro propostas que ficaram
+  com ela: o favicon com a estrela ✦; "Polaris" nos metadados do PDF; a exceção do nome do item no dock do celular
+  (14px não cabe em cinco colunas); e a borda de campo do Claro direto sobre o céu (2,56:1), que a rodada pediu para
+  não mexer.
 - ~~**Cobrança vencida com selo próprio?**~~ ✅ Resolvido na rodada de UX/UI (ADR-163): a cobrança tem os selos Pago ·
   A receber · Vence hoje · Atrasado.
 - **E10, vigia do Consultor:** cadastrar no agendador externo (o mesmo que chama `/lembretes/disparar/`) a rota

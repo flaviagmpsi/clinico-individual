@@ -5452,6 +5452,84 @@ da lista de prontuários; as linhas de R$ 0,00; a busca Ctrl+K). Nenhuma migraç
 antes da rodada (`ArquivoDoPaciente`, "1 guardado"). Telas conferidas no computador, no celular (375px) e no Noturno;
 prints do tour refeitos para cada tela que mudou.
 
+## ADR-165 — Segunda rodada de UX/UI: estilos em arquivo, tipografia e cor medidas, cabeçalho integrado, rascunho automático, erros próprios e um Painel mais leve (revisa as ADR-088, ADR-140 e ADR-163)
+
+**Status:** ✅ Aceita e construída — 2026-12-14 a 2026-12-16, em nove etapas (0 a 8), cada uma com plano aprovado
+antes de mexer e aprovada depois de pronta pela Flávia. Construída na branch **`ux-ui-melhorias-4-a-8`**, um commit
+por etapa; **ainda não unida à `main`** nem publicada (ela pediu para não fazer push, merge nem deploy sem pedir).
+
+**Pedido da Flávia:** um roteiro único de melhorias de UX/UI com as regras da ADR-163 (uma etapa por vez, nada de
+regra de negócio, cálculo ou dado) e duas a mais: **só a Etapa 6 pode mudar o banco**, com migração reversível; e
+**não mudar o plano do Render nem criar serviço pago**. A lista "O que já funciona bem" (fontes, tokens e Noturno,
+`aria-current` e o balão do dock, estado na URL, a folha de pagamento, o menu ⋯, a barra de progresso,
+`prefers-reduced-motion`, "Salvo em…", os vazios) foi conferida ao fim de cada etapa. A lista "Não mudar" da ADR-163
+continua valendo, menos a cor da quinzenal, que ela mesma pôs no roteiro.
+
+**Decisões, etapa a etapa:**
+- **(0) Levantamento.** Os arquivos (contrato, anexo, comprovante) já moram como bytes no Neon, então o disco efêmero
+  do Render não os ameaça; o `render.yaml` está em `plan: free`.
+- **(1) Estilos em arquivo estático.** Os ~66 KB de `<style>` de toda página foram para `static/css/polaris.css` e
+  `static/css/telas/*.css`, servidos pelo WhiteNoise com nome por conteúdo e cache de um ano. Embutido fica só o que
+  precisa vir antes de pintar. Conferido com 64 capturas comparadas pixel a pixel. **Regra:** estilo de tela mora em
+  `static/css/telas/`, nunca em `<style>` no template.
+- **(2) Tipografia em seis tamanhos e três pesos** (`--t-apoio` 14 · `--t-texto` 15 · `--t-secao` 18 · `--t-destaque` 22
+  · `--t-pagina` 28 · `--t-saudacao` 34, em rem; pesos 400, 500 e 600). Título de página em Newsreader 28px; o
+  complemento do título desce para `.apoio-titulo`. Texto clínico em `.leitura-clinica` (~70 caracteres por linha).
+- **(3) Cor e contraste medidos.** Borda de campo do Noturno de 2,0:1 para 4,1:1; `--cancelada` do Claro para 5,4:1;
+  a **quinzenal deixa o laranja e vira verde-azulado** (ΔE 16 do verde de sucesso), em borda, inicial e gráfico.
+  3.176 elementos em 16 telas conferidos: nenhum texto abaixo de 4,5:1.
+- **(4) Cabeçalho integrado à página** (revisa a ADR-088 e a moldura da ADR-140): a faixa fixa do topo sai; o título é a
+  primeira linha da página, com os botões da tela, o Consultor e a conta à direita, e o caminho em cima nas telas de
+  dentro. Ao rolar, uma **barra compacta** desce com o título. O **menu da conta** reúne perfil, tema, configurações e
+  sair. As telas preenchem `titulo_pagina`, `acoes_pagina` e `caminho` em vez de escrever o próprio `<h1>`.
+- **(5) Navegação e componentes.** O nome do paciente leva à ficha em toda lista; botões em dois tamanhos (36px e
+  `.btn-grande` 44px), botão de ícone sempre com nome, destrutivo em contorno vermelho; **um controle segmentado só**
+  (`core.formularios.Segmentado`) para filtros e perguntas de 2 ou 3 opções; "Selecione" no vazio dos menus.
+- **(6) Busca, rascunho automático e confirmações** — a única etapa que muda o banco. A busca de pacientes ignora
+  acento (`translate` no Postgres, sem extensão), busca enquanto se digita, guarda `?q=` na URL e aceita CPF e
+  telefone com ou sem pontuação. A anamnese e o registro de sessão **guardam rascunho sozinhos no servidor**
+  (`prontuarios.RascunhoAutomatico`: com dono, RLS e trilha; migrações `0010` e `0011`, reversíveis), recuperado ao
+  reabrir, apagado ao salvar ou em "Cancelar edição", e esquecido em 30 dias; a política de privacidade diz isso
+  (ADR-159). Os 14 `confirm()` do navegador viraram a janela do Polaris (`data-confirmar`), e 7 ações que apagavam
+  sem perguntar passaram a perguntar. Todo formulário POST trava o botão no clique duplo.
+- **(7) Quando algo falha.** Páginas próprias para 400, 403, 404, 500 e formulário vencido (`CSRF_FAILURE_VIEW`), num
+  molde (`_erro.html`) que não toca o banco nem a conta: a 500 tem teste com o banco fora do ar. Faixa de **sem
+  conexão** no alto. **"Tentar de novo"** (`window.Polaris.falhou`) no salvar da folha lateral, na busca, na pergunta
+  à Consultora e na transcrição e redação da IA. A espera da IA mostra andamento, relógio e quanto costuma levar; o
+  **Cancelar só para de esperar** e diz que o texto pode chegar como rascunho e contar no limite do mês — o servidor
+  não tem como desistir de um pedido que já saiu para a OpenAI.
+- **(8) Velocidade, sem serviço pago.** O **Painel** lia o financeiro duas vezes e a previsão quatro: agora lê cada
+  coisa uma vez (desde sempre até o fim do mês) e recorta por data. **69 consultas ao banco viram 44**; simulando os
+  ~10 ms de ida e volta Render–Neon, de ~1,1 s para ~0,7 s. **Os números são os mesmos:** a página saiu idêntica,
+  letra por letra, em 14 datas e horários fixos. O **arranque** carrega Word e PDF só ao exportar e o leitor de PDF só
+  na curadoria (~3,4 s → ~2,65 s neste computador), e o gunicorn roda com **`--preload`**: monta o Polaris uma vez em
+  vez de uma por cópia. O log diz "Polaris carregado em X s". A maior parte da espera de quem acorda o servidor grátis
+  é do próprio Render e só sairia com plano pago ou serviço de "ping" — os dois ficaram de fora, por regra dela.
+
+**Decisões de arquitetura:**
+- **Leitura repetida é lentidão que só aparece em produção.** Cada consulta é uma ida ao Neon. As funções de
+  `financeiro` e `atendimentos` aceitam o que já foi lido (`carga=`, `sessoes=`, `esperadas=`), e quem monta uma tela
+  inteira lê uma vez. `indicadores.tests.test_painel.ConsultasAoBanco` trava o Painel em 48 consultas e confere que o
+  número não cresce com a quantidade de pacientes.
+- **Biblioteca pesada se importa dentro da função** que a usa (`core.exportacao_pdf`, `core.exportacao_docx`,
+  `pdfplumber` em `consultor.pdf`); `core.exportacao` continua sendo a porta de entrada.
+- **O `--preload` só vale sozinho se o serviço do Render segue o `render.yaml`** (Blueprint). Se não, é o "Start
+  Command" no painel do Render, que só a Flávia muda.
+- **Página de erro não toca o banco:** sem `request`, `user`, `{% url %}` nem tag que consulte. O endereço é escrito
+  por extenso.
+- **Os prints do tour foram refeitos** (58), com a barra compacta escondida e sem gravar rascunho durante a captura
+  (`gerar_prints_tour` intercepta o `/rascunho/` e desliga o `sendBeacon`).
+
+**Propostas que ficaram para ela decidir:** o favicon com a estrela ✦; "Polaris" nos metadados do PDF; a exceção do
+nome do item no dock do celular (14px não cabe em cinco colunas); e a borda de campo do Claro direto sobre o céu
+(2,56:1), que a rodada pediu para não mexer.
+
+**Testes:** cada etapa trouxe os seus (`pacientes/tests/test_busca.py`, `prontuarios/tests/test_rascunho_automatico.py`,
+`core/tests/test_componentes_da_tela.py`, `core/tests/test_paginas_de_erro.py`, `contas/tests/test_menu_da_conta.py`,
+`indicadores/tests/test_painel.py::ConsultasAoBanco` e acréscimos nos de navegação). As suítes passam no PostgreSQL
+local, menos duas falhas antigas, de antes da rodada: `documentos` (`ArquivoDoPaciente`, "1 guardado") e as 16 de
+`assinaturas.tests.test_fluxo`. Telas conferidas no Claro e no Noturno, no computador e no celular (375px).
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

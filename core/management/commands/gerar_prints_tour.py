@@ -30,10 +30,11 @@ DESBORRAR = """() => {
   document.querySelectorAll('.receita-oculta').forEach(e => e.classList.remove('receita-oculta'));
 }"""
 # Tira o que não é do passo (o aniversário do dia, o aviso de modo simulado do servidor local, o balão de ajuda que
-# abre sozinho na primeira visita) e o grão do fundo:
-# ele não muda nada no print e triplica o tamanho do PNG.
+# abre sozinho na primeira visita, a barra compacta que desce ao rolar — ela cobria o alto dos recortes do celular)
+# e o grão do fundo: ele não muda nada no print e triplica o tamanho do PNG.
 TIRAR_AVISOS = """() => {
   const a = document.getElementById('avisoAniversario'); if (a) a.remove();
+  document.querySelectorAll('[data-barra-compacta]').forEach(e => e.remove());
   document.documentElement.style.setProperty('--grao-opacidade', '0');
   document.querySelectorAll('.alert-warning').forEach(e => { if (/Modo simulado/.test(e.textContent)) e.remove(); });
   document.querySelectorAll('.ajuda.aberta').forEach(e => e.classList.remove('aberta'));
@@ -93,7 +94,7 @@ PASSOS = [
     dict(chave="agenda", url="/agenda/?visao=semana", altura=585, largura=1360),
     dict(chave="agenda-mes", url="/agenda/?visao=mes", altura=760, largura=1360),
     dict(chave="agenda-estatisticas", url="/agenda/?visao=semana",
-         sel=".card:has-text('Como a sua agenda funcionou')", max_altura=760),
+         sel=".card:has-text('Sua agenda em')", max_altura=760),
     dict(chave="agenda-horarios", url="/agenda/horarios/", altura=700),
     dict(chave="agenda-ferias", url="/agenda/ferias/", altura=560),
     dict(chave="agenda-google", url="/agenda/google/", antes=[TIRAR_AVISOS], altura=620),
@@ -154,6 +155,12 @@ class Command(BaseCommand):
                                       device_scale_factor=escala, is_mobile=mobile, has_touch=mobile)
                 ctx.route("**/redigir/", lambda rota: rota.fulfill(
                     status=200, content_type="application/json", body=json.dumps(REGISTRO_FICTICIO)))
+                # O rascunho automático guardaria o texto gerado no computador, e a captura do celular abriria com
+                # "Recuperei o que você estava escrevendo". A captura não grava rascunho nenhum: nem pelo pedido
+                # comum, nem pelo `sendBeacon` de quando a página fica escondida, que a rota não intercepta.
+                ctx.route("**/rascunho/", lambda rota: rota.fulfill(
+                    status=200, content_type="application/json", body=json.dumps({"guardado": False})))
+                ctx.add_init_script("Object.defineProperty(navigator, 'sendBeacon', {value: undefined})")
                 pg = ctx.new_page()
                 self._login(pg, base, o["email"], o["senha"])
                 for passo in passos:
