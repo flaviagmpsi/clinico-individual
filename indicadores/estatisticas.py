@@ -263,10 +263,15 @@ def _consultas(periodo: Periodo):
     return Consulta.objects.filter(inicio__gte=periodo.inicio, inicio__lt=periodo.fim)
 
 
-def retrato_da_clinica(periodo: Periodo) -> RetratoDaClinica:
-    """Painel (ADR-103): a presença do período e os atendimentos em curso hoje."""
+def retrato_da_clinica(periodo: Periodo, *, pacientes_ativos_hoje: int | None = None) -> RetratoDaClinica:
+    """Painel (ADR-103): a presença do período e os atendimentos em curso hoje.
+
+    Os pacientes ativos são os de hoje, qualquer que seja o período: o Painel já os contou no resumo e passa o número.
+    """
+    if pacientes_ativos_hoje is None:
+        pacientes_ativos_hoje = pacientes_ativos().count()
     return RetratoDaClinica(periodo=periodo, presenca=presenca_de(_consultas(periodo)), composicao=_composicao(),
-                            pacientes_ativos=pacientes_ativos().count())
+                            pacientes_ativos=pacientes_ativos_hoje)
 
 
 def _faixa_de_horas(horas) -> list:

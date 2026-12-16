@@ -19,9 +19,10 @@ from decimal import Decimal
 from django.utils import timezone
 
 from atendimentos.models import Consulta
+from atendimentos.servicos import _DESDE_SEMPRE  # o mesmo "desde sempre" das pendências: a leitura tem de cobri-las
 from atendimentos.servicos import (agendadas_vencidas, sessoes_pendentes, sessoes_previstas,
                                    sessoes_remarcadas, so_no_destino)
-from financeiro.despesas import Fluxo, fluxo_de_caixa
+from financeiro.despesas import Fluxo, fluxo_de_caixa, previsto_por_mes
 from financeiro.receitas_externas import recebimentos_pendentes
 from financeiro.servicos import (carregar, cobrancas_em_aberto, recibos_pendentes,
                                  ultimo_dia)
@@ -104,8 +105,10 @@ class Painel:
     receita: Fluxo | None = None
 
 
-def _itens_de_hoje(agora: datetime, hoje: date) -> list[ItemDoDia]:
-    """As sessões de hoje: as cadastradas, as previstas pela frequência e as remarcadas para cá."""
+def _itens_de_hoje(agora: datetime, hoje: date, esperadas: list) -> list[ItemDoDia]:
+    """As sessões de hoje: as cadastradas, as previstas pela frequência e as remarcadas para cá.
+
+    `esperadas` são as previstas e as remarcadas já lidas por `montar_painel`; aqui só se escolhem as de hoje."""
     itens = []
     cadastradas = (
         Consulta.objects.filter(inicio__gte=_meia_noite(hoje), inicio__lt=_meia_noite(hoje + timedelta(days=1)))
@@ -116,7 +119,7 @@ def _itens_de_hoje(agora: datetime, hoje: date) -> list[ItemDoDia]:
             continue
         itens.append(ItemDoDia(inicio=consulta.inicio, caso=consulta.caso, modalidade=consulta.modalidade,
                                situacao=consulta.get_estado_display(), consulta=consulta))
-    for sessao in sessoes_previstas(hoje, hoje) + sessoes_remarcadas(hoje, hoje):
+    for sessao in (sessao for sessao in esperadas if sessao.data == hoje):
         itens.append(ItemDoDia(inicio=sessao.inicio, caso=sessao.caso, modalidade=sessao.modalidade,
                                situacao="a cadastrar" if sessao.pendente(agora) else "prevista", espera=sessao))
     return sorted(itens, key=lambda item: item.inicio)
@@ -127,10 +130,17 @@ def montar_painel(agora: datetime | None = None) -> Painel:
     hoje = timezone.localdate(agora)
     inicio, fim = date(hoje.year, hoje.month, 1), ultimo_dia(hoje.year, hoje.month)
 
-    # Uma carga só para o mês (ADR-086): as cobranças e a previsão leem dela, e não do banco a cada item.
-    carga = carregar(inicio, fim)
+    # Uma leitura de cada coisa para a tela inteira (Etapa 8 da rodada de UX): o Painel pedia o financeiro duas vezes
+    # e a previsão quatro, e cada pedido a mais é uma ida ao Neon. As contas são as mesmas; só mudou quem lê.
+    # - O financeiro, desde sempre até o fim do mês: a receita do mês recorta o mês, as cobranças em aberto vão até hoje.
+    # - A previsão e as remarcações, desde sempre até o fim do mês: recortadas por data para as pendências (até
+    #   agora), as sessões de hoje e o que falta no mês.
+    carga = carregar(_DESDE_SEMPRE, fim)
+    previstas = sessoes_previstas(_DESDE_SEMPRE, fim)
+    esperadas = previstas + sessoes_remarcadas(_DESDE_SEMPRE, fim)
+    previstas_do_resto_do_mes = [sessao for sessao in previstas if sessao.data >= hoje]
     # Só as futuras: a que passou sem cadastro é pendência, não previsão (ADR-061).
-    futuras = [sessao for sessao in sessoes_previstas(hoje, fim) if not sessao.pendente(agora)]
+    futuras = [sessao for sessao in previstas_do_resto_do_mes if not sessao.pendente(agora)]
 
     feitas = Consulta.objects.filter(
         estado=Consulta.Estado.REALIZADA,
@@ -138,7 +148,8 @@ def montar_painel(agora: datetime | None = None) -> Painel:
 
     # ADR-136: o "quanto ganhei no mês" é completo — clínica mais os ganhos de fora (supervisão, ONG, CLT). É a
     # mesma conta do Fluxo de caixa e da aba Receitas: um total do mês só no sistema (rodada de UX de 2026-12-13).
-    receita = fluxo_de_caixa(hoje.year, hoje.month, agora, carga=carga)
+    previstos = previsto_por_mes(hoje, fim, agora, carga, sessoes=previstas_do_resto_do_mes)
+    receita = fluxo_de_caixa(hoje.year, hoje.month, agora, carga=carga, previstos=previstos)
 
     resumo = Resumo(
         sessoes_feitas=feitas,
@@ -149,9 +160,10 @@ def montar_painel(agora: datetime | None = None) -> Painel:
     )
     # Uma leitura só para as duas listas: `cobrancas_em_aberto` percorre todos os meses de uma vez (ADR-086),
     # e pedir vencidas e a receber em chamadas separadas leria o banco duas vezes pela mesma resposta.
-    abertas = cobrancas_em_aberto(hoje)
+    abertas = cobrancas_em_aberto(hoje, carga=carga)
     pendencias = Pendencias(
-        sessoes=[s for s in sessoes_pendentes(agora) if timezone.localtime(s.inicio).date() < hoje],
+        sessoes=[s for s in sessoes_pendentes(agora, esperadas=esperadas)
+                 if timezone.localtime(s.inicio).date() < hoje],
         pagamentos=[c for c in abertas if c.vencida(hoje)],
         prontuarios=prontuarios_pendentes(),
         pendentes=[c for c in abertas if c.pendente(hoje)],
@@ -159,5 +171,5 @@ def montar_painel(agora: datetime | None = None) -> Painel:
         ganhos_externos=recebimentos_pendentes(hoje),
         agendadas=agendadas_vencidas(agora),
     )
-    return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=_itens_de_hoje(agora, hoje),
+    return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=_itens_de_hoje(agora, hoje, esperadas),
                   pendencias=pendencias, receita=receita)

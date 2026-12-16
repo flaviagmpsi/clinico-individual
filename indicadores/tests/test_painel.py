@@ -327,3 +327,49 @@ class PainelPelaTela(TransactionTestCase):
         resposta = self.client.get(reverse("vitrine"))
         self.assertContains(resposta, "Vitrine de componentes")
         self.assertContains(resposta, 'data-bs-theme="dark"')
+
+
+class ConsultasAoBanco(TransactionTestCase):
+    """Etapa 8 da rodada de UX (2026-12-16): cada consulta do Painel é uma ida ao Neon, e em produção cada ida custa
+    perto de 10 ms. O Painel lia o financeiro duas vezes e a previsão quatro (69 consultas); agora lê uma vez cada.
+
+    Duas travas: o número **não cresce com a quantidade de pacientes** (o que vira lentidão com o uso) e fica abaixo
+    de um teto, para uma leitura repetida nova aparecer aqui e não na tela de quem atende.
+    """
+
+    TETO = 48
+
+    def setUp(self):
+        self.ana = criar_psicologo("ana.consultas@exemplo.com", "55555555555", "616161")
+        with contexto.como(self.ana.pk):
+            marcos_com_tres_pendencias("Paciente Fictício 1")
+        self.client.force_login(self.ana)
+
+    def consultas_do_painel(self) -> int:
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        self.client.get(reverse("painel"))  # a primeira visita consome a estrela de abertura e o tour
+        with CaptureQueriesContext(connection) as consultas:
+            self.assertEqual(self.client.get(reverse("painel")).status_code, 200)
+        return len(consultas)
+
+    def test_nao_cresce_com_os_pacientes_e_fica_abaixo_do_teto(self):
+        com_um = self.consultas_do_painel()
+        with contexto.como(self.ana.pk):
+            for numero in range(2, 7):
+                # Cada um no seu horário, com sessão feita, falta e pagamento: tudo o que o Painel lê por paciente.
+                caso = cadastrar_paciente(Paciente(nome=f"Paciente Fictício {numero}"), valor=Decimal("200"),
+                                          vigente_desde=date(2026, 1, 1))
+                regra = Recorrencia.objects.create(caso=caso, frequencia=SEMANAL, dia_semana=numero % 5,
+                                                   hora=time(7 + numero), duracao=50, inicio=setembro(1))
+                dias = regra.ocorrencias(setembro(1), setembro(14))
+                feita = agenda.cadastrar_prevista(regra, dias[0], estado=REALIZADA)
+                agenda.cadastrar_prevista(regra, dias[1], estado=FALTOU)
+                financeiro.registrar_pagamento_sessao(feita, data=dias[0], forma=PIX)
+            cadastrar_paciente(Paciente(nome="Paciente Fictício Mensal", modalidade=ONLINE), valor=Decimal("700"),
+                               modalidade=CondicaoCobranca.Modalidade.MENSAL, dia_vencimento=10,
+                               vigente_desde=setembro(1))
+        com_sete = self.consultas_do_painel()
+        self.assertEqual(com_sete, com_um, "O Painel passou a ler o banco uma vez por paciente.")
+        self.assertLessEqual(com_um, self.TETO, "O Painel voltou a ler a mesma coisa mais de uma vez.")

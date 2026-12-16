@@ -22,7 +22,11 @@ services:
     # `bash build.sh`, e não `./build.sh`: o Windows não guarda a marca de executável, e um clone sem ela
     # daria "permission denied" no build. Chamar o interpretador explicitamente funciona nos dois casos.
     buildCommand: "bash build.sh"
-    startCommand: "gunicorn config.wsgi:application --workers 2 --timeout 120"
+    startCommand: "gunicorn config.wsgi:application --workers 2 --timeout 120 --preload"
+    # `--preload`: o Polaris é montado uma vez, antes de abrir as duas cópias que atendem, e não uma em cada, ao mesmo
+    # tempo, no décimo de processador do plano grátis — é parte da espera de quem chega com o servidor dormindo
+    # (Etapa 8 da rodada de UX; ver `config/wsgi.py`). Vale sozinho se o serviço segue este arquivo (Blueprint); se
+    # não, é o "Start Command" no painel do Render.
     # 120 s porque a síntese do prontuário espera a OpenAI responder, e o padrão de 30 s a cortaria pela metade.
     # Nenhum statement SQL: o `SaudeMiddleware` responde antes da sessão, do escopo e da transação (ADR-145).
     # Neon lento não pode parecer aplicação caída — e esta checagem, de poucos em poucos segundos, não pode

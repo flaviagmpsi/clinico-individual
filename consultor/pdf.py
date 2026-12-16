@@ -14,8 +14,6 @@ PDF escaneado (só imagem) não tem texto para tirar: é recusado com o motivo. 
 import re
 from collections import Counter
 
-import pdfplumber
-
 _LETRAS_POR_PAGINA = 40          # abaixo disso, em média, a página é imagem
 _FATOR_DE_TITULO = 1.2           # fonte 20% maior que a do corpo
 _TAMANHO_DE_TITULO = 120
@@ -77,6 +75,10 @@ def _juntar_hifen(linhas: list[str]) -> list[str]:
 def extrair(arquivo, *, marcar_titulos: bool) -> str:
     if arquivo.size > BYTES_MAXIMOS:
         raise PdfIlegivel(f"O PDF passa de {BYTES_MAXIMOS // (1024 * 1024)} MB. Divida em partes e suba uma de cada vez.")
+    # Importado aqui, e não no topo: só a curadoria lê PDF, e carregar o leitor em todo arranque do servidor custava
+    # ~0,3 s a cada vez que o Polaris acorda (Etapa 8 da rodada de UX).
+    import pdfplumber
+
     try:
         with pdfplumber.open(arquivo) as documento:
             total = len(documento.pages)

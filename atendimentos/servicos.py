@@ -190,16 +190,19 @@ def sessoes_remarcadas(de: date, ate: date, *, caso: Caso | None = None) -> list
     return sorted(esperadas, key=lambda sessao: sessao.inicio)
 
 
-def sessoes_pendentes(agora: datetime | None = None,
-                      *, caso: Caso | None = None) -> list[SessaoPrevista | SessaoRemarcada]:
+def sessoes_pendentes(agora: datetime | None = None, *, caso: Caso | None = None,
+                      esperadas: list | None = None) -> list[SessaoPrevista | SessaoRemarcada]:
     """O que já começou e ninguém cadastrou — pendência, nunca cadastro automático.
 
-    São duas origens: a frequência, que prevê, e a remarcação, que marcou data nova (ADR-068).
+    São duas origens: a frequência, que prevê, e a remarcação, que marcou data nova (ADR-068). Quem já leu as duas
+    num período que começa no início de tudo e passa de hoje (o Painel) entrega as `esperadas`; o que ainda não
+    começou sai pelo mesmo filtro de sempre.
     """
     agora = agora or timezone.now()
     hoje = timezone.localdate(agora)
-    esperadas = (sessoes_previstas(_DESDE_SEMPRE, hoje, caso=caso)
-                 + sessoes_remarcadas(_DESDE_SEMPRE, hoje, caso=caso))
+    if esperadas is None:
+        esperadas = (sessoes_previstas(_DESDE_SEMPRE, hoje, caso=caso)
+                     + sessoes_remarcadas(_DESDE_SEMPRE, hoje, caso=caso))
     return sorted([sessao for sessao in esperadas if sessao.pendente(agora)],
                   key=lambda sessao: sessao.inicio)
 

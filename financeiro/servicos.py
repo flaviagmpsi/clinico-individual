@@ -284,14 +284,18 @@ def cobrancas_do_mes(ano: int, mes: int, *, caso: Caso | None = None, carga: Car
     return sorted(cobrancas, key=lambda c: (c.vencimento, str(c.caso)))
 
 
-def cobrancas_em_aberto(hoje: date | None = None, *, caso: Caso | None = None) -> list[Cobranca]:
+def cobrancas_em_aberto(hoje: date | None = None, *, caso: Caso | None = None,
+                        carga: Carga | None = None) -> list[Cobranca]:
     """Tudo o que existe e não foi quitado, de qualquer mês: o que vai vencer **e** o que já venceu.
 
     Os dois juntos porque custam a mesma carga: separá-los em duas funções leria o banco duas vezes para
     responder a mesma pergunta. Quem quer só um lado filtra por `vencida()` ou `pendente()`.
+
+    O Painel já leu desde sempre até o fim do mês para a receita e passa essa `carga` pronta (Etapa 8 da rodada de
+    UX): a sessão depois de hoje fica de fora pelo recorte abaixo, e os meses depois do corrente pelo laço.
     """
     hoje = hoje or timezone.localdate()
-    carga = carregar(_DESDE_SEMPRE, hoje, caso=caso)
+    carga = carga or carregar(_DESDE_SEMPRE, hoje, caso=caso)
     abertas = []
     for item in carga.casos:
         mensais = [c for c in item.condicoes.all() if c.modalidade == CondicaoCobranca.Modalidade.MENSAL]
@@ -305,7 +309,7 @@ def cobrancas_em_aberto(hoje: date | None = None, *, caso: Caso | None = None) -
             if cobranca and cobranca.em_aberto(hoje):
                 abertas.append(cobranca)
             mes = mes_seguinte(mes)
-    for consulta in carga.consultas:
+    for consulta in _do_periodo(carga, _DESDE_SEMPRE, hoje):
         cobranca = sessao(consulta)
         if cobranca and cobranca.em_aberto(hoje):
             abertas.append(cobranca)

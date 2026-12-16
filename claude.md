@@ -401,6 +401,8 @@ Emergiram das decisões e valem para features futuras.
 | I-06 | **Asaas, cartão**: `PAYMENT_RECEIVED` só chega **32 dias** após `PAYMENT_CONFIRMED` | Liberar acesso em `RECEIVED` bloqueia quem já pagou, por um mês |
 | — | Escrever evento no Google exige **permissão de escrita**, pedida só quando o psicólogo ativar o recurso | Abandono no OAuth |
 | — | Materializar recorrência **não** pode criar prontuário pendente nem cobrança de sessão futura | O gatilho é `REALIZADA`, não o agendamento |
+| — | **Cada consulta ao banco é uma ida ao Neon** (~10 ms de Ohio à Virgínia). O Painel lê cada coisa uma vez (`montar_painel`: o financeiro desde sempre até o fim do mês, a previsão idem, recortadas por data) e `indicadores.tests.test_painel.ConsultasAoBanco` trava o número | Tela que soma leituras repetidas fica lenta só em produção |
+| — | **Biblioteca pesada se importa dentro da função** que a usa (Word e PDF em `core.exportacao_pdf`/`_docx`, `pdfplumber` na curadoria). O `config/wsgi.py` diz no log em quantos segundos o Polaris carregou, e o gunicorn roda com `--preload` | O servidor grátis acorda com um décimo de processador: cada import no topo vira espera de quem chega |
 
 ---
 

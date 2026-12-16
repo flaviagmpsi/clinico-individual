@@ -198,16 +198,17 @@ class Fluxo:
         return self.recebidas_total - self.despesas_pagas
 
 
-def previsto_por_mes(de: date, ate: date, agora, carga: Carga) -> dict:
+def previsto_por_mes(de: date, ate: date, agora, carga: Carga, *, sessoes: list | None = None) -> dict:
     """Quanto as sessões que a frequência ainda prevê vão render, mês a mês — só de quem paga por sessão (ADR-061).
 
     A que passou sem cadastro não é previsão: é pendência. Uma chamada só para o período inteiro, e a condição de
-    cobrança sai da `carga`, já na memória (ADR-086).
+    cobrança sai da `carga`, já na memória (ADR-086). Quem já calculou a previsão de `de` a `ate` (o Painel) passa
+    as `sessoes` e a função não lê de novo.
     """
     totais: dict = {}
     if de > ate:
         return totais
-    for sessao in sessoes_previstas(de, ate):
+    for sessao in (sessoes if sessoes is not None else sessoes_previstas(de, ate)):
         if sessao.pendente(agora):
             continue
         caso = carga.caso(sessao.caso.pk) or sessao.caso

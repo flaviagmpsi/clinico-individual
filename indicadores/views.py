@@ -58,7 +58,8 @@ class Painel(LoginRequiredMixin, TemplateView):
         )
         # ADR-103: "como a clínica funcionou" mora aqui, e não numa aba à parte — responde pelo mês ou pelo ano.
         contexto.update(periodo.contexto_do_seletor(self.request, painel.hoje))
-        retrato = estatisticas.retrato_da_clinica(contexto["periodo"])
+        retrato = estatisticas.retrato_da_clinica(contexto["periodo"],
+                                                  pacientes_ativos_hoje=painel.resumo.pacientes_ativos)
         contexto.update(retrato=retrato, grafico={
             "presenca": [retrato.presenca.presentes, retrato.presenca.faltas,
                          retrato.presenca.canceladas_pelo_cliente],
