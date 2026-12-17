@@ -1,8 +1,8 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
 > **Atualizado em 2026-12-17**, com o Polaris no celular (ADR-167, branch `celular`) e a escrita de interface
-> (ADR-166, branch `escrita`), as duas unidas à `main` e publicadas a pedido da Flávia. **Primeiro da fila: ela relatou
-> que não consegue fazer prontuário em produção** (item 5.0, ainda não investigado); antes, a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
+> (ADR-166, branch `escrita`), as duas unidas à `main` e publicadas a pedido da Flávia, e com o conserto da sessão prevista
+> que aparecia com "Corrigir" e travava o prontuário (item 5.0); antes, a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
 > `ux-ui-melhorias-4-a-8`, unida à `main` e publicada em 2026-12-16); antes, a rodada de UX/UI em nove blocos (ADR-163, unida à
 > `main` em 2026-12-14); antes, as fatias 1 e 2 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao Google, e os
 > compromissos do Google aparecem no Polaris) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
@@ -112,11 +112,13 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 
 ## 5. O que fazer a seguir (em ordem)
 
-### 5.0 Prontuário em produção: a Flávia não consegue fazer (relatado em 2026-12-17)
-Ela disse "o polaris está bugando, não consigo fazer prontuário" e pediu para terminar o celular antes. Ainda não se sabe
-em que passo trava (abrir a tela, salvar, gravar ou gerar com IA), em que aparelho nem com qual mensagem: perguntar isso
-primeiro, e olhar o log do Render. Os testes de `prontuarios` da `78f7a15` não serviram de pista: falharam por falta de
-`collectstatic` na pasta principal, não por defeito.
+### 5.0 Prontuário em produção: "Corrigir" no lugar de "Cadastrar sessão" (relatado e corrigido em 2026-12-17)
+Ela relatou que não conseguia fazer prontuário: no Painel a sessão aparecia com "Corrigir", como se já estivesse
+cadastrada. Causa: a sessão marcada antes da hora (avulsa ou remarcada com data, estado `AGENDADA`, "prevista") fica
+gravada, e o Painel contava toda sessão gravada como cadastrada. Sem dizer como foi, não nasce o prontuário. Agora o
+Painel conta a prevista como não cadastrada ("prevista" ou "a cadastrar", com "Cadastrar sessão"), e a tela que abre
+diz "Cadastrar sessão". Branch `sessao-prevista`. O banco Neon ao alcance do Claude é o antigo (último acesso em 01/12):
+o de produção não foi consultado.
 
 ### 5.1 Consertar os testes que já falhavam (item 1 resolvido em 2026-12-02; os demais seguem)
 A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:

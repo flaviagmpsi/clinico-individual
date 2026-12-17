@@ -3,7 +3,9 @@
 {% block titulo %}Sessão · {{ consulta.caso }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'atendimentos:agenda' %}">Agenda</a><span class="separa">›</span>Sessão{% endblock %}
-{% block titulo_pagina %}Sessão<span class="apoio-titulo">{{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span>{% endblock %}
+{% comment %}A sessão marcada antes da hora (AGENDADA) ainda não foi cadastrada: a tela é a de cadastrar, dizendo como foi
+(relato de 2026-12-17).{% endcomment %}
+{% block titulo_pagina %}{% if consulta.estado == "AGENDADA" %}Cadastrar sessão{% else %}Sessão{% endif %}<span class="apoio-titulo">{{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span>{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'atendimentos:agenda' %}?semana={{ consulta.inicio|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary">Voltar</a>
 {% endblock %}
@@ -66,7 +68,7 @@
       </div>
     </div>
   </div>
-  <button type="submit" class="btn btn-grande btn-primary">Salvar sessão</button>
+  <button type="submit" class="btn btn-grande btn-primary">{% if consulta.estado == "AGENDADA" %}Cadastrar sessão{% else %}Salvar sessão{% endif %}</button>
   {% include "atendimentos/_dinamica.html" %}
 </form>
 

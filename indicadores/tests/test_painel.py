@@ -15,7 +15,7 @@ O Marcos exercita as três pendências de uma vez: falta sem aviso em 08/09 sem 
 sem cadastro e a sessão de 01/09 sem prontuário.
 """
 
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.test import TestCase, TransactionTestCase
@@ -40,6 +40,7 @@ SEMANAL = Recorrencia.Frequencia.SEMANAL
 REALIZADA = Consulta.Estado.REALIZADA
 FALTOU = Consulta.Estado.FALTOU
 REMARCADA = Consulta.Estado.REMARCADA
+AGENDADA = Consulta.Estado.AGENDADA
 ONLINE = Paciente.Modalidade.ONLINE
 PIX = Pagamento.Forma.PIX
 
@@ -124,6 +125,18 @@ class AgendaDeHoje(BasePainel):
             Recorrencia.objects.filter(pk=regra.pk).update(hora=time(9))
         [item] = self.painel().hoje_itens
         self.assertEqual(item.situacao, "a cadastrar")
+
+    def test_sessao_marcada_antes_da_hora_espera_cadastro_e_nao_conta_como_cadastrada(self):
+        """A avulsa marcada com antecedência fica gravada como prevista (AGENDADA), mas ninguém disse como foi: pede
+        "Cadastrar sessão", não "Corrigir" (relato de 2026-12-17)."""
+        with contexto.como(self.ana.pk):
+            # Marcadas na véspera; o painel é lido ao meio-dia, quando a das 9h já passou.
+            for caso, hora in ((self.caso_marcos, 9), (self.caso_juliana, 14)):
+                agenda.cadastrar_avulsa(caso, estado=AGENDADA, inicio=momento(setembro(20), hora),
+                                        agora=AGORA - timedelta(days=1))
+        passou, vai = self.painel().hoje_itens
+        self.assertEqual((passou.situacao, passou.cadastrada), ("a cadastrar", False))
+        self.assertEqual((vai.situacao, vai.cadastrada), ("prevista", False))
 
     def test_sessao_remarcada_para_hoje_espera_cadastro(self):
         with contexto.como(self.ana.pk):
@@ -243,6 +256,17 @@ class PainelPelaTela(TransactionTestCase):
         resposta = self.client.get(reverse("painel"))
         self.assertContains(resposta, 'href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener"')
         self.assertContains(resposta, "</i> All_os</a>")
+
+    def test_sessao_marcada_antes_da_hora_mostra_cadastrar_e_nao_corrigir(self):
+        with contexto.como(self.ana.pk):
+            caso = cadastrar_paciente(Paciente(nome="Paula Prevista"))
+            consulta = agenda.cadastrar_avulsa(caso, estado=AGENDADA, inicio=timezone.now() - timedelta(hours=1),
+                                               agora=timezone.now() - timedelta(hours=2))
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        resposta = self.client.get(reverse("painel"))
+        self.assertContains(resposta, reverse("atendimentos:editar", args=[consulta.pk]))
+        self.assertContains(resposta, "Cadastrar sessão</a>")
+        self.assertNotContains(resposta, "Corrigir</a>")
 
     def test_mostra_o_dia_as_pendencias_e_nao_o_atendimento_alheio(self):
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))

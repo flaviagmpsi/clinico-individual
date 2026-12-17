@@ -83,6 +83,10 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               <span class="ms-auto">
                 {% if item.cadastrada %}
                   <a data-painel href="{% url 'atendimentos:editar' item.consulta.pk %}?origem={{ request.get_full_path|urlencode }}" class="text-decoration-none">Corrigir</a>
+                {% elif item.consulta %}
+                  {% comment %}A marcada antes da hora: já está gravada, então o cadastro é a mesma tela de editar, onde se
+                  diz como foi.{% endcomment %}
+                  <a data-painel href="{% url 'atendimentos:editar' item.consulta.pk %}?origem={{ request.get_full_path|urlencode }}" class="{% if item.situacao == 'a cadastrar' %}btn btn-sm btn-primary{% else %}text-decoration-none{% endif %}">Cadastrar sessão</a>
                 {% elif item.espera.origem %}
                   <a data-painel href="{% url 'atendimentos:cadastrar_remarcada' item.espera.origem.pk %}?origem={{ request.get_full_path|urlencode }}" class="{% if item.situacao == 'a cadastrar' %}btn btn-sm btn-primary{% else %}text-decoration-none{% endif %}">Cadastrar sessão</a>
                 {% else %}

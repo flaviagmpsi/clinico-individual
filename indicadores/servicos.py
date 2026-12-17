@@ -60,7 +60,10 @@ class ItemDoDia:
 
     @property
     def cadastrada(self) -> bool:
-        return self.consulta is not None
+        # A sessão marcada antes da hora (AGENDADA, "prevista") está gravada mas não foi cadastrada: falta dizer como
+        # foi. Contá-la como cadastrada mostrava "Corrigir" no lugar de "Cadastrar sessão", e sem a situação não nasce
+        # o prontuário (relato da Flávia, 2026-12-17).
+        return self.consulta is not None and self.consulta.estado != Consulta.Estado.AGENDADA
 
     @property
     def online(self) -> bool:
@@ -117,8 +120,12 @@ def _itens_de_hoje(agora: datetime, hoje: date, esperadas: list) -> list[ItemDoD
     for consulta in cadastradas:
         if so_no_destino(consulta):  # ADR-158: a remarcada aparece só no horário novo, como na aba Agenda
             continue
+        if consulta.estado == Consulta.Estado.AGENDADA:
+            situacao = "a cadastrar" if consulta.inicio <= agora else "prevista"
+        else:
+            situacao = consulta.get_estado_display()
         itens.append(ItemDoDia(inicio=consulta.inicio, caso=consulta.caso, modalidade=consulta.modalidade,
-                               situacao=consulta.get_estado_display(), consulta=consulta))
+                               situacao=situacao, consulta=consulta))
     for sessao in (sessao for sessao in esperadas if sessao.data == hoje):
         itens.append(ItemDoDia(inicio=sessao.inicio, caso=sessao.caso, modalidade=sessao.modalidade,
                                situacao="a cadastrar" if sessao.pendente(agora) else "prevista", espera=sessao))
