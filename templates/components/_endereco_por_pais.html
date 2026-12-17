@@ -31,7 +31,8 @@ document.addEventListener('DOMContentLoaded', function () {
           campo.dataset.mascara = original.mascara;
           if (original.busca) campo.dataset.buscaCep = original.busca;
           campo.placeholder = original.dica;
-          campo.setAttribute('inputmode', 'numeric');
+          // O telefone tem o teclado de telefone (type="tel"); só o CEP precisa do teclado de números.
+          if (original.mascara === 'cep') campo.setAttribute('inputmode', 'numeric');
         } else {
           delete campo.dataset.mascara;
           delete campo.dataset.buscaCep;

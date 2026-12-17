@@ -180,6 +180,16 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   sozinho. Sem JavaScript, o formulário continua como página e **volta para a origem** (nunca redireciona para outra
   tela). No cadastro de sessão **nenhuma opção vem pré-marcada** ("Escolha como foi a sessão") e não há atalho de
   presença: todo registro passa pelo painel.
+  **No celular (ADR-167)** a folha ganha sozinha alça, título e contexto (o `h1` e o `.apoio-titulo` da tela) e ✕, e
+  prende no pé o último botão de envio do formulário: a tela **não** precisa escrever nada disso, só manter o título com
+  o apoio e o botão final no fim do `<form>`. Fecha puxando ou tocando fora e pergunta antes se algo foi digitado
+  (`window.Polaris.perguntar`, a mesma janela do `data-confirmar`). Escolha de 3 ou 4 opções que a pessoa toca na folha
+  é `.escolha-em-botoes` (a forma de pagamento).
+  **Toque no celular é 44×44.** O link pequeno dentro de linha já ganha a área (cabeçalho de cartão, linha de lista,
+  tabela, `summary`, `a.ir`); fora disso, `.alvo-de-toque`. **Autocompletar:** formulário herda
+  `core.formularios.Autocompletar`; tudo nasce `off` e só se liga, em `AUTOCOMPLETAR`, o que é da própria pessoa que
+  preenche (a conta; no link de cadastro, os dados do paciente). Telefone é `type="tel"`; dinheiro é a máscara
+  `data-mascara="valor"` com `inputmode="numeric"`, nunca o campo numérico do navegador.
 - **Cantos** (ADR-097, revista): campo e botão 10px, cartão 14px, painel/modal 18px, dock 22px, selo pílula.
   **Sombra** agora separa o cartão do céu (ADR-090, revista): cartão leve, o que flutua (painel, modal, menu, aviso)
   forte, botão principal própria; borda de 1px continua em todo cartão. **Brilho é resposta a gesto** e a única

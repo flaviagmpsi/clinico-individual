@@ -300,13 +300,96 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
 <script>
 (function () {
   if (!window.fetch || !window.DOMParser || !window.history) return;
+  var celular = window.matchMedia("(max-width: 767.98px)");
 
   function fecharPainel() {
     var p = document.getElementById("painelLateral");
     if (p) p.remove();
     document.removeEventListener("keydown", aoEsc);
+    if (window.visualViewport) window.visualViewport.removeEventListener("resize", acompanharTeclado);
   }
-  function aoEsc(e) { if (e.key === "Escape") fecharPainel(); }
+  function aoEsc(e) { if (e.key === "Escape" && !document.querySelector("dialog[open]")) pedirParaFechar(); }
+
+  // Fechar pelo gesto (puxar, tocar fora, ✕): com algo digitado, pergunta antes, para um toque sem querer não jogar
+  // fora o que se escreveu. Salvar e o "Cancelar" do próprio formulário fecham direto.
+  function pedirParaFechar() {
+    var p = document.getElementById("painelLateral");
+    if (!p) return;
+    if (p.dataset.mexido !== "1" || !(window.Polaris && window.Polaris.perguntar)) { fecharPainel(); return; }
+    window.Polaris.perguntar({ titulo: "Fechar sem salvar?", texto: "O que você preencheu aqui não fica guardado.",
+                               botao: "Fechar sem salvar" }, fecharPainel);
+  }
+
+  // Pedido do celular (ADR-167). No celular o teclado não encolhe a tela no iPhone: a folha acompanha a parte visível,
+  // para o botão do pé continuar à vista com o teclado aberto.
+  function acompanharTeclado() {
+    var p = document.getElementById("painelLateral"), vv = window.visualViewport;
+    if (!p || !vv) return;
+    if (!celular.matches) { p.style.top = p.style.height = p.style.bottom = ""; return; }
+    p.style.top = vv.offsetTop + "px";
+    p.style.height = vv.height + "px";
+    p.style.bottom = "auto";
+  }
+
+  // A cabeça da folha no celular repete o título e o contexto da tela que veio dentro dela (o h1 e a linha de apoio),
+  // e o botão que grava desce para um pé preso embaixo. No computador a cabeça fica escondida e nada muda.
+  function arrumarFolha(wrap) {
+    var corpo = wrap.querySelector(".corpo");
+    var h1 = corpo.querySelector(".titulo-pagina");
+    var nome = wrap.querySelector(".cabeca-folha .nome");
+    var contexto = wrap.querySelector(".cabeca-folha .contexto");
+    if (h1) {
+      var copia = h1.cloneNode(true);
+      var apoio = copia.querySelector(".apoio-titulo");
+      copia.querySelectorAll(".apoio-titulo, .ajuda").forEach(function (el) { el.remove(); });
+      nome.textContent = copia.textContent.trim();
+      contexto.textContent = apoio ? apoio.textContent.trim() : "";
+    }
+    contexto.hidden = !contexto.textContent;
+    // O formulário da tela, e não o do menu da conta, que vem escondido no cabeçalho da página.
+    var form = Array.prototype.filter.call(corpo.querySelectorAll('form[method="post"]'), function (f) {
+      return !f.closest(".topo-pagina");
+    })[0];
+    if (!form) return;
+    var botoes = form.querySelectorAll('button[type="submit"]');
+    var ultimo = botoes[botoes.length - 1];
+    if (!ultimo) return;
+    var pe = ultimo.parentElement;
+    if (pe === form) {
+      // Botão solto no formulário: ganha uma caixa, que é quem fica presa embaixo.
+      pe = document.createElement("div");
+      form.insertBefore(pe, ultimo);
+      pe.appendChild(ultimo);
+    }
+    if (pe.parentElement === form) pe.classList.add("pe-da-folha");
+    form.addEventListener("input", function () { wrap.dataset.mexido = "1"; });
+  }
+
+  // Puxar a folha para baixo pela cabeça fecha; um puxão curto volta ao lugar.
+  function ligarPuxar(wrap) {
+    var cabeca = wrap.querySelector(".cabeca-folha"), folha = wrap.querySelector(".folha");
+    var inicio = null, desce = 0;
+    cabeca.addEventListener("pointerdown", function (e) {
+      if (!celular.matches || e.target.closest("button")) return;
+      inicio = e.clientY; desce = 0;
+      folha.classList.add("puxando");
+      cabeca.setPointerCapture(e.pointerId);
+    });
+    cabeca.addEventListener("pointermove", function (e) {
+      if (inicio === null) return;
+      desce = Math.max(0, e.clientY - inicio);
+      folha.style.transform = "translateY(" + desce + "px)";
+    });
+    function soltar() {
+      if (inicio === null) return;
+      inicio = null;
+      folha.classList.remove("puxando");
+      folha.style.transform = "";
+      if (desce > Math.min(120, folha.offsetHeight / 4)) pedirParaFechar();
+    }
+    cabeca.addEventListener("pointerup", soltar);
+    cabeca.addEventListener("pointercancel", soltar);
+  }
 
   // innerHTML não executa <script>. Para o conteúdo injetado no painel se comportar como na página inteira
   // (ex.: as opções de "Como foi a sessão?" filtrando por data), recriamos cada script para ele rodar.
@@ -362,12 +445,22 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
     wrap.id = "painelLateral";
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-labelledby", "painelLateralNome");
     wrap.innerHTML = '<div class="veu"></div><div class="folha" role="document">'
+      + '<div class="cabeca-folha"><span class="alca" aria-hidden="true"></span>'
+      + '<div class="titulos"><h2 class="nome" id="painelLateralNome"></h2><div class="contexto"></div></div>'
+      + '<button type="button" class="btn btn-icone btn-link fechar-folha" aria-label="Fechar" title="Fechar">'
+      + '<i class="bi bi-x-lg" aria-hidden="true"></i></button></div>'
       + '<div class="corpo"></div></div>';
     wrap.querySelector(".corpo").innerHTML = conteudoHTML;
     document.body.appendChild(wrap);
     reexecutarScripts(wrap.querySelector(".corpo"));
-    wrap.querySelector(".veu").addEventListener("click", fecharPainel);
+    arrumarFolha(wrap);
+    ligarPuxar(wrap);
+    wrap.querySelector(".veu").addEventListener("click", pedirParaFechar);
+    wrap.querySelector(".fechar-folha").addEventListener("click", pedirParaFechar);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", acompanharTeclado);
+    acompanharTeclado();
     document.addEventListener("keydown", aoEsc);
     ligarForm(wrap, urlDaTela);
     // Fechar pelos "Cancelar" (links que voltam à agenda/origem): dentro do painel, só fecham.
@@ -405,6 +498,7 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
         var novo = doc.querySelector("main.conteudo");
         wrap.querySelector(".corpo").innerHTML = novo ? novo.innerHTML : r.html;
         reexecutarScripts(wrap.querySelector(".corpo"));
+        arrumarFolha(wrap);
         ligarForm(wrap, urlDaTela);
         var foco = wrap.querySelector(".is-invalid, .alert-danger, input, select, textarea");
         if (foco && foco.focus) foco.focus();
@@ -650,10 +744,24 @@ window.Polaris.falhou = function (lugar, texto, tentar) {
     sim.classList.toggle("btn-primary", neutro);
     dialogo.showModal();
   }, true);
+  // A mesma janela para quem pergunta por script, sem formulário (fechar a folha com algo digitado).
+  window.Polaris = window.Polaris || {};
+  window.Polaris.perguntar = function (o, aoConfirmar) {
+    pendente = { acao: aoConfirmar, volta: document.activeElement };
+    titulo.textContent = o.titulo;
+    texto.textContent = o.texto || "";
+    texto.hidden = !o.texto;
+    sim.textContent = o.botao || "Confirmar";
+    sim.classList.toggle("btn-danger", o.tom !== "neutro");
+    sim.classList.toggle("btn-primary", o.tom === "neutro");
+    dialogo.showModal();
+  };
   dialogo.addEventListener("close", function () {
     var p = pendente; pendente = null;
     if (!p) return;
-    if (dialogo.returnValue === "sim") {
+    if (dialogo.returnValue === "sim" && p.acao) {
+      p.acao();
+    } else if (dialogo.returnValue === "sim") {
       p.form.dataset.confirmado = "1";
       if (p.form.requestSubmit) { p.form.requestSubmit(p.botao || undefined); }
       else { p.form.submit(); }

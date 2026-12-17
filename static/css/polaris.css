@@ -451,7 +451,7 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .btn-grande.btn-icone { min-width: 44px; min-height: 44px; }
 :root[data-densidade="compacta"] .btn { font-size: var(--t-apoio); }
 :root[data-densidade="compacta"] .btn-grande { min-height: 40px; }
-@media (max-width: 767.98px) { .btn:not(.btn-link), .btn-grande, .btn.btn-icone { min-height: 44px; } .btn.btn-icone { min-width: 44px; } }
+@media (max-width: 767.98px) { .btn:not(.btn-link), .btn-grande, .btn.btn-icone { min-height: 44px; min-width: 44px; } }
 .btn-primary, .bg-primary { --bs-btn-bg: var(--tinta); --bs-btn-border-color: var(--tinta); --bs-btn-color: var(--sobre-tinta);
   --bs-btn-hover-bg: var(--tinta-hover); --bs-btn-hover-border-color: var(--tinta-hover); --bs-btn-hover-color: var(--sobre-tinta);
   --bs-btn-active-bg: var(--tinta-escura); --bs-btn-active-border-color: var(--tinta-escura); --bs-btn-active-color: var(--sobre-tinta);
@@ -841,6 +841,75 @@ a.bloco-grade.tipo-livre:hover, a.bloco-grade.tipo-paciente:hover { box-shadow: 
 .painel-lateral .folha header h2 { font-family: var(--f-titulo); font-size: var(--t-destaque); }
 .painel-lateral .folha .corpo { padding: 20px; overflow-y: auto; }
 .painel-lateral .folha footer { padding: 14px 20px; border-top: 1px solid var(--linha); display: flex; gap: 10px; justify-content: flex-end; margin-top: auto; }
+/* Pedido do celular (ADR-167): no celular a folha sobe de baixo com alça, título, contexto e ✕, e o botão que grava
+   fica preso no pé. A cabeça é montada pelo script da folha (base.html); no computador ela não aparece. */
+.painel-lateral .cabeca-folha { display: none; }
+@media (max-width: 767.98px) {
+  .painel-lateral .folha { max-height: 92%; transition: transform var(--rapido); }
+  .painel-lateral .folha.puxando { transition: none; }
+  .painel-lateral .cabeca-folha { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 2px 8px;
+          padding: 8px 8px 12px 20px; border-bottom: 1px solid var(--linha); touch-action: none; cursor: grab; }
+  .painel-lateral .alca { grid-column: 1 / -1; justify-self: center; width: 40px; height: 5px; border-radius: var(--raio-pilula);
+          background: var(--suave); opacity: .45; margin-bottom: 6px; }
+  .painel-lateral .cabeca-folha .nome { font-family: var(--f-titulo); font-size: var(--t-destaque); font-weight: 500;
+          margin: 4px 0 0; }
+  .painel-lateral .cabeca-folha .contexto { font-size: var(--t-apoio); color: var(--suave); }
+  .painel-lateral .folha .corpo { padding-bottom: 0; overscroll-behavior: contain; }
+  .painel-lateral .corpo > .topo-pagina { display: none; }
+  .painel-lateral .pe-da-folha { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px;
+          margin: 16px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--painel);
+          border-top: 1px solid var(--linha); }
+  .painel-lateral .pe-da-folha > .btn { flex: 1 1 0; }
+  /* O campo de data do celular tem largura mínima própria e vazava da coluna (Valor e Pago em lado a lado). */
+  input[type="date"].form-control, input[type="time"].form-control { min-width: 0; }
+  /* Escolha entre poucas opções em botões grandes (a forma de pagamento): a bolinha fica, o toque vale o cartão todo. */
+  /* Duas colunas a partir de ~360px; no celular estreito (320px), uma: "Transferência" não cabe pela metade. */
+  .escolha-em-botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .escolha-em-botoes .form-check.form-check-inline { margin: 0; padding: 0; }
+  .escolha-em-botoes .form-check:not(.form-switch) .form-check-label { display: flex; align-items: center; gap: 10px; min-height: 48px; width: 100%;
+          padding: 0 14px; border: 1px solid var(--linha); border-radius: var(--raio-controle); cursor: pointer; }
+  .escolha-em-botoes .form-check-input { margin: 0; flex: none; }
+  .escolha-em-botoes .form-check:has(:checked) .form-check-label { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) { .painel-lateral .folha { transition: none; } }
+/* Alvo de toque no celular (ADR-167): 44×44 para o dedo. O link pequeno dentro de uma linha (Corrigir, ver a agenda,
+   registrar pagamento, o olhinho; fora desses lugares, a classe `.alvo-de-toque`) ganha a área por um ::after invisível, sem mudar o desenho nem a altura da linha.
+   Opção de marcar (bolinha e quadradinho) vira uma linha de 44px, com o toque valendo a linha toda. */
+@media (max-width: 767.98px) {
+  .card-header a, .card-header .btn-link, .list-group-item a:not(.btn), .pend-linha a, .cobranca-linha a,
+  td a:not(.btn), .segmentado > a, .segmentado > label, .caminho a, [data-olho-receita], [data-olho-agenda],
+  [data-fechar-aniversario], summary a, a.ir, .alvo-de-toque, .ajuda-botao, .btn-link, .cabecalho-acoes a:not(.btn),
+  .marca-painel { position: relative; }
+  .card-header a::after, .card-header .btn-link::after, .list-group-item a:not(.btn)::after, .pend-linha a::after,
+  .cobranca-linha a::after, td a:not(.btn)::after, .caminho a::after, [data-olho-receita]::after,
+  [data-olho-agenda]::after, [data-fechar-aniversario]::after, summary a::after, a.ir::after, .alvo-de-toque::after,
+  .ajuda-botao::after, .btn-link::after, .cabecalho-acoes a:not(.btn)::after, .marca-painel::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px);
+    transform: translate(-50%, -50%); }
+  .segmentado > a::after, .segmentado > label::after { content: ""; position: absolute; inset: -4px; }
+  .form-check:not(.form-switch) { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-left: 0;
+          margin-bottom: 0; }
+  .form-check:not(.form-switch) .form-check-input { float: none; margin: 0; flex: none; }
+  .form-check:not(.form-switch) .form-check-label { flex: 1 1 auto; display: flex; align-items: center; min-height: 44px; }
+  .form-check-inline:not(.form-switch) { display: inline-flex; margin-right: 1rem; }
+  details > summary { min-height: 44px; }
+  .form-control-sm, .form-select-sm, .ajuda-fechar { min-height: 44px; }
+  .form-switch { min-height: 44px; display: flex; align-items: center; }
+  .form-switch .form-check-label { min-height: 44px; display: flex; align-items: center; }
+}
+/* O começo do registro no celular (ADR-167): um botão grande de gravar, o que ele faz em uma frase e os outros jeitos de
+   começar embaixo. Só no celular; no computador a tela segue com o cartão da IA aberto. */
+.comeco-do-registro { text-align: center; padding: 8px 0 4px; margin-bottom: 16px; }
+.comeco-do-registro .gravar-grande { width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--tinta);
+        color: #fff; font-size: 1.9rem; display: inline-grid; place-items: center; box-shadow: var(--sombra-botao); }
+.comeco-do-registro .gravar-grande:active { transform: scale(.96); }
+.comeco-do-registro .gravar-grande:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.comeco-do-registro .rotulo-gravar { font-size: var(--t-secao); font-weight: 600; margin-top: 10px; }
+.comeco-do-registro > .apoio { color: var(--suave-fundo); max-width: 30ch; margin: 4px auto 12px; }
+.comeco-do-registro .lista-atalhos { text-align: left; background: var(--superficie); border: 1px solid var(--linha);
+        border-radius: var(--raio); padding: 0 16px; box-shadow: var(--sombra); }
+.comeco-do-registro .lista-atalhos .apoio { margin-left: auto; color: var(--suave); font-size: var(--t-apoio); }
+.comeco-do-registro.sem-ia { margin-top: 12px; }
 
 /* ---------- aviso flutuante (toast) com Desfazer ---------- */
 .aviso-flutuante { position: fixed; left: calc(var(--barra) + 12px); bottom: 16px; z-index: 1090; max-width: 420px;
@@ -939,7 +1008,7 @@ hr { border-color: var(--linha); opacity: 1; }
   .dock-separador { display: none; }
   .aviso-flutuante { left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); max-width: none; }
   .painel-lateral { align-items: flex-end; justify-content: stretch; }
-  .painel-lateral .folha, .painel-lateral.largo .folha { margin: 0; width: 100%; max-width: 100%; max-height: 92vh;
+  .painel-lateral .folha, .painel-lateral.largo .folha { margin: 0; width: 100%; max-width: 100%; max-height: 92%;
           border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
   .blocos { grid-template-columns: 1fr; }
   .cabecalho-pagina { flex-wrap: wrap; gap: .75rem; }

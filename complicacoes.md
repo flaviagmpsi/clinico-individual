@@ -5650,6 +5650,50 @@ Homem, Não binário e Outro: "Psicóloga/Psicólogo/Profissional responsável",
 cadastro" e a recusa de exclusão concordam, sem erro em nenhuma tela.
 
 
+## ADR-167 — O Polaris no celular: o registro começa no botão de gravar, o cadastro sobe de baixo e todo toque tem 44px
+
+**Data:** 2026-12-17 · **Decidido por:** Flávia (pedido "Polaris no celular", plano e as três respostas recomendadas)
+
+**Contexto.** No consultório o Polaris é usado no celular, entre uma sessão e outra. Três coisas atrapalhavam: o
+registro abria num cartão de IA cheio de texto, com o botão de gravar pequeno no meio; os cadastros que sobem de baixo
+(folhas) eram a página de computador espremida, com o "Cancelar" solto no meio e o botão de salvar perdido embaixo do
+teclado; e havia muito link e bolinha de opção pequenos demais para o dedo. No Painel, o botão "Agenda" do topo repetia
+o dock e o "ver a agenda" do bloco Hoje.
+
+**Decisões dela:**
+- **Registro no celular.** A sessão ainda sem registro, com a IA ligada, abre num botão redondo grande "Gravar o relato"
+  e na frase "Conte como foi a sessão. O Polaris organiza um rascunho no formato do CFP para você revisar."; embaixo,
+  "Prefiro escrever", "Ver o último registro" (a sessão anterior da pessoa com registro salvo) e "Como escrever o
+  registro". O cartão dos quatro pontos fica mais abaixo, fechado. Com a IA desligada, o lugar do botão é do convite
+  que já existe, com "Prefiro escrever" embaixo. Registro já salvo abre no registro, como hoje. O computador não muda.
+- **Folhas que sobem de baixo**, as seis (cadastrar sessão prevista, remarcada e avulsa; corrigir sessão; novo
+  paciente; registrar e editar pagamento; nova despesa; nova receita): alça, título, uma linha de contexto ("Carolina
+  Mendes · Sessão de 17/12/2026") e ✕; o botão que grava fica preso no pé e à vista com o teclado aberto; fecha
+  puxando para baixo ou tocando fora, e pergunta antes se algo foi digitado. No pagamento, Valor e Pago em lado a lado
+  e a forma de pagamento em botões grandes (uma coluna em 320px, onde "Transferência" não cabe pela metade).
+- **Dinheiro com a máscara de centavos em todo lugar**, também no valor do pagamento (era o campo numérico do
+  navegador): teclado só de números, `inputmode="numeric"`, não `decimal`.
+- **Painel sem o botão "Agenda"** no topo, no celular e no computador. "Financeiro" e "All_os" ficam.
+
+**Decisões de arquitetura:**
+- **A folha se arruma sozinha, sem mexer nas telas.** O script da folha (`base.html`) monta a cabeça com o título e o
+  apoio da própria tela (o `h1` e o `.apoio-titulo`), esconde o cabeçalho de página que vem dentro dela e prende no pé
+  o último botão de envio do formulário da tela (pulando o do menu da conta, que vem escondido junto). No computador a
+  cabeça não aparece e nada muda. A folha acompanha o `visualViewport` para o pé subir com o teclado do iPhone.
+- **"Fechar sem salvar?"** usa a mesma janela de confirmação do Polaris, agora também por script
+  (`window.Polaris.perguntar`). Salvar e o "Cancelar" do próprio formulário fecham direto.
+- **Alvo de toque de 44×44 no celular sem mudar o desenho:** o link pequeno dentro de linha (Corrigir, ver a agenda,
+  registrar pagamento, o olhinho, os links de cabeçalho de cartão, os "alterar") ganha a área por um `::after`
+  invisível; fora desses lugares, a classe `.alvo-de-toque`. Opção de marcar vira linha de 44px com o toque valendo a
+  linha; botão tem no mínimo 44×44; campo pequeno (`-sm`) sobe para 44px. Ficam de fora só links no meio de frase.
+- **Autocompletar só nos dados da própria pessoa** (`core.formularios.Autocompletar`): todo campo começa com
+  `autocomplete="off"` e só a conta (entrar, criar conta, perfil, clínica) e o link de cadastro que o paciente abre
+  no celular dele dizem o que cada campo é. Sem isso, o celular oferecia o nome, o telefone e o endereço de quem atende
+  para preencher o cadastro de um paciente. Telefone é `type="tel"`.
+
+**Fica igual (pedido dela):** o desenho do celular, sem rolagem lateral, o dock de 68×54, a Agenda em dias empilhados,
+campo com 16px, os teclados de e-mail e de números e a tela de entrada.
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

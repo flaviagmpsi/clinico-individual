@@ -1,0 +1,8 @@
+{% comment %}Os atalhos do começo do registro no celular (ADR-167): com a IA ligada vêm embaixo do botão de gravar; desligada,
+embaixo do convite para ligar.{% endcomment %}
+<nav class="lista-atalhos" aria-label="Outros jeitos de começar">
+  <a href="#formulario" data-escrever><i class="bi bi-pencil" aria-hidden="true"></i> Prefiro escrever</a>
+  {% if anterior %}<a href="{% url 'prontuarios:escrever' anterior.pk paciente.pk %}"><i class="bi bi-clock-history" aria-hidden="true"></i>
+    Ver o último registro <span class="apoio">sessão de {{ anterior.inicio|date:"d/m" }}</span></a>{% endif %}
+  <a href="#guia-registro" data-abrir-guia><i class="bi bi-book" aria-hidden="true"></i> Como escrever o registro</a>
+</nav>

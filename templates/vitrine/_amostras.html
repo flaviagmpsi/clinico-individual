@@ -384,4 +384,27 @@ lado. Quando um componente mudar no tema, muda aqui junto. CRP e nomes são fict
     </div>
   </section>
 
+  <section>
+    <div class="rotulo mb-2">No celular (ADR-167): escolha em botões, alvo de toque e o começo do registro</div>
+    <div class="d-flex flex-column gap-3" style="max-width:420px">
+      <div>
+        <div class="form-label small mb-1" id="vitrine-forma">Forma de pagamento</div>
+        <div class="escolha-em-botoes" role="radiogroup" aria-labelledby="vitrine-forma">
+          <div class="form-check form-check-inline"><label class="form-check-label"><input class="form-check-input" type="radio" name="vitrine-forma" checked> Pix</label></div>
+          <div class="form-check form-check-inline"><label class="form-check-label"><input class="form-check-input" type="radio" name="vitrine-forma"> Cartão</label></div>
+          <div class="form-check form-check-inline"><label class="form-check-label"><input class="form-check-input" type="radio" name="vitrine-forma"> Dinheiro</label></div>
+          <div class="form-check form-check-inline"><label class="form-check-label"><input class="form-check-input" type="radio" name="vitrine-forma"> Transferência</label></div>
+        </div>
+        <div class="form-text">Em botões grandes só no celular; no computador, em linha.</div>
+      </div>
+      <div class="small">Frequência: semanal <a href="#" class="text-decoration-none alvo-de-toque" onclick="return false">alterar</a>
+        <span class="text-muted">(no celular o link vale 44×44 sem mudar o desenho)</span></div>
+      <section class="comeco-do-registro">
+        <button type="button" class="gravar-grande"><i class="bi bi-mic-fill" aria-hidden="true"></i><span class="visually-hidden">Gravar o relato</span></button>
+        <div class="rotulo-gravar" aria-hidden="true">Gravar o relato</div>
+        <p class="apoio">Conte como foi a sessão. O Polaris organiza um rascunho no formato do CFP para você revisar.</p>
+      </section>
+    </div>
+  </section>
+
 </div>

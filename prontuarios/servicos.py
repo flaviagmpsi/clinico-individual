@@ -94,6 +94,14 @@ def registro_de(consulta: Consulta, paciente: Paciente) -> Registro:
     return Registro(consulta, paciente, prontuario)
 
 
+def registro_anterior(consulta: Consulta, paciente: Paciente) -> Consulta | None:
+    """A sessão anterior desta pessoa que tem registro salvo: o "Ver o último registro" do celular (ADR-167)."""
+    anterior = (Prontuario.objects
+                .filter(paciente=paciente, consulta__inicio__lt=consulta.inicio, versoes__confirmada_em__isnull=False)
+                .select_related("consulta").order_by("-consulta__inicio").first())
+    return anterior.consulta if anterior else None
+
+
 @transaction.atomic
 def salvar_rascunho(consulta: Consulta, paciente: Paciente, *, texto: str, motivo: str = "",
                     origem: str | None = None) -> VersaoProntuario:

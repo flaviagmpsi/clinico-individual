@@ -14,14 +14,14 @@ from django import forms
 from django.utils import timezone
 
 from core.enderecos import codigo_postal_de_fora, no_brasil, telefone_de_qualquer_pais
-from core.formularios import LimpaMascara, Segmentado
+from core.formularios import ENDERECO, Autocompletar, LimpaMascara, Segmentado
 from pacientes import convites
 from pacientes.models import Paciente, cep_valido, cpf_valido, telefone_valido
 
 _TEXTO = {"class": "form-control"}
 _NUM = {"class": "form-control", "inputmode": "numeric"}
 _CPF = {**_NUM, "data-mascara": "cpf", "placeholder": "000.000.000-00"}
-_TELEFONE = {**_NUM, "data-mascara": "telefone", "placeholder": "(31) 98888-7777"}
+_TELEFONE = {"class": "form-control", "type": "tel", "data-mascara": "telefone", "placeholder": "(31) 98888-7777"}
 _CEP = {**_NUM, "data-mascara": "cep", "data-busca-cep": "1", "placeholder": "00000-000"}
 _SELECT = {"class": "form-select"}
 _CHECK = {"class": "form-check-input"}
@@ -47,7 +47,11 @@ def _telefone(rotulo="Telefone", *, obrigatorio=False):
 TELEFONES = ("telefone", "resp_telefone", "emergencia1_telefone", "emergencia2_telefone")
 
 
-class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
+class CadastroPeloPacienteForm(Autocompletar, LimpaMascara, forms.Form):
+    # Aqui quem preenche é o próprio paciente, no celular dele: o navegador pode oferecer os dados dele. Os do
+    # responsável, de quem paga e dos contatos de emergência ficam desligados (são de outra pessoa).
+    AUTOCOMPLETAR = {"nome": "name", "email": "email", "telefone": "tel", "data_nascimento": "bday",
+                     "pais": "country-name", **ENDERECO}
     CAMPOS_NUMERICOS = ("cpf", "telefone", "cep", "resp_cpf", "resp_telefone", "pagador_cpf",
                         "emergencia1_telefone", "emergencia2_telefone")
 

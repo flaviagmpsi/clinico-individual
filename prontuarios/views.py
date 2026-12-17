@@ -93,6 +93,7 @@ class EscreverProntuario(_ComConviteDeIA, LoginRequiredMixin, _ComAlvo, FormView
         consulta, paciente = self.alvo()
         contexto.update(registro=self.registro(), consulta=consulta, paciente=paciente,
                         recuperado=self.automatico(),
+                        anterior=servicos.registro_anterior(consulta, paciente),
                         # ADR-111: o recurso só aparece com as duas chaves — a do servidor e a da psicóloga.
                         **self.contexto_da_ia(),
                         pontos=ia.PONTOS, aviso_de_sigilo=ia.AVISO_DE_SIGILO,

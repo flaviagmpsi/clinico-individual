@@ -144,3 +144,25 @@ class SelecioneNoVazio:
                     campo.empty_label = SELECIONE
             elif isinstance(campo, forms.ChoiceField) and type(campo.widget) is forms.Select:
                 campo.choices = [(valor, SELECIONE if valor in ("", None) else rotulo) for valor, rotulo in campo.choices]
+
+
+class Autocompletar:
+    """Diz ao celular o que cada campo é, para ele oferecer o dado certo (pedido do celular, ADR-167).
+
+    `AUTOCOMPLETAR` liga o campo ao seu dado ("name", "tel", "postal-code"…); todo campo fora dele fica com
+    `autocomplete="off"`. O padrão é desligado de propósito: no cadastro de paciente, o navegador ofereceria o nome, o
+    telefone e o endereço **de quem atende** para preencher o de outra pessoa. Só se liga onde a pessoa preenche os
+    próprios dados: a conta dela e o link de cadastro que o paciente abre no próprio celular.
+    """
+
+    AUTOCOMPLETAR: dict[str, str] = {}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nome, campo in self.fields.items():
+            campo.widget.attrs.setdefault("autocomplete", self.AUTOCOMPLETAR.get(nome, "off"))
+
+
+# O endereço da pessoa, nos nomes do padrão do HTML. O número da casa não tem nome próprio no padrão e fica desligado.
+ENDERECO = {"cep": "postal-code", "logradouro": "address-line1", "complemento": "address-line2",
+            "bairro": "address-level3", "cidade": "address-level2", "uf": "address-level1"}

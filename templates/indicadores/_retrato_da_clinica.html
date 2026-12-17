@@ -24,7 +24,7 @@ dia foram para a Agenda, que é onde se faz alguma coisa com eles.
             <div><span class="fw-semibold">{{ retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ retrato.presenca.canceladas_pelo_cliente|pluralize }} por paciente</div>
             <div class="text-muted mt-2">Fora da conta: {{ retrato.presenca.canceladas_pelo_profissional }} cancelada{{ retrato.presenca.canceladas_pelo_profissional|pluralize }} por você e
               {{ retrato.presenca.remarcadas }} remarcada{{ retrato.presenca.remarcadas|pluralize }}. Elas não dizem nada sobre a frequência de cada pessoa.</div>
-            <a href="{% url 'pacientes:lista' %}?{{ periodo.na_url }}" class="text-decoration-none">ver paciente a paciente</a>
+            <a href="{% url 'pacientes:lista' %}?{{ periodo.na_url }}" class="text-decoration-none alvo-de-toque">ver paciente a paciente</a>
           </div>
         </div>
       </div>
@@ -43,7 +43,7 @@ dia foram para a Agenda, que é onde se faz alguma coisa com eles.
             <div><span class="fw-semibold">{{ retrato.composicao.quinzenais }}</span> quinzena{{ retrato.composicao.quinzenais|pluralize:"l,is" }}</div>
             <div><span class="fw-semibold">{{ retrato.composicao.avulsos }}</span> avulso{{ retrato.composicao.avulsos|pluralize }} <span class="text-muted">(sem frequência fixa)</span></div>
             <div class="text-muted mt-2">É a foto de hoje, e não do período: conta quem está em atendimento agora.</div>
-            <a href="{% url 'pacientes:lista' %}" class="text-decoration-none">ver pacientes</a>
+            <a href="{% url 'pacientes:lista' %}" class="text-decoration-none alvo-de-toque">ver pacientes</a>
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-17**, com a escrita de interface (ADR-166, commit `acca013` na branch `escrita`,
-> aprovado pela Flávia; falta unir à `main` e publicar quando ela pedir); antes, a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
+> **Atualizado em 2026-12-17**, com o Polaris no celular (ADR-167, branch `celular`) e a escrita de interface
+> (ADR-166, branch `escrita`), as duas unidas à `main` e publicadas a pedido da Flávia. **Primeiro da fila: ela relatou
+> que não consegue fazer prontuário em produção** (item 5.0, ainda não investigado); antes, a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
 > `ux-ui-melhorias-4-a-8`, unida à `main` e publicada em 2026-12-16); antes, a rodada de UX/UI em nove blocos (ADR-163, unida à
 > `main` em 2026-12-14); antes, as fatias 1 e 2 do Google Agenda nos dois sentidos (ADR-160: a agenda inteira vai ao Google, e os
 > compromissos do Google aparecem no Polaris) e o tutorial refeito aba por aba, em 30 passos e 5 capítulos (E4); antes, o Google Agenda nos dois sentidos
@@ -86,6 +87,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | **Horas de trabalho semana a semana** (2026-12-13, ADR-161) | O compromisso pergunta "É trabalho?" (só o trabalho conta nas horas; o resto ocupa a agenda). A Agenda e Meus horários abrem com as horas da semana e do mês (feitas · por registrar · pela frente), e Meus horários mostra esta semana e as quatro seguintes no lugar da média da semana-tipo. O cartão "Sua agenda em…" traz as semanas do mês ou os meses do ano; o relatório, só o feito, semana a semana ou mês a mês. `agenda`, `indicadores`, `atendimentos` e `lembretes` no PostgreSQL local; conferido na tela (computador e celular, banco `horas_dev`) | Falta a Flávia ver no Render. Em aberto, esperando o uso: "não aconteceu nesta data" num compromisso (P-122) |
 | **Segunda rodada de UX/UI** (2026-12-14 a 16, ADR-165) — feita na branch `ux-ui-melhorias-4-a-8` | Nove etapas, cada uma com plano e aprovação: (0) levantamento; (1) estilos em `static/css`, com cache; (2) seis tamanhos de letra e três pesos; (3) contraste medido e a quinzenal em verde-azulado; (4) cabeçalho integrado à página, barra compacta ao rolar e menu da conta; (5) nome do paciente leva à ficha, botões em dois tamanhos, um controle segmentado só; (6) busca sem acento, rascunho automático da anamnese e do registro (migrações `prontuarios/0010` e `0011`), janela de confirmação do Polaris e trava de clique duplo; (7) páginas de erro próprias, faixa de sem conexão, "Tentar de novo" e espera da IA com Cancelar; (8) Painel de 69 para 44 consultas ao banco com a página idêntica, Word e PDF carregados só ao exportar e `--preload` no gunicorn. Prints do tour refeitos (58). Suítes verdes no PostgreSQL local, fora as falhas antigas | ✅ Unida à `main` e publicada em 2026-12-16, a pedido da Flávia. Falta ela ver no Render (item 5.10) |
 | **Escrita de interface** (2026-12-17, ADR-166) — feita na branch `escrita` (worktree `.claude/worktrees/escrita`) | Só texto exibido: glossário (sessão, atendimento, falta, A receber), "Seu perfil", "Seus horários", "Sair da conta", o sistema sem primeira pessoa, mês e dia em minúscula no meio da frase (catálogo em `locale/`), ajuda fora do campo. Conta com tratamento Feminino/Masculino/Neutro (as existentes ficam Neutro); gênero do paciente em lista fechada, com o texto livre convertido (`pacientes.0016`); `core.generos.generizar`. Eventos do Google viram "Sessão — …" | Feita, testada, conferida nos três tratamentos e aprovada: commit `acca013` na `escrita`, **não unida à `main`**. Depois vem o pedido do celular (branch `celular`, plano primeiro) |
+| **Polaris no celular** (2026-12-17, ADR-167) — feita na branch `celular` (de `escrita`) | Registro que começa no botão grande de gravar, com "Prefiro escrever", "Ver o último registro" e "Como escrever o registro"; as seis folhas com alça, título, contexto, ✕, botão preso no pé e "Fechar sem salvar?"; pagamento com Valor e Pago em lado a lado, forma em botões grandes e a máscara de dinheiro; telefone com teclado de telefone; autocompletar só nos dados da própria pessoa; todo toque com 44×44; Painel sem o botão "Agenda" | Unida à `main` e publicada com a escrita em 2026-12-17, a pedido dela ("termina aí e sobe as atualizações") |
 
 ## 4. Estado dos épicos
 
@@ -93,7 +95,7 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 |---|---|
 | E1 Transições e carregamento | ✅ entregue (fatias 1 e 2) |
 | E2 Lembretes no quiz de cadastro | ✅ entregue |
-| E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4) |
+| E3 Versão celular | ✅ entregue; ajustes de 2026-12-01 no commit `b1a775d`, com os testes ainda por confirmar (item 5.4). **2026-12-17: segunda passada (ADR-167)**, publicada: registro, folhas, campos e alvos de toque (item 5.12) |
 | E4 Tutorial com telas reais | ✅ entregue; 2026-12-02: conserto do tour que travava a tela, tour de 6 passos que abre com a tela real, "Rever o tutorial" em Configurações. **2026-12-13: refeito a pedido da Flávia** — 30 passos em 5 capítulos (Painel, Pacientes, Agenda, Prontuários, Financeiro) que se pode pular, cada função na tela de verdade, etiqueta "Exemplo com dados fictícios"; aprovado tela por tela (item 5.8). A migração `contas/0017` reabre o tutorial uma vez em **todas** as contas no deploy (decisão da Flávia, para ela e quem testa verem o novo) |
 | E5 Landing page | 🟡 estrutura decidida; posicionamento e preço esperam o E7 |
 | E6 Relatórios mensal e anual | ✅ entregue |
@@ -104,11 +106,17 @@ conversa está escrito aqui (as perguntas da página de revisão estão no item 
 | IA de prontuário (fora dos épicos) | ✅ 2026-12-02: guia de como escrever cada ponto, IA na linguagem do CFP com as quatro partes separadas e conferência na tela, anonimização do par do casal, contatos e pagador (ADR-153). Avaliação com a API: 7/7 |
 | Férias e folgas (fora dos épicos, ideia da Alice) | ✅ 2026-12-04 (ADR-157, resolve a P-47): aba **Férias** na agenda; nos dias da pausa nada é previsto, nenhum lembrete sai e nada fica a cadastrar, e tudo volta sozinho depois. Avulsa marcada sai só com o sim, sem virar cancelamento. **Ajuste temporário da mensalidade** por período, com a conta proporcional às sessões. Conferido na tela (banco local `pausa_dev`, conta `ana@exemplo.com` do `semear`). Falta a Flávia ver no Render |
 | Horas de trabalho (fora dos épicos, pedido da Flávia) | ✅ 2026-12-13 (ADR-161): horas de verdade na semana e no mês, em Agenda e Meus horários, e no relatório semana a semana (mensal) e mês a mês (anual); compromisso marcado como trabalho ou não. Falta a Flávia ver no Render |
-| Escrita de interface (fora dos épicos, pedido da Flávia) | ✅ 2026-12-17 (ADR-166): commit `acca013` na branch `escrita`; falta unir à `main` e publicar quando ela pedir (item 5.11) |
+| Escrita de interface (fora dos épicos, pedido da Flávia) | ✅ 2026-12-17 (ADR-166): unida à `main` e publicada com o celular (item 5.11) |
 | UX/UI (fora dos épicos, pedido da Flávia) | ✅ 2026-12-14 (ADR-163), unida à `main`. Falta a Flávia ver no Render (item 5.9). **Segunda rodada (ADR-165) unida à `main` e publicada em 2026-12-16**; falta ela ver no Render (item 5.10) |
 | E11 Mapa do caso | 🛠️ v1 construída no branch `mapa-do-caso` (app `estudos`; tudo no GitHub até `35a1946`, testes verdes), **não unida à `main`**. 2026-12-02: virou **mapa visual** (ADR-152: Quadro · Rede · Texto); **v2 construída** no mesmo branch (`9014ddf`, EC-20 a EC-33), esperando a revisão das telas (item 5.3) |
 
 ## 5. O que fazer a seguir (em ordem)
+
+### 5.0 Prontuário em produção: a Flávia não consegue fazer (relatado em 2026-12-17)
+Ela disse "o polaris está bugando, não consigo fazer prontuário" e pediu para terminar o celular antes. Ainda não se sabe
+em que passo trava (abrir a tela, salvar, gravar ou gerar com IA), em que aparelho nem com qual mensagem: perguntar isso
+primeiro, e olhar o log do Render. Os testes de `prontuarios` da `78f7a15` não serviram de pista: falharam por falta de
+`collectstatic` na pasta principal, não por defeito.
 
 ### 5.1 Consertar os testes que já falhavam (item 1 resolvido em 2026-12-02; os demais seguem)
 A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
@@ -275,20 +283,25 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    novo, rode `migrate` e `semear_tour`, suba o servidor com uma `OPENAI_API_KEY` falsa (a captura não chama a
    OpenAI) e rode `gerar_prints_tour --base-url …`.
 
-### 5.11 Escrita de interface (ADR-166): unir e publicar
-1. Está na worktree `.claude/worktrees/escrita` (branch `escrita`, de `78f7a15`), commit `acca013`, aprovado por ela em
-   2026-12-17. Unir à `main`, enviar e publicar **só quando ela pedir**.
+### 5.11 Escrita de interface (ADR-166): publicada
+1. Branch `escrita` (commit `acca013`), unida à `main` com o celular e publicada em 2026-12-17, a pedido dela.
 2. No deploy rodam as migrações `contas.0019`, `pacientes.0016` (converte o gênero guardado) e as
    `textos_da_interface`. A conversão é reversível; a marca de cis ou trans não volta.
 3. Depois do deploy: cada conta aparece como Neutro até escolher em Seu perfil. Os eventos do Google são reenviados
    uma vez com o título "Sessão — …".
 4. Ficaram para decidir: "Autora(or)" na identificação de relatório e parecer; a redação da Autorização (Res. CFP
    13/2022, Anexo I, ainda com "portador(a)"); o masculino genérico no plural ("os pacientes") não foi mexido.
-5. Em seguida: o pedido "Polaris no celular" (branch `celular`), item a item, com plano antes. O texto da tela de
-   entrada (item 4 dele) já foi feito aqui.
+5. O pedido "Polaris no celular" veio em seguida (item 5.12).
+
+### 5.12 Polaris no celular (ADR-167): publicado
+1. Branch `celular` (de `escrita`), unida à `main` e publicada em 2026-12-17.
+2. Conferido em 375px e 320px, sem rolagem lateral; testes novos em `core/tests/test_campos_do_celular.py` e
+   `prontuarios/tests/test_celular.py`; 58 prints do tutorial refeitos (o do registro no celular mostra o botão grande).
+3. Falta ela ver num celular de verdade: puxar a folha para baixo, o teclado do iPhone com o botão do pé à vista, e o
+   autocompletar no cadastro de paciente (deve oferecer nada).
+4. Ficaram de fora de propósito: links no meio de frase (no balão de ajuda, nos aniversariantes) continuam pequenos.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
-- **Escrita de interface (ADR-166):** dizer quando unir a branch `escrita` à `main` e publicar (item 5.11).
 - **Segunda rodada de UX/UI (ADR-165):** o favicon com a estrela ✦. As outras três propostas ela decidiu em
   2026-12-16 (já publicadas): autora e "Polaris" nas propriedades do PDF e do
   Word; dock do celular com 12px; a borda de campo sobre o céu fica como está.

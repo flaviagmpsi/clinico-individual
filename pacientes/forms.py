@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 
 from core.calendario import MAIOR_DIA_UTIL, TipoDia, descrever_dia
 from core.enderecos import no_brasil, telefone_de_qualquer_pais
-from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
+from core.formularios import Autocompletar, LimpaMascara, Segmentado, SelecioneNoVazio
 from core.generos import generizar
 from pacientes import servicos
 from pacientes.models import Caso, CondicaoCobranca, Paciente, ResponsavelLegal
@@ -18,7 +18,7 @@ from pacientes.models import Caso, CondicaoCobranca, Paciente, ResponsavelLegal
 _TEXTO = {"class": "form-control"}
 _NUM = {"class": "form-control", "inputmode": "numeric"}
 _CPF = {**_NUM, "data-mascara": "cpf", "placeholder": "000.000.000-00"}
-_TELEFONE = {**_NUM, "data-mascara": "telefone", "placeholder": "(31) 98888-7777"}
+_TELEFONE = {"class": "form-control", "type": "tel", "data-mascara": "telefone", "placeholder": "(31) 98888-7777"}
 _CEP = {**_NUM, "data-mascara": "cep", "data-busca-cep": "1", "placeholder": "30140-071"}
 _VALOR = {"class": "form-control", "inputmode": "numeric", "data-mascara": "valor", "placeholder": "0,00"}
 _DATA = {"class": "form-control", "type": "date"}
@@ -26,7 +26,7 @@ _SELECT = {"class": "form-select"}
 _CHECK = {"class": "form-check-input"}
 
 
-class CondicaoCobrancaForm(LimpaMascara, forms.Form):
+class CondicaoCobrancaForm(Autocompletar, LimpaMascara, forms.Form):
     """Valor e forma de cobrança, no mesmo cadastro do paciente — sem a palavra "caso" (ADR-026).
 
     `Form`, e não `ModelForm`, de propósito: o valor é **opcional** no cadastro (ADR-012), e o model
@@ -98,7 +98,7 @@ class CondicaoCobrancaForm(LimpaMascara, forms.Form):
                 "dia_vencimento": dados.get("dia_vencimento"), "tipo_vencimento": dados.get("tipo_vencimento") or ""}
 
 
-class PagadorForm(LimpaMascara, forms.ModelForm):
+class PagadorForm(Autocompletar, LimpaMascara, forms.ModelForm):
     """Quem paga o atendimento individual: o próprio paciente, ou outra pessoa (ADR-009).
 
     O caso comum não pede campo nenhum. Os de nome e CPF só importam quando "outra pessoa" está
@@ -138,7 +138,7 @@ class PagadorForm(LimpaMascara, forms.ModelForm):
         return dados
 
 
-class ResponsavelLegalForm(LimpaMascara, forms.ModelForm):
+class ResponsavelLegalForm(Autocompletar, LimpaMascara, forms.ModelForm):
     CAMPOS_NUMERICOS = ("cpf", "telefone")
 
     class Meta:
@@ -157,7 +157,7 @@ class ResponsavelLegalForm(LimpaMascara, forms.ModelForm):
         help_texts = {"detem_guarda": "Em guarda unilateral, só quem a detém autoriza o atendimento."}
 
 
-class CasoColetivoForm(forms.Form):
+class CasoColetivoForm(Autocompletar, forms.Form):
     """Criar atendimento de casal ou família a partir de pacientes já cadastrados."""
 
     descricao = forms.CharField(
@@ -196,7 +196,7 @@ def _campo_de_emergencia(rotulo: str, **atributos) -> forms.CharField:
                            widget=forms.TextInput(attrs={**_TEXTO, **atributos}))
 
 
-class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
+class PacienteForm(Autocompletar, SelecioneNoVazio, LimpaMascara, forms.ModelForm):
     """O cadastro feito pelo psicólogo. Traz os mesmos dados que o paciente pode informar pelo link (ADR-081):
     as duas portas chegam ao mesmo cadastro. Os contatos de emergência têm model próprio e entram aqui como
     campos avulsos — até dois, que é o que a tela pública pede."""

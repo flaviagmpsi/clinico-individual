@@ -5,17 +5,21 @@ from decimal import Decimal
 
 from django import forms
 
-from core.formularios import LimpaMascara, SelecioneNoVazio
+from core.formularios import Autocompletar, LimpaMascara, SelecioneNoVazio
 from financeiro import carne_leao
 from financeiro.models import Despesa, Pagamento, ReceitaExterna
 
 _TEXTO = {"class": "form-control"}
 
 
-class PagamentoForm(forms.Form):
+class PagamentoForm(Autocompletar, LimpaMascara, forms.Form):
+    # O valor usa a máscara de dinheiro dos outros formulários (centavos primeiro, teclado só de números), e não o
+    # campo numérico do navegador, que no celular abria um teclado sem vírgula e aceitava "e" (pedido do celular).
+    CAMPOS_DECIMAIS = ("valor",)
+
     valor = forms.DecimalField(
         label="Valor", min_value=Decimal("0.01"), max_digits=10, decimal_places=2,
-        widget=forms.NumberInput(attrs={**_TEXTO, "step": "0.01"}))
+        widget=forms.TextInput(attrs={**_TEXTO, "inputmode": "numeric", "data-mascara": "valor", "placeholder": "0,00"}))
     data = forms.DateField(
         label="Pago em", widget=forms.DateInput(attrs={**_TEXTO, "type": "date"}, format="%Y-%m-%d"))
     forma = forms.ChoiceField(
@@ -31,6 +35,13 @@ class PagamentoForm(forms.Form):
         coerce=lambda v: v == "sim", empty_value=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
         error_messages={"required": "Diga se o recibo já foi emitido: sim ou não."})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Já no formato da tela: sem JavaScript, "220.00" ficaria escrito com ponto, e a máscara não roda para trocar.
+        valor = self.initial.get("valor")
+        if isinstance(valor, Decimal):
+            self.initial["valor"] = f"{valor:.2f}".replace(".", ",")
 
 
 class DespesaForm(LimpaMascara, forms.ModelForm):

@@ -15,6 +15,21 @@ ADR-111: a escrita assistida fica **antes** do campo de texto, porque é por ond
 ligada. Mas ela é um atalho, não um caminho obrigatório: o campo de baixo continua aceitando texto escrito do
 zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes.
 {% endcomment %}
+{% comment %}Pedido do celular (ADR-167). No celular, a sessão ainda sem registro abre num botão grande de gravar: no
+consultório é por onde se começa. Ele só aperta o "Gravar relato" do cartão de baixo, que continua sendo quem grava. Com
+a IA desligada, o lugar do botão fica com o convite para ligar e o "Prefiro escrever". Registro já salvo abre no
+registro, como no computador. No computador nada muda (`d-md-none`).{% endcomment %}
+{% if ia_ligada and not registro.vigente %}
+<section class="comeco-do-registro d-md-none" data-comeco>
+  <button type="button" class="gravar-grande" data-gravar-grande aria-describedby="comeco-texto">
+    <i class="bi bi-mic-fill" aria-hidden="true"></i><span class="visually-hidden">Gravar o relato</span></button>
+  <div class="rotulo-gravar" aria-hidden="true">Gravar o relato</div>
+  <p class="apoio" id="comeco-texto">Conte como foi a sessão. O Polaris organiza um rascunho no formato do CFP para você
+    revisar.</p>
+  {% include "prontuarios/_atalhos_do_registro.html" %}
+</section>
+{% endif %}
+
 {% if ia_ligada %}
 <details class="card mb-3 assistida" style="max-width:820px"{% if not registro.vigente %} open{% endif %}>
   <summary class="card-header bg-white py-2 fw-semibold">
@@ -70,6 +85,7 @@ zero, e quem desliga o recurso em Configurações vê exatamente a tela de antes
 </details>
 {% else %}
 {% include "prontuarios/_convite_ia.html" %}
+{% if not registro.vigente %}<div class="comeco-do-registro sem-ia d-md-none">{% include "prontuarios/_atalhos_do_registro.html" %}</div>{% endif %}
 {% endif %}
 
 {% include "prontuarios/_guia_registro.html" %}
@@ -207,9 +223,17 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
     }
   };
 
-  // O link leva ao guia e o abre: âncora sozinha rolaria até um <details> fechado.
-  const linkDoGuia = bloco.querySelector('[data-abrir-guia]');
-  if (linkDoGuia) linkDoGuia.addEventListener('click', () => { document.getElementById('guia-registro').open = true; });
+  // ADR-167: no celular, o botão grande do começo aperta este "Gravar relato". O começo sai, e o cartão abre e vem para
+  // a tela, porque é nele que estão o Parar, o relógio e o relato.
+  const comeco = document.querySelector('[data-comeco]');
+  const gravarGrande = document.querySelector('[data-gravar-grande]');
+  if (comeco && comeco.offsetParent !== null) bloco.open = false;   // no celular o cartão começa fechado
+  if (gravarGrande) gravarGrande.addEventListener('click', () => {
+    comeco.hidden = true;
+    bloco.open = true;
+    bloco.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    botaoGravar.click();
+  });
 
   // ADR-153: monta a conferência com textContent — o que vem da IA nunca vira HTML.
   const conferencia = document.querySelector('[data-conferencia]');
@@ -368,4 +392,20 @@ no fim da página, para quando for preciso mostrar o que o registro dizia numa d
 })();
 </script>
 {% endif %}
+<script>
+// Os atalhos do começo (ADR-167) e o "Ver exemplos" do cartão da IA. O link do guia o abre: âncora sozinha rolaria até um
+// <details> fechado. "Prefiro escrever" põe o cursor no campo.
+(function () {
+  document.querySelectorAll('[data-abrir-guia]').forEach((link) => link.addEventListener('click', () => {
+    document.getElementById('guia-registro').open = true;
+  }));
+  document.querySelectorAll('[data-escrever]').forEach((link) => link.addEventListener('click', (e) => {
+    const campo = document.querySelector('#formulario textarea');
+    if (!campo) return;
+    e.preventDefault();
+    campo.focus();
+    campo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+})();
+</script>
 {% endblock %}

@@ -12,10 +12,12 @@ from django.contrib.auth.forms import AuthenticationForm, BaseUserCreationForm
 from contas import abordagens as catalogo
 from contas.models import Psicologo
 from core.calendario import MAIOR_DIA_UTIL, TipoDia
-from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
+from core.formularios import ENDERECO, Autocompletar, LimpaMascara, Segmentado, SelecioneNoVazio
 
 
-class LoginForm(AuthenticationForm):
+class LoginForm(Autocompletar, AuthenticationForm):
+    AUTOCOMPLETAR = {"username": "username", "password": "current-password"}
+
     username = forms.EmailField(
         label="E-mail",
         widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True,
@@ -77,7 +79,9 @@ class _QuemEVoce:
     # responderia sempre "não existe". Quem recusa é a coluna única; a view traduz a recusa (`GravaSemRepetir`).
 
 
-class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
+class PerfilForm(Autocompletar, SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, forms.ModelForm):
+    AUTOCOMPLETAR = {"nome_completo": "name", "email": "email", "telefone": "tel", "nome_clinica": "organization",
+                     **ENDERECO}
     CAMPOS_NUMERICOS = ("cpf", "telefone", "cnpj", "telefone_clinica", "cep")
     CATALOGOS = {"abordagens": "abordagem_outra", "outras_areas": "area_outra"}
 
@@ -101,8 +105,8 @@ class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, f
             "email": forms.EmailInput(attrs={"class": "form-control"}),
             "cpf": forms.TextInput(attrs={"class": "form-control", "placeholder": "000.000.000-00",
                                           "inputmode": "numeric", "data-mascara": "cpf"}),
-            "telefone": forms.TextInput(attrs={"class": "form-control", "placeholder": "(31) 98888-7777",
-                                               "inputmode": "numeric", "data-mascara": "telefone"}),
+            "telefone": forms.TextInput(attrs={"class": "form-control", "type": "tel", "placeholder": "(31) 98888-7777",
+                                               "data-mascara": "telefone"}),
             "crp_regiao": forms.TextInput(attrs={"class": "form-control", "placeholder": "04",
                                                  "inputmode": "numeric"}),
             "crp_numero": forms.TextInput(attrs={"class": "form-control", "placeholder": "123456",
@@ -121,7 +125,7 @@ class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, f
             "crp_empresa": forms.TextInput(attrs={"class": "form-control"}),
             "nome_clinica": forms.TextInput(attrs={"class": "form-control",
                                                    "placeholder": "Consultório da Ana Ribeiro"}),
-            "telefone_clinica": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
+            "telefone_clinica": forms.TextInput(attrs={"class": "form-control", "type": "tel",
                                                        "data-mascara": "telefone",
                                                        "placeholder": "(31) 3333-4444"}),
             "cep": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
@@ -165,7 +169,9 @@ _ESCOLHA = {"class": "form-select"}
 _MARCA = {"class": "form-check-input"}
 
 
-class CriarContaForm(BaseUserCreationForm):
+class CriarContaForm(Autocompletar, BaseUserCreationForm):
+    AUTOCOMPLETAR = {"email": "username", "password1": "new-password", "password2": "new-password"}
+
     """A porta de entrada (ADR-094): o **login** e o **CRP**, e mais nada.
 
     O CRP fica aqui porque é condição de entrada (ADR-044): sem registro não há conta. Nome, CPF e telefone
@@ -215,7 +221,8 @@ class CriarContaForm(BaseUserCreationForm):
         return Psicologo.objects.filter(email__iexact=email).first() if email else None
 
 
-class IdentificacaoForm(_QuemEVoce, LimpaMascara, forms.ModelForm):
+class IdentificacaoForm(Autocompletar, _QuemEVoce, LimpaMascara, forms.ModelForm):
+    AUTOCOMPLETAR = {"nome_completo": "name", "telefone": "tel"}
     """Passo 1 do quiz: quem é o psicólogo — o que vai impresso em todo documento (ADR-044)."""
 
     CAMPOS_NUMERICOS = ("cpf", "telefone")
@@ -227,7 +234,7 @@ class IdentificacaoForm(_QuemEVoce, LimpaMascara, forms.ModelForm):
             "nome_completo": forms.TextInput(attrs={**_CONTROLE, "autofocus": True}),
             "tratamento": Segmentado(),
             "cpf": forms.TextInput(attrs={**_NUMERO, "data-mascara": "cpf", "placeholder": "000.000.000-00"}),
-            "telefone": forms.TextInput(attrs={**_NUMERO, "data-mascara": "telefone",
+            "telefone": forms.TextInput(attrs={"class": "form-control", "type": "tel", "data-mascara": "telefone",
                                                "placeholder": "(31) 98888-7777"}),
         }
 
@@ -320,7 +327,8 @@ class ComoAtendeForm(EscolhasComOutra, forms.ModelForm):
         return dados
 
 
-class ClinicaForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
+class ClinicaForm(Autocompletar, SelecioneNoVazio, LimpaMascara, forms.ModelForm):
+    AUTOCOMPLETAR = {"nome_clinica": "organization", **ENDERECO}
     """Passo 4: onde atende. O endereço só é obrigatório para quem atende presencialmente."""
 
     CAMPOS_NUMERICOS = ("telefone_clinica", "cep")
@@ -331,7 +339,7 @@ class ClinicaForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
                   "bairro", "cidade", "uf"]
         widgets = {
             "nome_clinica": forms.TextInput(attrs={**_CONTROLE, "placeholder": "Consultório da Ana Ribeiro"}),
-            "telefone_clinica": forms.TextInput(attrs={**_NUMERO, "data-mascara": "telefone",
+            "telefone_clinica": forms.TextInput(attrs={"class": "form-control", "type": "tel", "data-mascara": "telefone",
                                                        "placeholder": "(31) 3333-4444"}),
             "cep": forms.TextInput(attrs={**_NUMERO, "data-mascara": "cep", "data-busca-cep": "1",
                                           "placeholder": "30140-071"}),

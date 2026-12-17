@@ -3,7 +3,7 @@
 {% block titulo %}{% if editando %}Editar pagamento{% else %}Registrar pagamento{% endif %}{% endblock %}
 
 {% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span>Pagamento{% endblock %}
-{% block titulo_pagina %}{% if editando %}Editar pagamento<span class="apoio-titulo">{{ pagamento.caso }}</span> {% else %}Registrar pagamento<span class="apoio-titulo">{{ cobranca.caso }}</span>{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if editando %}Editar pagamento<span class="apoio-titulo">{{ pagamento.caso }}</span> {% else %}Registrar pagamento<span class="apoio-titulo">{{ cobranca.caso }} · {{ cobranca.descricao }}</span>{% endif %}{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'financeiro:mes' %}{% if editando %}{% if pagamento.mes_referencia %}?mes={{ pagamento.mes_referencia|date:'Y-m' }}{% endif %}{% else %}?mes={% if cobranca.mes %}{{ cobranca.mes|date:'Y-m' }}{% else %}{{ cobranca.vencimento|date:'Y-m' }}{% endif %}{% endif %}"
      class="btn btn-sm btn-link">Cancelar</a>
@@ -31,14 +31,19 @@
   <div class="card mb-3">
     <div class="card-body">
       <div class="row g-3">
-        <div class="col-sm-6">{% include "components/_campo.html" with campo=form.valor %}</div>
-        <div class="col-sm-6">{% include "components/_campo.html" with campo=form.data %}</div>
+        {% comment %}Lado a lado também no celular (pedido de 2026-12-17): os dois são curtos.{% endcomment %}
+        <div class="col-6">{% include "components/_campo.html" with campo=form.valor %}</div>
+        <div class="col-6">{% include "components/_campo.html" with campo=form.data %}</div>
       </div>
-      <div class="form-label small mb-1 mt-3">{{ form.forma.label }} <span class="text-danger">*</span></div>
+      <div class="form-label small mb-1 mt-3" id="rotulo-forma">{{ form.forma.label }} <span class="text-danger">*</span></div>
+      {% comment %}No celular, botões grandes em duas colunas (`.escolha-em-botoes`); a bolinha vai dentro do rótulo para o
+      toque valer o botão inteiro. No computador fica como antes, em linha.{% endcomment %}
+      <div class="escolha-em-botoes" role="radiogroup" aria-labelledby="rotulo-forma">
       {% for opcao in form.forma %}
-        <div class="form-check form-check-inline">{{ opcao.tag }}
-          <label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label></div>
+        <div class="form-check form-check-inline"><label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.tag }}
+          {{ opcao.choice_label }}</label></div>
       {% endfor %}
+      </div>
       {% for erro in form.forma.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
 
       {% comment %}ADR-132: o recibo. Marcado "não", vira lembrete no painel que some quando a pessoa voltar aqui

@@ -48,7 +48,7 @@
 @media (max-width: 767.98px) {
   .bv { padding: 0; align-items: flex-end; }
   .bv .bv-folha { max-height: 94vh; border-radius: var(--raio-dock) var(--raio-dock) 0 0; }
-  .bv .bv-capitulos button { min-height: 36px; }
+  .bv .bv-capitulos button { min-height: 44px; }   /* alvo de toque (ADR-167) */
   .bv .bv-quadro-desk { display: none; }
   .bv .bv-quadro-cel { display: block; }
   /* o print do celular é alto: mostra o alto da tela, onde está o que o passo explica, e deixa o texto à vista */

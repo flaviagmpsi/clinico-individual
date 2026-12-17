@@ -100,7 +100,8 @@ PASSOS = [
     dict(chave="agenda-google", url="/agenda/google/", antes=[TIRAR_AVISOS], altura=620),
     # Prontuários
     dict(chave="prontuarios", url="/prontuarios/", altura=560),
-    dict(chave="prontuario-ia", url_de="registro", sel="details.assistida"),
+    # No celular entra o começo com o botão grande (ADR-167); no computador ele não aparece e o recorte é só o cartão.
+    dict(chave="prontuario-ia", url_de="registro", sel=["[data-comeco]", "details.assistida"]),
     dict(chave="prontuario-gerado", url_de="registro", gerar=True, sel=["label[for=relato]", "#formulario"],
          rolar="#formulario"),
     dict(chave="prontuario-guia", url_de="registro", antes=[ABRIR_GUIA], sel="#guia-registro", max_altura=820),
@@ -191,6 +192,8 @@ class Command(BaseCommand):
         if passo.get("clicar"):
             pg.locator(passo["clicar"]).first.click()
         if passo.get("gerar"):
+            # No celular o cartão da IA começa fechado, embaixo do botão grande de gravar (ADR-167).
+            pg.evaluate("() => { const c = document.querySelector('.assistida'); if (c) c.open = true; }")
             pg.fill("#relato", RELATO_FICTICIO)
             pg.click("[data-redigir]")
             pg.wait_for_selector("[data-conferencia]:not([hidden])", timeout=6000)
@@ -204,7 +207,7 @@ class Command(BaseCommand):
     def _caixa(self, pg, passo):
         """A caixa (em px da página) que junta todos os seletores do passo."""
         seletores = passo["sel"] if isinstance(passo["sel"], list) else [passo["sel"]]
-        caixas = [pg.locator(s).first.bounding_box() for s in seletores]
+        caixas = [pg.locator(s).first.bounding_box() for s in seletores if pg.locator(s).count()]
         caixas = [c for c in caixas if c]
         if not caixas:
             raise CommandError(f"{passo['chave']}: nada encontrado para {seletores}")
