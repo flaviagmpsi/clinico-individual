@@ -392,7 +392,7 @@ def _conflito_da_regra(nova: Recorrencia) -> str | None:
                 momento(dia, nova.hora), nova.duracao, momento(dia, outra.hora), outra.duracao
             ):
                 return (f"Horário ocupado: {outra.caso} tem sessão {outra.get_frequencia_display().lower()} "
-                        f"às {outra.hora:%H:%M} — a primeira coincidência seria em {dia:%d/%m/%Y}.")
+                        f"às {outra.hora:%H:%M}. A primeira coincidência seria em {dia:%d/%m/%Y}.")
     return None
 
 
@@ -464,7 +464,7 @@ def definir_frequencia(
     hoje = hoje or timezone.localdate()
     a_partir_de = a_partir_de or hoje
     if a_partir_de < hoje:
-        raise ValidationError("A mudança vale de hoje em diante — o passado não é reescrito.")
+        raise ValidationError("A mudança vale de hoje em diante. O passado não é reescrito.")
 
     atual = caso.regra_aberta()
     if atual is not None:
@@ -500,7 +500,7 @@ def _recusar_se_tem_pagamento(consulta: Consulta, acao: str) -> None:
     Nome reverso `pagamentos`, sem importar `financeiro`, que depende deste app (regra 5 de dependência).
     """
     if consulta.pk and consulta.pagamentos.exists():
-        raise ValidationError(f"Esta consulta tem pagamento registrado. Exclua o pagamento antes de {acao}.")
+        raise ValidationError(f"Esta sessão tem pagamento registrado. Exclua o pagamento antes de {acao}.")
 
 
 def _recusar_se_tem_prontuario(consulta: Consulta, acao: str) -> None:
@@ -550,7 +550,7 @@ def _cadastrar(consulta: Consulta, agora: datetime | None) -> Consulta:
     if (consulta.estado in Consulta.EXIGEM_TER_ACONTECIDO
             and consulta.inicio > (agora or timezone.now())):
         raise ValidationError(
-            "Presença e falta só se cadastram depois da sessão — ela ainda não começou. "
+            "Presença e falta só se cadastram depois da sessão, e ela ainda não começou. "
             "Uma sessão que ainda vai acontecer fica como prevista; para uma remarcação ou um "
             "cancelamento combinados antes, escolha essa situação.")
     consulta.save()
@@ -669,7 +669,7 @@ def registrar_desfecho(
     hoje = timezone.localdate(agora)
     data = data or hoje
     if data > hoje:
-        raise ValidationError("O desfecho se registra quando acontece — a data não pode estar no futuro.")
+        raise ValidationError("A data do encerramento não pode estar no futuro. Ele se registra quando acontece.")
     if caso.desfecho_aberto() is not None:
         raise ValidationError("Este atendimento já está encerrado.")
 

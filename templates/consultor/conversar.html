@@ -9,7 +9,7 @@
 {% block conteudo %}
 {% include "consultor/_abas_da_curadoria.html" with aba="conversar" %}
 
-<p class="text-muted small">Pergunte o que uma psicóloga perguntaria para ver o que o Consultor responde. Para ensinar
+<p class="text-muted small">Pergunte como quem usa o Polaris perguntaria, para ver o que o Consultor responde. Para ensinar
   uma regra nova, escreva a regra (“Regra nova: …”): ela vira um rascunho no acervo, que você confere e publica.</p>
 
 {% for t in trocas %}
@@ -19,14 +19,14 @@
       {% if t.erro %}
         <p class="mb-0 text-danger">{{ t.erro }}</p>
       {% elif t.documento_id %}
-        <p class="mb-1"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Criei o rascunho
+        <p class="mb-1"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Rascunho criado:
           <a href="{% url 'consultor:documento' t.documento_id %}">{{ t.citacao }}</a>. Confira o texto e publique para valer nas respostas.</p>
         {% include "consultor/_conflitos.html" with conflitos=t.conflitos %}
       {% else %}
         {% if t.encontrou %}
           <div>{{ t.resposta|com_referencias:forloop.counter }}</div>
         {% else %}
-          <p class="mb-1">Não encontrei a resposta nas fontes do Consultor. Para a psicóloga, ele indicaria {{ t.a_quem }}.</p>
+          <p class="mb-1">A resposta não está nas fontes do Consultor. Na tela de quem pergunta, ele indicaria {{ t.a_quem }}.</p>
         {% endif %}
         {% for f in t.fontes %}
           <details class="card mt-2" id="fonte-{{ forloop.parentloop.counter }}-{{ f.n }}">
@@ -44,7 +44,7 @@
   <div class="card-body">
     <label class="visually-hidden" for="texto">Pergunta ou regra</label>
     <textarea class="form-control" id="texto" name="texto" rows="3" maxlength="4000" required
-              placeholder="Pergunte, ou escreva a regra nova…"></textarea>
+              placeholder="Pergunta ou regra nova…"></textarea>
     <div class="form-check mt-2">
       <input class="form-check-input" type="checkbox" name="e_regra" value="1" id="e_regra">
       <label class="form-check-label small" for="e_regra">É uma regra nova (se o Consultor não perceber sozinho)</label>

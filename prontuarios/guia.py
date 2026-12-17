@@ -62,7 +62,7 @@ PONTOS: tuple[Ponto, ...] = (
         "O que você fez na sessão: que técnicas, recursos ou orientações usou?",
         (
             "O que você fez, e não só o que a pessoa falou: a técnica, o recurso, a orientação dada.",
-            "Pode contar do seu jeito (“fui perguntando o que ela pensou na hora”) — o registro usa o nome técnico "
+            "Pode contar do seu jeito (“fui perguntando o que ela pensou na hora”). O registro usa o nome técnico "
             "que descreve fielmente o que foi feito (“questionamento reflexivo”).",
             "Se aplicou um instrumento ou escala, diga qual. A folha de respostas não vai no prontuário: fica no "
             "registro de uso exclusivo.",
@@ -75,11 +75,11 @@ PONTOS: tuple[Ponto, ...] = (
                     "Realizada psicoeducação sobre as manifestações corporais da ansiedade e treino de respiração "
                     "diafragmática."),
         ),
-        "Descreva o que foi feito, sem dizer que a técnica “pertence” a uma escola — a não ser que isso importe "
+        "Descreva o que foi feito, sem dizer que a técnica “pertence” a uma escola, a não ser que isso importe "
         "para quem vai ler. E só o que de fato aconteceu: técnica planejada e não aplicada não entra.",
     ),
     Ponto(
-        "Evolução e resposta do paciente",
+        "Evolução e resposta da pessoa atendida",
         "Como a pessoa chegou, como estava e como reagiu ao que foi trabalhado?",
         (
             "Descreva o que você viu, em vez de dar nome ao que viu: “mostrou-se chorosa ao falar do "
@@ -118,7 +118,7 @@ PONTOS: tuple[Ponto, ...] = (
                     "psiquiátrico."),
         ),
         "Risco nunca se suaviza: pensamento de morte, autolesão ou violência entram com precisão, junto com a "
-        "conduta adotada. E só escreva “sem intercorrências” se isso foi dito — não mencionar não é negar.",
+        "conduta adotada. Só escreva “sem intercorrências” se isso foi dito. Não mencionar não é negar.",
     ),
 )
 

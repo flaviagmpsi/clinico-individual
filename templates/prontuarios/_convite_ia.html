@@ -9,11 +9,11 @@ servidor tiver chave, para não oferecer o que não funcionaria no clique.{% end
       <div style="flex:1 1 320px">
         <div class="fw-semibold mb-1"><i class="bi bi-mic"></i> Escrever o prontuário falando, em vez de digitando</div>
         <p class="small text-muted mb-2">
-          Você grava um áudio contando como foi o atendimento e recebe de volta um rascunho no formato do CFP,
-          para revisar e assinar. <strong>O relato passa por um serviço de fora (OpenAI)</strong> para ser
-          transcrito e organizado — o áudio não é guardado, e o sistema troca por código os nomes que conhece
-          antes de mandar. Mandar conteúdo de sessão para um terceiro é decisão sua, e precisa estar no que você
-          combina com o paciente.</p>
+          <strong>O relato passa por um serviço de fora (OpenAI)</strong> para ser transcrito e organizado. Mandar
+          conteúdo de sessão para um terceiro é decisão sua e precisa estar no que você combina com quem você
+          atende. O áudio não é guardado. Antes de mandar, o sistema troca por código os nomes que conhece. Você
+          grava um áudio contando como foi a sessão e recebe de volta um rascunho no formato do CFP, para revisar
+          e assinar.</p>
       </div>
       <form method="post" action="{% url 'prontuarios:ativar_ia' %}" class="m-0">
         {% csrf_token %}

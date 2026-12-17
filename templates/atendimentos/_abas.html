@@ -5,7 +5,7 @@ A aba Google (ADR-160) é onde se ligam as duas chaves; antes ela só abria por 
 {% endcomment %}
 <ul class="nav nav-tabs" aria-label="Seções da agenda">
   <li class="nav-item"><a class="nav-link{% if aba == 'agenda' %} active" aria-current="page{% endif %}" href="{% url 'atendimentos:agenda' %}"><i class="bi bi-calendar-week"></i> Agenda</a></li>
-  <li class="nav-item"><a class="nav-link{% if aba == 'horarios' %} active" aria-current="page{% endif %}" href="{% url 'agenda:horarios' %}"><i class="bi bi-clock"></i> Meus horários</a></li>
+  <li class="nav-item"><a class="nav-link{% if aba == 'horarios' %} active" aria-current="page{% endif %}" href="{% url 'agenda:horarios' %}"><i class="bi bi-clock"></i> Seus horários</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'ferias' %} active" aria-current="page{% endif %}" href="{% url 'atendimentos:ferias' %}"><i class="bi bi-sun"></i> Férias</a></li>
   <li class="nav-item"><a class="nav-link{% if aba == 'google' %} active" aria-current="page{% endif %}" href="{% url 'atendimentos:google' %}"><i class="bi bi-google"></i> Google</a></li>
 </ul>

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load ajuda %}
-{% block titulo %}Meus horários{% endblock %}
+{% block titulo %}Seus horários{% endblock %}
 
-{% block titulo_pagina %}Meus horários {% ajuda "horarios" sozinho %}Declare quando você atende. O que já tem paciente fixo o sistema descobre sozinho, pela frequência de cada atendimento — não é preciso apagar um horário ao marcar alguém. Marcar fora da grade continua possível: só aparece um aviso.{% fimajuda %}{% endblock %}
+{% block titulo_pagina %}Seus horários {% ajuda "horarios" sozinho %}Declare quando você atende. O sistema descobre sozinho o que já tem atendimento fixo, pela frequência de cada paciente. Não é preciso apagar um horário ao marcar alguém. Dá para marcar fora da grade: só aparece um aviso.{% fimajuda %}{% endblock %}
 
 {% block conteudo %}
 {% url 'agenda:compromisso_novo' as acao_padrao %}
@@ -102,7 +102,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
           <div class="fw-semibold small mb-1">{{ dia.nome }}</div>
           {% for bloco, trechos in dia.blocos %}
             <div class="d-flex flex-wrap align-items-center gap-1 small mb-1">
-              {% if bloco.declarado is False %}<span class="text-muted" title="Faixa que existe porque você atende aqui — não precisa ser declarada"><i class="bi bi-dot"></i></span>{% endif %}
+              {% if bloco.declarado is False %}<span class="text-muted" title="Você atende neste horário. Não precisa declarar."><i class="bi bi-dot"></i></span>{% endif %}
               {% for t in trechos %}
                 {% if t.livre %}
                   <a href="?abrir=fora&amp;dia={{ dia.numero }}&amp;hora={{ t.hora_inicio|time:'H:i' }}&amp;duracao={{ t.duracao }}#fora-da-clinica"
@@ -141,7 +141,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
     <details class="recolhido mb-3" id="horario-livre"{% if abrir == "livre" %} open{% endif %}>
       <summary class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Horário livre</summary>
       <div class="card mt-2"><div class="card-body">
-        <p class="small text-muted mb-2">Quando você atende. É só dentro dele que o Polaris oferece horário para um paciente novo.</p>
+        <p class="small text-muted mb-2">Quando você atende. É só dentro dele que o Polaris oferece horário para quem começa.</p>
         <form method="post" novalidate>
           {% csrf_token %}
           {% if form.non_field_errors %}
@@ -205,7 +205,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
             <span>
               <a href="{% url 'agenda:compromisso_editar' c.pk %}" class="fw-semibold text-decoration-none"
                  title="Editar">{{ c.titulo }}</a>
-              <span class="text-muted">· {% if c.unico %}{{ c.inicio|date:"d/m/Y" }}{% else %}{{ c.get_dia_semana_display }}{% endif %},
+              <span class="text-muted">· {% if c.unico %}{{ c.inicio|date:"d/m/Y" }}{% else %}{{ c.get_dia_semana_display|lower }}{% endif %},
                 {{ c.hora|time:"H:i" }} · {{ c.duracao }} min{% if not c.unico %} · {{ c.get_frequencia_display|lower }}{% endif %}{% if c.fim %} · até {{ c.fim|date:"d/m/Y" }}{% endif %}</span>
               {% if c.trabalho %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-briefcase" aria-hidden="true"></i> trabalho</span>
               {% else %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-person" aria-hidden="true"></i> não é trabalho</span>{% endif %}
@@ -220,8 +220,8 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
         </ul>
       {% else %}
         <div class="card-body py-2 small text-muted border-top">
-          Nenhum. Dá para registrar aqui o que ocupa o seu tempo e não é paciente particular — supervisão, reunião,
-          médico —, para a agenda ficar fiel ao seu dia. Você diz o que é trabalho, e só isso entra nas suas horas.
+          Nenhum. Registre aqui o que ocupa o seu tempo e não é paciente particular, como supervisão, reunião ou
+          médico. Assim a agenda fica fiel ao seu dia. Só o que você marcar como trabalho entra nas suas horas.
         </div>
       {% endif %}
     </div>
@@ -242,7 +242,7 @@ porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
         </ul>
       {% else %}
         <div class="card-body py-2 small text-muted">
-          Nenhum. Sem grade, nada é bloqueado e nenhum aviso aparece — só a ocupação fica sem medida.
+          Nenhum. Sem grade, nada é bloqueado e nenhum aviso aparece. Só a ocupação fica sem medida.
         </div>
       {% endif %}
     </div>

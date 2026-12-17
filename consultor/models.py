@@ -193,8 +193,8 @@ class OrientacoesDaCuradoria(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Orientações da curadora"
-        verbose_name_plural = "Orientações da curadora (versões)"
+        verbose_name = "Orientações da curadoria"
+        verbose_name_plural = "Orientações da curadoria (versões)"
         ordering = ["-criado_em", "-id"]
 
     def __str__(self):

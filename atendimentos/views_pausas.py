@@ -19,6 +19,7 @@ from django.views.generic import TemplateView
 from agenda.forms import PausaForm
 from agenda.models import Pausa
 from atendimentos import servicos
+from core.generos import generizar
 
 
 def _com_atingidos(pausas, hoje):
@@ -93,7 +94,8 @@ class VolteiAntes(LoginRequiredMixin, View):
         except ValidationError as erro:
             messages.error(request, erro.messages[0])
         else:
-            messages.success(request, "Bem-vinda de volta: a agenda volta a prever sessões a partir de hoje."
+            volta = generizar(request.user, "Bem-vinda de volta", "Bem-vindo de volta", "Férias encerradas")
+            messages.success(request, f"{volta}: a agenda volta a prever sessões a partir de hoje."
                              if ficou else "Pausa desfeita: ela ainda não tinha começado.")
         return redirect("atendimentos:ferias")
 

@@ -3,7 +3,7 @@
 {% block titulo %}Links de cadastro{% endblock %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>Links de cadastro{% endblock %}
-{% block titulo_pagina %}Links de cadastro {% ajuda "convites" sozinho %}Gere um link e envie ao paciente: ele mesmo preenche identificação, contato, contato de emergência, endereço e perfil. Quando ele enviar, a resposta aparece aqui para você <strong>revisar e completar</strong> — cobrança, modalidade e o que mais faltar — antes de virar cadastro. Cada link vale {{ validade }} dias e serve uma vez.{% fimajuda %}{% endblock %}
+{% block titulo_pagina %}Links de cadastro {% ajuda "convites" sozinho %}Gere um link e envie. A própria pessoa preenche identificação, contato, contato de emergência, endereço e perfil. Quando a resposta chegar, ela aparece aqui e só vira cadastro depois que você <strong>revisa e completa</strong> cobrança, modalidade e o que mais faltar. Cada link vale {{ validade }} dias e serve uma vez.{% fimajuda %}{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-outline-secondary">Voltar aos pacientes</a>
 {% endblock %}
@@ -65,7 +65,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
           <td data-rotulo="Situação">
             {% if c.situacao == "respondido" %}<span class="badge text-bg-warning">Respondido — revisar</span>
               <span class="text-muted">{{ c.respondido_em|date:"d/m H:i" }}</span>
-            {% elif c.situacao == "aguardando" %}<span class="badge text-bg-light border">Aguardando o paciente</span>
+            {% elif c.situacao == "aguardando" %}<span class="badge text-bg-light border">Aguardando resposta</span>
               <span class="text-muted">até {{ c.expira_em|date:"d/m" }}</span>
             {% elif c.situacao == "expirado" %}<span class="badge text-bg-secondary">Venceu sem resposta</span>
             {% else %}<span class="badge text-bg-success">Cadastrado</span> <span class="text-muted">{{ c.aceito_em|date:"d/m/Y" }}</span>{% endif %}
@@ -76,8 +76,8 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
             {% endif %}
             {% if c.situacao != "cadastrado" %}
               <form method="post" action="{% url 'pacientes:convite_cancelar' c.pk %}" class="d-inline"
-                    data-confirmar="{% if c.situacao == 'expirado' %}Remover este link?{% else %}Cancelar este link?{% endif %}" data-confirmar-texto="{% if c.situacao == 'respondido' %}O que o paciente respondeu é apagado.{% else %}O link deixa de funcionar.{% endif %}" data-confirmar-botao="{% if c.situacao == 'expirado' %}Remover link{% else %}Cancelar link{% endif %}">
-                {% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}"><button type="submit" class="btn btn-sm btn-link text-danger py-0">{% if c.situacao == "expirado" %}remover{% else %}cancelar{% endif %}</button>
+                    data-confirmar="{% if c.situacao == 'expirado' %}Remover este link?{% else %}Cancelar este link?{% endif %}" data-confirmar-texto="{% if c.situacao == 'respondido' %}As respostas enviadas são apagadas.{% else %}O link deixa de funcionar.{% endif %}" data-confirmar-botao="{% if c.situacao == 'expirado' %}Remover link{% else %}Cancelar link{% endif %}">
+                {% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}"><button type="submit" class="btn btn-sm btn-link text-danger py-0">{% if c.situacao == "expirado" %}Remover{% else %}Cancelar link{% endif %}</button>
               </form>
             {% endif %}
           </td>

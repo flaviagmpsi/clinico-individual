@@ -14,10 +14,10 @@ from documentos.arquivos import ArquivoGuardado
 _FORA_DO_CORPO = ("Identificação", "Encerramento")
 
 
-def _widget(campo: modelos.Campo) -> forms.Widget:
+def _widget(campo: modelos.Campo, rotulo: str) -> forms.Widget:
     atributos = {
-        "class": "na-folha", "placeholder": campo.rotulo + (" *" if campo.obrigatorio else ""),
-        "data-rotulo": campo.rotulo, "data-ajuda": campo.ajuda, "autocomplete": "off",
+        "class": "na-folha", "placeholder": rotulo + (" *" if campo.obrigatorio else ""),
+        "data-rotulo": rotulo, "data-ajuda": campo.ajuda, "autocomplete": "off",
     }
     if campo.obrigatorio:
         atributos["data-obrigatorio"] = "1"
@@ -29,12 +29,14 @@ def _widget(campo: modelos.Campo) -> forms.Widget:
 
 
 class DocumentoForm(forms.Form):
-    def __init__(self, *args, modelo: modelos.ModeloDeDocumento, **kwargs):
+    def __init__(self, *args, modelo: modelos.ModeloDeDocumento, psicologo=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.modelo = modelo
+        self.psicologo = psicologo  # quem tem a conta: a linha da assinatura e o termo concordam com ela
         for campo in modelo.campos:
+            rotulo = campo.rotulo_para(psicologo)
             self.fields[campo.nome] = forms.CharField(
-                label=campo.rotulo, help_text=campo.ajuda, required=False, widget=_widget(campo))
+                label=rotulo, help_text=campo.ajuda, required=False, widget=_widget(campo, rotulo))
             self.fields[campo.nome].obrigatorio = campo.obrigatorio
 
     # --- O que a folha percorre. Método, e não atributo: `form.data` é o dicionário do Django, e o campo "data"
@@ -43,7 +45,7 @@ class DocumentoForm(forms.Form):
     def corpo(self) -> list:
         """Documento em texto corrido: o gabarito em pedaços — texto, e o campo no lugar onde cai."""
         return [(tipo, self[valor] if tipo == "campo" else valor)
-                for tipo, valor in modelos.segmentos(self.modelo.gabarito)]
+                for tipo, valor in modelos.segmentos(modelos.concordar(self.modelo.gabarito, self.psicologo))]
 
     def subtitulo(self):
         return self["subtitulo"] if "subtitulo" in self.fields else None
@@ -78,4 +80,4 @@ class ArquivoGuardadoForm(forms.Form):
         widget=forms.Select(attrs={"class": "form-select"}))
     restrito = forms.BooleanField(
         label="Somente eu vejo", required=False,
-        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input", "aria-describedby": "ajuda-restrito"}))

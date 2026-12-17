@@ -173,7 +173,7 @@ class AjusteDasFerias(LoginRequiredMixin, TemplateView):
                 valores[mes.mes] = valor
             por_caso[caso] = valores
         if not por_caso:
-            messages.info(request, "Nenhum paciente marcado: as mensalidades continuam as combinadas.")
+            messages.info(request, "Nenhum cadastro marcado: as mensalidades continuam as combinadas.")
             return redirect(_origem(request) or reverse("financeiro:mes"))
         try:
             total = servicos.gravar_ajustes_das_ferias(de, ate, por_caso)

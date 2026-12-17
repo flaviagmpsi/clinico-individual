@@ -42,7 +42,7 @@ class ZonaDePerigo(TransactionTestCase):
     def test_sem_registro_arquivar_e_excluir_com_confirmacao(self):
         resposta = self.ficha(self.novo)
         self.assertContains(resposta, "Encerrar cadastro")
-        self.assertContains(resposta, "Arquivar guarda o histórico e tira o paciente das listas. Excluir apaga de vez.")
+        self.assertContains(resposta, "Arquivar guarda o histórico e tira o cadastro das listas. Excluir apaga de vez.")
         self.assertContains(resposta, reverse("atendimentos:desfecho", args=[self.caso_novo.pk]))
         # Etapa 6: a pergunta vai para a janela de confirmação do Polaris, com a consequência à parte.
         self.assertContains(resposta, 'data-confirmar="Excluir Cadastro Novo Fictício de vez?"')
@@ -53,7 +53,7 @@ class ZonaDePerigo(TransactionTestCase):
     def test_com_atendimento_o_excluir_fica_desativado_com_o_motivo(self):
         resposta = self.ficha(self.atendido)
         self.assertContains(resposta, 'disabled aria-describedby="motivo-nao-excluir"')
-        self.assertContains(resposta, "Não dá para excluir: este paciente já tem atendimento registrado")
+        self.assertContains(resposta, "Não dá para excluir: este cadastro já tem sessão, pagamento ou encerramento registrado")
 
     def test_arquivado_mostra_quando_e_oferece_retomar(self):
         with contexto.como(self.ana.pk):

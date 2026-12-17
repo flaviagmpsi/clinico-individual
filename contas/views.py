@@ -23,6 +23,7 @@ from contas.configuracoes import AparenciaForm, DespesasForm, RegimeNovoForm, Wh
 from contas.forms import (ClinicaForm, ComoAtendeForm, CriarContaForm, IdentificacaoForm, LoginForm, PerfilForm,
                           RegimeForm)
 from core.escopo import dispensa_escopo
+from core.generos import generizar
 
 
 class Entrar(LoginView):
@@ -222,7 +223,7 @@ class CriarConta(CreateView):
         """
         if self._e_o_mesmo_envio(form):
             login(self.request, form.conta_existente())
-            messages.info(self.request, "Sua conta já tinha sido criada — o botão foi clicado duas vezes. "
+            messages.info(self.request, "Sua conta já tinha sido criada: o botão foi clicado duas vezes. "
                                         "Você já está dentro.")
             return redirect(self.get_success_url())
         return super().form_invalid(form)
@@ -300,7 +301,9 @@ class QuizDeCadastro(GravaSemRepetir, LoginRequiredMixin, UpdateView):
         if resposta.status_code == 302 and self.terminou():
             self.object.quiz_concluido_em = timezone.now()
             self.object.save()
-            messages.success(self.request, "Cadastro concluído. Bem-vindo ao Polaris.")
+            boas_vindas = generizar(self.request.user, "Bem-vinda ao Polaris", "Bem-vindo ao Polaris",
+                                    "Boas-vindas ao Polaris")
+            messages.success(self.request, f"Cadastro concluído. {boas_vindas}.")
         return resposta
 
     def get_success_url(self):

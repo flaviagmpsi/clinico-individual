@@ -80,21 +80,21 @@ CATEGORIAS: tuple[Categoria, ...] = (
     Categoria("CONTAS_DO_CONSULTORIO", "Água, luz e gás do consultório", "O consultório", _D,
               "As contas do espaço onde você atende."),
     Categoria("INTERNET_TELEFONE", "Internet e telefone", "O consultório", _D,
-              "A linha e a conexão que você usa para trabalhar — inclusive no atendimento online."),
+              "A linha e a conexão que você usa para trabalhar, inclusive no atendimento online."),
     Categoria("LIMPEZA_MANUTENCAO", "Limpeza e manutenção do consultório", "O consultório", _D,
               "Faxina, pequenos reparos e conservação do espaço alugado. Reforma de imóvel **seu** não entra."),
     Categoria("BENFEITORIA_ALUGADO", "Benfeitoria em imóvel alugado", "O consultório", _D,
               "Melhoria no imóvel que você aluga, quando o gasto é seu e não do dono."),
     Categoria("CASA_PROPORCIONAL", "Parte da casa usada para atender", "O consultório", _P,
-              "Quem atende de casa pode levar uma fração das contas do imóvel — aluguel, água, luz, telefone, "
-              "condomínio, IPTU. A Receita admite a quinta parte quando não dá para separar o que é do trabalho. "
-              "Lance aqui **só a parte** que você vai deduzir, e combine a fração com a sua contabilidade."),
+              "Lance aqui **só a parte** que você vai deduzir. Quem atende de casa pode levar uma fração das contas do "
+              "imóvel: aluguel, água, luz, telefone, condomínio e IPTU. A Receita admite a quinta parte quando não "
+              "dá para separar o que é do trabalho. Combine a fração com a sua contabilidade."),
 
     # --- o trabalho ------------------------------------------------------------------------------------------
     Categoria("MATERIAL", "Material de trabalho e de escritório", "O trabalho", _D,
               "Material de expediente e de consumo: papel, impressão, itens da sala, testes e protocolos de uso."),
     Categoria("SISTEMAS", "Sistemas e ferramentas de trabalho", "O trabalho", _D,
-              "Assinaturas que você usa para atender e para gerir a clínica — inclusive a do Polaris e a "
+              "Assinaturas que você usa para atender e para gerir a clínica, inclusive a do Polaris e a da "
               "plataforma de videochamada."),
     Categoria("PESSOAL", "Salário e encargos de funcionário", "O trabalho", _D,
               "Quem trabalha para você **com vínculo**: secretária, recepção, limpeza contratada. Entram o "
@@ -103,13 +103,13 @@ CATEGORIAS: tuple[Categoria, ...] = (
               "O que você paga a terceiros por causa do trabalho: contabilidade, informática, manutenção "
               "do equipamento que você usa para atender."),
     Categoria("REPASSE_CLINICA", "Repasse para a clínica", "O trabalho", _D,
-              "A parte que a clínica fica dos seus atendimentos. Seja uma porcentagem ou um valor fixo, lance "
-              "aqui o total repassado no mês — é despesa da atividade e entra no carnê-leão."),
+              "A parte do valor das suas sessões que fica com a clínica. Seja porcentagem ou valor fixo, lance aqui "
+              "o total repassado no mês. É despesa da atividade e entra no carnê-leão."),
     Categoria("DIVULGACAO", "Divulgação profissional", "O trabalho", _D,
               "Propaganda da sua atuação: site, anúncio, cartão. A Receita aceita quando é da atividade."),
     Categoria("FORMACAO", "Congresso, curso e publicação da área", "O trabalho", _D,
               "Encontro científico, curso de especialização, livro e periódico necessários à sua atuação. "
-              "Guarde a nota e o certificado de participação — é o que a Receita pede."),
+              "Guarde a nota e o certificado de participação: é o que a Receita pede."),
     Categoria("SUPERVISAO", "Supervisão clínica", "O trabalho", _C,
               "A supervisão é exigência ética da profissão e, para muita gente, despesa necessária ao trabalho. "
               "A Receita não a nomeia: confirme com a sua contabilidade antes de deduzir."),
@@ -120,13 +120,14 @@ CATEGORIAS: tuple[Categoria, ...] = (
 
     # --- fora do livro-caixa ---------------------------------------------------------------------------------
     Categoria("TRANSPORTE", "Transporte e veículo", "Fora do carnê-leão", _V,
-              "Combustível, estacionamento, aplicativo, IPVA, seguro e manutenção do carro. A Receita só admite "
-              "para representante comercial autônomo — não para o psicólogo, mesmo indo até o paciente."),
+              "Não dedutível para quem atende em psicologia, mesmo indo até a pessoa atendida. A Receita só admite "
+              "para representante comercial autônomo. Inclui combustível, estacionamento, aplicativo, IPVA, "
+              "seguro e manutenção do carro."),
     Categoria("EQUIPAMENTO", "Compra de equipamento e móveis", "Fora do carnê-leão", _V,
               "Computador, poltrona, ar-condicionado. A compra de bem e a depreciação dele não entram no "
               "livro-caixa. O que entra é o conserto e a manutenção do que você usa para atender."),
     Categoria("IMOVEL_PROPRIO", "Reforma de imóvel próprio", "Fora do carnê-leão", _V,
-              "Conserto, reforma e melhoria do imóvel que é seu — inclusive a sala onde você atende."),
+              "Conserto, reforma e melhoria do imóvel que é seu, inclusive a sala onde você atende."),
     Categoria("PESSOAL_DO_PSICOLOGO", "Despesa pessoal", "Fora do carnê-leão", _V,
               "Plano de saúde, previdência privada, escola, terapia sua. Algumas dessas são dedução da "
               "**declaração anual**, em outro lugar; nenhuma delas é despesa do livro-caixa."),

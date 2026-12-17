@@ -31,7 +31,7 @@ Sem JavaScript, tudo continua funcionando como formulário comum (a página reca
     }
     oculto.value = id;
     if (url && window.history && history.replaceState) history.replaceState(null, "", url);
-    campo.placeholder = "Outra dúvida sobre o mesmo assunto, sem nome de paciente…";
+    campo.placeholder = "Outra dúvida sobre o mesmo assunto…";
   }
 
   function esperando(texto) {
@@ -85,12 +85,12 @@ Sem JavaScript, tudo continua funcionando como formulário comum (a página reca
           rolarAte(novo);
           if (r.conversa) guardarConversa(r.conversa, r.url);
         } else {
-          mostrarErro(card, texto, r.erro || "Não consegui responder agora. Tente de novo em instantes.");
+          mostrarErro(card, texto, r.erro || "Não foi possível responder agora. Tente de novo em instantes.");
           campo.value = texto;
         }
       })
       .catch(function () {
-        mostrarErro(card, texto, "Não consegui falar com o Polaris agora. Confira a internet e tente de novo.");
+        mostrarErro(card, texto, "Sem resposta do Polaris agora. Confira a internet e tente de novo.");
         campo.value = texto;
       })
       .finally(function () {

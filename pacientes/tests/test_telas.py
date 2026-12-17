@@ -68,7 +68,7 @@ class ListaEBusca(BaseTelas):
         self.entrar(self.ana)
         resposta = self.client.get(reverse("pacientes:lista"), {"q": "Paciente do Bruno"})
         self.assertEqual(list(resposta.context["pacientes"]), [])
-        self.assertContains(resposta, "Nenhum paciente encontrado")
+        self.assertContains(resposta, "Nenhum cadastro encontrado")
 
 
 class AcessoPorIdAlheio(BaseTelas):

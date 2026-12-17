@@ -19,15 +19,16 @@ _RADIO = {"class": "form-check-input"}
 def _campo_situacao() -> forms.ChoiceField:
     return forms.ChoiceField(
         label="O que aconteceu", choices=Consulta.Estado.choices, widget=forms.RadioSelect(attrs=_RADIO),
-        help_text="Presente e falta sem aviso cobram; cancelamento pelo profissional e remarcação não. Na "
-                  "remarcada, cadastre a sessão nova quando ela acontecer.")
+        help_text="Presente e falta sem aviso são cobradas. Cancelamento por você e remarcação não são cobrados. "
+                  "Na remarcada, cadastre a sessão nova quando ela acontecer.")
 
 
 def _campo_cobrar() -> forms.BooleanField:
     return forms.BooleanField(
         label="Cobrar esta sessão", required=False, initial=True,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
-        help_text="Só tem efeito quando o cliente cancelou — nas outras situações a cobrança vem da situação.")
+        help_text="Só vale no cancelamento feito por paciente. Nas outras situações, a cobrança segue a situação "
+                  "escolhida.")
 
 
 def _campo_valor() -> forms.DecimalField:
@@ -35,15 +36,15 @@ def _campo_valor() -> forms.DecimalField:
         label="Valor desta sessão", required=False, min_value=0, max_digits=10, decimal_places=2,
         widget=forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
                                       "data-mascara": "valor", "placeholder": "0,00"}),
-        help_text="Vazio: vale o combinado com o paciente. Preencha para cobrar esta sessão à parte — a extra "
-                  "de quem paga mensalidade, ou a de quem ainda não tem valor combinado.")
+        help_text="Vazio: vale o valor combinado no cadastro. Preencha para cobrar esta sessão à parte. Serve para a "
+                  "sessão extra de quem paga mensalidade ou para quem ainda não tem valor combinado.")
 
 
 def _campo_modalidade() -> forms.ChoiceField:
     return forms.ChoiceField(
         label="Modalidade", choices=Paciente.Modalidade.choices, required=False,
         widget=Segmentado(),
-        help_text="Vem do padrão do paciente; mude se esta sessão foi diferente.")
+        help_text="Vem do padrão do cadastro. Mude se esta sessão foi diferente.")
 
 
 class _Remarcacao(LimpaMascara, forms.Form):
@@ -183,11 +184,12 @@ class DesfechoForm(forms.Form):
     iniciativa = forms.ChoiceField(
         label="De quem partiu", choices=Desfecho.Iniciativa.choices, required=False,
         widget=forms.RadioSelect(attrs=_RADIO),
-        help_text="Só para alta e encaminhamento. Desistência parte sempre do paciente; interrupção, sempre de você.")
+        help_text="Só para alta e encaminhamento. Desistência é sempre iniciativa de paciente; interrupção, "
+                  "sempre sua.")
     data = forms.DateField(label="Data", widget=forms.DateInput(attrs={**_TEXTO, "type": "date"}, format="%Y-%m-%d"))
     motivo = forms.CharField(
         label="Motivo", required=False, widget=forms.Textarea(attrs={**_TEXTO, "rows": 3}),
-        help_text="Texto livre. Se o paciente simplesmente parou de responder, vale registrar isso aqui.")
+        help_text="Texto livre. Se a pessoa simplesmente parou de responder, vale registrar isso aqui.")
 
     def clean(self):
         dados = super().clean()

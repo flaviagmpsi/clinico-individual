@@ -12,9 +12,9 @@ regra de verdade está no formulário, no servidor.
 {% endcomment %}
 <div style="max-width:680px; margin-inline:auto">
   <div class="text-center mb-4">
-    <h1 class="h5 mb-1">Bem-vindo(a) ao cadastro de paciente</h1>
+    <h1 class="h5 mb-1">Boas-vindas ao cadastro de paciente</h1>
     <div class="text-muted small">
-      Você foi convidado(a) por <strong>{{ psicologo.nome_completo }}</strong> (CRP {{ psicologo.crp }}) para
+      <strong>{{ psicologo.nome_completo }}</strong> (CRP {{ psicologo.crp }}) enviou este link para você
       preencher seu cadastro. Campos com <span class="text-danger">*</span> são obrigatórios.
     </div>
   </div>
@@ -138,7 +138,7 @@ regra de verdade está no formulário, no servidor.
           responsável por eles, e servem para o seu atendimento psicológico: identificação, contato, segurança em
           caso de emergência e emissão de recibos. O campo de medicamento é opcional. O
           atendimento é protegido por sigilo profissional. Você pode pedir a correção ou a exclusão dos seus dados
-          diretamente a quem o convidou.</p>
+          diretamente a quem enviou o link.</p>
         <div class="form-check">
           {{ form.consentimento }}
           <label class="form-check-label" for="{{ form.consentimento.id_for_label }}">{{ form.consentimento.label }}

@@ -28,8 +28,8 @@
 {% comment %}ADR-131: cadastrar a remarcação/cancelamento antes da hora. Presença e falta só depois da sessão.{% endcomment %}
 {% if futura %}
   <div class="alert alert-warning py-2 small" style="max-width:640px">
-    <i class="bi bi-clock-history"></i> Esta sessão ainda não aconteceu. Você pode registrar agora uma
-    <strong>remarcação</strong> ou um <strong>cancelamento</strong> combinados antes — presença e falta só depois
+    <i class="bi bi-clock-history"></i> Esta sessão ainda não aconteceu. Agora dá para registrar uma
+    <strong>remarcação</strong> ou um <strong>cancelamento</strong> combinados antes. Presença e falta, só depois
     que a sessão passar.
   </div>
 {% endif %}
@@ -45,7 +45,11 @@
   <div class="card mb-3">
     <div class="card-body">
       {% if form.caso %}<div class="mb-3">{% include "components/_campo.html" with campo=form.caso %}</div>{% endif %}
-      {% include "atendimentos/_situacao.html" with campo=form.estado %}
+      {% comment %}O "O cliente" concorda com o paciente da sessão (ADR-166). Filtro com variável que pode faltar quebra o
+      template, por isso um include para cada origem.{% endcomment %}
+      {% if prevista %}{% include "atendimentos/_situacao.html" with campo=form.estado caso=prevista.caso %}
+      {% elif origem %}{% include "atendimentos/_situacao.html" with campo=form.estado caso=origem.caso %}
+      {% else %}{% include "atendimentos/_situacao.html" with campo=form.estado %}{% endif %}
       <div class="form-check mt-2" data-so-para="CANCELADA_CLIENTE">
         {{ form.cobrar }}
         <label class="form-check-label" for="{{ form.cobrar.id_for_label }}">{{ form.cobrar.label }}</label>

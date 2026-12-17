@@ -254,7 +254,7 @@ class ConversarComOConsultor(SoCuradoria, TemplateView):
             try:
                 documento, recado = regras.criar_rascunho(texto, intencao.rota, por=request.user)
             except (ia.IAIndisponivel, regras.RegraIlegivel):
-                troca["erro"] = ("Não consegui escrever a regra agora. Tente de novo em instantes, ou crie o "
+                troca["erro"] = ("Não foi possível escrever a regra agora. Tente de novo em instantes, ou crie o "
                                  "documento à mão em Documentos.")
             else:
                 troca.update(documento_id=documento.pk, citacao=documento.citacao, conflitos=documento.conflitos,
@@ -374,7 +374,7 @@ class Perguntar(LoginRequiredMixin, View):
             # Nada de página quebrada (a Flávia viu o site "bugar" numa pergunta, 2026-12-02): recado na conversa
             # e o erro no registro do servidor, com marcador para achar.
             _log.exception("CONSULTOR_PERGUNTA_FALHOU")
-            return recado("error", "Não consegui responder agora. Tente de novo em instantes; se continuar, "
+            return recado("error", "Não foi possível responder agora. Tente de novo em instantes; se continuar, "
                                    "avise a equipe do Polaris.")
         if chat:
             return JsonResponse({"html": _bloco_da_pergunta(request, pergunta), "conversa": pergunta.conversa_id,

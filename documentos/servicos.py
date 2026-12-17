@@ -101,7 +101,8 @@ def emitir(documento: Documento, agora: datetime | None = None) -> Documento:
         raise ValidationError("Este documento já foi emitido.")
     pendentes = faltando(documento)
     if pendentes:
-        raise ValidationError("Para emitir, preencha: " + "; ".join(campo.rotulo for campo in pendentes) + ".")
+        raise ValidationError("Para emitir, preencha: "
+                              + "; ".join(campo.rotulo_para(documento.psicologo) for campo in pendentes) + ".")
     documento.emitido_em = agora or timezone.now()
     documento.save()
     return documento
@@ -162,7 +163,7 @@ def montar_pacote(psicologo, formato: str) -> tuple[str, bytes]:
             for documento in documentos(paciente=paciente):
                 if documento.rascunho:
                     continue  # o pacote é do que foi emitido; rascunho não é documento (ADR-005)
-                folha_doc = {**modelos.compor(documento.definicao, documento.dados), "timbre": timbre}
+                folha_doc = {**modelos.compor(documento.definicao, documento.dados, psicologo), "timbre": timbre}
                 auditoria.registrar(auditoria.Acao.EXPORTAR, documento)
                 base = slugify(f"{documento.nome} {documento.atendido}") or f"documento-{documento.pk}"
                 nome = _nome_unico(usados, base)

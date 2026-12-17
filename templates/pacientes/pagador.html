@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}Quem paga · {{ paciente.nome }}{% endblock %}
+{% load generos %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>Quem paga{% endblock %}
 {% block titulo_pagina %}Quem paga o atendimento de {{ paciente.nome }}{% endblock %}
@@ -21,8 +22,9 @@
         {{ form.outra_pessoa }}
         <label class="form-check-label" for="{{ form.outra_pessoa.id_for_label }}">{{ form.outra_pessoa.label }}</label>
         <div class="form-text small">
-          Deixe desmarcado se o próprio paciente paga — é o caso mais comum. Marque quando for pai,
-          mãe, cônjuge ou empresa: quem paga é quem aparece no recibo.</div>
+          Quem paga é quem aparece no recibo. Deixe desmarcado se
+          {% generizar paciente "a própria paciente" "o próprio paciente" "a própria pessoa atendida" %} paga, o caso
+          mais comum. Marque quando for pai, mãe, cônjuge ou empresa.</div>
       </div>
       <div class="row g-3">
         <div class="col-md-8">{% include "components/_campo.html" with campo=form.pagador_nome %}</div>

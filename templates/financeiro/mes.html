@@ -82,7 +82,7 @@ tabela "Pagamentos recebidos" (data, observação e o desfazer) mora dentro da l
                   <button type="submit" class="dropdown-item">Reabrir cobrança (o saldo volta a contar)</button></form></li>
                 {% elif c.e_mensalidade and not c.quitada %}
                 <li><form method="post" action="{{ c.url_quitar }}" class="m-0"
-                          data-confirmar="Dar {{ c.descricao|lower }} como quitada?" data-confirmar-texto="O saldo de {{ c.saldo|reais }} sai da pendência e o que já foi pago continua no faturamento. Use quando o combinado deste mês já foi pago por inteiro." data-confirmar-botao="Dar como quitada" data-confirmar-tom="neutro">
+                          data-confirmar="Dar {{ c.descricao|lower }} como quitada?" data-confirmar-texto="O saldo de {{ c.saldo|reais }} deixa de contar como a receber. O que já foi recebido continua no faturamento. Use quando o combinado deste mês já foi pago por inteiro." data-confirmar-botao="Dar como quitada" data-confirmar-tom="neutro">
                   {% csrf_token %}
                   <button type="submit" class="dropdown-item">Dar o mês como quitado</button></form></li>
                 {% endif %}

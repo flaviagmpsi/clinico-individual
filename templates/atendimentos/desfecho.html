@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load generos %}
 {% block titulo %}Encerrar atendimento · {{ caso }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>{% if individual %}<a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ caso }}</a>{% else %}<a href="{% url 'pacientes:caso' caso.pk %}">{{ caso }}</a>{% endif %}<span class="separa">›</span>Encerrar atendimento{% endblock %}
@@ -20,13 +21,13 @@ continua pendente.
 <div class="alert alert-light border py-2 small" style="max-width:720px">
   <div class="fw-semibold mb-1">Ao encerrar:</div>
   <ul class="mb-0">
-    <li>{% if regra %}A frequência <strong>{{ regra }}</strong> termina hoje.{% else %}Não há frequência em vigor — nada previsto a desfazer.{% endif %}</li>
+    <li>{% if regra %}A frequência <strong>{{ regra }}</strong> termina hoje.{% else %}Não há frequência em vigor. Não há nada previsto para desfazer.{% endif %}</li>
     {% if pendentes %}
       <li class="text-warning-emphasis">{{ pendentes }} sess{{ pendentes|pluralize:"ão,ões" }} pendente{{ pendentes|pluralize }} de cadastro
-        {{ pendentes|pluralize:"continua,continuam" }} aparecendo — o encerramento não cadastra nada por você.</li>
+        {{ pendentes|pluralize:"continua,continuam" }} aparecendo. O encerramento não cadastra nada por você.</li>
     {% endif %}
     <li>Tudo o que já foi registrado fica no histórico. Sessões realizadas até aqui: <strong>{{ sessoes }}</strong>.</li>
-    <li>{% if individual %}O paciente sai{% else %}Os participantes saem{% endif %} da lista de ativos, a menos que
+    <li>{% if individual %}{% generizar paciente "A paciente" "O paciente" paciente.nome %} sai{% else %}Os participantes saem{% endif %} da lista de ativos, a menos que
       {% if individual %}tenha{% else %}tenham{% endif %} outro atendimento em curso. Se voltar, é só retomar.</li>
   </ul>
 </div>

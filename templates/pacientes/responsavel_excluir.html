@@ -9,7 +9,7 @@
   <div class="card-body">
     <p class="small text-muted mb-3">
       Deixa de constar como responsável legal de <strong>{{ responsavel.paciente.nome }}</strong>.
-      O cadastro do paciente não é afetado.
+      O cadastro de {{ responsavel.paciente.nome }} não muda.
     </p>
     <form method="post">
       {% csrf_token %}

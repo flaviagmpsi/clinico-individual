@@ -165,7 +165,7 @@ def montar_vitrine(psicologo) -> None:
 # fica porque é a aniversariante de hoje (_ANIVERSARIOS). Todos com `semanas_atras == len(cadastradas)`, menos a
 # Helena, de propósito (uma sessão a cadastrar). O Diego vence no dia 20, para haver uma mensalidade "a vencer".
 MODELO = {
-    "email": "marina@exemplo.com", "nome_completo": "Marina Alves", "cpf": "45645645600",
+    "email": "marina@exemplo.com", "nome_completo": "Marina Alves", "cpf": "45645645600", "tratamento": "feminino",
     "crp_numero": "424242", "abordagens": ["TCC"], "outras_areas": [], "assinatura": "ATIVA",
     "pacientes": [
         dict(nome="Marcos Vieira", cpf="52998224725", data_nascimento=date(1988, 4, 12),

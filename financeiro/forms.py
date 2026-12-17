@@ -30,7 +30,7 @@ class PagamentoForm(forms.Form):
         choices=[("sim", "Sim, já emiti"), ("nao", "Ainda não — me lembre depois")],
         coerce=lambda v: v == "sim", empty_value=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        error_messages={"required": "Diga se o recibo já foi emitido — sim ou não."})
+        error_messages={"required": "Diga se o recibo já foi emitido: sim ou não."})
 
 
 class DespesaForm(LimpaMascara, forms.ModelForm):
@@ -58,7 +58,7 @@ class DespesaForm(LimpaMascara, forms.ModelForm):
         help_texts = {
             "descricao": "O nome que você dá a ela. Aparece na lista e no fluxo de caixa.",
             "vencimento": "Na despesa que repete, é o primeiro vencimento: o dia vale para os meses seguintes.",
-            "mensal": "Marque se ela aparece todo mês — aluguel, internet, contador.",
+            "mensal": "Marque se ela aparece todo mês, como aluguel, internet e contador.",
             "fim": "Opcional. Só para despesa mensal que tem data para acabar.",
         }
 
@@ -97,9 +97,9 @@ class ReceitaExternaForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
             "observacao": forms.Textarea(attrs={**_TEXTO, "rows": 2}),
         }
         help_texts = {
-            "vencimento": "A data prevista — ou o limite — para receber. No ganho que repete, vale o dia para os "
+            "vencimento": "A data prevista para receber, ou a data limite. No ganho que repete, o dia vale para os "
                           "meses seguintes.",
-            "mensal": "Marque se ele cai todo mês — salário CLT, supervisão fixa.",
+            "mensal": "Marque se ele cai todo mês, como salário CLT ou supervisão fixa.",
             "fim": "Opcional. Só para ganho mensal que tem data para acabar.",
         }
 

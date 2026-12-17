@@ -26,12 +26,10 @@ class FolhaDoProntuarioForm(forms.Form):
 
     demanda = forms.CharField(
         label="Avaliação da demanda e objetivos do trabalho", required=False, help_text=orientacoes.AJUDA_DEMANDA,
-        widget=_na_folha("Avaliação da demanda e objetivos do trabalho", orientacoes.AJUDA_DEMANDA,
-                         "O que trouxe a pessoa, como você avaliou a demanda e quais são os objetivos do trabalho"))
+        widget=_na_folha("Avaliação da demanda e objetivos do trabalho", orientacoes.AJUDA_DEMANDA, ""))
     encerramento = forms.CharField(
         label="Encaminhamento ou encerramento", required=False, help_text=orientacoes.AJUDA_ENCERRAMENTO,
-        widget=_na_folha("Encaminhamento ou encerramento", orientacoes.AJUDA_ENCERRAMENTO,
-                         "Em branco enquanto o atendimento segue"))
+        widget=_na_folha("Encaminhamento ou encerramento", orientacoes.AJUDA_ENCERRAMENTO, ""))
 
 
 # O que se espera em cada tema — dito em uma linha, embaixo do campo. São sugestões de roteiro, não exigências.
@@ -66,5 +64,7 @@ class TemaDeAnamneseForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex.: rede de apoio na comunidade"}))
     ajuda = forms.CharField(
         label="O que anotar aqui", max_length=255, required=False,
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Opcional — a nota que aparece sob o campo"}))
+        help_text="Opcional. Aparece embaixo do campo, na anamnese.",
+        widget=forms.TextInput(attrs={"class": "form-control",
+                                      "placeholder": "Ex.: quem são as pessoas com quem conta"}))
 

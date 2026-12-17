@@ -123,7 +123,7 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   dentro de `.com-controles`: aparece ao passar o mouse ou no foco do teclado, e no celular fica sempre.
   **Formulário que não é o assunto da tela** fica recolhido em `details.recolhido` (o `summary` é o botão "+ …") e
   abre pedido; clique na tela que já sabe o que preencher abre o formulário com `?abrir=…` e os valores. **Grade da
-  semana** (Meus horários) é `.grade-semana` com `.bloco-grade.tipo-paciente|tipo-fora|tipo-livre` (a palavra vai no
+  semana** (Seus horários) é `.grade-semana` com `.bloco-grade.tipo-paciente|tipo-fora|tipo-livre` (a palavra vai no
   bloco) e, no celular, a lista por dia com os mesmos blocos `.em-linha`. Não use a classe `.paciente` fora do
   cartão de paciente: ela traz o layout dele junto.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
@@ -191,8 +191,8 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   **sem faixa fixa no topo**: o Consultor e a pílula da conta (iniciais e nome curto) ficam à direita do cabeçalho, e o
-  menu da conta traz nome, **CRP sempre vindo da conta** (nunca fixo), Meu perfil, Tema (o mesmo campo de Aparência),
-  Configurações e Sair (`components/_conta.html`); ao rolar, a barra compacta mostra o título menor, o ícone do
+  menu da conta traz nome, **CRP sempre vindo da conta** (nunca fixo), Seu perfil, Tema (o mesmo campo de Aparência),
+  Configurações e Sair da conta (`components/_conta.html`); ao rolar, a barra compacta mostra o título menor, o ícone do
   Consultor e o avatar. Não use a classe `.cabecalho`: ela é do cabeçalho de cada dia na Agenda. Faixa da rodada de testes
   (ADR-114) **no pé da página**, não no alto, e **fecha com "Entendi"** para não voltar naquele navegador. No celular o dock deita embaixo, com o nome sempre visível. A barra da ADR-088 foi revista aqui e, de novo, na Etapa 4 da rodada de UX.
 - **Movimento** curto, com a curva única `cubic-bezier(.2,.8,.2,1)`, sem quique nem pisca; `prefers-reduced-motion`
@@ -224,6 +224,21 @@ Mudou o prompt ou o modelo? Rode `manage.py avaliar_redacao` (relatos fictícios
 E duas de comportamento: o recurso **nasce desligado** por conta (`usa_ia_no_prontuario`), porque mandar conteúdo
 de sessão para fora é decisão de quem atende; e **falha de IA nunca derruba a tela** — o recado é em português, diz
 o que fazer, e o campo escrito à mão continua ali.
+
+### 3.2d Como o Polaris escreve (ADR-166)
+Muda-se só o texto exibido; nome de campo, valor guardado, rota e URL nunca mudam por causa de palavra.
+- **Glossário:** sessão é cada encontro; atendimento é o vínculo ("Em atendimento", "Encerrar atendimento"); falta, nunca
+  ausente; dinheiro é Recebido / A receber / Total do mês. "Consulta" só no código.
+- **Quem fala é o sistema, e nunca em primeira pessoa:** "Seu perfil", "Seus horários", "Não foi possível…". A fala da
+  própria usuária num botão ou opção pode ficar ("Esqueci a minha senha").
+- **Gênero:** `core.generos.generizar(alguem, feminino, masculino, neutro)` ou `{% load generos %}{% generizar obj "…" "…" "…" %}`.
+  A conta guarda `tratamento` (as antigas nasceram Neutro), o paciente deriva do gênero (só Mulher e Homem mudam o
+  texto) e o casal é neutro. A forma neutra é construção sem gênero ("este cadastro", "quem atende"), nunca "(a)", "/",
+  "x" ou "@". Rótulo de opção do model, que vai para documento e relatório, fica na terceira pessoa sem gênero.
+- **Estilo:** instrução vai para a ajuda embaixo do campo (`_campo.html` já liga pelo `aria-describedby`), não para o
+  placeholder; mês e dia em minúscula no meio da frase (o catálogo `locale/pt_BR` cuida disso; título usa `|capfirst`;
+  mudou o `.po`, rode `manage.py compilar_traducoes` e versione o `.mo`); frase curta em vez de travessão; botão com
+  maiúscula; sucesso no passado, sem "!".
 
 ### 3.3 O prontuário é peça de defesa legal (ADR-005)
 A Res. CFP 001/2009, Art. 4º, §2º o define como meio de prova em processo disciplinar. Portanto:

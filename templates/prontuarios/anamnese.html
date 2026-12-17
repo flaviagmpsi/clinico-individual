@@ -16,7 +16,7 @@ obrigatório. Diferente do registro de sessão, ela se edita.
 <div class="card border-top-0 rounded-top-0">
   <div class="card-body">
     <div class="small text-muted mb-3">Anamnese{% if anamnese %} · atualizada em {{ anamnese.atualizado_em|date:"d/m/Y H:i" }} · {{ anamnese.preenchidos }} de {{ form.blocos|length }} temas preenchidos{% endif %}
-      {% ajuda "anamnese" sozinho %}A anamnese é <strong>opcional</strong>: use se fizer parte do seu jeito de trabalhar. Preencha só os temas que fizerem sentido e volte quando quiser — ela pode ser editada. É registro seu: <strong>não entra no prontuário geral</strong> que se entrega ao paciente.{% fimajuda %}</div>
+      {% ajuda "anamnese" sozinho %}A anamnese é <strong>opcional</strong> e é registro seu: <strong>não entra no prontuário geral</strong> que se entrega à pessoa atendida. Use se fizer parte do seu jeito de trabalhar. Preencha só os temas que fizerem sentido. Dá para voltar e editar quando quiser.{% fimajuda %}</div>
 
     <form method="post" novalidate id="formulario-anamnese"{% if recuperado %} data-recuperado{% endif %}>
       {% csrf_token %}
@@ -37,11 +37,11 @@ obrigatório. Diferente do registro de sessão, ela se edita.
                 <button type="submit" name="acao" value="tema:subir:{{ tema.pk }}" class="btn btn-sm btn-link btn-icone text-muted" title="Subir" aria-label="Subir {{ tema.titulo }}">↑</button>
                 <button type="submit" name="acao" value="tema:descer:{{ tema.pk }}" class="btn btn-sm btn-link btn-icone text-muted" title="Descer" aria-label="Descer {{ tema.titulo }}">↓</button>
                 {% if not tema.arquivado %}
-                  <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do meu roteiro">arquivar</button>
+                  <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do roteiro">Arquivar</button>
                 {% endif %}
               </span>
               {% if tema.arquivado %}
-                <button type="submit" name="acao" value="tema:voltar:{{ tema.pk }}" class="btn btn-sm btn-link py-0 px-1" title="Voltar ao roteiro">voltar</button>
+                <button type="submit" name="acao" value="tema:voltar:{{ tema.pk }}" class="btn btn-sm btn-link py-0 px-1" title="Voltar ao roteiro">Voltar ao roteiro</button>
               {% endif %}
             </div>
             {{ campo }}
@@ -52,7 +52,7 @@ obrigatório. Diferente do registro de sessão, ela se edita.
       </div>
 
       <div class="card mt-3" style="max-width:720px">
-        <div class="card-header bg-white py-2 fw-semibold">Acrescentar um tema ao meu roteiro</div>
+        <div class="card-header bg-white py-2 fw-semibold">Acrescentar um tema ao roteiro</div>
         <div class="card-body">
           <div class="row g-3">
             <div class="col-md-5">{% include "components/_campo.html" with campo=tema_novo.titulo %}</div>
@@ -70,7 +70,7 @@ obrigatório. Diferente do registro de sessão, ela se edita.
       {% if arquivados %}
         <div class="form-text small mt-2">
           Arquivados: {% for t in arquivados %}{{ t.titulo }}{% if not forloop.last %}, {% endif %}{% endfor %}.
-          Eles voltam ao roteiro pelo botão "voltar", nas anamneses em que aparecem.
+          Eles voltam ao roteiro pelo botão "Voltar ao roteiro", nas anamneses em que aparecem.
         </div>
       {% endif %}
 

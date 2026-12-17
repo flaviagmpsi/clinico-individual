@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load ajuda %}
+{% load ajuda generos %}
 {% block titulo %}Histórico · {{ paciente.nome }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>Histórico{% endblock %}
-{% block titulo_pagina %}Histórico de acesso e alterações {% ajuda "historico" sozinho %}Cada vez que os dados deste paciente são vistos, criados, alterados ou excluídos, fica uma linha aqui. A trilha não pode ser editada nem apagada, e registra <strong>quais</strong> campos mudaram — nunca o conteúdo.{% fimajuda %}<span class="apoio-titulo">{{ paciente.nome }}</span>{% endblock %}
+{% block titulo_pagina %}Histórico de acesso e alterações {% ajuda "historico" sozinho %}Cada vez que os dados {% generizar paciente "desta paciente" "deste paciente" "deste cadastro" %} são vistos, criados, alterados ou excluídos, fica uma linha aqui. A trilha registra <strong>quais</strong> campos mudaram, nunca o conteúdo. Ela não pode ser editada nem apagada.{% fimajuda %}<span class="apoio-titulo">{{ paciente.nome }}</span>{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'pacientes:detalhe' paciente.pk %}" class="btn btn-sm btn-outline-secondary">Voltar</a>
 {% endblock %}

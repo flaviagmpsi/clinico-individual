@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load generos %}
 {% block titulo %}{{ modelo.nome }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'documentos:aba' %}{% if paciente %}?paciente={{ paciente.pk }}{% endif %}">Documentos</a><span class="separa">›</span>{{ modelo.nome }}{% endblock %}
@@ -37,7 +38,7 @@ campos de texto longo. À esquerda continua a orientação do CFP para a modalid
         <p>{{ modelo.resumo }}</p>
         <div class="alert alert-warning py-2 mb-3"><strong>Antes de emitir:</strong> {{ modelo.prerequisito }}</div>
 
-        <div class="rotulo mb-2">Como o CFP espera este documento — e por quê</div>
+        <div class="rotulo mb-2">Como o CFP espera este documento, e por quê</div>
         {% for o in modelo.orientacoes %}
           <div class="mb-3">
             <div class="fw-semibold">{{ o.titulo }}</div>
@@ -75,8 +76,8 @@ campos de texto longo. À esquerda continua a orientação do CFP para a modalid
             {% endfor %}
           </select>
           <span class="text-muted">
-            {% if documento %}O documento fica guardado junto deste paciente.
-            {% else %}Opcional. Escolher preenche nome, CPF e nascimento — nada clínico.{% endif %}
+            {% if documento %}{% generizar paciente "O documento fica guardado junto desta paciente." "O documento fica guardado junto deste paciente." "O documento fica guardado junto deste cadastro." %}
+            {% else %}Opcional. Preenche nome, CPF e nascimento. Nada clínico.{% endif %}
           </span>
         </div>
       </div>

@@ -23,6 +23,7 @@ from atendimentos.models import Consulta
 from atendimentos.servicos import sessoes_previstas, sessoes_remarcadas
 from contas.models import Psicologo
 from core import contexto, db
+from core.generos import generizar
 from financeiro.servicos import cobrancas_em_aberto
 from indicadores.servicos import montar_painel
 from lembretes import meta
@@ -227,9 +228,13 @@ def _lembretes_de_sessao(psicologo, agora) -> int:
 
 _Resposta = namedtuple("_Resposta", "context_id de confirmou")
 
-_AGRADECE = "Agradecemos sua confirmação!"
-_REMARCAR = ("Obrigado por nos informar, seu/sua psicólogo(a) irá entrar em contato com você para uma "
-             "possível remarcação.")
+_AGRADECE = "Agradecemos sua confirmação."
+
+
+def _remarcar(psicologo) -> str:
+    """A resposta ao "Não" concorda com quem atende; sem gênero escolhido, diz o nome."""
+    quem = generizar(psicologo, "Sua psicóloga", "Seu psicólogo", psicologo.nome_completo or "Quem atende você")
+    return f"Agradecemos o aviso. {quem} vai entrar em contato com você para remarcar."
 
 
 def processar_webhook(payload: dict) -> dict:
@@ -323,7 +328,7 @@ def _resolver(psicologo, resposta: _Resposta, resultado: dict) -> bool:
     else:
         if avisar:
             meta.enviar_modelo(psicologo.telefone, "paciente_nao_vem", [primeiro, hora])
-        meta.enviar_texto(paciente.telefone, _REMARCAR)
+        meta.enviar_texto(paciente.telefone, _remarcar(psicologo))
         resultado["nao_vem"] += 1
     _registrar(chave, meta.Envio(ok=True, simulado=settings.WHATSAPP_SIMULADO))
     return True

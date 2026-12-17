@@ -305,15 +305,15 @@ def redigir(pergunta_limpa: str, historico=(), rota: roteamento.Rota | None = No
             encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
             aviso="A resposta escrita não está disponível agora. Estes são os trechos do acervo mais próximos da "
-                  "sua pergunta — leia a fonte.")
+                  "sua pergunta. Leia a fonte.")
     try:
         bruto = ia.redigir(instrucoes(), _pedido(pergunta_limpa, trechos, historico))
     except ia.IAIndisponivel:
         return Redacao(
             encontrou=False, a_quem_perguntar=_a_quem(trechos, do_assunto=rota.a_quem_perguntar),
             fontes=[_cartao(t, n) for n, t in enumerate(trechos[:TRECHOS_SEM_IA], 1)],
-            aviso="Não consegui falar com a IA agora. Estes são os trechos do acervo mais próximos da sua "
-                  "pergunta — leia a fonte, ou pergunte de novo daqui a pouco.")
+            aviso="A IA não respondeu agora. Estes são os trechos do acervo mais próximos da sua "
+                  "pergunta. Leia a fonte, ou pergunte de novo daqui a pouco.")
     a_quem = _a_quem(trechos, tema_da_resposta(bruto), rota.a_quem_perguntar)
     try:
         encontrou, resposta, fontes = conferir(bruto, trechos)

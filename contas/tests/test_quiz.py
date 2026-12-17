@@ -88,7 +88,7 @@ class PerguntasDoQuiz(TransactionTestCase):
         return reverse("contas:quiz", args=[numero])
 
     def responder_quem_e(self, **ajustes):
-        dados = {"nome_completo": "Ana Ribeiro", "cpf": "529.982.247-25", "telefone": "(31) 98888-7777"}
+        dados = {"nome_completo": "Ana Ribeiro", "tratamento": "neutro", "cpf": "529.982.247-25", "telefone": "(31) 98888-7777"}
         dados.update(ajustes)
         return self.client.post(self.passo(1), dados)
 
@@ -260,7 +260,7 @@ class SistemaTrancado(TransactionTestCase):
 
     def test_cadastro_concluido_libera_as_telas(self):
         self.client.post(reverse("contas:quiz", args=[1]),
-                         {"nome_completo": "Ana Ribeiro", "cpf": "52998224725", "telefone": "31988887777"})
+                         {"nome_completo": "Ana Ribeiro", "tratamento": "neutro", "cpf": "52998224725", "telefone": "31988887777"})
         self.client.post(reverse("contas:quiz", args=[2]), {"regime": "PF", "cnpj": "", "razao_social": ""})
         self.client.post(reverse("contas:quiz", args=[3]), {"abordagens": ["GESTALT"], "atende_online": "on"})
         resposta = self.client.get(reverse("painel"))

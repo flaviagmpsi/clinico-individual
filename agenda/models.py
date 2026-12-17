@@ -96,14 +96,14 @@ class Recorrencia(TenantOwnedModel):
     frequencia = models.CharField("Frequência", max_length=10, choices=Frequencia.choices)
     semanas_do_mes = models.CharField(
         "Semanas do mês", max_length=3, choices=SemanasDoMes.choices, blank=True,
-        help_text="Só na quinzenal: em quais duas semanas do mês cai a sessão (ADR-146).")
+        help_text="Só na quinzenal: em quais duas semanas do mês cai a sessão.")
     dia_semana = models.PositiveSmallIntegerField("Dia da semana", choices=DiaSemana.choices)
     hora = models.TimeField("Horário")
     duracao = models.PositiveSmallIntegerField(
         "Duração (minutos)", validators=[MinValueValidator(10), MaxValueValidator(240)])
     inicio = models.DateField(
         "Vale a partir de",
-        help_text="Sessões anteriores a esta data não mudam (ADR-022).")
+        help_text="Sessões anteriores a esta data não mudam.")
     fim = models.DateField(
         "Encerrada em", null=True, blank=True,
         help_text="Nenhuma sessão é prevista nesta data nem depois. Vazio enquanto a regra valer.")
@@ -137,10 +137,13 @@ class Recorrencia(TenantOwnedModel):
         ]
 
     def __str__(self) -> str:
-        quando = f"{self.get_dia_semana_display()}, {self.hora:%H:%M}"
+        # Em minúscula ("semanal · segunda-feira, 15:00"): quase sempre aparece no meio de uma frase. Onde abre a
+        # linha, o template usa `|capfirst`.
+        quando = f"{self.get_dia_semana_display().lower()}, {self.hora:%H:%M}"
+        frequencia = self.get_frequencia_display().lower()
         if self.frequencia == self.Frequencia.QUINZENAL and self.semanas_do_mes:
-            return f"{self.get_frequencia_display()} ({self.get_semanas_do_mes_display().lower()}) · {quando}"
-        return f"{self.get_frequencia_display()} · {quando}"
+            return f"{frequencia} ({self.get_semanas_do_mes_display().lower()}) · {quando}"
+        return f"{frequencia} · {quando}"
 
     def clean(self):
         super().clean()
@@ -230,7 +233,7 @@ class Compromisso(TenantOwnedModel):
 
     titulo = models.CharField(
         "O que é", max_length=120,
-        help_text="Como aparece na agenda. Por exemplo: Supervisão do Arthur, Atendimento ONG, Reunião de equipe.")
+        help_text="Como aparece na agenda. Por exemplo: Supervisão do Arthur, Trabalho na ONG, Reunião de equipe.")
     # ADR-161: o padrão `True` é para o que já existia — todo compromisso nasceu como trabalho fora da clínica
     # (ADR-122). Na tela a pergunta é obrigatória e vem sem nada marcado: quem responde é a psicóloga.
     trabalho = models.BooleanField(
@@ -320,14 +323,14 @@ class IntegracaoGoogle(TenantOwnedModel):
     """
 
     class Privacidade(models.TextChoices):
-        PRIMEIRO_NOME = "PRIMEIRO_NOME", 'Atendimento — primeiro nome (ex.: "Atendimento — Marina")'
-        COMPLETO = "COMPLETO", "Atendimento — nome completo"
-        NEUTRO = "NEUTRO", 'Só "Atendimento", sem nome'
+        PRIMEIRO_NOME = "PRIMEIRO_NOME", 'Sessão — primeiro nome (ex.: "Sessão — Marina")'
+        COMPLETO = "COMPLETO", "Sessão — nome completo"
+        NEUTRO = "NEUTRO", 'Só "Sessão", sem nome'
 
     conectado = models.BooleanField("Conectado", default=False)
     refresh_token = TextoCifrado("Refresh token do OAuth", blank=True)
     calendario_id = models.CharField("Calendário dedicado", max_length=255, blank=True)
-    privacidade = models.CharField("Nome do paciente no evento", max_length=20, choices=Privacidade.choices,
+    privacidade = models.CharField("Nome de paciente no evento", max_length=20, choices=Privacidade.choices,
                                    default=Privacidade.PRIMEIRO_NOME)
     conectado_em = models.DateTimeField("Conectado em", null=True, blank=True)
     ultima_sincronia = models.DateTimeField("Última sincronia", null=True, blank=True)
@@ -353,10 +356,10 @@ class IntegracaoGoogle(TenantOwnedModel):
         """O título do evento conforme a privacidade escolhida. Sem nome, cai no neutro."""
         nome = (nome or "").strip()
         if self.privacidade == self.Privacidade.NEUTRO or not nome:
-            return "Atendimento"
+            return "Sessão"
         if self.privacidade == self.Privacidade.COMPLETO:
-            return f"Atendimento — {nome}"
-        return f"Atendimento — {nome.split()[0]}"
+            return f"Sessão — {nome}"
+        return f"Sessão — {nome.split()[0]}"
 
     @property
     def em_uso(self) -> bool:

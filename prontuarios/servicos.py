@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.formats import date_format
 
 from atendimentos.models import Consulta
+from core.generos import generizar
 from pacientes.models import Caso, Paciente
 from prontuarios import rascunho_automatico
 from prontuarios.models import FichaDoProntuario, Prontuario, VersaoProntuario
@@ -265,7 +266,8 @@ def folha_para_arquivo(paciente: Paciente, psicologo, hoje: date | None = None) 
     for responsavel in paciente.responsaveis.all():
         parentesco = f" ({responsavel.parentesco})" if responsavel.parentesco else ""
         identificacao.append(f"Responsável legal: {responsavel.nome}{parentesco}")
-    identificacao.append(f"Psicóloga(o) responsável: {psicologo.nome_completo} — CRP {psicologo.crp}")
+    quem_assina = generizar(psicologo, "Psicóloga responsável", "Psicólogo responsável", "Profissional responsável")
+    identificacao.append(f"{quem_assina}: {psicologo.nome_completo} — CRP {psicologo.crp}")
     sessoes = []
     for registro in folha.evolucao:
         if registro.vigente is None:

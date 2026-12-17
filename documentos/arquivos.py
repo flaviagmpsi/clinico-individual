@@ -57,7 +57,8 @@ class ArquivoGuardado(Auditado, TenantOwnedModel):
     # arquivo entre lugares; a marca é o mesmo campo que a P-84 vai precisar para o registro privativo.
     restrito = models.BooleanField(
         "Somente eu vejo", default=False,
-        help_text="Marque para anexo de avaliação e material que não compõe o que o paciente pode solicitar.")
+        help_text="Marque para anexo de avaliação e material que não compõe o que a pessoa atendida pode "
+                  "solicitar.")
 
     class Meta:
         verbose_name = "Arquivo guardado"

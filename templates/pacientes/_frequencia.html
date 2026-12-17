@@ -4,10 +4,11 @@ A frequência de um paciente num recorte (o mês corrente ou o histórico inteir
 "em dezembro", "desde o início" — rodada de UX de 2026-12-14). Os dois recortes usam este mesmo parcial, para
 mês e total se lerem exatamente iguais — só muda o número.
 {% endcomment %}
+{% load generos %}
 {% if freq.total %}
   <div class="row g-2 text-center small mb-2">
     <div class="col"><div class="border rounded py-2"><div class="h5 mb-0 text-success">{{ freq.presentes }}</div>presente{{ freq.presentes|pluralize }}</div></div>
-    <div class="col"><div class="border rounded py-2"><div class="h5 mb-0 {% if freq.faltas %}text-danger{% endif %}">{{ freq.faltas }}</div>ausente{{ freq.faltas|pluralize }}</div></div>
+    <div class="col"><div class="border rounded py-2"><div class="h5 mb-0 {% if freq.faltas %}text-danger{% endif %}">{{ freq.faltas }}</div>falta{{ freq.faltas|pluralize }}</div></div>
     <div class="col"><div class="border rounded py-2"><div class="h5 mb-0">{{ freq.canceladas }}</div>cancelada{{ freq.canceladas|pluralize }}</div></div>
     <div class="col"><div class="border rounded py-2"><div class="h5 mb-0">{{ freq.remarcadas }}</div>remarcada{{ freq.remarcadas|pluralize }}</div></div>
   </div>
@@ -18,7 +19,7 @@ mês e total se lerem exatamente iguais — só muda o número.
     </div>
     {% comment %}A regra da conta mora no (?) do título "Frequência" (rodada de UX de 2026-12-13); aqui fica só o
     número que muda de recorte para recorte.{% endcomment %}
-    {% if freq.canceladas %}<div class="form-text small">Canceladas: {{ freq.canceladas_pelo_cliente }} pelo paciente · {{ freq.canceladas_pelo_profissional }} por você</div>{% endif %}
+    {% if freq.canceladas %}<div class="form-text small">Canceladas: {{ freq.canceladas_pelo_cliente }} {% generizar paciente "pela paciente" "pelo paciente" "por paciente" %} · {{ freq.canceladas_pelo_profissional }} por você</div>{% endif %}
   {% endif %}
 {% else %}
   <div class="text-muted small mb-2">Nenhuma sessão {{ escopo }}.</div>

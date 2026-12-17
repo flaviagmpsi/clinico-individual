@@ -111,7 +111,7 @@ class Pagina(ComAssuntos):
         self.assertContains(resposta, 'href="/consultor/"')
         self.assertContains(resposta, "Saiba o que o Consultor pode responder")
         self.assertContains(resposta, "Veja as trilhas de aprendizado")
-        self.assertContains(resposta, "sem nome de paciente")
+        self.assertContains(resposta, "Não escreva nome de paciente")
 
     def test_sobre_lista_os_temas_do_acervo_publicado(self):
         resposta = self.client.get(reverse("consultor:inicio"), {"sobre": "1"})
@@ -135,7 +135,7 @@ class Pagina(ComAssuntos):
         self.assertEqual(pergunta.nomes_retirados, 1)
         self.assertNotIn("Mariana", pergunta.texto)
         self.assertContains(resposta, "Código de Ética, Art. 9º")
-        self.assertContains(resposta, "Tirei 1 nome antes de enviar")
+        self.assertContains(resposta, "1 nome retirado antes do envio")
         self.assertContains(resposta, 'href="#fonte-')
 
     @mock.patch("consultor.ia.disponivel", return_value=True)
@@ -144,7 +144,7 @@ class Pagina(ComAssuntos):
         redigir.return_value = json.dumps(
             {"encontrou": True, "resposta": 'A norma diz que "pode contar tudo à família" [1].'})
         resposta = self.perguntar("Posso quebrar o sigilo?")
-        self.assertContains(resposta, "Não encontrei a resposta nas fontes")
+        self.assertContains(resposta, "A resposta não está nas fontes")
         self.assertContains(resposta, "Orientação Técnica (COF) do seu CRP")
         self.assertNotContains(resposta, "pode contar tudo")
 
@@ -164,7 +164,7 @@ class Pagina(ComAssuntos):
 
     def test_pergunta_fora_do_acervo_diz_a_quem_perguntar(self):
         resposta = self.perguntar("Qual a alíquota do imposto sobre grandes fortunas?")
-        self.assertContains(resposta, "Não encontrei a resposta nas fontes")
+        self.assertContains(resposta, "A resposta não está nas fontes")
         self.assertContains(resposta, "um contador")
 
     @override_settings(CONSULTOR_PERGUNTAS_POR_MES=1)
@@ -300,11 +300,11 @@ class Chat(ComAssuntos):
     def test_falha_vira_recado_e_nunca_pagina_quebrada(self, _):
         with self.assertLogs("consultor.views", level="ERROR"):
             dados = self.enviar("Qualquer coisa?").json()
-        self.assertIn("Não consegui responder agora", dados["erro"])
+        self.assertIn("Não foi possível responder agora", dados["erro"])
         with self.assertLogs("consultor.views", level="ERROR"):
             resposta = self.client.post(reverse("consultor:perguntar"), {"texto": "Qualquer coisa?"}, follow=True)
         self.assertEqual(resposta.status_code, 200)
-        self.assertContains(resposta, "Não consegui responder agora")
+        self.assertContains(resposta, "Não foi possível responder agora")
 
     def test_pergunta_vazia_no_chat(self):
         self.assertIn("Escreva a sua dúvida", self.enviar("  ").json()["erro"])

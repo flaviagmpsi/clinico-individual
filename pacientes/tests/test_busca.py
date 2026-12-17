@@ -40,9 +40,9 @@ class BuscaDePacientes(TransactionTestCase):
     def test_vazio_mostra_saidas_e_a_url_guarda_a_busca(self):
         self.client.login(username=self.ana.email, password=SENHA)
         resposta = self.client.get(reverse("pacientes:lista"), {"q": "ninguém"})
-        self.assertContains(resposta, "Nenhum paciente encontrado")
+        self.assertContains(resposta, "Nenhum cadastro encontrado")
         self.assertContains(resposta, "Limpar busca")
         self.assertContains(resposta, "Procurar nos encerrados")
         self.assertContains(resposta, "q=ningu%C3%A9m")
-        self.assertContains(resposta, "Cadastrar novo paciente")
+        self.assertContains(resposta, "Cadastrar paciente")
         self.assertContains(resposta, 'data-busca-ao-digitar="#resultado-da-busca"')

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load ajuda %}
+{% load ajuda generos %}
 {% block titulo %}{% if paciente %}Prontuário · {{ paciente.nome }}{% else %}Prontuários{% endif %}{% endblock %}
 
 {% block caminho %}{% if paciente %}{% include "pacientes/_ficha_caminho.html" with aba="registros" %}{% endif %}{% endblock %}
-{% block titulo_pagina %}{% if paciente %}{% include "pacientes/_ficha_titulo.html" %}{% else %}Prontuários para escrever {% ajuda "prontuarios" sozinho %}{% if paciente %}Todas as sessões realizadas deste paciente, da mais recente para a mais antiga. {% else %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam. {% endif %}Aqui é o prontuário <strong>sessão a sessão</strong>. O prontuário geral do paciente — o que se entrega a ele ou a quem solicitar — é montado a partir destes registros, e fica na aba <a href="{% if paciente %}{% url 'documentos:aba' %}?paciente={{ paciente.pk }}{% else %}{% url 'documentos:escolher_prontuario' %}{% endif %}">Documentos</a> da ficha.{% fimajuda %}{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if paciente %}{% include "pacientes/_ficha_titulo.html" %}{% else %}Prontuários para escrever {% ajuda "prontuarios" sozinho %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam. Este é o prontuário <strong>sessão a sessão</strong>. O prontuário geral é montado a partir destes registros. Ele é o que se entrega à pessoa atendida ou a quem solicitar, e fica na aba <a href="{% url 'documentos:escolher_prontuario' %}">Documentos</a> da ficha.{% fimajuda %}{% endif %}{% endblock %}
 {% block acoes_pagina %}{% if paciente %}{% include "pacientes/_ficha_acoes.html" %}{% else %}
 <form method="get" class="d-flex gap-2 align-items-center small">
     <select name="paciente" class="form-select form-select-sm" style="max-width:300px" aria-label="Paciente" onchange="this.form.submit()">
@@ -23,7 +23,7 @@ seletor leva à aba de quem for escolhido.{% endcomment %}
 
 {% comment %}ADR-064: toda sessão realizada pede um prontuário confirmado por participante. ADR-080: aqui é o registro
 do dia a dia; o prontuário geral, que reúne tudo, é documento. A explicação mora no (?).{% endcomment %}
-{% if paciente %}<div class="small text-muted mb-3">Prontuário sessão a sessão {% ajuda "prontuario-paciente" sozinho %}{% if paciente %}Todas as sessões realizadas deste paciente, da mais recente para a mais antiga. {% else %}Toda sessão realizada precisa de um prontuário confirmado para cada participante. Aqui ficam os que ainda faltam. {% endif %}Aqui é o prontuário <strong>sessão a sessão</strong>. O prontuário geral do paciente — o que se entrega a ele ou a quem solicitar — é montado a partir destes registros, e fica na aba <a href="{% if paciente %}{% url 'documentos:aba' %}?paciente={{ paciente.pk }}{% else %}{% url 'documentos:escolher_prontuario' %}{% endif %}">Documentos</a> da ficha.{% fimajuda %}</div>{% endif %}
+{% if paciente %}<div class="small text-muted mb-3">Prontuário sessão a sessão {% ajuda "prontuario-paciente" sozinho %}Todas as sessões realizadas {% generizar paciente "desta paciente" "deste paciente" "desta pessoa" %}, da mais recente para a mais antiga. Este é o prontuário <strong>sessão a sessão</strong>. O prontuário geral é montado a partir destes registros. Ele é o que se entrega à pessoa atendida ou a quem solicitar, e fica na aba <a href="{% url 'documentos:aba' %}?paciente={{ paciente.pk }}">Documentos</a> da ficha.{% fimajuda %}</div>{% endif %}
 
 {% if registros %}
 <div class="card">

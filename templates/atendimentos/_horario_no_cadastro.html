@@ -7,7 +7,7 @@ não preenchem, mas os dois campos funcionam do mesmo jeito.
 {% with form=bloco.form %}
 <div class="card mb-3" data-horario-no-cadastro>
   <div class="card-header bg-white py-2 fw-semibold">
-    Horário de atendimento <span class="text-muted fw-normal small">— o dia e a hora em que o paciente será atendido; é o que o põe na agenda</span></div>
+    Horário de atendimento <span class="text-muted fw-normal small">· o dia e a hora do atendimento · é o que põe a pessoa na agenda</span></div>
   <div class="card-body">
     {% if form.non_field_errors %}
       <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
@@ -43,17 +43,17 @@ não preenchem, mas os dois campos funcionam do mesmo jeito.
           {% endfor %}
         </div>
         <div class="form-text small mt-2">
-          O paciente só pode em outro horário? Escreva o dia e a hora nos campos acima — não precisa estar entre os livres.
+          Precisa ser em outro horário? Escreva o dia e a hora nos campos acima. Não precisa ser um horário livre.
         </div>
       {% else %}
         <div class="alert alert-light border small py-2 mb-0">
           Nenhum horário livre para mostrar: ou você ainda não cadastrou os seus na aba
           <a href="{% url 'agenda:horarios' %}" target="_blank" rel="noopener" class="text-decoration-none">Horários</a>,
-          ou todos já têm paciente. Escreva o dia e a hora deste paciente nos campos acima.
+          ou todos já têm paciente. Escreva o dia e a hora nos campos acima.
         </div>
       {% endif %}
       <div class="form-text small mt-2">
-        Vale da data da primeira sessão em diante — ou de hoje, se ela já passou. Dá para trocar depois, na ficha do paciente.
+        Vale a partir da primeira sessão, ou de hoje, se ela já passou. Dá para trocar depois, na ficha.
       </div>
     </div>
   </div>

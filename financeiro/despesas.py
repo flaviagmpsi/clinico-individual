@@ -94,7 +94,7 @@ def pagar(despesa: Despesa, mes: date, *, pago_em: date | None = None, valor: De
     if not _ocorre_em(despesa, mes):
         raise ValidationError("Esta despesa não existe neste mês.")
     if pago_em > timezone.localdate():
-        raise ValidationError("O pagamento se marca quando é feito — a data não pode estar no futuro.")
+        raise ValidationError("A data do pagamento não pode estar no futuro. Ele se marca quando é feito.")
     if BaixaDeDespesa.objects.filter(despesa=despesa, mes=mes).exists():
         raise ValidationError("Esta despesa já está marcada como paga neste mês.")
     return BaixaDeDespesa.objects.create(despesa=despesa, mes=mes, pago_em=pago_em, valor=valor or despesa.valor)

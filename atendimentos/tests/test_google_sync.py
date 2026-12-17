@@ -30,19 +30,19 @@ class TituloDoEvento(SimpleTestCase):
 
     def test_primeiro_nome_e_o_padrao_discreto(self):
         i = self._integracao(IntegracaoGoogle.Privacidade.PRIMEIRO_NOME)
-        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Atendimento — Marina")
+        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Sessão — Marina")
 
     def test_completo_mostra_o_nome_inteiro(self):
         i = self._integracao(IntegracaoGoogle.Privacidade.COMPLETO)
-        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Atendimento — Marina Alves Souza")
+        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Sessão — Marina Alves Souza")
 
     def test_neutro_nao_mostra_nome(self):
         i = self._integracao(IntegracaoGoogle.Privacidade.NEUTRO)
-        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Atendimento")
+        self.assertEqual(i.titulo_do_evento("Marina Alves Souza"), "Sessão")
 
     def test_sem_nome_cai_no_neutro(self):
         i = self._integracao(IntegracaoGoogle.Privacidade.PRIMEIRO_NOME)
-        self.assertEqual(i.titulo_do_evento("  "), "Atendimento")
+        self.assertEqual(i.titulo_do_evento("  "), "Sessão")
 
 
 class DeveEstarNoGoogle(SimpleTestCase):
@@ -84,7 +84,7 @@ class Projecao(_Base):
             mapa = EventoGoogle.objects.get(consulta=consulta)
         self.assertEqual(len(fake.eventos), 1)
         self.assertTrue(mapa.evento_id)
-        self.assertEqual(next(iter(fake.eventos.values())).titulo, "Atendimento — João")
+        self.assertEqual(next(iter(fake.eventos.values())).titulo, "Sessão — João")
 
     def test_reprojetar_atualiza_o_mesmo_evento(self):
         fake = ClienteFake()

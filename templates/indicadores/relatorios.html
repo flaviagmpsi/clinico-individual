@@ -29,7 +29,7 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
         <div class="h4 mb-1">{% if relatorio.retrato.presenca.percentual is not None %}{{ relatorio.retrato.presenca.percentual }}%{% else %}—{% endif %}
           <span class="rotulo-numero">de presença</span></div>
         <div><span class="fw-semibold">{{ relatorio.retrato.presenca.presentes }}</span> de {{ relatorio.retrato.presenca.esperadas }} sess{{ relatorio.retrato.presenca.esperadas|pluralize:"ão,ões" }} esperada{{ relatorio.retrato.presenca.esperadas|pluralize }}</div>
-        <div><span class="fw-semibold">{{ relatorio.retrato.presenca.faltas }}</span> falta{{ relatorio.retrato.presenca.faltas|pluralize }} sem avisar · <span class="fw-semibold">{{ relatorio.retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ relatorio.retrato.presenca.canceladas_pelo_cliente|pluralize }} pelo paciente</div>
+        <div><span class="fw-semibold">{{ relatorio.retrato.presenca.faltas }}</span> falta{{ relatorio.retrato.presenca.faltas|pluralize }} sem avisar · <span class="fw-semibold">{{ relatorio.retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ relatorio.retrato.presenca.canceladas_pelo_cliente|pluralize }} por paciente</div>
         <div class="text-muted mt-2">Fora da conta de frequência: {{ relatorio.retrato.presenca.canceladas_pelo_profissional }} cancelada{{ relatorio.retrato.presenca.canceladas_pelo_profissional|pluralize }} por você, {{ relatorio.retrato.presenca.remarcadas }} remarcada{{ relatorio.retrato.presenca.remarcadas|pluralize }}.</div>
         <hr class="my-2">
         <div><span class="fw-semibold">{{ relatorio.retrato.pacientes_ativos }}</span> paciente{{ relatorio.retrato.pacientes_ativos|pluralize }} em atendimento —
@@ -175,7 +175,7 @@ de perfil degrada com honestidade (ADR-012): mostra o que o cadastro tem e recol
           </div>
           <div class="text-muted mt-3">Conta só quem tem o dado preenchido no cadastro. Os campos são opcionais.</div>
         {% else %}
-          <div class="text-muted">Os campos de nascimento, gênero e localização ainda não estão preenchidos nos cadastros — por isso não há perfil para mostrar. Preencha-os na ficha do paciente e ele aparece aqui.</div>
+          <div class="text-muted">Ainda não há perfil para mostrar: nascimento, gênero e localização não estão preenchidos nos cadastros. Preencha-os na ficha de cada paciente e o perfil aparece aqui.</div>
         {% endif %}
       </div>
     </div>

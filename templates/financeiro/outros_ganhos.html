@@ -54,7 +54,7 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
             {% if o.recebida %}
               <form method="post" action="{% url 'financeiro:receita_desfazer' o.receita.pk %}" class="d-inline">
                 {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
-                <button type="submit" class="btn btn-sm btn-link text-muted py-0">desfazer</button>
+                <button type="submit" class="btn btn-sm btn-link text-muted py-0">Desfazer</button>
               </form>
             {% else %}
               <form method="post" action="{% url 'financeiro:receita_receber' o.receita.pk %}" class="d-inline">
@@ -86,9 +86,9 @@ só se marca "recebi". Em aberto depois da data prevista fica em amarelo. É o q
   </div>
   {% else %}
     <div class="card-body small text-muted">
-      Nenhum ganho fora da clínica neste mês. Cadastre o que você recebe por fora — supervisão, trabalho na ONG,
-      emprego CLT, um bico — e marque "repete todo mês" no que for fixo: ele passa a aparecer sozinho nos meses
-      seguintes, e conta como pendência até você marcar que recebeu.
+      Nenhum ganho fora da clínica neste mês. Cadastre o que você recebe por fora, como supervisão, trabalho na
+      ONG, emprego CLT ou um bico. Marque "repete todo mês" no que for fixo: ele aparece sozinho nos meses
+      seguintes. Ele conta como pendência até você marcar que recebeu.
     </div>
   {% endif %}
 </div>

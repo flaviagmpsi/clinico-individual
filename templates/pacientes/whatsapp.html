@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}Lembretes por WhatsApp{% endblock %}
+{% load generos %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>WhatsApp{% endblock %}
 {% block titulo_pagina %}Lembretes por WhatsApp<span class="apoio-titulo">{{ paciente.nome }}</span>{% endblock %}
@@ -12,13 +13,13 @@
 
   {% if not paciente.telefone %}
     <div class="alert alert-warning py-2 small">
-      <i class="bi bi-exclamation-triangle"></i> Este paciente não tem telefone cadastrado. Sem um número de WhatsApp,
-      nenhum lembrete pode ser enviado — adicione o telefone na ficha.
+      <i class="bi bi-exclamation-triangle"></i> {% generizar paciente "Esta paciente não tem telefone cadastrado." "Este paciente não tem telefone cadastrado." "Não há telefone neste cadastro." %}
+      Sem número de WhatsApp, nenhum lembrete pode ser enviado. Adicione o telefone na ficha.
     </div>
   {% endif %}
   {% if sem_horario and paciente.whatsapp_lembrete_sessao %}
     <div class="alert alert-warning py-2 small">
-      <i class="bi bi-calendar-x"></i> Este paciente não tem frequência nem sessão marcada na agenda. O lembrete sai
+      <i class="bi bi-calendar-x"></i> {% generizar paciente "Esta paciente não tem frequência nem sessão marcada na agenda." "Este paciente não tem frequência nem sessão marcada na agenda." "Não há frequência nem sessão marcada na agenda para este cadastro." %} O lembrete sai
       a partir do horário da sessão: sem ele, não há quando avisar. Defina a frequência na ficha ou marque a próxima
       sessão na agenda.
     </div>
@@ -34,7 +35,7 @@
           <strong>{{ form.consentimento.label }}</strong></label>
       </div>
       <div class="form-text small mb-3">
-        A LGPD exige o consentimento do paciente para contatá-lo por WhatsApp. Sem esta marcação, os avisos abaixo
+        {% generizar paciente "A LGPD exige o consentimento da paciente para contatá-la por WhatsApp." "A LGPD exige o consentimento do paciente para contatá-lo por WhatsApp." "A LGPD exige consentimento para o contato por WhatsApp." %} Sem esta marcação, os avisos abaixo
         ficam desligados.{% if paciente.whatsapp_consentimento_em %} Registrado em
         {{ paciente.whatsapp_consentimento_em|date:"d/m/Y" }}.{% endif %}
       </div>
@@ -48,7 +49,7 @@
       <div class="d-flex align-items-center gap-2 mt-1 mb-1">
         <span class="small text-muted">Enviar</span>
         {{ form.whatsapp_antecedencia_horas }}
-        <span class="small text-muted">horas antes. O paciente confirma com Sim ou Não.</span>
+        <span class="small text-muted">horas antes. {% generizar paciente "A paciente confirma com Sim ou Não." "O paciente confirma com Sim ou Não." "A resposta é Sim ou Não." %}</span>
       </div>
       {% for erro in form.whatsapp_antecedencia_horas.errors %}<div class="text-danger small mb-2">{{ erro }}</div>{% endfor %}
 
@@ -63,6 +64,6 @@
   </form>
 
   <p class="form-text small mt-2">As mensagens saem pelo número do Polaris (+55 31 8779-6335) e identificam você. O
-    lembrete é só aviso — quem registra presença, falta ou remarcação continua sendo você.</p>
+    lembrete é só um aviso. Quem registra presença, falta ou remarcação continua sendo você.</p>
 </div>
 {% endblock %}

@@ -47,8 +47,8 @@ PARTES: tuple[tuple[str, str], ...] = tuple(
     zip(("tema", "intervencoes", "resposta", "continuidade"), (titulo for titulo, _ in PONTOS)))
 
 AVISO_DE_SIGILO = (
-    "Evite citar nomes do paciente e de terceiros (diga, por exemplo, “minha paciente”), evite hipóteses e "
-    "opiniões próprias — essas são para a supervisão — e cite apenas o estritamente necessário para o caso."
+    "Evite citar nomes de quem é atendido e de terceiros (diga, por exemplo, “a pessoa atendida”). Evite hipóteses "
+    "e opiniões próprias: essas são para a supervisão. Cite apenas o estritamente necessário para o caso."
 )
 
 # --- o prompt ----------------------------------------------------------------------------------------------------
@@ -342,7 +342,7 @@ def transcrever(arquivo, *, nome: str = "sessao.webm") -> str:
     if not dados:
         raise IAIndisponivel("O áudio chegou vazio.")
     if len(dados) > _TAMANHO_MAXIMO_DO_AUDIO:
-        raise IAIndisponivel("O áudio passou de 25 MB. Grave um relato mais curto — bastam alguns minutos.")
+        raise IAIndisponivel("O áudio passou de 25 MB. Grave um relato mais curto. Bastam alguns minutos.")
     try:
         resposta = _cliente().audio.transcriptions.create(
             model=_limpo(getattr(settings, "OPENAI_MODELO_DE_AUDIO", "")) or "whisper-1",
@@ -430,7 +430,7 @@ def sintetizar(relato: str, *, contexto: Contexto | None = None) -> Redacao:
     relato = sem_alucinacao(relato)
     if not relato:
         raise IAIndisponivel("Não há relato para transformar em registro. Se você gravou, o áudio chegou sem "
-                             "fala: confira o microfone e grave de novo — ou escreva o relato à mão.")
+                             "fala: confira o microfone e grave de novo, ou escreva o relato à mão.")
     if not disponivel():
         raise IAIndisponivel("A escrita assistida precisa de uma chave da OpenAI configurada.")
 
@@ -447,7 +447,7 @@ def sintetizar(relato: str, *, contexto: Contexto | None = None) -> Redacao:
     redacao = ler_resposta(resposta.choices[0].message.content or "")
     if not redacao.texto:
         raise IAIndisponivel("O relato não trouxe nada que virasse registro. Acrescente o que foi trabalhado e "
-                             "tente de novo — ou escreva à mão.")
+                             "tente de novo, ou escreva à mão.")
     return redacao
 
 
@@ -511,6 +511,6 @@ def _recado(erro: Exception) -> str:
         return ("O modelo de IA configurado no servidor não existe ou a chave não tem acesso a ele "
                 f"(OPENAI_MODELO). O registro escrito à mão continua funcionando. [{_detalhe_tecnico(erro)}]")
     if "timed out" in texto or "timeout" in type(erro).__name__.lower():
-        return "A OpenAI demorou demais para responder. Tente de novo — ou escreva o registro à mão."
-    return ("Não consegui falar com a OpenAI agora. O registro escrito à mão continua funcionando. "
+        return "A OpenAI demorou demais para responder. Tente de novo, ou escreva o registro à mão."
+    return ("A OpenAI não respondeu agora. O registro escrito à mão continua funcionando. "
             f"[{_detalhe_tecnico(erro)}]")

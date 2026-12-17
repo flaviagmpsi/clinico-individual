@@ -14,9 +14,9 @@ ordem em que ela importa.
       <div class="col-md-9 col-6 small">
         <div class="h4 mb-1">{% if presenca.presenca.percentual is not None %}{{ presenca.presenca.percentual }}%{% else %}—{% endif %}
           <span class="rotulo-numero">de presença</span></div>
-        <div><span class="fw-semibold">{{ presenca.presenca.presentes }}</span> presente{{ presenca.presenca.presentes|pluralize }} de {{ presenca.presenca.esperadas }} sessões que dependiam do paciente</div>
+        <div><span class="fw-semibold">{{ presenca.presenca.presentes }}</span> presente{{ presenca.presenca.presentes|pluralize }} de {{ presenca.presenca.esperadas }} sessões que dependiam de quem é atendido</div>
         <div><span class="fw-semibold">{{ presenca.presenca.faltas }}</span> falta{{ presenca.presenca.faltas|pluralize }} sem avisar ·
-          <span class="fw-semibold">{{ presenca.presenca.canceladas_pelo_cliente }}</span> cancelada{{ presenca.presenca.canceladas_pelo_cliente|pluralize }} pelo paciente</div>
+          <span class="fw-semibold">{{ presenca.presenca.canceladas_pelo_cliente }}</span> cancelada{{ presenca.presenca.canceladas_pelo_cliente|pluralize }} por paciente</div>
         <div class="text-muted mt-1">Fora da conta: {{ presenca.presenca.canceladas_pelo_profissional }} cancelada{{ presenca.presenca.canceladas_pelo_profissional|pluralize }} por você e
           {{ presenca.presenca.remarcadas }} remarcada{{ presenca.presenca.remarcadas|pluralize }}.</div>
       </div>

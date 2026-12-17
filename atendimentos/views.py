@@ -28,6 +28,7 @@ from agenda.grade import fora_da_grade
 from agenda.models import IntegracaoGoogle, Recorrencia
 from atendimentos import servicos
 from core.formatos import reais
+from core.generos import generizar
 from indicadores import estatisticas, horas, periodo
 from atendimentos.forms import (
     CadastroAvulsaForm,
@@ -281,7 +282,7 @@ class CadastrarAvulsa(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto["titulo"] = "Cadastrar consulta avulsa"
+        contexto["titulo"] = "Cadastrar sessão avulsa"
         contexto["origem_url"] = _origem_de(self.request)
         contexto["permite_prevista"] = True  # avulso: sessão futura entra na agenda como prevista (ADR-142)
         return contexto
@@ -380,8 +381,14 @@ def _cobranca_combinada(caso: Caso, dia: date) -> str:
     """
     condicao = caso.condicao_vigente(dia)
     if condicao is None:
-        return ("Ainda não há valor combinado com este paciente, então esta sessão não gera cobrança. "
-                "Combine o valor na ficha dele para o financeiro acompanhar.")
+        return generizar(
+            caso,
+            "Ainda não há valor combinado com esta paciente, então esta sessão não gera cobrança. "
+            "Combine o valor na ficha dela para o financeiro acompanhar.",
+            "Ainda não há valor combinado com este paciente, então esta sessão não gera cobrança. "
+            "Combine o valor na ficha dele para o financeiro acompanhar.",
+            f"Ainda não há valor combinado com {caso}, então esta sessão não gera cobrança. "
+            "Combine o valor na ficha para o financeiro acompanhar.")
     valor = reais(condicao.valor)
     if condicao.modalidade == CondicaoCobranca.Modalidade.MENSAL:
         return f"Mensalidade de {valor}: esta sessão já está na mensalidade do mês e não gera cobrança nova."
@@ -656,5 +663,5 @@ class RetomarAtendimento(LoginRequiredMixin, _ComCaso, View):
         except ValidationError as erro:
             messages.error(request, erro.messages[0])
             return _ficha_do_caso(caso)
-        messages.success(request, "Atendimento retomado. Defina a frequência — até lá, ele fica como avulso.")
+        messages.success(request, "Atendimento retomado. Defina a frequência. Até lá, ele fica como avulso.")
         return redirect("atendimentos:frequencia", caso_pk=caso.pk)

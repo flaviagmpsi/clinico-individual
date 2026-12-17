@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block titulo %}{% if object %}Editar{% else %}Novo{% endif %} paciente{% endblock %}
+{% block titulo %}{% if object %}Editar paciente{% else %}Novo cadastro{% endif %}{% endblock %}
 
 {% comment %}
 Campos agrupados por assunto, e não na ordem do model: quem cadastra tem o nome e o telefone à
 mão, e raramente o CEP. O que é obrigatório fica no topo; o resto pode esperar (ADR-012).
 {% endcomment %}
 
-{% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>{% if object %}{{ object.nome }}{% else %}Novo paciente{% endif %}{% endblock %}
-{% block titulo_pagina %}{% if object %}Editar {{ object.nome }}{% else %}Novo paciente{% endif %}{% endblock %}
+{% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span>{% if object %}{{ object.nome }}{% else %}Novo cadastro{% endif %}{% endblock %}
+{% block titulo_pagina %}{% if object %}Editar {{ object.nome }}{% else %}Novo cadastro{% endif %}{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'pacientes:lista' %}" class="btn btn-sm btn-link">Cancelar</a>
 {% endblock %}
@@ -18,8 +18,8 @@ mão, e raramente o CEP. O que é obrigatório fica no topo; o resto pode espera
 dele — nada vira paciente antes deste "Salvar".{% endcomment %}
 {% if convite %}
 <div class="alert alert-info py-2 small">
-  <strong>Revisão do cadastro enviado pelo paciente</strong> em {{ convite.respondido_em|date:"d/m/Y H:i" }}.
-  Confira o que ele preencheu e complete o que só você sabe — cobrança, modalidade, primeira sessão.
+  <strong>Revisão do cadastro enviado pelo link</strong> em {{ convite.respondido_em|date:"d/m/Y H:i" }}.
+  Confira o que foi preenchido e complete o que só você sabe: cobrança, modalidade e primeira sessão.
   {% if convite.respostas.responsavel.nome %}<br>Ao salvar, entra também o <strong>responsável legal</strong>:
     {{ convite.respostas.responsavel.nome }}{% if convite.respostas.responsavel.parentesco %} ({{ convite.respostas.responsavel.parentesco }}){% endif %}.{% endif %}
   {% if convite.respostas.pagador.nome %}<br>Ao salvar, quem paga fica registrado como <strong>{{ convite.respostas.pagador.nome }}</strong>.{% endif %}
@@ -70,12 +70,21 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-4">{% include "components/_campo.html" with campo=form.profissao %}</div>
-        {% comment %}E6: gênero preenchido pelo psicólogo (não vai ao link público). Texto com sugestões.{% endcomment %}
+        {% comment %}E6: gênero preenchido pelo psicólogo (não vai ao link público). Lista fechada desde 2026-12-17;
+        o "Qual?" aparece só com "Outro" (sem JavaScript, fica à vista com a ajuda dizendo para quando é).{% endcomment %}
         <div class="col-md-4">{% include "components/_campo.html" with campo=form.genero %}</div>
+        <div class="col-md-4" data-so-outro-genero>{% include "components/_campo.html" with campo=form.genero_descricao %}</div>
       </div>
-      <datalist id="generos-sugeridos">
-        {% for sugestao in generos %}<option value="{{ sugestao }}"></option>{% endfor %}
-      </datalist>
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const genero = document.getElementById("{{ form.genero.auto_id }}");
+          const qual = document.querySelector("[data-so-outro-genero]");
+          if (!genero || !qual) return;
+          const ajustar = () => { qual.hidden = genero.value !== "OUTRO"; };
+          genero.addEventListener("change", ajustar);
+          ajustar();
+        });
+      </script>
     </div>
   </div>
 
@@ -120,7 +129,7 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
       {% comment %}ADR-123: por sessão não escolhe vencimento — ele é o dia do atendimento. Sem JavaScript os
       campos aparecem, e o texto abaixo continua explicando qual vale para quem.{% endcomment %}
       <div class="form-text small mt-2" data-so-por-sessao>
-        Cobrança por sessão vence <strong>no dia do atendimento</strong>, e entra no financeiro quando você
+        Cobrança por sessão vence <strong>no dia da sessão</strong>, e entra no financeiro quando você
         registra que a sessão aconteceu. O alerta de vencido só aparece três dias depois, para registrar com
         atraso não pintar de vermelho quem já pagou.
       </div>
@@ -139,7 +148,7 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
         });
       </script>
       <div class="form-text small mt-2">
-        Quem paga é o próprio paciente. Se for outra pessoa — pai, cônjuge, empresa —, ajuste na ficha
+        Quem paga é a própria pessoa atendida. Se for outra pessoa (pai, cônjuge, empresa), ajuste na ficha
         depois de salvar.</div>
     </div>
   </div>

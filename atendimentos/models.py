@@ -32,7 +32,7 @@ class Consulta(TenantOwnedModel):
         AGENDADA = "AGENDADA", "Prevista"
         REALIZADA = "REALIZADA", "Presente"
         FALTOU = "FALTOU", "Faltou sem avisar"
-        CANCELADA_CLIENTE = "CANCELADA_CLIENTE", "Cliente cancelou"
+        CANCELADA_CLIENTE = "CANCELADA_CLIENTE", "Paciente cancelou"
         CANCELADA_PROFISSIONAL = "CANCELADA_PROFISSIONAL", "Profissional cancelou"
         REMARCADA = "REMARCADA", "Remarcada"
 
@@ -74,7 +74,7 @@ class Consulta(TenantOwnedModel):
     estado = models.CharField("Situação", max_length=24, choices=Estado.choices)
     cobrada = models.BooleanField(
         "Entra na cobrança", default=True,
-        help_text="Vem da situação. Só o cancelamento pelo cliente admite escolha (ADR-065).")
+        help_text="Vem da situação. Só o cancelamento feito por paciente admite escolha.")
     modalidade = models.CharField("Modalidade", max_length=10, choices=Paciente.Modalidade.choices,
                                   default=Paciente.Modalidade.PRESENCIAL)
 
@@ -82,15 +82,15 @@ class Consulta(TenantOwnedModel):
     # paga mensalidade, ou a de quem ainda não tem valor combinado (ADR-012). Vazio: vale a condição vigente.
     valor = models.DecimalField("Valor desta sessão", max_digits=10, decimal_places=2, null=True, blank=True,
                                 validators=[MinValueValidator(0)],
-                                help_text="Vazio: vale o valor combinado com o paciente.")
+                                help_text="Vazio: vale o valor combinado.")
 
     # ADR-068: a sessão remarcada diz **para quando** foi. O destino não é uma consulta — a sessão nova só
     # vira registro quando acontecer (ADR-060) —, é a sessão que a agenda passa a esperar naquele horário.
     remarcada_para = models.DateTimeField("Remarcada para", null=True, blank=True)
 
     class Meta:
-        verbose_name = "Consulta"
-        verbose_name_plural = "Consultas"
+        verbose_name = "Sessão"
+        verbose_name_plural = "Sessões"
         ordering = ["inicio"]
         indexes = [models.Index(fields=["psicologo", "inicio"], name="consulta_dono_inicio")]
         constraints = [
@@ -165,7 +165,7 @@ class Consulta(TenantOwnedModel):
             if outra.fim > self.inicio:
                 local = timezone.localtime(outra.inicio)
                 raise ValidationError(
-                    f"Horário ocupado: já existe consulta de {outra.caso} às {local:%H:%M} de {local:%d/%m}.")
+                    f"Horário ocupado: já existe sessão de {outra.caso} às {local:%H:%M} de {local:%d/%m}.")
 
 
 class Desfecho(TenantOwnedModel):
@@ -182,11 +182,13 @@ class Desfecho(TenantOwnedModel):
         ALTA = "ALTA", "Alta"
         DESISTENCIA = "DESISTENCIA", "Desistência"
         ENCAMINHAMENTO = "ENCAMINHAMENTO", "Encaminhamento"
-        INTERRUPCAO = "INTERRUPCAO", "Interrupção pelo psicólogo"
+        INTERRUPCAO = "INTERRUPCAO", "Interrupção por quem atende"
 
+    # Os rótulos vão também para o registro de encerramento do prontuário e para os relatórios: por isso falam de
+    # quem atende na terceira pessoa, sem gênero, e não com "você" (ADR-166).
     class Iniciativa(models.TextChoices):
-        PACIENTE = "PACIENTE", "Do paciente"
-        PSICOLOGO = "PSICOLOGO", "Do psicólogo"
+        PACIENTE = "PACIENTE", "Da pessoa atendida"
+        PSICOLOGO = "PSICOLOGO", "De quem atende"
 
     # Os dois tipos que já dizem de quem partiu. Alta e encaminhamento podem vir de qualquer lado.
     INICIATIVA_DO_TIPO = {Tipo.DESISTENCIA: Iniciativa.PACIENTE, Tipo.INTERRUPCAO: Iniciativa.PSICOLOGO}

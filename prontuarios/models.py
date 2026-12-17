@@ -21,6 +21,7 @@ from django.db import models
 
 from atendimentos.models import Consulta
 from core.auditoria import Auditado
+from core.generos import generizar
 from core.models import TenantOwnedModel, exigir_mesmo_dono
 from pacientes.models import Paciente
 
@@ -31,7 +32,8 @@ class VersaoCongelada(Exception):
 
 class Prontuario(Auditado, TenantOwnedModel):
     # `PROTECT` nos dois lados: prontuário tem guarda obrigatória e não sai junto com nada em silêncio (ADR-048).
-    consulta = models.ForeignKey(Consulta, on_delete=models.PROTECT, related_name="prontuarios")
+    consulta = models.ForeignKey(Consulta, on_delete=models.PROTECT, related_name="prontuarios",
+                                 verbose_name="sessão")
     paciente = models.ForeignKey(Paciente, on_delete=models.PROTECT, related_name="prontuarios")
 
     class Meta:
@@ -58,7 +60,9 @@ class Prontuario(Auditado, TenantOwnedModel):
             if self.consulta.estado != Consulta.Estado.REALIZADA:
                 raise ValidationError("Só sessão realizada tem prontuário.")
             if not self.consulta.caso.participacoes.filter(paciente_id=self.paciente_id).exists():
-                raise ValidationError("Este paciente não participa desta sessão.")
+                raise ValidationError(generizar(self.paciente, "Esta paciente não participa desta sessão.",
+                                                "Este paciente não participa desta sessão.",
+                                                "Esta pessoa não participa desta sessão."))
 
 
 class VersaoProntuario(Auditado, TenantOwnedModel):
@@ -263,7 +267,7 @@ class RascunhoAutomatico(Auditado, TenantOwnedModel):
 
     paciente = models.ForeignKey(Paciente, on_delete=models.CASCADE, related_name="rascunhos_automaticos")
     consulta = models.ForeignKey(Consulta, on_delete=models.CASCADE, null=True, blank=True,
-                                 related_name="rascunhos_automaticos")
+                                 related_name="rascunhos_automaticos", verbose_name="sessão")
     textos = models.JSONField("Textos", default=dict, blank=True)
     atualizado_em = models.DateTimeField("Guardado em", auto_now=True)
 

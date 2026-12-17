@@ -4,5 +4,7 @@ grupo do controle segmentado, que não tem um campo só para o `for` apontar.{% 
   {{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}
 </label>
 {{ campo }}
-{% if campo.help_text %}<div class="form-text small">{{ campo.help_text }}</div>{% endif %}
+{% comment %}O `id` termina em `_helptext` porque é o nome que o Django já põe no `aria-describedby` do campo: o leitor de
+tela lê a ajuda junto com o rótulo, sem atributo escrito à mão.{% endcomment %}
+{% if campo.help_text %}<div class="form-text small" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
 {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}

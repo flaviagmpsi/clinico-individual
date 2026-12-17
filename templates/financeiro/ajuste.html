@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load ajuda %}
 {% load formatos %}
+{% load generos %}
 {% block titulo %}Ajuste temporário · {{ caso }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'financeiro:mes' %}">Financeiro</a><span class="separa">›</span>Ajuste temporário{% endblock %}
-{% block titulo_pagina %}Ajuste temporário {% ajuda "ajuste" sozinho %}Troque o valor da mensalidade só durante um período. Depois dele, volta sozinho ao combinado {% if condicao %}(<strong class="text-body">{{ condicao.get_modalidade_display|lower }}, {{ condicao.valor|reais }}</strong>){% endif %}. O que já foi pago continua registrado.{% fimajuda %}<span class="apoio-titulo">{{ caso }}</span>{% endblock %}
+{% block titulo_pagina %}Ajuste temporário {% ajuda "ajuste" sozinho %}Troque o valor da mensalidade só durante um período. Depois dele, volta sozinho ao combinado {% if condicao %}(<strong class="text-body">{{ condicao.get_modalidade_display|lower }}, {{ condicao.valor|reais }}</strong>){% endif %}. O que já foi recebido continua registrado.{% fimajuda %}<span class="apoio-titulo">{{ caso }}</span>{% endblock %}
 {% block acoes_pagina %}
 <a href="{% if origem %}{{ origem }}{% else %}{{ ficha }}{% endif %}" class="btn btn-sm btn-outline-secondary">Voltar</a>
 {% endblock %}
@@ -34,7 +35,7 @@ editável. Nenhuma opção vem marcada: receber ou não nas férias é decisão 
         </div>
       </div>
       <fieldset class="mt-3">
-        <legend class="form-label small mb-1">Neste período, você recebe deste paciente? <span class="text-danger">*</span></legend>
+        <legend class="form-label small mb-1">{% generizar caso "desta paciente" "deste paciente" "" as de_quem %}Neste período, você recebe {% if de_quem %}{{ de_quem }}{% else %}de {{ caso }}{% endif %}? <span class="text-danger">*</span></legend>
         <div class="form-check">
           <input class="form-check-input" type="radio" name="recebe" value="sim" id="recebe-sim"{% if recebe == "sim" %} checked{% endif %}>
           <label class="form-check-label" for="recebe-sim">Recebo normalmente</label>

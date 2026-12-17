@@ -20,7 +20,7 @@ from django.views.generic import FormView, TemplateView
 
 from core.escopo import dispensa_escopo
 from pacientes import convites
-from pacientes.forms_convite import GENEROS_SUGERIDOS, CadastroPeloPacienteForm
+from pacientes.forms_convite import CadastroPeloPacienteForm
 from pacientes.models import ConviteDeCadastro
 
 _CHAVE_DO_LINK = "convite_recem_gerado"
@@ -134,7 +134,7 @@ class CadastroPeloPaciente(FormView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto.update(psicologo=self.convite.psicologo, generos=GENEROS_SUGERIDOS, esconder_barra=True)
+        contexto.update(psicologo=self.convite.psicologo, esconder_barra=True)
         return contexto
 
     def form_valid(self, form):

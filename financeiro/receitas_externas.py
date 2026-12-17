@@ -117,7 +117,7 @@ def receber(receita: ReceitaExterna, mes: date, *, recebido_em: date | None = No
     if not _ocorre_em(receita, mes):
         raise ValidationError("Este ganho não existe neste mês.")
     if recebido_em > timezone.localdate():
-        raise ValidationError("O recebimento se marca quando acontece — a data não pode estar no futuro.")
+        raise ValidationError("A data do recebimento não pode estar no futuro. Ele se marca quando acontece.")
     if RecebimentoExterno.objects.filter(receita=receita, mes=mes).exists():
         raise ValidationError("Este ganho já está marcado como recebido neste mês.")
     return RecebimentoExterno.objects.create(

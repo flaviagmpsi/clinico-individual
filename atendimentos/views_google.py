@@ -54,7 +54,7 @@ class IntegracaoGoogleView(LoginRequiredMixin, TemplateView):
             try:
                 contexto["agendas"] = google_leitura.agendas_para_escolher()
             except google_api.ErroDoGoogle:
-                contexto["agendas_recado"] = "Não consegui ler a lista das suas agendas no Google agora."
+                contexto["agendas_recado"] = "Não foi possível ler a lista das suas agendas no Google agora."
         return contexto
 
 
@@ -123,7 +123,7 @@ def escolher_agendas(request):
         try:
             escolhidas = google_leitura.escolher_agendas(integracao, request.POST.getlist("agenda"))
         except google_api.ErroDoGoogle:
-            messages.error(request, "Não consegui falar com o Google agora. Tente de novo daqui a pouco.")
+            messages.error(request, "O Google não respondeu agora. Tente de novo daqui a pouco.")
             return redirect("atendimentos:google")
         if escolhidas:
             messages.success(request, "Agendas atualizadas.")
@@ -158,9 +158,9 @@ def callback(request):
         integracao.save()
         google_sync.esquecer_mapas()  # calendário novo: os ids antigos apontariam para o que não existe mais
         enviadas = google_sync.ressincronizar()
-        messages.success(request, f"Agenda ligada ao Google. {enviadas} item(ns) enviado(s) ao calendário Polaris — Atendimentos.")
+        messages.success(request, f"Agenda ligada ao Google. {enviadas} item(ns) enviado(s) ao calendário “Polaris — Atendimentos”.")
     except google_api.ErroDoGoogle as erro:
-        messages.error(request, f"Não deu para conectar ao Google: {erro}")
+        messages.error(request, f"Não deu para conectar ao Google. {erro}")
     return redirect("atendimentos:google")
 
 
@@ -169,14 +169,14 @@ def _depois_de_permitir_trazer(request):
     try:
         autorizacao = google_api.trocar_codigo(request.GET["code"], _redirect_uri(request), google_api.ESCOPOS_TRAZER)
     except google_api.ErroDoGoogle as erro:
-        messages.error(request, f"Não deu para ligar ao Google: {erro}")
+        messages.error(request, f"Não deu para ligar ao Google. {erro}")
         return redirect("atendimentos:google")
     integracao, _ = IntegracaoGoogle.objects.get_or_create(psicologo=request.user)
     if not google_api.concedeu_trazer(autorizacao.escopos):
         if integracao.conectado:  # a credencial nova continua valendo para "Mandar"
             integracao.refresh_token, integracao.escopos = autorizacao.refresh_token, autorizacao.escopos
             integracao.save()
-        messages.error(request, "O Google não deu a permissão de ver seus eventos — na tela dele, as duas caixas "
+        messages.error(request, "O Google não deu a permissão de ver seus eventos. Na tela dele, as duas caixas "
                                 "precisam ficar marcadas. Tente ligar de novo.")
         return redirect("atendimentos:google")
     # A autorização incremental devolve uma credencial que vale para tudo o que ela já tinha dado: a de "Mandar" junto.
@@ -189,7 +189,7 @@ def _depois_de_permitir_trazer(request):
         messages.success(request, "Pronto: seus compromissos do Google aparecem na agenda. Escolha abaixo quais "
                                   "agendas entram.")
     except google_api.ErroDoGoogle:
-        messages.warning(request, "Ligado, mas não consegui ler a lista das suas agendas agora. Escolha abaixo "
+        messages.warning(request, "Ligado, mas a lista das suas agendas não carregou agora. Escolha abaixo "
                                   "quais entram quando ela aparecer.")
     return redirect("atendimentos:google")
 
@@ -202,7 +202,7 @@ def desconectar(request):
     integracao = _integracao(request)
     if integracao and integracao.conectado:
         if google_sync.desligar(integracao):
-            messages.success(request, "Desligado. O calendário Polaris — Atendimentos saiu da sua conta Google; "
+            messages.success(request, "Desligado. O calendário “Polaris — Atendimentos” saiu da sua conta Google, e "
                                       "sua agenda no Polaris continua igual.")
         else:
             messages.warning(request, "Desligado, mas o Google não deixou apagar o calendário agora. Apague "

@@ -88,6 +88,20 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
     cpf = models.CharField("CPF", max_length=11, unique=True, null=True, blank=True, validators=[cpf_valido])
     telefone = models.CharField("Telefone", max_length=20, blank=True, validators=[telefone_valido])
 
+    # Escrita de interface (2026-12-17): os textos que falam de quem atende seguem esta escolha ("Bem-vinda",
+    # "Bem-vindo" ou "Boas-vindas"), e a linha da assinatura nos documentos também. Nasce neutro: o sistema não
+    # adivinha o gênero de ninguém pelo nome. Quem escolhe as palavras é `core.generos.generizar`.
+    class Tratamento(models.TextChoices):
+        FEMININO = "feminino", "Feminino"
+        MASCULINO = "masculino", "Masculino"
+        NEUTRO = "neutro", "Neutro"
+
+    tratamento = models.CharField(
+        "Como você prefere ser tratada ou tratado nos textos do Polaris", max_length=9,
+        choices=Tratamento.choices, default=Tratamento.NEUTRO,
+        help_text="Muda as palavras que falam de você, como “Bem-vinda”, “Bem-vindo” ou “Boas-vindas”, e a linha "
+                  "da assinatura nos documentos.")
+
     # CRP em duas partes, e não em texto livre: a região é filtro e agrupamento em
     # relatório, e um campo único obrigaria a fatiar string em toda consulta (ADR-044).
     crp_regiao = models.CharField("Região do CRP", max_length=2, validators=[regiao_crp_valida])
@@ -132,7 +146,7 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
     # ADR-164: quem cura o acervo do Consultor (documentos, assuntos, orientações, o chat que ensina regra nova)
     # sem ser superusuária. Abre a curadoria e libera gravação **só** nas tabelas do acervo; o isolamento entre
     # contas continua inteiro. Marcado pela administradora, no admin.
-    curadora_do_consultor = models.BooleanField("Curadora do Consultor", default=False)
+    curadora_do_consultor = models.BooleanField("Curadoria do Consultor", default=False)
 
     # ADR-140: aparência, escolhida em Configurações. O tema vai para o <html> já do servidor, para o Noturno não
     # piscar; "Seguir o computador" é resolvido no navegador por prefers-color-scheme. Densidade Compacta reduz
@@ -201,7 +215,7 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
         help_text="Proposto a cada paciente que pagar por mês. Em mês mais curto, vale o último dia.")
     tipo_vencimento_mensalidade = models.CharField(
         "Vencimento da mensalidade em", max_length=8, choices=TipoDia.choices, default=TipoDia.DIA_FIXO,
-        help_text="Dia fixo (todo dia 10) ou dia útil (todo 5º dia útil) — ADR-063.")
+        help_text="Dia fixo (todo dia 10) ou dia útil (todo 5º dia útil).")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["nome_completo", "cpf", "crp_regiao", "crp_numero"]
@@ -209,8 +223,8 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
     objects = PsicologoManager()
 
     class Meta:
-        verbose_name = "Psicólogo"
-        verbose_name_plural = "Psicólogos"
+        verbose_name = "Conta"
+        verbose_name_plural = "Contas"
         constraints = [
             models.UniqueConstraint(fields=["crp_regiao", "crp_numero"], name="crp_unico"),
         ]

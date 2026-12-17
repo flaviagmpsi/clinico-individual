@@ -55,7 +55,7 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
               {% for c in marcadas %}
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" name="tirar" value="{{ c.pk }}" id="tirar-{{ c.pk }}" checked>
-                  <label class="form-check-label" for="tirar-{{ c.pk }}">{{ c.inicio|date:"l, d/m" }} às {{ c.inicio|time:"H:i" }} · {{ c.caso }}</label>
+                  <label class="form-check-label" for="tirar-{{ c.pk }}">{{ c.inicio|date:"l, d/m"|capfirst }} às {{ c.inicio|time:"H:i" }} · {{ c.caso }}</label>
                 </div>
               {% endfor %}
               <div class="form-text small mt-2">As marcadas saem da agenda sem virar cancelamento. Desmarque a que
@@ -83,12 +83,12 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
               {% else %}<span class="badge text-bg-light border"><i class="bi bi-calendar-event"></i> Marcada</span>{% endif %}
             </div>
             <div class="small" style="font-variant-numeric: tabular-nums">
-              {% if p.inicio == p.fim %}{{ p.inicio|date:"l, d/m/Y" }}{% else %}{{ p.inicio|date:"d/m/Y" }} a {{ p.fim|date:"d/m/Y" }}{% endif %}
+              {% if p.inicio == p.fim %}{{ p.inicio|date:"l, d/m/Y"|capfirst }}{% else %}{{ p.inicio|date:"d/m/Y" }} a {{ p.fim|date:"d/m/Y" }}{% endif %}
               · a agenda volta em {{ p.volta_em|date:"d/m" }}
             </div>
             {% if item.mensalistas %}
               <div class="small mt-2">
-                <div class="text-muted mb-1">Pagam por mês nessas datas — a mensalidade continua a mesma até você ajustar:</div>
+                <div class="text-muted mb-1">Pagam por mês nessas datas. A mensalidade continua a mesma até você ajustar:</div>
                 <ul class="list-unstyled mb-0">
                   {% for caso in item.mensalistas %}
                     <li class="py-1"><a class="link-paciente" href="{{ caso|ficha_do_caso }}">{{ caso }}</a> · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a></li>

@@ -26,14 +26,11 @@ _CEP = {**_NUM, "data-mascara": "cep", "data-busca-cep": "1", "placeholder": "00
 _SELECT = {"class": "form-select"}
 _CHECK = {"class": "form-check-input"}
 
-GENEROS_SUGERIDOS = ["Mulher cisgênero", "Homem cisgênero", "Mulher transgênero", "Homem transgênero",
-                     "Pessoa não binária", "Prefiro não informar"]
-
 _VAZIO = [("", "Selecione")]
 
 
-def _texto(rotulo, *, obrigatorio=False, tamanho=255, dica="", **atributos):
-    return forms.CharField(label=rotulo, required=obrigatorio, max_length=tamanho,
+def _texto(rotulo, *, obrigatorio=False, tamanho=255, dica="", ajuda="", **atributos):
+    return forms.CharField(label=rotulo, required=obrigatorio, max_length=tamanho, help_text=ajuda,
                            widget=forms.TextInput(attrs={**_TEXTO, "placeholder": dica, **atributos}))
 
 
@@ -63,10 +60,11 @@ class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
                                widget=forms.CheckboxInput(attrs=_CHECK),
                                help_text="Quem preenche é o responsável. Abre os campos de quem responde pela criança.")
     nome = _texto("Nome completo", obrigatorio=True, autofocus=True)
-    nome_social = _texto("Nome social", dica="Como prefere ser chamado(a), se for diferente")
+    nome_social = _texto("Nome social",
+                         ajuda="Opcional. Nome que você prefere usar, se for diferente do nome completo.")
     documento_tipo = forms.ChoiceField(
         label="Documento de identificação", required=False, initial="CPF",
-        choices=[("CPF", "Brasileiro (CPF)"), ("ESTRANGEIRO", "Estrangeiro (passaporte ou RNM)")],
+        choices=[("CPF", "Tenho CPF"), ("ESTRANGEIRO", "Não tenho CPF (passaporte ou RNM)")],
         widget=Segmentado())
     cpf = _cpf()
     documento_estrangeiro = _texto("Passaporte ou RNM", tamanho=40)
@@ -77,7 +75,7 @@ class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
                                      widget=forms.Select(attrs=_SELECT))
 
     # --- Contato ---
-    telefone = _telefone("Telefone do paciente")
+    telefone = _telefone("Seu telefone")
     email = forms.EmailField(label="E-mail", required=False, widget=forms.EmailInput(attrs=_TEXTO))
 
     # --- Responsável legal (só para criança e adolescente) ---
@@ -105,7 +103,7 @@ class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
     # --- Endereço ---
     pais = _texto("País", tamanho=60)
     cep = forms.CharField(label="CEP", required=False, max_length=12, widget=forms.TextInput(attrs=_CEP))
-    logradouro = _texto("Rua", dica="Rua, avenida ou estrada")
+    logradouro = _texto("Endereço (rua, avenida ou estrada)")
     numero = _texto("Número", tamanho=20)
     complemento = _texto("Complemento", tamanho=100, dica="Apto, bloco, referência")
     bairro = _texto("Bairro", tamanho=100)
@@ -119,7 +117,7 @@ class CadastroPeloPacienteForm(LimpaMascara, forms.Form):
     profissao = _texto("Profissão", tamanho=120)
     medicamento = forms.CharField(
         label="Medicamento em uso", required=False, max_length=1000,
-        widget=forms.Textarea(attrs={**_TEXTO, "rows": 2, "placeholder": "Se não usa nenhum, escreva “Nenhum”"}))
+        help_text="Se não usa nenhum, escreva “Nenhum”.", widget=forms.Textarea(attrs={**_TEXTO, "rows": 2}))
 
     # --- LGPD ---
     consentimento = forms.BooleanField(

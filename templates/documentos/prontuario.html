@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load generos %}
 {% block titulo %}Prontuário psicológico{% if paciente %} · {{ paciente.nome }}{% endif %}{% endblock %}
 
 {% block caminho %}{% if paciente %}{% include "pacientes/_ficha_caminho.html" with aba="prontuario" %}{% else %}<a href="{% url 'documentos:aba' %}">Documentos</a><span class="separa">›</span>Prontuário psicológico{% endif %}{% endblock %}
@@ -43,14 +44,14 @@ dos dois se está fazendo.
       <div class="card-body small">
         <p>{{ resumo }}</p>
         <div class="alert alert-info py-2 mb-3">
-          <strong>Este é o prontuário geral</strong> — o documento que reúne o atendimento e pode ser entregue ao
-          paciente ou a quem o solicitar. O registro de cada sessão você escreve na aba
-          <a href="{% url 'prontuarios:lista' %}{% if paciente %}?paciente={{ paciente.pk }}{% endif %}">Prontuário</a>;
-          ele entra aqui sozinho, na evolução.
+          <strong>Este é o prontuário geral.</strong> É o documento que reúne o atendimento e pode ser entregue ao
+          paciente ou a quem o solicitar. O registro de cada sessão se escreve na aba
+          <a href="{% url 'prontuarios:lista' %}{% if paciente %}?paciente={{ paciente.pk }}{% endif %}">Prontuário</a>
+          e entra aqui sozinho, na evolução.
         </div>
         <div class="alert alert-warning py-2 mb-3"><strong>Antes de entregar:</strong> {{ antes }}</div>
 
-        <div class="rotulo mb-2">Como o CFP espera o prontuário — e por quê</div>
+        <div class="rotulo mb-2">Como o CFP espera o prontuário, e por quê</div>
         {% for o in orientacoes %}
           <div class="mb-3">
             <div class="fw-semibold">{{ o.titulo }}</div>
@@ -74,14 +75,14 @@ dos dois se está fazendo.
       <div class="card-body py-2 small d-flex align-items-center flex-wrap gap-2">
         <label for="id_paciente" class="mb-0 fw-semibold">Paciente</label>
         <select name="paciente" id="id_paciente" class="form-select form-select-sm" style="max-width:320px" onchange="this.form.submit()">
-          {% if not paciente %}<option value="">Selecione o paciente</option>{% endif %}
+          {% if not paciente %}<option value="">Selecione</option>{% endif %}
           {% for p in pacientes %}
             <option value="{{ p.pk }}"{% if paciente and paciente.pk == p.pk %} selected{% endif %}>{{ p.nome }}</option>
           {% endfor %}
         </select>
         <span class="text-muted">
           {% if paciente %}A identificação e a evolução vêm do que já está no sistema.
-          {% else %}O prontuário é montado com o cadastro e os registros de sessão do paciente escolhido.{% endif %}
+          {% else %}O prontuário é montado com o cadastro e os registros de sessão da pessoa escolhida.{% endif %}
         </span>
       </div>
     </form>
@@ -101,8 +102,8 @@ dos dois se está fazendo.
 
     {% if not paciente %}
       <div class="card"><div class="card-body text-muted small text-center py-5">
-        {% if pacientes %}Escolha um paciente acima para abrir o prontuário dele.
-        {% else %}Cadastre um paciente para montar o prontuário dele.{% endif %}
+        {% if pacientes %}Escolha acima de quem é o prontuário.
+        {% else %}Cadastre um paciente para montar o prontuário.{% endif %}
       </div></div>
     {% else %}
     <form method="post" novalidate data-folha>
@@ -113,8 +114,8 @@ dos dois se está fazendo.
 
       <div class="faixa-de-ajuda" id="faixa-de-ajuda">
         <span class="nome"><i class="bi bi-lightbulb"></i> Preencha dentro do prontuário.</span>
-        <span class="texto">Aqui se escrevem a avaliação da demanda e o encerramento. A identificação vem do cadastro
-          e a evolução, dos registros de sessão — clique num espaço para ver o que o CFP espera ali.</span>
+        <span class="texto">Aqui se escrevem a avaliação da demanda e o encerramento. A identificação vem do cadastro,
+          e a evolução vem dos registros de sessão. Clique num espaço para ver o que o CFP espera ali.</span>
       </div>
 
       <div class="mesa">
@@ -136,8 +137,8 @@ dos dois se está fazendo.
             {% for responsavel in paciente.responsaveis.all %}
               <div class="linha-id"><span>Responsável legal:</span> {{ responsavel.nome }}{% if responsavel.parentesco %} ({{ responsavel.parentesco }}){% endif %}</div>
             {% endfor %}
-            <div class="linha-id"><span>Psicóloga(o) responsável:</span> {{ user.nome_completo }} — CRP {{ user.crp }}</div>
-            <p class="nota">Vem do cadastro. Para corrigir, <a href="{% url 'pacientes:editar' paciente.pk %}">edite a ficha do paciente</a>.</p>
+            <div class="linha-id"><span>{% generizar user "Psicóloga responsável:" "Psicólogo responsável:" "Profissional responsável:" %}</span> {{ user.nome_completo }} — CRP {{ user.crp }}</div>
+            <p class="nota">Vem do cadastro. Para corrigir, <a href="{% url 'pacientes:editar' paciente.pk %}">{% generizar paciente "edite a ficha da paciente" "edite a ficha do paciente" "edite a ficha" %}</a>.</p>
           </div>
 
           <div class="bloco">
@@ -163,7 +164,7 @@ dos dois se está fazendo.
               <div class="nota">Nenhuma sessão realizada ainda.</div>
             {% endfor %}
             <p class="nota">Montada com os registros de sessão confirmados, do mais antigo para o mais recente. Para
-              escrever ou editar um deles, vá aos <a href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}">registros de sessão deste paciente</a>.</p>
+              escrever ou editar um deles, vá aos <a href="{% url 'prontuarios:lista' %}?paciente={{ paciente.pk }}">{% generizar paciente "registros de sessão desta paciente" "registros de sessão deste paciente" "" as registros_de_quem %}{% if registros_de_quem %}{{ registros_de_quem }}{% else %}registros de sessão de {{ paciente.nome }}{% endif %}</a>.</p>
           </div>
 
           <div class="bloco">
@@ -188,8 +189,8 @@ dos dois se está fazendo.
             <i class="bi bi-file-earmark-word"></i> DOCX</button>
         </div>
         <span class="text-muted small ms-auto" style="max-width:420px">
-          Cada edição guarda a redação anterior. O arquivo leva só o que está salvo{% if folha.sem_registro %} —
-          {{ folha.sem_registro }} sess{{ folha.sem_registro|pluralize:"ão,ões" }} ainda sem registro confirmado{% endif %}.
+          Cada edição guarda a redação anterior. O arquivo leva só o que está salvo.{% if folha.sem_registro %}
+          {{ folha.sem_registro }} sess{{ folha.sem_registro|pluralize:"ão,ões" }} ainda {{ folha.sem_registro|pluralize:"está,estão" }} sem registro confirmado.{% endif %}
         </span>
       </div>
     </form>

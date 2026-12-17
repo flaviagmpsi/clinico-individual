@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load formatos %}
-{% block titulo %}Consulta · {{ consulta.caso }}{% endblock %}
+{% block titulo %}Sessão · {{ consulta.caso }}{% endblock %}
 
 {% block caminho %}<a href="{% url 'atendimentos:agenda' %}">Agenda</a><span class="separa">›</span>Sessão{% endblock %}
-{% block titulo_pagina %}Consulta<span class="apoio-titulo">{{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span>{% endblock %}
+{% block titulo_pagina %}Sessão<span class="apoio-titulo">{{ consulta.caso }}, {{ consulta.inicio|date:"d/m/Y H:i" }}</span>{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'atendimentos:agenda' %}?semana={{ consulta.inicio|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary">Voltar</a>
 {% endblock %}
@@ -11,7 +11,7 @@
 {% block conteudo %}
 
 <div class="alert alert-light border py-2 small" style="max-width:640px">
-  {% if consulta.avulsa %}Consulta avulsa{% else %}Da frequência ({{ consulta.recorrencia }}){% endif %} ·
+  {% if consulta.avulsa %}Sessão avulsa{% else %}Da frequência ({{ consulta.recorrencia }}){% endif %} ·
   {{ consulta.duracao }} minutos · {% if consulta.cobrada %}cobrada{% if consulta.valor %} por {{ consulta.valor|reais }} (valor desta sessão){% endif %}{% else %}não cobrada{% endif %}.
   Para mudar a data, exclua este cadastro e cadastre de novo.
   {% if consulta.remarcada_para %}
@@ -39,7 +39,7 @@
   {% include "atendimentos/_conflito_google.html" with conflitos=form.conflitos_google %}
   <div class="card mb-3">
     <div class="card-body">
-      {% include "atendimentos/_situacao.html" with campo=form.estado %}
+      {% include "atendimentos/_situacao.html" with campo=form.estado caso=consulta.caso %}
       <div class="form-check mt-2" data-so-para="CANCELADA_CLIENTE">
         {{ form.cobrar }}
         <label class="form-check-label" for="{{ form.cobrar.id_for_label }}">{{ form.cobrar.label }}</label>

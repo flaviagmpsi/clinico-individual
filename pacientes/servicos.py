@@ -16,6 +16,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from core.generos import generizar
 from pacientes.models import Caso, CondicaoCobranca, ContatoDeEmergencia, Paciente, Participacao
 
 
@@ -106,25 +107,26 @@ def motivo_para_nao_excluir(paciente: Paciente) -> str | None:
     função é a fonte da verdade da regra — a tela a usa para mostrar/bloquear, e `excluir_paciente` a usa para recusar.
     """
     casos = list(Caso.objects.filter(participacoes__paciente=paciente).prefetch_related("participacoes"))
+    este = generizar(paciente, "Esta paciente", "Este paciente", "Este cadastro")
     if any(caso.participacoes.count() > 1 for caso in casos):
-        return ("Este paciente participa de um atendimento de casal ou família. "
-                "Exclua esse atendimento antes de excluir o paciente.")
+        return (f"{este} participa de um atendimento de casal ou família. Exclua esse atendimento antes de excluir "
+                + generizar(paciente, "a paciente.", "o paciente.", "o cadastro."))
     if any(_tem_atendimento(caso) for caso in casos):
-        return ("Este paciente já tem atendimento registrado, e o prontuário tem guarda obrigatória de 5 anos "
-                "(Res. CFP 001/2009, Art. 4º). Arquive o paciente para manter os dados.")
+        return (f"{este} já tem sessão, pagamento ou encerramento registrado, e o prontuário tem guarda "
+                "obrigatória de 5 anos (Res. CFP 001/2009, Art. 4º). Arquive o cadastro para manter os dados.")
     # Documento emitido é registro documental (ADR-076). Nome reverso `documentos`, sem importar o app, que
     # depende deste (regra 5 de dependência). Rascunho não é registro de nada e sai junto na exclusão.
     if paciente.documentos.filter(emitido_em__isnull=False).exists():
-        return ("Este paciente tem documento psicológico emitido, que faz parte do registro documental e tem guarda "
-                "obrigatória. Arquive o paciente para manter os dados.")
+        return (f"{este} tem documento psicológico emitido, que faz parte do registro documental e tem guarda "
+                "obrigatória. Arquive o cadastro para manter os dados.")
     # A ficha do prontuário (ADR-079) pode existir antes da primeira sessão — a avaliação da demanda se escreve na
     # entrevista inicial. Escrita, é prontuário. Nome reverso, pelo mesmo motivo de `documentos`.
     if paciente.fichas_do_prontuario.exists():
-        return ("Este paciente já tem prontuário escrito, que tem guarda obrigatória. Arquive o paciente para manter "
+        return (f"{este} já tem prontuário escrito, que tem guarda obrigatória. Arquive o cadastro para manter "
                 "os dados.")
     # A anamnese (ADR-085) é registro clínico da entrevista inicial. Nome reverso, como acima.
     if hasattr(paciente, "anamnese"):
-        return ("Este paciente tem anamnese escrita, que é registro clínico de guarda obrigatória. Arquive o paciente "
+        return (f"{este} tem anamnese escrita, que é registro clínico de guarda obrigatória. Arquive o cadastro "
                 "para manter os dados.")
     return None
 
@@ -156,11 +158,11 @@ def excluir_caso_coletivo(caso: Caso) -> None:
     transformaria a exclusão de um casal com sessões agendadas num erro de servidor.
     """
     if caso.individual:
-        raise ValidationError("O atendimento individual acompanha o paciente e sai junto com ele.")
+        raise ValidationError("O atendimento individual acompanha o cadastro e sai junto com ele.")
     if _tem_atendimento(caso):
         raise ValidationError(
-            "Este atendimento já tem sessão registrada e não pode ser apagado — o prontuário tem guarda "
-            "obrigatória. Para encerrá-lo, registre o desfecho.")
+            "Este atendimento já tem sessão registrada e não pode ser apagado: o prontuário tem guarda "
+            "obrigatória. Para encerrá-lo, registre o encerramento.")
     caso.consultas.all().delete()
     caso.delete()
 

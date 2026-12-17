@@ -30,8 +30,8 @@ estar escrito antes de gravar — não descoberto depois, na cobrança.
 {% if agendada %}
   <div class="alert alert-warning py-2 small" style="max-width:720px">
     Já existe uma mudança agendada para {{ agendada.vigente_desde|date:"d/m/Y" }}
-    ({{ agendada.get_modalidade_display|lower }}, {{ agendada.valor|reais }}). Salvar aqui a substitui —
-    ela ainda não começou a valer, então nada depende dela.
+    ({{ agendada.get_modalidade_display|lower }}, {{ agendada.valor|reais }}). Salvar aqui substitui essa mudança.
+    Ela ainda não começou a valer, então nada depende dela.
   </div>
 {% endif %}
 

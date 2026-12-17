@@ -344,7 +344,7 @@ def _dia_de_exemplo(casos: dict, agora=None) -> tuple[int, int]:
 
 PSICOLOGOS = [
     {
-        "email": "ana@exemplo.com", "nome_completo": "Ana Ribeiro", "cpf": "11111111111",
+        "email": "ana@exemplo.com", "nome_completo": "Ana Ribeiro", "cpf": "11111111111", "tratamento": "feminino",
         "crp_numero": "111111", "abordagens": ["TCC", "TERAPIA_DO_ESQUEMA"],
         "outras_areas": ["AVALIACAO_NEUROPSICOLOGICA"], "assinatura": "ATIVA",
         "pacientes": [
@@ -496,7 +496,7 @@ PSICOLOGOS = [
         ],
     },
     {
-        "email": "bruno@exemplo.com", "nome_completo": "Bruno Carvalho", "cpf": "22222222222",
+        "email": "bruno@exemplo.com", "nome_completo": "Bruno Carvalho", "cpf": "22222222222", "tratamento": "masculino",
         "crp_numero": "222222", "abordagens": ["PSICANALISE"],
         # Bruno está no meio do teste grátis (ADR-094): é por ele que se vê o aviso de prazo no alto das telas.
         "assinatura": "TESTE",
@@ -635,7 +635,7 @@ class Command(BaseCommand):
                         "telefone": "31991234567", "email": "helena.prado@exemplo.com", "pais": "Brasil",
                         "cep": "30130110", "logradouro": "Avenida Afonso Pena", "numero": "1500",
                         "bairro": "Centro", "cidade": "Belo Horizonte", "uf": "MG",
-                        "genero": "Mulher cisgênero", "profissao": "Arquiteta", "medicamento": "Nenhum",
+                        "genero": "MULHER", "profissao": "Arquiteta", "medicamento": "Nenhum",
                         "contatos_de_emergencia": [
                             {"nome": "Rosa Prado", "parentesco": "mãe", "telefone": "31977776666"}],
                         "pagador": {"nome": "Caio Martins", "cpf": ""},

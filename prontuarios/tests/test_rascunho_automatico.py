@@ -38,7 +38,7 @@ class RascunhoDoRegistro(BaseTelasProntuario):
         self.client.post(self.url(), {"texto": "Texto que ficou pela metade."})
         tela = self.client.get(self.escrever())
         self.assertContains(tela, "Texto que ficou pela metade.")
-        self.assertContains(tela, "Recuperei o que você estava escrevendo")
+        self.assertContains(tela, "O que você estava escrevendo em")
         self.assertContains(tela, "data-recuperado")
 
     def test_texto_igual_ao_salvo_nao_e_guardado(self):
@@ -54,7 +54,7 @@ class RascunhoDoRegistro(BaseTelasProntuario):
         self.client.post(self.url(), {"texto": "Rascunho."})
         self.client.post(self.escrever(), {"texto": "Rascunho.", "acao": "confirmar"})
         self.assertFalse(RascunhoAutomatico.objetos_todos.exists())
-        self.assertNotContains(self.client.get(self.escrever()), "Recuperei")
+        self.assertNotContains(self.client.get(self.escrever()), "foi recuperado")
 
     def test_cancelar_edicao_apaga_e_volta_para_a_tela(self):
         self.entrar(self.ana)

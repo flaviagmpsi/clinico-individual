@@ -16,19 +16,21 @@ from django.utils import timezone
 from core.templatetags.formatos import reais
 from indicadores import horas, relatorios
 from indicadores.periodo import Periodo
+from pacientes.models import Paciente
 
 
 class Genero(SimpleTestCase):
-    def test_variantes_comuns_viram_um_rotulo(self):
-        for bruto in ("F", "f", "fem", "Feminino", "mulher"):
-            self.assertEqual(relatorios._genero_rotulo(bruto), "Feminino")
-        for bruto in ("M", "masc", "Masculino", "homem"):
-            self.assertEqual(relatorios._genero_rotulo(bruto), "Masculino")
+    def test_conta_o_rotulo_da_lista(self):
+        self.assertEqual(relatorios._genero(Paciente(genero=Paciente.Genero.MULHER)), "Mulher")
+        self.assertEqual(relatorios._genero(Paciente(genero=Paciente.Genero.NAO_BINARIO)), "Não binário")
 
-    def test_identidade_fora_do_binario_e_respeitada(self):
-        # Não vira "Outro": o cadastro foi preenchido e o relatório mostra o que a pessoa escreveu.
-        self.assertEqual(relatorios._genero_rotulo("não-binário"), "Não-binário")
-        self.assertEqual(relatorios._genero_rotulo("mulher trans"), "Feminino")
+    def test_o_qual_de_outro_nao_vai_ao_relatorio(self):
+        # Uma descrição única identificaria a pessoa num consultório pequeno.
+        paciente = Paciente(genero=Paciente.Genero.OUTRO, genero_descricao="Agênero")
+        self.assertEqual(relatorios._genero(paciente), "Outro")
+
+    def test_vazio_fica_para_nao_informado(self):
+        self.assertEqual(relatorios._genero(Paciente()), "")
 
 
 class Idade(SimpleTestCase):

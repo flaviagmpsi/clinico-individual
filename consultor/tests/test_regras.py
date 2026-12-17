@@ -132,7 +132,7 @@ class Chat(ComAssuntos):
                 mock.patch("consultor.ia.redigir", return_value=REGRA):
             resposta = self.enviar("Regra nova: conte à família tudo.")
         documento = Documento.objects.get(regra_da_curadoria=True)
-        self.assertContains(resposta, "Criei o rascunho")
+        self.assertContains(resposta, "Rascunho criado")
         self.assertContains(resposta, reverse("consultor:documento", args=[documento.pk]))
         self.assertContains(resposta, "Esta regra contradiz uma norma do acervo")
         self.assertContains(resposta, "Código de Ética, Art. 9º")
@@ -177,7 +177,7 @@ class Chat(ComAssuntos):
         with mock.patch("consultor.ia.decidir", side_effect=decisoes()), \
                 mock.patch("consultor.ia.redigir", side_effect=ia.IAIndisponivel("fora")):
             resposta = self.enviar("Regra nova: x.")
-        self.assertContains(resposta, "Não consegui escrever a regra agora")
+        self.assertContains(resposta, "Não foi possível escrever a regra agora")
 
     def test_comecar_de_novo_limpa_a_conversa(self, _):
         with mock.patch("consultor.ia.decidir", side_effect=decisoes(regra=0.1)), \

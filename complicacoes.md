@@ -5568,6 +5568,88 @@ continua valendo, menos a cor da quinzenal, que ela mesma pôs no roteiro.
 local, menos duas falhas antigas, de antes da rodada: `documentos` (`ArquivoDoPaciente`, "1 guardado") e as 16 de
 `assinaturas.tests.test_fluxo`. Telas conferidas no Claro e no Noturno, no computador e no celular (375px).
 
+## ADR-166 — Escrita de interface: o glossário dela, o texto que concorda com quem lê e o sistema que não fala em primeira pessoa (revisa a ADR-163 e o rótulo de gênero do E6)
+
+**Status:** ✅ Construída — 2026-12-17, na branch **`escrita`** (worktree `.claude/worktrees/escrita`), a partir da
+`main` de 2026-12-16. **Sem commit, push nem deploy** até a aprovação dela ("espere minha aprovação antes de qualquer
+commit").
+
+**Pedido da Flávia:** mudar **só o texto exibido** (rótulo, título, botão, ajuda, mensagem, opção de menu, título da
+aba, `aria-label`, `title`, e-mail, PDF, WhatsApp), nunca nome de campo, valor guardado, rota, URL nem o que a pessoa
+digitou; levantamento primeiro, com cada ocorrência e a proposta, e o ok dela antes de alterar.
+
+**Decisões dela (Grill-Me de 2026-12-17):**
+- **Glossário.** Sessão é cada encontro; atendimento é o vínculo ("Em atendimento", "Encerrar atendimento"); falta e
+  faltou, nunca ausente; dinheiro é Recebido / A receber / Total do mês, e "pendente" fica com a agenda. "Cadastrar
+  consulta avulsa" vira "Cadastrar sessão avulsa"; "Atendimento ONG" vira "Trabalho na ONG"; "Cliente cancelou" vira
+  "Paciente cancelou" (o valor `CANCELADA_CLIENTE` fica).
+- **Google Agenda.** O título do evento passa a "Sessão — Marina" (o Polaris reenvia os eventos uma vez, porque a
+  assinatura de cada um muda); o nome do calendário **"Polaris — Atendimentos" fica**.
+- **Gênero de quem atende.** Campo novo na conta, `Psicologo.tratamento` (Feminino / Masculino / Neutro), no perfil e
+  no primeiro passo do cadastro; **as contas que já existem nascem Neutro** — o sistema não adivinha gênero pelo nome.
+  Vale para as saudações, as mensagens e a linha da assinatura dos documentos ("Psicóloga responsável", "Psicólogo
+  responsável", "Profissional responsável").
+- **Gênero do paciente** deixa de ser texto livre: **Mulher, Homem, Não binário, Gênero fluido, Outro (com "Qual?") e
+  Prefiro não informar**. Cis e trans saem da lista (mulher trans é mulher; o cadastro deixa de pedir o que não usa).
+  **Só Mulher e Homem mudam o texto**; as outras opções, e o vazio, deixam o texto neutro. O link de cadastro continua
+  sem perguntar gênero (E6). O estado civil guarda o mesmo valor e é mostrado na concordância do paciente ("Solteira",
+  "Solteiro", "Solteira ou solteiro"); no formulário, o rótulo é neutro.
+- **Conversão do que já estava guardado** (migração `pacientes.0016`, exceção à regra dela de não mudar valor
+  guardado, autorizada): "Mulher cisgênero/transgênero", "Feminino", "F" → Mulher; "Homem…", "Masculino" → Homem;
+  "Pessoa não binária" → Não binário; o que fala em fluido → Gênero fluido; "Prefiro não informar" continua; qualquer
+  outro texto → Outro, com o texto original no "Qual?". Desfazer volta os rótulos; a marca de cis ou trans não volta.
+- **Pronomes.** "Seu perfil", "Sair da conta", "Seus horários"; o sistema nunca fala em primeira pessoa ("Não
+  consegui" → "Não foi possível…"). A fala da própria usuária num botão ou numa escolha fica ("Esqueci a minha senha").
+- **Estilo.** Instrução sai de dentro do campo e vai para a ajuda embaixo dele, ligada ao campo para o leitor de tela;
+  mês e dia da semana em minúscula no meio da frase, com maiúscula quando abrem um título ("Dezembro de 2026"); frases
+  curtas no lugar dos travessões, com o mesmo sentido; botão com maiúscula; sucesso no passado, sem "!".
+- **Campo de medicamento:** "Se não usa nenhum, escreva “Nenhum”" nos dois formulários: vazio quer dizer "ainda não
+  sei".
+- **Consultor:** o aviso de sigilo sai de dentro do campo (revê a decisão de 2026-12-02) e fica embaixo dele, sempre à
+  vista.
+- **Decisões menores:** "atendimento registrado" (motivo para não excluir) vira "sessão, pagamento ou encerramento
+  registrado", que é o que o código confere; "sai da pendência" vira "deixa de contar como a receber"; o aviso da
+  rodada de testes não estava fixo (fecha com "Entendi") e só perdeu o travessão.
+- **Tela de entrada:** "Gestão para a clínica de psicologia" e "Acesso exclusivo de quem atende." (textos dela,
+  do pedido do celular, aplicados aqui para as duas branches não disputarem a mesma linha).
+
+**Decisões de arquitetura:**
+- **Uma função para o gênero:** `core.generos.generizar(alguem, feminino, masculino, neutro)` e a tag
+  `{% generizar %}` (`core/templatetags/generos.py`). "Alguém" é qualquer objeto com `tratamento`: a conta guarda,
+  o paciente deriva do gênero (`Paciente.tratamento`), o caso de um segue o paciente e o casal é neutro
+  (`Caso.tratamento`). A forma neutra é construção sem gênero, nunca "/", "(a)", "x" ou "@".
+- **Mês e dia em minúscula na formatação, não em cada tela:** `locale/pt_BR/LC_MESSAGES/django.po` passa na frente do
+  Django (`LOCALE_PATHS`) só para os nomes de mês e de dia; o `.mo` é gerado por `manage.py compilar_traducoes` (o
+  build do Render não tem o gettext do sistema) e vai no commit. Onde o nome abre a linha, o template usa `|capfirst`.
+  `Recorrencia.__str__` também passou a minúscula ("semanal · segunda-feira, 15:00").
+- **Ajuda ligada ao campo:** `components/_campo.html` dá ao texto de ajuda o `id` `<campo>_helptext`, o nome que o
+  Django já põe no `aria-describedby`.
+- **O relatório de perfil conta o rótulo da lista** e não mostra o "Qual?" de "Outro": num consultório pequeno, uma
+  descrição única identificaria a pessoa.
+- **Opções do encerramento na terceira pessoa:** "Interrupção por quem atende", "Da pessoa atendida", "De quem atende".
+  Elas entram também no texto sugerido para o registro de encerramento do prontuário e no relatório de perfil, onde
+  "você" e "sua" ficariam na voz errada; só a ajuda do formulário fala com quem preenche.
+- **Documentos:** a linha da assinatura segue a conta (o catálogo guarda a forma neutra; `Campo.rotulo_para`), e o
+  termo de entrega concorda por `<<feminino|masculino|neutro>>` no gabarito (`documentos.modelos.concordar`). O modelo
+  de **Autorização** (Res. CFP 13/2022, Anexo I) continua com "portador(a)": é a redação do anexo, a conferir antes.
+  "Autora(or)" na identificação de relatório e parecer ficou para decidir.
+- **O nome interno do dono de todo dado** (`TenantOwnedModel.psicologo`) não mudou de rótulo: não aparece em tela e
+  geraria uma migração em cada app.
+
+**Migrações:** `contas.0019` e `pacientes.0016` (campos novos e a conversão do gênero, reversível) e uma
+`textos_da_interface` em agenda, atendimentos, consultor, contas, documentos, pacientes e prontuarios, que só trocam
+rótulo, ajuda e nome de opção (nenhuma muda coluna, valor ou padrão).
+
+**Prova de que nenhum valor guardado mudou:** um despejo de todos os 53 modelos (tabela, coluna, tipo, valores de
+opção e padrão) e das 392 rotas, na `main` e na `escrita`: iguais, menos os três campos aprovados
+(`Psicologo.tratamento`, a lista de `Paciente.genero` e `Paciente.genero_descricao`). A conversão foi rodada e
+desfeita num banco local com textos antigos de verdade ("Homem cisgênero", "Mulher transgênero", "F", "Agênero").
+
+**Conferência:** as telas da conta de exemplo abertas com tratamento feminino, masculino e neutro, com pacientes Mulher,
+Homem, Não binário e Outro: "Psicóloga/Psicólogo/Profissional responsável", "desta paciente/deste paciente/deste
+cadastro" e a recusa de exclusão concordam, sem erro em nenhuma tela.
+
+
 ## Impeditivos
 
 | # | Impeditivo | Situação |

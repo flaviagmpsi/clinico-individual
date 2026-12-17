@@ -126,7 +126,7 @@ def _criar_conta_rica(modelo: dict, senha: str) -> Psicologo:
             "telefone": "31991234567", "email": "helena.prado@exemplo.com", "pais": "Brasil",
             "cep": "30130110", "logradouro": "Avenida Afonso Pena", "numero": "1500",
             "bairro": "Centro", "cidade": "Belo Horizonte", "uf": "MG",
-            "genero": "Mulher cisgênero", "profissao": "Arquiteta", "medicamento": "Nenhum",
+            "genero": "MULHER", "profissao": "Arquiteta", "medicamento": "Nenhum",
             "contatos_de_emergencia": [{"nome": "Rosa Prado", "parentesco": "mãe", "telefone": "31977776666"}],
             "pagador": {"nome": "Caio Martins", "cpf": ""},
         })
@@ -161,6 +161,8 @@ class Command(BaseCommand):
         parser.add_argument("--email", required=True, help="E-mail de login da conta demo.")
         parser.add_argument("--senha", required=True, help="Senha da conta demo.")
         parser.add_argument("--nome", default="Marina Souza", help="Nome completo do psicólogo fictício.")
+        parser.add_argument("--tratamento", default="feminino", choices=["feminino", "masculino", "neutro"],
+                            help="Como os textos tratam a conta (o padrão acompanha o nome padrão).")
         parser.add_argument("--crp", default="999999", help="Número do CRP (a região é 04).")
         parser.add_argument("--cpf", default="32132132100", help="CPF fictício do psicólogo.")
         parser.add_argument("--em-producao", action="store_true",
@@ -182,6 +184,8 @@ class Command(BaseCommand):
         base = dict(PSICOLOGOS[0])
         base["email"] = o["email"]
         base["nome_completo"] = o["nome"]
+        # O nome é escolhido na linha de comando: o tratamento nos textos não se adivinha por ele.
+        base["tratamento"] = o["tratamento"]
         base["cpf"] = o["cpf"]
         base["crp_numero"] = o["crp"]
         teto = max(o["historia_max"], 0)

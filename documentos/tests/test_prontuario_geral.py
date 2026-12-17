@@ -86,7 +86,7 @@ class OndeMora(BaseProntuarioGeral):
         na_ficha = self.client.get(reverse("documentos:aba") + f"?paciente={self.marcos.pk}")
         self.assertContains(na_ficha, "Prontuário psicológico")
         self.assertContains(na_ficha, reverse("documentos:prontuario", args=[self.marcos.pk]))
-        self.assertNotContains(na_ficha, ">Prontuário geral<")  # não é mais uma sub-aba
+        self.assertNotContains(na_ficha, ">Prontuário geral</a>")  # não é mais uma sub-aba
         # a visão geral, sem paciente, continua oferecendo o prontuário
         self.assertContains(self.client.get(reverse("documentos:aba")), reverse("documentos:escolher_prontuario"))
 
@@ -100,7 +100,7 @@ class OndeMora(BaseProntuarioGeral):
         self.entrar(self.ana)
         resposta = self.client.get(reverse("documentos:escolher_prontuario"))
         self.assertContains(resposta, "Quatro partes, e nenhuma é opcional")
-        self.assertContains(resposta, "Escolha um paciente")
+        self.assertContains(resposta, "Escolha acima de quem é o prontuário")
         self.assertContains(resposta, "Marcos Geral")
         self.assertNotContains(resposta, "Carla Geral")
         self.assertNotContains(resposta, 'name="demanda"')

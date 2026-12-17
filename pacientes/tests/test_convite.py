@@ -423,7 +423,7 @@ class TelasDoPsicologo(BaseTelas):
         self.assertContains(self.client.get(reverse("pacientes:convites")), "Respondido — revisar")
         revisar = reverse("pacientes:novo") + f"?convite={self.convite.pk}"
         resposta = self.client.get(revisar)
-        self.assertContains(resposta, "Revisão do cadastro enviado pelo paciente")
+        self.assertContains(resposta, "Revisão do cadastro enviado pelo link")
         self.assertContains(resposta, 'value="Helena Prado"')
         self.assertContains(resposta, 'value="Rosa Prado"')
         iniciais = resposta.context["form"].initial

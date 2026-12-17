@@ -421,6 +421,6 @@ def trocar_codigo(codigo: str, redirect_uri: str, escopos: list[str] = ESCOPOS_M
         raise ErroDoGoogle(str(erro))
     refresh_token = getattr(fluxo.credentials, "refresh_token", None)
     if not refresh_token:
-        raise ErroDoGoogle("O Google não devolveu refresh token — reautorize com 'prompt=consent'.")
+        raise ErroDoGoogle("O Google não completou a permissão. Tente ligar de novo.")
     concedidos = token.get("scope", "")
     return Autorizacao(refresh_token, " ".join(concedidos) if isinstance(concedidos, list) else concedidos)

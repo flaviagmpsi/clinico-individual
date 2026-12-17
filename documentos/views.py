@@ -75,6 +75,7 @@ class _Escrever(LoginRequiredMixin, FormView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["modelo"] = self.modelo()
+        kwargs["psicologo"] = self.request.user
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -165,8 +166,10 @@ class Imprimir(LoginRequiredMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         documento = get_object_or_404(Documento.objects.select_related("paciente"), pk=self.kwargs["pk"])
         auditoria.registrar(auditoria.Acao.VER, documento)
-        contexto.update(documento=documento, folha=modelos.compor(documento.definicao, documento.dados),
-                        faltando=servicos.faltando(documento) if documento.rascunho else [])
+        contexto.update(documento=documento,
+                        folha=modelos.compor(documento.definicao, documento.dados, self.request.user),
+                        faltando=[campo.rotulo_para(self.request.user) for campo in servicos.faltando(documento)]
+                        if documento.rascunho else [])
         return contexto
 
 
@@ -183,7 +186,7 @@ class Baixar(LoginRequiredMixin, View):
             raise Http404("Formato desconhecido.")
         documento = get_object_or_404(Documento.objects.select_related("paciente"), pk=self.kwargs["pk"])
         gerar, tipo = gerador
-        folha = {**modelos.compor(documento.definicao, documento.dados),
+        folha = {**modelos.compor(documento.definicao, documento.dados, request.user),
                  "timbre": exportacao.timbre_de(request.user), "rascunho": documento.rascunho}
         auditoria.registrar(auditoria.Acao.EXPORTAR, documento)
         nome = slugify(f"{documento.nome} {documento.atendido}") or "documento"

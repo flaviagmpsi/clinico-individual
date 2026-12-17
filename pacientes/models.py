@@ -20,6 +20,7 @@ from core.auditoria import Auditado
 from core.calendario import MAIOR_DIA_UTIL, TipoDia, data_no_mes, descrever_dia
 from core.enderecos import codigo_postal_de_fora, no_brasil, telefone_de_qualquer_pais
 from core.formatos import reais
+from core.generos import FEMININO, MASCULINO, NEUTRO, generizar
 from core.models import TenantOwnedModel
 
 # Formato exato, e não só "dígitos": `^\d*$` aceitava CPF "1". Todos admitem vazio porque os
@@ -56,13 +57,27 @@ class Paciente(Auditado, TenantOwnedModel):
         INDIGENA = "INDIGENA", "Indígena"
         NAO_INFORMA = "NAO_INFORMA", "Prefiro não informar"
 
+    # Escrita de interface (2026-12-17): lista fechada, no lugar do texto livre com sugestões. O relatório conta
+    # certo e os textos sabem a concordância: só Mulher e Homem mudam as palavras; as outras opções, e o vazio,
+    # deixam o texto neutro. Cis e trans não entram: mulher trans é mulher, e o cadastro não pede o que não usa.
+    # "Outro" tem o campo ao lado (`genero_descricao`), onde também ficou o texto antigo que não cabia na lista.
+    class Genero(models.TextChoices):
+        MULHER = "MULHER", "Mulher"
+        HOMEM = "HOMEM", "Homem"
+        NAO_BINARIO = "NAO_BINARIO", "Não binário"
+        GENERO_FLUIDO = "GENERO_FLUIDO", "Gênero fluido"
+        OUTRO = "OUTRO", "Outro"
+        NAO_INFORMA = "NAO_INFORMA", "Prefiro não informar"
+
+    # O valor guardado não muda; o rótulo da lista é neutro, porque o formulário não sabe o gênero de quem
+    # preenche. Na ficha, `estado_civil_exibido` concorda com o paciente.
     class EstadoCivil(models.TextChoices):
-        SOLTEIRO = "SOLTEIRO", "Solteiro(a)"
-        CASADO = "CASADO", "Casado(a)"
+        SOLTEIRO = "SOLTEIRO", "Solteira ou solteiro"
+        CASADO = "CASADO", "Casada ou casado"
         UNIAO_ESTAVEL = "UNIAO_ESTAVEL", "União estável"
-        SEPARADO = "SEPARADO", "Separado(a)"
-        DIVORCIADO = "DIVORCIADO", "Divorciado(a)"
-        VIUVO = "VIUVO", "Viúvo(a)"
+        SEPARADO = "SEPARADO", "Separada ou separado"
+        DIVORCIADO = "DIVORCIADO", "Divorciada ou divorciado"
+        VIUVO = "VIUVO", "Viúva ou viúvo"
 
     nome = models.CharField("Nome completo", max_length=255)
     # ADR-081. Nome social é o nome pelo qual a pessoa é tratada: quando existe, é o que as telas mostram ao lado
@@ -70,7 +85,8 @@ class Paciente(Auditado, TenantOwnedModel):
     nome_social = models.CharField("Nome social", max_length=255, blank=True)
     # Raça/cor e gênero são **dado sensível** (LGPD, Art. 5º, II): sempre opcionais, nunca inferidos.
     raca_cor = models.CharField("Raça/cor", max_length=12, choices=RacaCor.choices, blank=True)
-    genero = models.CharField("Gênero", max_length=60, blank=True)
+    genero = models.CharField("Gênero", max_length=60, choices=Genero.choices, blank=True)
+    genero_descricao = models.CharField("Qual gênero", max_length=60, blank=True)
     estado_civil = models.CharField("Estado civil", max_length=15, choices=EstadoCivil.choices, blank=True)
     profissao = models.CharField("Profissão", max_length=120, blank=True)
     # Para quem não tem CPF por não ser brasileiro: passaporte ou RNM, como texto.
@@ -119,7 +135,7 @@ class Paciente(Auditado, TenantOwnedModel):
         validators=[MinValueValidator(1), MaxValueValidator(168)])
     whatsapp_consentimento_em = models.DateField(
         "Consentimento para WhatsApp em", null=True, blank=True,
-        help_text="Data em que o paciente consentiu receber lembretes por WhatsApp.")
+        help_text="Data do consentimento para receber lembretes por WhatsApp.")
     # Quando o lembrete de sessão foi ligado ou teve a antecedência mudada. Quem liga depois da hora do aviso da
     # próxima sessão não fica sem ele: o lembrete sai no disparo seguinte, se a sessão ainda não começou (Flávia,
     # 2026-12-08). Vazio: ligado antes de existir este campo, vale a janela comum.
@@ -147,6 +163,26 @@ class Paciente(Auditado, TenantOwnedModel):
     def mora_no_brasil(self) -> bool:
         return no_brasil(self.pais)
 
+    @property
+    def tratamento(self) -> str:
+        """A concordância dos textos sobre este paciente, para `core.generos.generizar`."""
+        return {self.Genero.MULHER: FEMININO, self.Genero.HOMEM: MASCULINO}.get(self.genero, NEUTRO)
+
+    @property
+    def genero_exibido(self) -> str:
+        if self.genero == self.Genero.OUTRO and self.genero_descricao:
+            return self.genero_descricao
+        return self.get_genero_display()
+
+    @property
+    def estado_civil_exibido(self) -> str:
+        """O estado civil na concordância do paciente: "Solteira", "Solteiro" ou "Solteira ou solteiro"."""
+        if not self.estado_civil:
+            return ""
+        neutro = self.get_estado_civil_display()
+        feminino, _, masculino = neutro.partition(" ou ")
+        return generizar(self, feminino, masculino.capitalize() or feminino, neutro)
+
     def clean(self):
         """O formato de telefone e de CEP é o do país (ADR-082).
 
@@ -168,6 +204,9 @@ class Paciente(Auditado, TenantOwnedModel):
             self.estado_exterior = ""
         else:
             self.uf = ""
+        # O "Qual?" só vale para "Outro": desmarcado, o texto não fica gravado escondido.
+        if self.genero != self.Genero.OUTRO:
+            self.genero_descricao = ""
 
     @property
     def endereco(self) -> str:
@@ -245,6 +284,12 @@ class Caso(TenantOwnedModel):
     @property
     def individual(self) -> bool:
         return self.participacoes.count() == 1
+
+    @property
+    def tratamento(self) -> str:
+        """Caso de um concorda com o paciente; casal e família, com ninguém em particular (`core.generos`)."""
+        pessoas = list(self.pacientes.all()[:2])
+        return pessoas[0].tratamento if len(pessoas) == 1 else NEUTRO
 
     def condicao_vigente(self, em=None):
         """A condição de cobrança valendo numa data — por padrão, hoje.
@@ -429,7 +474,7 @@ class ResponsavelLegal(Auditado, TenantOwnedModel):
     guarda = models.CharField("Guarda", max_length=15, choices=Guarda.choices, default=Guarda.NAO_INFORMADA)
     detem_guarda = models.BooleanField(
         "Detém a guarda", default=True,
-        help_text="Em guarda unilateral, só quem a detém autoriza o atendimento (ADR-014).")
+        help_text="Em guarda unilateral, só quem a detém autoriza o atendimento.")
 
     class Meta:
         verbose_name = "Responsável legal"
@@ -495,7 +540,7 @@ class ConviteDeCadastro(TenantOwnedModel):
 
     token_hash = models.CharField("Hash do token", max_length=64, unique=True, editable=False)
     rotulo = models.CharField("Para quem é", max_length=120, blank=True,
-                              help_text="Só para você reconhecer o link na lista. O paciente não vê.")
+                              help_text="Só para você reconhecer o link na lista. Quem recebe o link não vê.")
     expira_em = models.DateTimeField("Expira em")
     respondido_em = models.DateTimeField("Respondido em", null=True, blank=True)
     respostas = models.JSONField("Respostas", default=dict, blank=True)

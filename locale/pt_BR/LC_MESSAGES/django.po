@@ -1,0 +1,186 @@
+# Os nomes de mês e de dia da semana em minúscula (escrita de interface, 2026-12-17).
+#
+# O português escreve "segunda-feira, 14 de dezembro" com minúscula, e o Django em pt_BR devolve "Segunda-feira" e
+# "Dezembro". Corrigir aqui vale para todo `|date` e todo `date_format`, em vez de um `|lower` em cada tela. Onde o
+# nome abre um título ou uma frase, o template usa `|capfirst`.
+#
+# Depois de mudar este arquivo: `python manage.py compilar_traducoes`, e commit do .po e do .mo.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Monday"
+msgstr "segunda-feira"
+
+msgid "Tuesday"
+msgstr "terça-feira"
+
+msgid "Wednesday"
+msgstr "quarta-feira"
+
+msgid "Thursday"
+msgstr "quinta-feira"
+
+msgid "Friday"
+msgstr "sexta-feira"
+
+msgid "Saturday"
+msgstr "sábado"
+
+msgid "Sunday"
+msgstr "domingo"
+
+msgid "Mon"
+msgstr "seg"
+
+msgid "Tue"
+msgstr "ter"
+
+msgid "Wed"
+msgstr "qua"
+
+msgid "Thu"
+msgstr "qui"
+
+msgid "Fri"
+msgstr "sex"
+
+msgid "Sat"
+msgstr "sáb"
+
+msgid "Sun"
+msgstr "dom"
+
+msgid "January"
+msgstr "janeiro"
+
+msgid "February"
+msgstr "fevereiro"
+
+msgid "March"
+msgstr "março"
+
+msgid "April"
+msgstr "abril"
+
+msgid "May"
+msgstr "maio"
+
+msgid "June"
+msgstr "junho"
+
+msgid "July"
+msgstr "julho"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "September"
+msgstr "setembro"
+
+msgid "October"
+msgstr "outubro"
+
+msgid "November"
+msgstr "novembro"
+
+msgid "December"
+msgstr "dezembro"
+
+msgctxt "alt. month"
+msgid "January"
+msgstr "janeiro"
+
+msgctxt "alt. month"
+msgid "February"
+msgstr "fevereiro"
+
+msgctxt "alt. month"
+msgid "March"
+msgstr "março"
+
+msgctxt "alt. month"
+msgid "April"
+msgstr "abril"
+
+msgctxt "alt. month"
+msgid "May"
+msgstr "maio"
+
+msgctxt "alt. month"
+msgid "June"
+msgstr "junho"
+
+msgctxt "alt. month"
+msgid "July"
+msgstr "julho"
+
+msgctxt "alt. month"
+msgid "August"
+msgstr "agosto"
+
+msgctxt "alt. month"
+msgid "September"
+msgstr "setembro"
+
+msgctxt "alt. month"
+msgid "October"
+msgstr "outubro"
+
+msgctxt "alt. month"
+msgid "November"
+msgstr "novembro"
+
+msgctxt "alt. month"
+msgid "December"
+msgstr "dezembro"
+
+msgctxt "abbrev. month"
+msgid "Jan."
+msgstr "jan."
+
+msgctxt "abbrev. month"
+msgid "Feb."
+msgstr "fev."
+
+msgctxt "abbrev. month"
+msgid "March"
+msgstr "março"
+
+msgctxt "abbrev. month"
+msgid "April"
+msgstr "abril"
+
+msgctxt "abbrev. month"
+msgid "May"
+msgstr "maio"
+
+msgctxt "abbrev. month"
+msgid "June"
+msgstr "junho"
+
+msgctxt "abbrev. month"
+msgid "July"
+msgstr "julho"
+
+msgctxt "abbrev. month"
+msgid "Aug."
+msgstr "ago."
+
+msgctxt "abbrev. month"
+msgid "Sept."
+msgstr "set."
+
+msgctxt "abbrev. month"
+msgid "Oct."
+msgstr "out."
+
+msgctxt "abbrev. month"
+msgid "Nov."
+msgstr "nov."
+
+msgctxt "abbrev. month"
+msgid "Dec."
+msgstr "dez."

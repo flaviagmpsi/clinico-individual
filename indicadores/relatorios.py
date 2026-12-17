@@ -9,12 +9,11 @@ Dois destinos, um `Relatorio`:
 - o arquivo (PDF/DOCX), montado por `core.exportacao` a partir de `folha_de` — um relatório **assinado** pelo
   psicólogo, porque é ele quem atesta a própria atividade.
 
-**Degradar com honestidade (ADR-012):** a demografia depende de campos opcionais do cadastro (`genero` é texto
-livre; nascimento, cidade e UF podem faltar). O perfil conta só quem tem o dado e mostra "não informado" à parte;
+**Degradar com honestidade (ADR-012):** a demografia depende de campos opcionais do cadastro (gênero,
+nascimento, cidade e UF podem faltar). O perfil conta só quem tem o dado e mostra "não informado" à parte;
 se nada estiver preenchido, a seção se recolhe. O código **não** inventa, agrupa nem padroniza o cadastro — só lê.
 """
 
-import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -35,24 +34,10 @@ from pacientes.servicos import pacientes_ativos
 FAIXAS_ETARIAS = [(0, 17, "Até 17"), (18, 24, "18 a 24"), (25, 34, "25 a 34"),
                   (35, 44, "35 a 44"), (45, 59, "45 a 59"), (60, 200, "60 ou mais")]
 
-# `genero` é texto livre: as variantes mais comuns de f/m viram um rótulo só; o resto é respeitado como foi digitado
-# (uma identidade não-binária ou trans não vira "Outro"). "Não informado" é o campo em branco, contado à parte.
-_FEMININO = {"f", "fem", "feminino", "feminina", "mulher", "mulher cis", "mulher trans", "cis feminino"}
-_MASCULINO = {"m", "masc", "masculino", "homem", "homem cis", "homem trans", "cis masculino"}
-
-
-def _sem_acento(texto: str) -> str:
-    sem = unicodedata.normalize("NFKD", texto)
-    return "".join(c for c in sem if not unicodedata.combining(c)).strip().lower()
-
-
-def _genero_rotulo(bruto: str) -> str:
-    normal = _sem_acento(bruto)
-    if normal in _FEMININO:
-        return "Feminino"
-    if normal in _MASCULINO:
-        return "Masculino"
-    return bruto.strip().capitalize()
+def _genero(paciente: Paciente) -> str:
+    # Lista fechada desde 2026-12-17: conta-se o rótulo da lista. O "Qual?" de quem marcou "Outro" não entra — num
+    # consultório pequeno, uma descrição única identificaria a pessoa no relatório.
+    return paciente.get_genero_display() if paciente.genero else ""
 
 
 @dataclass
@@ -164,7 +149,7 @@ def perfil_dos_pacientes(hoje: date | None = None) -> Perfil:
     hoje = hoje or timezone.localdate()
     pacientes = list(pacientes_ativos())
     idades = [_faixa_etaria(_idade(p, hoje)) for p in pacientes]
-    generos = [_genero_rotulo(p.genero) if (p.genero or "").strip() else "" for p in pacientes]
+    generos = [_genero(p) for p in pacientes]
     locais = [_local(p) for p in pacientes]
     # A faixa etária mantém a ordem das faixas, não a do tamanho — "Até 17, 18 a 24, …" lê como uma régua.
     idade = _contar(idades)
@@ -236,7 +221,7 @@ def _bloco_atendimentos(r: Relatorio) -> str:
         f"Pacientes em atendimento: {r.retrato.pacientes_ativos} "
         f"({composicao.semanais} semanais, {composicao.quinzenais} quinzenais, {composicao.avulsos} avulsos).",
         f"Sessões realizadas: {presenca.presentes} de {presenca.esperadas} esperadas ({percentual} de presença).",
-        f"Faltas sem aviso: {presenca.faltas}. Canceladas pelo paciente: {presenca.canceladas_pelo_cliente}.",
+        f"Faltas sem aviso: {presenca.faltas}. Canceladas por paciente: {presenca.canceladas_pelo_cliente}.",
         f"Fora da conta de frequência: {presenca.canceladas_pelo_profissional} cancelada(s) por você e "
         f"{presenca.remarcadas} remarcada(s).",
     ])

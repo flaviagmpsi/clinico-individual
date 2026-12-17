@@ -98,9 +98,9 @@ def _momento(dia: date) -> datetime:
 
 def _recado(erro: Exception) -> str:
     if "invalid_grant" in str(erro):
-        return ("Não consegui ler seu Google: a permissão foi retirada na sua conta Google. Ligue de novo em "
+        return ("Não foi possível ler seu Google: a permissão foi retirada na sua conta Google. Ligue de novo em "
                 "Agenda › Google. A agenda mostra só o Polaris.")
-    return "Não consegui ler seu Google agora. A agenda mostra só o Polaris; tente de novo daqui a pouco."
+    return "Não foi possível ler seu Google agora. A agenda mostra só o Polaris; tente de novo daqui a pouco."
 
 
 def ler(de: date, ate: date, cliente=None) -> Leitura:

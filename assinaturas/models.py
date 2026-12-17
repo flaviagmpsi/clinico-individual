@@ -47,7 +47,7 @@ class Assinatura(TenantOwnedModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.get_estado_display()} · psicólogo {self.psicologo_id}"
+        return f"{self.get_estado_display()} · conta {self.psicologo_id}"
 
     def clean(self):
         super().clean()

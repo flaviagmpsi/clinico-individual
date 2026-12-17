@@ -140,7 +140,7 @@ def avisos_de_sigilo(texto: str) -> list[str]:
 def rodape_de_origem(agora=None) -> str:
     """A linha que marca o texto como rascunho de IA, enquanto ele não foi revisado e confirmado."""
     quando = (agora or timezone.localtime()).strftime("%d/%m/%Y às %H:%M")
-    return f"\n\n— Rascunho gerado com apoio de IA em {quando}, a partir do relato do profissional. Revise antes de confirmar."
+    return f"\n\n— Rascunho gerado com apoio de IA em {quando}, a partir do relato da sessão. Revise antes de confirmar."
 
 
 def quantas_sinteses_no_mes(agora=None) -> int:

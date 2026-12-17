@@ -37,7 +37,7 @@
         <div class="col-md-3">{% include "components/_campo.html" with campo=form.a_partir_de %}</div>
         <div class="col-md-5" data-so-quinzenal>{% include "components/_campo.html" with campo=form.semanas_do_mes %}</div>
       </div>
-      <div class="form-text small mt-2">No avulso, dia, horário e duração são ignorados: cada consulta é marcada à parte.</div>
+      <div class="form-text small mt-2">No avulso, dia, horário e duração são ignorados: cada sessão é marcada à parte.</div>
     </div>
   </div>
 
@@ -49,12 +49,12 @@
       <div class="small mb-2">O horário atual ainda previa {{ descartaveis|length }}
         sess{{ descartaveis|length|pluralize:"ão,ões" }} que você <strong>não cadastrou</strong>:</div>
       <ul class="small mb-2">
-        {% for s in descartaveis %}<li>{{ s.data|date:"l, d/m/Y" }} às {{ s.inicio|time:"H:i" }}</li>{% endfor %}
+        {% for s in descartaveis %}<li>{{ s.data|date:"l, d/m/Y"|capfirst }} às {{ s.inicio|time:"H:i" }}</li>{% endfor %}
       </ul>
       <div class="form-check">{{ form.descartar_pendentes }}
         <label class="form-check-label" for="{{ form.descartar_pendentes.id_for_label }}">{{ form.descartar_pendentes.label }}</label>
-        <div class="form-text small">Elas somem da lista de pendências — mudou o horário, não aconteceram ali.
-          Se alguma aconteceu, desmarque e cadastre-a antes.</div>
+        <div class="form-text small">Elas saem da lista de pendências, porque o horário mudou e elas não aconteceram
+          ali. Se alguma aconteceu, desmarque e cadastre-a antes.</div>
       </div>
     </div>
   </div>

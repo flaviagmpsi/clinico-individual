@@ -112,7 +112,7 @@ class Leitura(_Base):
 
         leitura = google_leitura.ler(self.hoje, self.dia, Falha())
         self.assertEqual(leitura.compromissos, [])
-        self.assertIn("Não consegui ler seu Google", leitura.recado)
+        self.assertIn("Não foi possível ler seu Google", leitura.recado)
 
 
 class NaAgenda(_Base):
@@ -171,7 +171,7 @@ class NaAgenda(_Base):
         self.cliente("force_login", self.psi)
         resposta = self.cliente("get", reverse("atendimentos:agenda"))
         self.assertEqual(resposta.status_code, 200)
-        self.assertContains(resposta, "Não consegui ler seu Google")
+        self.assertContains(resposta, "Não foi possível ler seu Google")
 
 
 class AoSalvar(_Base):
@@ -265,7 +265,7 @@ class Chave(_Base):
                 resposta = self.cliente("get", reverse(rota))
                 self.assertContains(resposta, f'href="{reverse("atendimentos:google")}"')
         resposta = self.cliente("get", reverse("atendimentos:google"))
-        self.assertContains(resposta, "Trazer meus compromissos do Google para o Polaris")
+        self.assertContains(resposta, "Trazer os compromissos do Google para o Polaris")
 
     def test_ligar_marca_so_a_principal(self):
         self.integracao.delete()

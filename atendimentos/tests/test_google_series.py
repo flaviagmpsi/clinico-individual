@@ -67,7 +67,7 @@ class Repeticao(_Base):
         google_sync.projetar_regra(regra.pk)
         evento = self.evento_da_serie(regra)
         self.assertEqual(len(self.fake.eventos), 1)
-        self.assertEqual(evento.titulo, "Atendimento — Marina")
+        self.assertEqual(evento.titulo, "Sessão — Marina")
         self.assertEqual(timezone.localtime(evento.inicio).date(), proxima(TERCA, self.hoje))
         self.assertEqual(timezone.localtime(evento.inicio).time(), time(15))
         self.assertEqual(evento.fim - evento.inicio, timedelta(minutes=50))

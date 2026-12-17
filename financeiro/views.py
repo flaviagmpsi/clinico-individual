@@ -161,7 +161,7 @@ class PagarSessao(_RegistrarPagamento):
             consulta = get_object_or_404(Consulta.objects.select_related("caso"), pk=self.kwargs["consulta_pk"])
             cobranca = servicos.sessao(consulta)
             if cobranca is None:
-                raise Http404("Esta consulta não gera pagamento por sessão.")
+                raise Http404("Esta sessão não tem cobrança própria.")
             self._cobranca = cobranca
         return self._cobranca
 

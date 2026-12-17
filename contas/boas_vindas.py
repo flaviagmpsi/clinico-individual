@@ -60,7 +60,7 @@ PASSOS: tuple[Passo, ...] = (
           )),
     Passo("painel-mes", "Painel", "bi-graph-up", "O mês num relance",
           "Embaixo da agenda de hoje: quantas sessões você já fez no mês e quantas ainda estão previstas, e a receita "
-          "do mês: o que já entrou em destaque, e quanto falta receber do total do mês.",
+          "do mês: o que já entrou em destaque, e quanto está a receber do total do mês.",
           legenda="O valor também chega escondido: clique no olho para ver."),
     Passo("painel-estatisticas", "Painel", "bi-pie-chart", "Como a clínica funcionou",
           "No fim do painel, os números do mês ou do ano: a presença dos pacientes (quem veio, quem faltou sem "
@@ -75,39 +75,39 @@ PASSOS: tuple[Passo, ...] = (
           "amarelo. A busca encontra por nome, CPF ou e-mail, e quem teve alta ou desistiu fica em Encerrados. "
           "Embaixo da lista, a presença de todos no período."),
     Passo("pacientes-novo", "Pacientes", "bi-person-plus", "Cadastrar um paciente",
-          "“Novo paciente” abre o cadastro por cima da lista, sem trocar de tela. Só o nome é obrigatório: o resto "
-          "você completa quando quiser.",
+          "“Cadastrar paciente” abre o cadastro por cima da lista, sem trocar de tela. Só o nome é obrigatório: o "
+          "resto você completa quando quiser.",
           itens=(
-              "Horário de atendimento: toda semana, a cada duas semanas ou sem horário fixo. É ele que põe o paciente "
+              "Horário de atendimento: toda semana, a cada duas semanas ou sem horário fixo. É ele que põe a pessoa "
               "na agenda, e o Polaris mostra os seus horários livres para escolher com um clique.",
               "Cobrança: por sessão ou por mês, com o valor e o vencimento. Pode ser combinada depois.",
           )),
     Passo("pacientes-link", "Pacientes", "bi-link-45deg", "Link de cadastro",
-          "Prefere que o paciente preencha os próprios dados? Gere um link e envie a ele. Quando ele responder, a "
-          "resposta espera em Aguardando até você revisar e completar a cobrança e a modalidade; os que viraram "
-          "cadastro e os que venceram ficam nas outras abas. Cada link vale 7 dias e serve uma vez só, e o paciente "
-          "não vê nada além do próprio formulário."),
-    Passo("ficha", "Pacientes", "bi-person-vcard", "A ficha do paciente",
+          "Prefere que a pessoa preencha os próprios dados? Gere e envie o link. Quando a resposta chegar, ela "
+          "espera em Aguardando até você revisar e completar a cobrança e a modalidade; os que viraram cadastro e "
+          "os que venceram ficam nas outras abas. Cada link vale 7 dias e serve uma vez só, e quem preenche não vê "
+          "nada além do próprio formulário."),
+    Passo("ficha", "Pacientes", "bi-person-vcard", "A ficha de cada paciente",
           "Clicando no cartão, abre a ficha. Em Cadastro ficam os dados pessoais e o atendimento: a cobrança "
           "combinada, a frequência e quem paga, cada um com o link para mudar. As abas do alto levam à anamnese, ao "
-          "prontuário e aos documentos desse paciente. No fim da ficha, “Encerrar cadastro” arquiva o paciente "
+          "prontuário e aos documentos dessa pessoa. No fim da ficha, “Encerrar cadastro” arquiva o cadastro "
           "(guarda tudo e tira das listas) ou o exclui de vez, quando não há registro que precise ser guardado."),
     Passo("ficha-frequencia", "Pacientes", "bi-activity", "Frequência e situação financeira",
-          "Ao lado do cadastro, a frequência do mês ou desde o início (presentes, ausentes, canceladas e remarcadas, "
+          "Ao lado do cadastro, a frequência do mês ou desde o início (presentes, faltas, canceladas e remarcadas, "
           "com a porcentagem de presença) e a situação financeira: o que está atrasado aparece em vermelho, com os "
-          "dias de atraso. Embaixo, os lembretes por WhatsApp desse paciente e o histórico de quem viu e alterou a "
+          "dias de atraso. Embaixo, os lembretes por WhatsApp dessa pessoa e o histórico de quem viu e alterou a "
           "ficha."),
     Passo("ficha-anamnese", "Pacientes", "bi-clipboard2-pulse", "Anamnese",
           "Opcional: use se fizer parte do seu jeito de trabalhar. Os temas já vêm prontos (queixa principal, história "
           "da queixa, tratamentos anteriores e outros); você preenche só os que fizerem sentido e volta quando quiser. "
           "Passando o mouse por um tema, aparecem as setas para mudar a ordem e o arquivar; dá também para criar os "
-          "seus. É registro seu: não entra no prontuário que se entrega ao paciente."),
-    Passo("ficha-prontuario", "Pacientes", "bi-journal-text", "O prontuário do paciente",
-          "Todas as sessões realizadas desse paciente, da mais recente para a mais antiga, com a situação do registro "
+          "seus. É registro seu: não entra no prontuário que se entrega à pessoa atendida."),
+    Passo("ficha-prontuario", "Pacientes", "bi-journal-text", "O prontuário",
+          "Todas as sessões realizadas dessa pessoa, da mais recente para a mais antiga, com a situação do registro "
           "de cada uma: não escrito, rascunho ou confirmado. Clique numa sessão para escrever ou reler."),
     Passo("ficha-documentos", "Pacientes", "bi-file-earmark-text", "Documentos",
           "Aqui você produz declaração, relatório e os outros documentos, com o modelo já preenchido com a "
-          "identificação do paciente, e guarda o que foi feito fora do sistema, como o contrato assinado. O "
+          "identificação da pessoa, e guarda o que foi feito fora do sistema, como o contrato assinado. O "
           "prontuário psicológico completo, no padrão da Res. CFP 001/2009, também sai daqui, montado com os registros "
           "de cada sessão."),
 
@@ -117,7 +117,7 @@ PASSOS: tuple[Passo, ...] = (
           "Mês, e filtre por situação. Cada cor é uma situação (prevista, pendente, presente, faltou, remarcada, "
           "cancelada), e os horários vagos da sua grade aparecem como livre; a legenda mostra só as que estão na tela. "
           "Clique numa sessão para registrar como foi.",
-          legenda="“Cadastrar consulta avulsa” é para a sessão fora do horário fixo."),
+          legenda="“Cadastrar sessão avulsa” é para a sessão fora do horário fixo."),
     Passo("agenda-mes", "Agenda", "bi-calendar3", "O mês inteiro",
           "Na visão Mês, o mês de uma vez, com as férias marcadas. O dia com muitas sessões mostra as primeiras e um "
           "“+3” para abrir o resto."),
@@ -125,14 +125,14 @@ PASSOS: tuple[Passo, ...] = (
           "Embaixo do calendário: as horas que você trabalhou no período (contando o que é fora da clínica), o "
           "horário e o dia em que mais atende, e as sessões por horário e por dia da semana. Bom para enxergar onde a "
           "agenda aperta e onde sobra espaço."),
-    Passo("agenda-horarios", "Agenda", "bi-clock", "Meus horários",
+    Passo("agenda-horarios", "Agenda", "bi-clock", "Seus horários",
           "Diga em que dias e horários você atende. O Polaris cruza essa grade com a frequência de cada paciente e "
           "monta a grade da semana, dia por dia e hora por hora: paciente, fora da clínica e livre, cada um com a sua "
           "cor. Clique num horário livre para marcar algo fora da clínica ali, ou numa hora vazia para dizer que atende "
           "nela. Não é preciso apagar um horário ao marcar alguém, e marcar fora da grade continua possível: só "
           "aparece um aviso.",
           itens=(
-              "Fora da clínica: supervisão, aula, atendimento em ONG. Ocupa a agenda e conta nas suas horas, sem virar "
+              "Fora da clínica: supervisão, aula, trabalho em ONG. Ocupa a agenda e conta nas suas horas, sem virar "
               "sessão nem cobrança.",
           )),
     Passo("agenda-ferias", "Agenda", "bi-sun", "Férias e folgas",
@@ -143,14 +143,14 @@ PASSOS: tuple[Passo, ...] = (
     Passo("agenda-google", "Agenda", "bi-google", "Google Agenda",
           "Se você usa o Google Agenda no celular, conecte em Configurações › Google Agenda. As sessões futuras viram "
           "eventos num calendário só do Polaris, com o alarme do celular. Você escolhe o que vai no título do evento "
-          "(primeiro nome, nome completo ou só “Atendimento”). O Polaris não vê nem mexe na sua agenda pessoal, e o "
+          "(primeiro nome, nome completo ou só “Sessão”). O Polaris não vê nem mexe na sua agenda pessoal, e o "
           "que você mudar direto no Google não volta para cá."),
 
     # --- Prontuários ----------------------------------------------------------------------------------------------
     Passo("prontuarios", "Prontuários", "bi-journal-text", "Prontuários",
           "A aba Prontuários reúne os registros de sessão que ainda faltam escrever, de todos os pacientes: toda "
-          "sessão realizada precisa de um registro confirmado. Escolha um paciente no seletor para ver todas as "
-          "sessões dele. O prontuário geral, o que se entrega ao paciente, é montado com esses registros e fica na "
+          "sessão realizada precisa de um registro confirmado. Escolha no seletor para ver todas as sessões de uma "
+          "pessoa. O prontuário geral, o que se entrega à pessoa atendida, é montado com esses registros e fica na "
           "aba Documentos da ficha."),
     Passo("prontuario-ia", "Prontuários", "bi-mic", "Escrever com apoio de IA",
           "Ao abrir uma sessão, grave um áudio contando como foi ou escreva do seu jeito, passando por quatro "
@@ -171,7 +171,7 @@ PASSOS: tuple[Passo, ...] = (
 
     # --- Financeiro -----------------------------------------------------------------------------------------------
     Passo("financeiro", "Financeiro", "bi-cash-stack", "Receitas",
-          "A aba Financeiro abre nas receitas do mês: quanto já foi recebido e quanto falta receber do total do mês. "
+          "A aba Financeiro abre nas receitas do mês: quanto já foi recebido e quanto está a receber do total do mês. "
           "As cobranças nascem sozinhas do que foi combinado com cada paciente: por sessão (cada sessão realizada ou "
           "falta cobrada) ou por mês. O total também conta as sessões que ainda vão acontecer e os ganhos de fora da "
           "clínica, que ganham um cartão ao lado. As setas do alto trocam o mês."),
@@ -182,7 +182,7 @@ PASSOS: tuple[Passo, ...] = (
               "Pago: entrou tudo. A linha mostra a data e a forma de pagamento.",
               "A receber: a cobrança está aberta e o prazo ainda corre. Com “falta R$…”, uma parte já foi paga.",
               "Vence hoje: é o dia do vencimento da mensalidade e o pagamento ainda não entrou.",
-              "Atrasado: passou do vencimento sem pagamento — a mensalidade no dia seguinte, a sessão três dias depois.",
+              "Atrasado: passou do vencimento sem pagamento (a mensalidade no dia seguinte, a sessão três dias depois).",
               "Quitado à mão: o mês que você deu como quitado, quando o saldo não é dívida.",
           )),
     Passo("financeiro-pagamento", "Financeiro", "bi-wallet2", "Registrar um pagamento",
@@ -204,9 +204,9 @@ PASSOS: tuple[Passo, ...] = (
           "para o mês ou para o ano."),
 
     # --- Fecho ----------------------------------------------------------------------------------------------------
-    Passo("comecar", "", "bi-check2-circle", "Pronto!",
+    Passo("comecar", "", "bi-check2-circle", "Pronto",
           "É isso. Cada tela também tem textos de ajuda ao lado dos campos. Para rever este tutorial, ou só um "
-          "capítulo dele: Configurações › Rever o tutorial. Um bom começo é cadastrar o seu primeiro paciente.",
+          "capítulo dele: Configurações › Rever o tutorial. Um bom começo é fazer o primeiro cadastro de paciente.",
           tem_imagem=False),
 )
 

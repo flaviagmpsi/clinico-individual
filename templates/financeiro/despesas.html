@@ -60,7 +60,7 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
             {% if o.paga %}
               <form method="post" action="{% url 'financeiro:despesa_desfazer' o.despesa.pk %}" class="d-inline">
                 {% csrf_token %}<input type="hidden" name="mes" value="{{ inicio|date:'Y-m' }}">
-                <button type="submit" class="btn btn-sm btn-link text-muted py-0">desfazer</button>
+                <button type="submit" class="btn btn-sm btn-link text-muted py-0">Desfazer</button>
               </form>
             {% else %}
               <form method="post" action="{% url 'financeiro:despesa_pagar' o.despesa.pk %}" class="d-inline">
@@ -92,8 +92,8 @@ marca "paguei". Em aberto depois do vencimento fica em amarelo — sem alerta re
   </div>
   {% else %}
     <div class="card-body small text-muted">
-      Nenhuma despesa neste mês. Cadastre o que a clínica gasta — aluguel, internet, supervisão, anuidade do CRP —
-      e marque "repete todo mês" no que for fixo: ela passa a aparecer sozinha nos meses seguintes.
+      Nenhuma despesa neste mês. Cadastre o que a clínica gasta, como aluguel, internet, supervisão e anuidade do
+      CRP. Marque "repete todo mês" no que for fixo: ela passa a aparecer sozinha nos meses seguintes.
     </div>
   {% endif %}
 </div>

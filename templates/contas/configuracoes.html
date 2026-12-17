@@ -3,7 +3,7 @@
 
 {% block titulo_pagina %}Configurações{% endblock %}
 {% block acoes_pagina %}
-<a href="{% url 'contas:perfil' %}" class=" small text-decoration-none"><i class="bi bi-person-gear"></i> Meu perfil</a>
+<a href="{% url 'contas:perfil' %}" class=" small text-decoration-none"><i class="bi bi-person-gear"></i> Seu perfil</a>
 {% endblock %}
 
 {% block conteudo %}
@@ -37,12 +37,12 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
           Escrever o registro de sessão com apoio de IA</label>
       </div>
       <div class="form-text small mt-2">
-        Ligado, a tela do registro de sessão ganha um bloco onde você grava um áudio contando como foi o
-        atendimento, e recebe de volta um rascunho no formato do CFP para revisar e assinar.
-        <strong>O relato passa por um serviço de fora (OpenAI)</strong> para ser transcrito e organizado — o
-        áudio não é guardado, e o sistema troca por código os nomes que ele conhece antes de mandar. Ainda
-        assim, mandar conteúdo de sessão para um terceiro é decisão sua, e precisa estar no que você combina
-        com o paciente. Desligado, o registro continua sendo escrito à mão, como sempre foi.
+        <strong>O relato passa por um serviço de fora (OpenAI)</strong> para ser transcrito e organizado.
+        Mandar conteúdo de sessão para um terceiro é decisão sua e precisa estar no que você combina com quem
+        você atende. O áudio não é guardado. Antes de mandar, o sistema troca por código os nomes que conhece.
+        Ligado, o registro de sessão ganha um bloco para gravar um áudio contando como foi a sessão. Você recebe
+        de volta um rascunho no formato do CFP, para revisar e assinar. Desligado, o registro continua sendo
+        escrito à mão.
       </div>
       <button type="submit" class="btn btn-grande btn-primary mt-3">Salvar despesas e IA</button>
     </div>
@@ -87,9 +87,9 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
           <strong>Usar lembretes por WhatsApp</strong></label>
       </div>
       <div class="form-text small mb-3">
-        O interruptor geral. Desligado, <strong>nada é enviado</strong> — nem para você, nem para seus pacientes —,
-        mesmo com as opções abaixo ligadas. O número do Polaris é o <strong>+55 31 8779-6335</strong>. A ativação dos
-        lembretes de cada paciente é feita no perfil dele.
+        O interruptor geral. Desligado, <strong>nada é enviado</strong>, nem para você nem para seus pacientes,
+        mesmo com as opções abaixo ligadas. O número do Polaris é o <strong>+55 31 8779-6335</strong>. Os lembretes
+        são ligados na ficha de cada paciente.
       </div>
 
       <hr class="my-3">
@@ -98,7 +98,7 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
         <label class="form-check-label" for="{{ whatsapp.whatsapp_confirmacoes.id_for_label }}">
           Receber as confirmações dos pacientes</label>
       </div>
-      <div class="form-text small mb-3">Quando um paciente confirma a sessão pelo WhatsApp (ou avisa que não vem),
+      <div class="form-text small mb-3">Quando alguém confirma a sessão pelo WhatsApp (ou avisa que não vem),
         você recebe um aviso.</div>
 
       <div class="form-check">
@@ -143,9 +143,9 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
     </div>
     <div class="card-body">
       <p class="small text-muted mb-3">
-        O regime decide <strong>o documento do pagamento</strong>: como pessoa física, recibo em seu nome e apuração
-        pelo carnê-leão; como pessoa jurídica, nota fiscal de serviço no nome da empresa. O resto do sistema —
-        cobrança, agenda, prontuário e despesas — não muda com a troca.
+        O regime decide <strong>o documento do pagamento</strong>. Como pessoa física: recibo em seu nome e apuração
+        pelo carnê-leão. Como pessoa jurídica: nota fiscal de serviço no nome da empresa. Cobrança, agenda,
+        prontuário e despesas não mudam com a troca.
       </p>
 
       {% if mudancas %}
@@ -178,7 +178,7 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
           {% endif %}
         </div>
         <div class="form-text small mt-2">
-          O que já foi cobrado, recebido e emitido antes dessa data continua como está — o passado não é reescrito.
+          O que já foi cobrado, recebido e emitido antes dessa data continua como está.
         </div>
         <button type="submit" class="btn btn-outline-primary btn-sm mt-3"
                 data-confirmar="Passar a atender como {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %}?" data-confirmar-texto="A mudança vale a partir da data informada." data-confirmar-botao="Mudar para {% if regime.vira_pj %}pessoa jurídica{% else %}pessoa física{% endif %}" data-confirmar-tom="neutro">
@@ -206,7 +206,7 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
         Encerra a sessão neste computador. Nada é apagado: você entra de novo com o mesmo e-mail e senha.
       </div>
       <form action="{% url 'contas:sair' %}" method="post" class="m-0">{% csrf_token %}
-        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> Sair da minha conta</button>
+        <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> Sair da conta</button>
       </form>
     </div>
   </div>

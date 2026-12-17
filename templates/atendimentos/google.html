@@ -9,7 +9,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
 {% endcomment %}
 {% block titulo %}Google Agenda{% endblock %}
 
-{% block titulo_pagina %}Google Agenda {% ajuda "google" sozinho %}<strong>O Polaris é o dono da sua agenda de atendimentos.</strong> Se você arrastar uma sessão no Google, o Polaris pergunta, na Agenda, se traz a mudança — só aquela semana ou daqui em diante. Ele nunca muda nada sozinho. As férias cadastradas no Polaris tiram as sessões daqueles dias do Google também.{% fimajuda %}<span class="apoio-titulo">Duas chaves, cada uma num sentido. Ligue uma, as duas ou nenhuma.</span>{% endblock %}
+{% block titulo_pagina %}Google Agenda {% ajuda "google" sozinho %}<strong>O Polaris é o dono da sua agenda de sessões.</strong> Ele nunca muda nada sozinho. Se você arrastar uma sessão no Google, o Polaris pergunta, na Agenda, se traz a mudança: só para aquela semana ou daqui em diante. As férias cadastradas no Polaris também tiram do Google as sessões daqueles dias.{% fimajuda %}<span class="apoio-titulo">Duas chaves, cada uma num sentido. Ligue uma, as duas ou nenhuma.</span>{% endblock %}
 
 {% block conteudo %}
 {% include "atendimentos/_abas.html" with aba="google" %}
@@ -18,16 +18,16 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
 
 {% if simulado %}
   <div class="alert alert-warning small"><i class="bi bi-cone-striped"></i>
-    <strong>Modo simulado.</strong> As credenciais do Google ainda não estão configuradas no servidor, então o
-    sistema não chama o Google de verdade — dá para ver o fluxo e o estado, mas nada é enviado à sua conta.</div>
+    <strong>Modo simulado.</strong> Nada é enviado à sua conta Google. A ligação com o Google ainda não está pronta
+    no Polaris. Dá para ver como funciona, mas sem efeito de verdade.</div>
 {% endif %}
 
 <div class="row g-3">
   <div class="col-lg-7">
     <div class="card h-100">
-      <div class="card-header bg-white py-2 fw-semibold">Mandar minha agenda do Polaris para o Google</div>
+      <div class="card-header bg-white py-2 fw-semibold">Mandar a agenda do Polaris para o Google</div>
       <div class="card-body">
-        <p class="small text-muted">Suas sessões — as fixas, as avulsas e as remarcadas — e seus compromissos fora da clínica vão para um calendário só do Polaris na sua conta Google. O alarme do celular e o resumo diário do Google passam a valer para eles.</p>
+        <p class="small text-muted">Suas sessões (fixas, avulsas e remarcadas) e seus compromissos fora da clínica vão para um calendário só do Polaris, na sua conta Google. O alarme do celular e o resumo diário do Google passam a valer para eles.</p>
         {% if integracao and integracao.conectado %}
           <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span>
             {% if integracao.conectado_em %}<span class="text-muted small">desde {{ integracao.conectado_em|date:"d/m/Y" }}</span>{% endif %}</p>
@@ -53,7 +53,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
           <p class="small text-muted mt-3 mb-0">Desligar apaga o calendário Polaris — Atendimentos da sua conta Google,
             para não ficar alarme de sessão que já mudou nem nome de paciente lá sem motivo.</p>
         {% else %}
-          <p class="small text-muted">Desligado. Ao ligar, o Google vai pedir permissão para <strong>criar um calendário e cuidar dos eventos dele</strong> — só do calendário que o Polaris cria, onde ficam seus atendimentos. Com essa permissão o Polaris não vê nem mexe na sua agenda pessoal.</p>
+          <p class="small text-muted">Desligado. Com esta permissão, o Polaris não vê nem mexe na sua agenda pessoal. Ao ligar, o Google vai pedir permissão para <strong>criar um calendário e cuidar dos eventos dele</strong>. Vale só para o calendário que o Polaris cria, onde ficam suas sessões.</p>
           <form method="post" action="{% url 'atendimentos:google_conectar' %}">{% csrf_token %}
             <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar</button>
           </form>
@@ -64,9 +64,9 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
 
   <div class="col-lg-5">
     <div class="card h-100">
-      <div class="card-header bg-white py-2 fw-semibold">Nome do paciente no evento</div>
+      <div class="card-header bg-white py-2 fw-semibold">O que vai no título do evento</div>
       <div class="card-body">
-        <p class="small text-muted">O título do evento vai para o Google. Escolha o quanto ele revela — nome de paciente em terapia é dado sensível.</p>
+        <p class="small text-muted">O título do evento vai para o Google. Nome de paciente em terapia é dado sensível. Escolha o quanto o título revela.</p>
         <form method="post" action="{% url 'atendimentos:google_privacidade' %}">{% csrf_token %}
           {% for valor, rotulo in privacidades %}
             <div class="form-check">
@@ -85,9 +85,9 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
 <div class="row g-3 mt-0">
   <div class="col-lg-7">
     <div class="card h-100">
-      <div class="card-header bg-white py-2 fw-semibold">Trazer meus compromissos do Google para o Polaris</div>
+      <div class="card-header bg-white py-2 fw-semibold">Trazer os compromissos do Google para o Polaris</div>
       <div class="card-body">
-        <p class="small text-muted">A consulta médica, a reunião, o pilates: o que está no seu Google aparece na sua agenda do Polaris, sai dos horários livres oferecidos a paciente novo, e o Polaris avisa quando você marca uma sessão por cima. Não conta como hora trabalhada.</p>
+        <p class="small text-muted">A consulta médica, a reunião, o pilates: o que está no seu Google aparece na sua agenda do Polaris, sai dos horários livres oferecidos a quem chega, e o Polaris avisa quando você marca uma sessão por cima. Não conta como hora trabalhada.</p>
         {% if integracao and integracao.trazer %}
           <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span></p>
           {% if agendas_recado %}

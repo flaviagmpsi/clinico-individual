@@ -23,6 +23,7 @@ from agenda import google_leitura
 from agenda.grade import vagas_da_semana
 from agenda.models import Recorrencia
 from atendimentos import servicos
+from core.generos import generizar
 
 _TEXTO = {"class": "form-control"}
 _SELECT = {"class": "form-select"}
@@ -39,7 +40,7 @@ class HorarioDoPacienteForm(SelecioneNoVazio, forms.Form):
                  (Recorrencia.Frequencia.QUINZENAL, "A cada duas semanas"),
                  (servicos.AVULSO, "Sem horário fixo — marco cada sessão à parte")],
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        error_messages={"required": "Escolha a frequência — ou diga que o paciente não tem horário fixo."})
+        error_messages={"required": "Escolha a frequência ou marque sem horário fixo."})
     dia_semana = forms.TypedChoiceField(
         label="Dia da semana", choices=[("", "Escolha")] + list(Recorrencia.DiaSemana.choices),
         coerce=int, empty_value=None, required=False, widget=forms.Select(attrs=_SELECT))
@@ -54,7 +55,7 @@ class HorarioDoPacienteForm(SelecioneNoVazio, forms.Form):
         if dados.get("frequencia") in (None, servicos.AVULSO):
             return dados
         if dados.get("dia_semana") is None:
-            self.add_error("dia_semana", "Informe o dia da semana em que o paciente será atendido.")
+            self.add_error("dia_semana", "Informe o dia da semana do atendimento.")
         if not dados.get("hora") and "hora" not in self.errors:
             self.add_error("hora", "Informe o horário do atendimento.")
         if dados.get("frequencia") == Recorrencia.Frequencia.QUINZENAL and not dados.get("semanas_do_mes"):
@@ -82,8 +83,9 @@ class BlocoDeHorario:
     def salvar(self, paciente, caso) -> None:
         dados = self.form.cleaned_data
         if dados["frequencia"] == servicos.AVULSO:
+            cada_sessao = generizar(paciente, "cada sessão dela", "cada sessão dele", "cada sessão")
             messages.info(self.request, f"{paciente.nome} ficou sem horário fixo, então não aparece na agenda "
-                                        "por frequência. Marque cada sessão dele em “Nova sessão”.")
+                                        f"por frequência. Marque {cada_sessao} em “Nova sessão”.")
             return
         hoje = timezone.localdate()
         primeira = paciente.data_primeira_sessao
@@ -128,7 +130,7 @@ class BlocoDeHorario:
         if regra is None:
             return
         primeira = regra.primeira_sessao_em or regra.primeira_ocorrencia
-        dia_da_semana = Recorrencia.DiaSemana(primeira.weekday()).label
+        dia_da_semana = Recorrencia.DiaSemana(primeira.weekday()).label.lower()
         recado = (f"Primeira sessão de {paciente.nome} na agenda: {primeira:%d/%m} ({dia_da_semana}), "
                   f"{regra.hora:%H:%M}.")
         if regra.primeira_sessao_em is not None:

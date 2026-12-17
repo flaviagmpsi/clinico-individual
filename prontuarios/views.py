@@ -161,9 +161,9 @@ class TranscreverRelato(_ComIA):
         _, paciente = self.alvo()
         texto = redacao.transcrever_sessao(audio, paciente, request.user, nome=audio.name or "sessao.webm")
         if not texto:
-            return self.recusar("Não ouvi fala nenhuma na gravação. Confira se o microfone não está no mudo e se "
-                                "o navegador está usando o microfone certo, e grave de novo — ou escreva o relato "
-                                "à mão.")
+            return self.recusar("A gravação não tem fala. Confira se o microfone não está no mudo e se o "
+                                "navegador está usando o microfone certo, e grave de novo. Ou escreva o relato à "
+                                "mão.")
         return JsonResponse({"texto": texto})
 
 
@@ -276,7 +276,7 @@ class AnamneseDoPaciente(LoginRequiredMixin, FormView):
     def form_valid(self, form):
         anamnese = anamneses.salvar(self.paciente(), form.textos())
         if anamnese is None:
-            messages.info(self.request, "Nada escrito ainda — a anamnese continua em branco.")
+            messages.info(self.request, "Nada escrito ainda. A anamnese continua em branco.")
         else:
             messages.success(self.request, "Anamnese salva.")
         return redirect("prontuarios:anamnese", pk=self.paciente().pk)

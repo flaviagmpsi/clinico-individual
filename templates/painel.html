@@ -94,7 +94,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
       {% else %}
         <div class="card-body text-center text-muted py-4">
           Dia livre: nenhuma sessão hoje.
-          <a href="{% url 'atendimentos:nova' %}" class="text-decoration-none">Cadastrar consulta avulsa</a>.
+          <a href="{% url 'atendimentos:nova' %}" class="text-decoration-none">Cadastrar sessão avulsa</a>.
         </div>
       {% endif %}
     </div>
@@ -240,7 +240,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
                     <input type="hidden" name="pagamento" value="{{ r.pagamento.pk }}">
                     <input type="hidden" name="origem" value="{{ request.get_full_path }}">
                     <button type="submit" class="btn btn-sm btn-outline-secondary"
-                            aria-label="Marcar o recibo de {{ r.caso }}, {{ r.descricao|lower }}, como emitido"><i class="bi bi-check2" aria-hidden="true"></i> emitido</button>
+                            aria-label="Marcar o recibo de {{ r.caso }}, {{ r.descricao|lower }}, como emitido"><i class="bi bi-check2" aria-hidden="true"></i> Marcar como emitido</button>
                   </form></li>
               {% endfor %}
               </ul>

@@ -84,7 +84,7 @@ def extrair(arquivo, *, marcar_titulos: bool) -> str:
             total = len(documento.pages)
             paginas = [_linhas_da_pagina(pagina) for pagina in documento.pages] if total <= PAGINAS_MAXIMAS else []
     except Exception as erro:   # o pdfminer levanta tipos variados para arquivo que não é PDF ou está corrompido
-        raise PdfIlegivel("Não consegui ler este arquivo como PDF.") from erro
+        raise PdfIlegivel("Este arquivo não pôde ser lido como PDF.") from erro
     if total > PAGINAS_MAXIMAS:
         raise PdfIlegivel(f"O PDF tem {total} páginas; o máximo é {PAGINAS_MAXIMAS}. Divida em partes e suba uma de "
                           "cada vez.")

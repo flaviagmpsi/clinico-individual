@@ -18,7 +18,7 @@ Recebe `so_avatar` (a barra compacta mostra só as iniciais).
       <span class="nome">{{ user.nome_completo|default:user.email }}</span>
       <span class="crp">CRP {{ user.crp }}</span>
     </div>
-    <a class="dropdown-item" href="{% url 'contas:perfil' %}"><i class="bi bi-person" aria-hidden="true"></i> Meu perfil</a>
+    <a class="dropdown-item" href="{% url 'contas:perfil' %}"><i class="bi bi-person" aria-hidden="true"></i> Seu perfil</a>
     <form method="post" action="{% url 'contas:tema' %}" class="menu-conta-tema" data-tema-form>
       {% csrf_token %}<input type="hidden" name="volta" value="{{ request.get_full_path }}">
       <span class="rotulo-tema">Tema</span>

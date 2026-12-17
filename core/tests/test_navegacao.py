@@ -50,7 +50,7 @@ class Navegacao(TransactionTestCase):
         for nome in ["Painel", "Pacientes", "Agenda", "Prontuários", "Financeiro"]:
             with self.subTest(nome=nome):
                 self.assertContains(resposta, f'<span class="dock-nome">{nome}</span>')
-        for fora in ["Configurações", "Meu perfil", "Sair"]:
+        for fora in ["Configurações", "Seu perfil", "Sair"]:
             with self.subTest(fora_da_barra=fora):
                 self.assertNotContains(resposta, f'<span class="dock-nome">{fora}</span>')
         # ADR-102: Documentos não é seção da barra — todo documento é sobre um paciente, e mora na ficha dele.
@@ -64,10 +64,10 @@ class Navegacao(TransactionTestCase):
         """ADR-105: o nome leva ao perfil e diz isso; a engrenagem leva a Configurações, de onde se sai."""
         resposta = self.client.get(reverse("painel"))
         self.assertContains(resposta, f'href="{reverse("contas:perfil")}"')
-        self.assertContains(resposta, "Meu perfil")            # a dica que aparece ao passar o mouse
+        self.assertContains(resposta, "Seu perfil")            # a dica que aparece ao passar o mouse
         self.assertContains(resposta, f'href="{reverse("contas:configuracoes")}"')
         # e sair é um botão dentro de Configurações, não uma entrada da barra
-        self.assertContains(self.client.get(reverse("contas:configuracoes")), "Sair da minha conta")
+        self.assertContains(self.client.get(reverse("contas:configuracoes")), "Sair da conta")
 
     def test_o_caminho_fica_so_nas_telas_de_dentro_e_leva_aos_niveis_anteriores(self):
         """Etapa 4 da rodada de 2026-12-14: o caminho acima do título, só onde a tela fica dentro de outra."""
@@ -99,7 +99,7 @@ class Navegacao(TransactionTestCase):
                 for outra in abas:
                     self.assertContains(resposta, f'href="{outra}"')
                 self.assertNotContains(resposta, "Registros de sessão")
-                self.assertNotContains(resposta, ">Prontuário geral<")
+                self.assertNotContains(resposta, ">Prontuário geral</a>")  # o título da seção pode; a sub-aba não
         # Sem paciente, a lista de registros e a aba de documentos não mostram as sub-abas de ninguém.
         self.assertNotContains(self.client.get(reverse("prontuarios:lista")), 'aria-label="Partes da ficha"')
         self.assertNotContains(self.client.get(reverse("documentos:aba")), 'aria-label="Partes da ficha"')
@@ -144,7 +144,7 @@ class Navegacao(TransactionTestCase):
                 self.assertEqual(resposta.status_code, 200)
                 self.assertContains(resposta, f'href="{agenda}"')
                 self.assertContains(resposta, f'href="{horarios}"')
-                self.assertContains(resposta, "Meus horários")
+                self.assertContains(resposta, "Seus horários")
         # a barra lateral não tem mais a entrada separada, e os horários ficam dentro da agenda
         self.assertTrue(horarios.startswith(agenda))
         self.assertEqual(self.client.get(agenda).content.decode().count('<span class="nome">Horários</span>'), 0)

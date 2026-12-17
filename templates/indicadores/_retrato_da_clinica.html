@@ -21,9 +21,9 @@ dia foram para a Agenda, que é onde se faz alguma coisa com eles.
             <div class="h4 mb-1">{% if retrato.presenca.percentual is not None %}{{ retrato.presenca.percentual }}%{% else %}—{% endif %}</div>
             <div><span class="fw-semibold">{{ retrato.presenca.presentes }}</span> presente{{ retrato.presenca.presentes|pluralize }} de {{ retrato.presenca.esperadas }}</div>
             <div><span class="fw-semibold">{{ retrato.presenca.faltas }}</span> falta{{ retrato.presenca.faltas|pluralize }} sem avisar</div>
-            <div><span class="fw-semibold">{{ retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ retrato.presenca.canceladas_pelo_cliente|pluralize }} pelo paciente</div>
+            <div><span class="fw-semibold">{{ retrato.presenca.canceladas_pelo_cliente }}</span> cancelada{{ retrato.presenca.canceladas_pelo_cliente|pluralize }} por paciente</div>
             <div class="text-muted mt-2">Fora da conta: {{ retrato.presenca.canceladas_pelo_profissional }} cancelada{{ retrato.presenca.canceladas_pelo_profissional|pluralize }} por você e
-              {{ retrato.presenca.remarcadas }} remarcada{{ retrato.presenca.remarcadas|pluralize }} — não dizem nada sobre a frequência do paciente.</div>
+              {{ retrato.presenca.remarcadas }} remarcada{{ retrato.presenca.remarcadas|pluralize }}. Elas não dizem nada sobre a frequência de cada pessoa.</div>
             <a href="{% url 'pacientes:lista' %}?{{ periodo.na_url }}" class="text-decoration-none">ver paciente a paciente</a>
           </div>
         </div>
@@ -37,11 +37,11 @@ dia foram para a Agenda, que é onde se faz alguma coisa com eles.
             <div class="h4 mb-1">{{ retrato.pacientes_ativos }}
               <span class="rotulo-numero">paciente{{ retrato.pacientes_ativos|pluralize }} ativo{{ retrato.pacientes_ativos|pluralize }}</span></div>
             {% if retrato.tem_atendimento_coletivo %}
-              <div class="text-muted">em {{ retrato.composicao.total }} atendimento{{ retrato.composicao.total|pluralize }} — casal e família contam como um</div>
+              <div class="text-muted">em {{ retrato.composicao.total }} atendimento{{ retrato.composicao.total|pluralize }} (casal e família contam como um)</div>
             {% endif %}
             <div><span class="fw-semibold">{{ retrato.composicao.semanais }}</span> semana{{ retrato.composicao.semanais|pluralize:"l,is" }}</div>
             <div><span class="fw-semibold">{{ retrato.composicao.quinzenais }}</span> quinzena{{ retrato.composicao.quinzenais|pluralize:"l,is" }}</div>
-            <div><span class="fw-semibold">{{ retrato.composicao.avulsos }}</span> avulso{{ retrato.composicao.avulsos|pluralize }} <span class="text-muted">— marcam sem frequência fixa</span></div>
+            <div><span class="fw-semibold">{{ retrato.composicao.avulsos }}</span> avulso{{ retrato.composicao.avulsos|pluralize }} <span class="text-muted">(sem frequência fixa)</span></div>
             <div class="text-muted mt-2">É a foto de hoje, e não do período: conta quem está em atendimento agora.</div>
             <a href="{% url 'pacientes:lista' %}" class="text-decoration-none">ver pacientes</a>
           </div>

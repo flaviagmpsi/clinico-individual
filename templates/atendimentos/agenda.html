@@ -12,7 +12,7 @@
     {% else %}{{ de|date:"d/m/Y" }} a {{ ate|date:"d/m/Y" }}{% endif %}
   </span>{% endblock %}
 {% block acoes_pagina %}
-<a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> <span><span class="d-none d-md-inline">Cadastrar consulta</span><span class="d-md-none">Consulta</span> avulsa</span></a>
+<a data-painel href="{% url 'atendimentos:nova' %}?origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> <span><span class="d-none d-md-inline">Cadastrar sessão</span><span class="d-md-none">Sessão</span> avulsa</span></a>
 {% endblock %}
 
 {% block conteudo %}
@@ -110,7 +110,7 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
       {% for dia in semana %}
         <div class="coluna">
           {% if forloop.parentloop.first %}
-            <div class="cabecalho">{% if dia %}{{ dia.dia|date:"l" }}{% endif %}</div>
+            <div class="cabecalho">{% if dia %}{{ dia.dia|date:"l"|capfirst }}{% endif %}</div>
           {% endif %}
           <div class="corpo{% if not dia %} bg-light{% endif %}">
             {% if dia %}
@@ -136,7 +136,7 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
   <div class="calendario" style="grid-template-columns: repeat({{ colunas|length }}, minmax(0, 1fr))">
     {% for dia in colunas %}
       <div class="coluna">
-        <div class="cabecalho{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"l" }} · {{ dia.dia|date:"d/m" }}</div>
+        <div class="cabecalho{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"l"|capfirst }} · {{ dia.dia|date:"d/m" }}</div>
         <div class="corpo">
           {% comment %}ADR-157: o dia das férias diz que é férias, e não oferece horário livre.{% endcomment %}
           {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none align-self-start"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}

@@ -166,7 +166,7 @@ class HorarioNoCadastro(Base):
 
     def test_frequencia_sem_dia_e_hora_nao_cadastra(self):
         resposta = self.cadastrar(frequencia="SEMANAL")
-        self.assertContains(resposta, "Informe o dia da semana em que o paciente será atendido")
+        self.assertContains(resposta, "Informe o dia da semana do atendimento")
         self.assertContains(resposta, "Informe o horário do atendimento")
         self.assertFalse(Paciente.objetos_todos.filter(nome="Paula Nova").exists())
 

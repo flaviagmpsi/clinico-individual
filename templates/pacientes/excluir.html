@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}Encerrar cadastro{% endblock %}
+{% load generos %}
 
 {% block caminho %}<a href="{% url 'pacientes:lista' %}">Pacientes</a><span class="separa">›</span><a href="{% url 'pacientes:detalhe' paciente.pk %}">{{ paciente.nome }}</a><span class="separa">›</span>Encerrar cadastro{% endblock %}
 {% block titulo_pagina %}O que fazer com {{ paciente.nome }}?{% endblock %}
@@ -15,13 +16,15 @@
     <div class="card-body">
       <h2 class="h6 mb-1"><i class="bi bi-archive"></i> Arquivar paciente</h2>
       <p class="small text-muted mb-2">
-        Mantém tudo o que foi produzido — prontuários, documentos e histórico. O paciente <strong>sai da sua
-        rotina</strong> (some da agenda e do financeiro), mas fica <strong>guardado</strong>, e você pode
-        <strong>retomar</strong> quando ele voltar. Você registra o tipo de encerramento (alta, desistência,
+        Mantém tudo o que foi produzido: prontuários, documentos e histórico.
+        {% generizar paciente "A paciente" "O paciente" "O cadastro" %} <strong>sai da sua rotina</strong> (some da
+        agenda e do financeiro), mas fica <strong>{% generizar paciente "guardada" "guardado" "guardado" %}</strong>.
+        Você pode <strong>retomar</strong> {% generizar paciente "quando ela voltar" "quando ele voltar" "se houver retorno" %}.
+        Você registra o tipo de encerramento (alta, desistência,
         encaminhamento ou interrupção), para ter controle do que acontece na sua clínica.
       </p>
       {% if ja_arquivado %}
-        <span class="badge text-bg-secondary">Este paciente já está arquivado</span>
+        <span class="badge text-bg-secondary">{% generizar paciente "Esta paciente já está arquivada" "Este paciente já está arquivado" "Cadastro já arquivado" %}</span>
       {% elif caso %}
         <a href="{% url 'atendimentos:desfecho' caso.pk %}" class="btn btn-primary btn-sm">
           <i class="bi bi-archive"></i> Arquivar paciente</a>
@@ -35,7 +38,7 @@
     <div class="card-body">
       <h2 class="h6 mb-1"><i class="bi bi-trash"></i> Excluir definitivamente</h2>
       <p class="small text-muted mb-2">Apaga o cadastro e tudo ligado a ele. É <strong>definitivo</strong> e não há
-        lixeira — serve para um cadastro feito por engano.</p>
+        lixeira. Use só para um cadastro feito por engano.</p>
       {% if pode_excluir %}
         <form method="post" class="m-0">
           {% csrf_token %}

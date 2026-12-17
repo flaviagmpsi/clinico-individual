@@ -9,7 +9,7 @@ conflito na agenda até um deles sair. Mora dentro do <form>: o "Salvar mesmo as
     {% if conflitos|length == 1 %}Esse horário bate com um compromisso do seu Google{% else %}Esse horário bate com compromissos do seu Google em {{ conflitos|length }} datas{% endif %}</div>
   <ul class="small mb-2 mt-1 ps-3">
     {% for c in conflitos|slice:":4" %}
-      <li><span class="text-nowrap">{{ c.sessao|date:"D d/m H:i" }}</span>: <strong>{{ c.compromisso.titulo }}</strong>
+      <li><span class="text-nowrap">{{ c.sessao|date:"D d/m H:i"|capfirst }}</span>: <strong>{{ c.compromisso.titulo }}</strong>
         <span class="text-nowrap">({{ c.compromisso.inicio|time:"H:i" }} às {{ c.compromisso.fim|time:"H:i" }})</span> ·
         <a href="{{ c.link_do_dia }}" target="_blank" rel="noopener">abrir o Google Agenda nesse dia</a></li>
     {% endfor %}

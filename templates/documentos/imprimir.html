@@ -48,7 +48,7 @@ assinatura; laudas numeradas — a rubrica e o carimbo são de punho, ou a assin
 </div>
 {% if faltando %}
   <div class="aviso"><strong>Falta para emitir:</strong>
-    {% for campo in faltando %}{{ campo.rotulo }}{% if not forloop.last %} · {% endif %}{% endfor %}.</div>
+    {% for rotulo in faltando %}{{ rotulo }}{% if not forloop.last %} · {% endif %}{% endfor %}.</div>
 {% endif %}
 
 {% include "documentos/_folha.html" with marca_rascunho=documento.rascunho %}

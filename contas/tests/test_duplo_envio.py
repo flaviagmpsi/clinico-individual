@@ -88,7 +88,7 @@ class MensagensQueAjudam(TestCase):
         from django.test import Client
         resposta = Client().post(reverse("contas:criar_conta"),
                                  {**DADOS, "password1": "Outra-Senha-456", "password2": "Outra-Senha-456"})
-        self.assertContains(resposta, "Esqueci minha senha")
+        self.assertContains(resposta, "Esqueci a minha senha")
         self.assertContains(resposta, "Se você acabou de se cadastrar, deu certo")
 
     def test_crp_repetido_diz_o_que_fazer(self):
@@ -96,4 +96,4 @@ class MensagensQueAjudam(TestCase):
         resposta = Client().post(reverse("contas:criar_conta"),
                                  {**DADOS, "email": "outra@exemplo.com"})
         self.assertContains(resposta, "Já existe uma conta com este CRP")
-        self.assertContains(resposta, "Esqueci minha senha")
+        self.assertContains(resposta, "Esqueci a minha senha")

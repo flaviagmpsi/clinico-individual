@@ -88,7 +88,7 @@ class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, f
 
     class Meta:
         model = Psicologo
-        fields = ["nome_completo", "email", "cpf", "telefone",
+        fields = ["nome_completo", "email", "cpf", "telefone", "tratamento",
                   "crp_regiao", "crp_numero",
                   "abordagens", "abordagem_outra", "outras_areas", "area_outra",
                   "atende_online", "atende_presencial",
@@ -108,11 +108,12 @@ class PerfilForm(SelecioneNoVazio, EscolhasComOutra, _QuemEVoce, LimpaMascara, f
             "crp_numero": forms.TextInput(attrs={"class": "form-control", "placeholder": "123456",
                                                  "inputmode": "numeric"}),
             "abordagem_outra": forms.TextInput(attrs={"class": "form-control form-control-sm",
-                                                      "placeholder": "Escreva qual"}),
+                                                      "aria-label": "Qual abordagem", "placeholder": "Qual?"}),
             "area_outra": forms.TextInput(attrs={"class": "form-control form-control-sm",
-                                                 "placeholder": "Escreva qual"}),
+                                                 "aria-label": "Qual área", "placeholder": "Qual?"}),
             "atende_online": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "atende_presencial": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "tratamento": Segmentado(),
             "regime": Segmentado(),
             "cnpj": forms.TextInput(attrs={"class": "form-control", "inputmode": "numeric",
                                            "data-mascara": "cnpj", "placeholder": "00.000.000/0000-00"}),
@@ -192,7 +193,7 @@ class CriarContaForm(BaseUserCreationForm):
         regiao, numero = dados.get("crp_regiao"), dados.get("crp_numero")
         if regiao and numero and Psicologo.objects.filter(crp_regiao=regiao, crp_numero=numero).exists():
             self.add_error("crp_numero", "Já existe uma conta com este CRP. Se for a sua, entre com o seu e-mail "
-                                         "— ou use “Esqueci minha senha” para recuperá-la.")
+                                         "ou use “Esqueci a minha senha” para recuperá-la.")
         return dados
 
     def clean_email(self):
@@ -204,8 +205,8 @@ class CriarContaForm(BaseUserCreationForm):
         email = (self.cleaned_data.get("email") or "").strip()
         if email and Psicologo.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
-                "Este e-mail já tem uma conta. Entre com ela — e, se não lembrar a senha, use "
-                "“Esqueci minha senha”. Se você acabou de se cadastrar, deu certo: é só entrar.")
+                "Este e-mail já tem uma conta. Entre com ela. Se não lembrar a senha, use "
+                "“Esqueci a minha senha”. Se você acabou de se cadastrar, deu certo: é só entrar.")
         return email
 
     def conta_existente(self):
@@ -221,9 +222,10 @@ class IdentificacaoForm(_QuemEVoce, LimpaMascara, forms.ModelForm):
 
     class Meta:
         model = Psicologo
-        fields = ["nome_completo", "cpf", "telefone"]
+        fields = ["nome_completo", "tratamento", "cpf", "telefone"]
         widgets = {
             "nome_completo": forms.TextInput(attrs={**_CONTROLE, "autofocus": True}),
+            "tratamento": Segmentado(),
             "cpf": forms.TextInput(attrs={**_NUMERO, "data-mascara": "cpf", "placeholder": "000.000.000-00"}),
             "telefone": forms.TextInput(attrs={**_NUMERO, "data-mascara": "telefone",
                                                "placeholder": "(31) 98888-7777"}),
@@ -298,9 +300,9 @@ class ComoAtendeForm(EscolhasComOutra, forms.ModelForm):
                   "atende_online", "atende_presencial"]
         widgets = {
             "abordagem_outra": forms.TextInput(attrs={"class": "form-control form-control-sm",
-                                                      "placeholder": "Escreva qual"}),
+                                                      "aria-label": "Qual abordagem", "placeholder": "Qual?"}),
             "area_outra": forms.TextInput(attrs={"class": "form-control form-control-sm",
-                                                 "placeholder": "Escreva qual"}),
+                                                 "aria-label": "Qual área", "placeholder": "Qual?"}),
             "atende_online": forms.CheckboxInput(attrs=_MARCA),
             "atende_presencial": forms.CheckboxInput(attrs=_MARCA),
         }

@@ -5,7 +5,7 @@ Os cards falam do período escolhido; o gráfico é sempre do ano, com o mês em
 {% endcomment %}
 <div class="card mt-4">
   <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
-    <span class="fw-semibold">Resultado previsto de {{ periodo.rotulo }} {% ajuda "resultado-previsto" %}Cor cheia é o que já aconteceu — recebido e pago; cor clara é o previsto — a receber e a pagar. Os meses à frente vêm das mensalidades combinadas, das sessões que a frequência prevê e das despesas que repetem todo mês. A linha é o resultado de cada mês{% if periodo.por_mes %}, e {{ periodo.rotulo }} está em destaque{% endif %}.{% fimajuda %}</span>
+    <span class="fw-semibold">Resultado previsto de {{ periodo.rotulo }} {% ajuda "resultado-previsto" %}Cor cheia é o que já aconteceu: recebido e pago. Cor clara é o previsto: a receber e a pagar. Os meses à frente vêm das mensalidades combinadas, das sessões que a frequência prevê e das despesas que repetem todo mês. A linha mostra o resultado de cada mês.{% if periodo.por_mes %} {{ periodo.rotulo|capfirst }} está em destaque.{% endif %}{% fimajuda %}</span>
     <div class="ms-auto">{% include "indicadores/_periodo.html" %}</div>
   </div>
   <div class="card-body">

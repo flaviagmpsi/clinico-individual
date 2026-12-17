@@ -26,6 +26,7 @@ from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from core import auditoria
+from core.generos import generizar
 from pacientes import busca
 from core.models import RegistroAuditoria
 from pacientes.forms import (
@@ -39,7 +40,6 @@ from pacientes.forms import (
 from indicadores import estatisticas, fichas, periodo
 from pacientes import convites
 from pacientes.cadastro import blocos_registrados
-from pacientes.forms import GENEROS_SUGERIDOS
 from pacientes.models import Caso, CondicaoCobranca, ConviteDeCadastro, Paciente, ResponsavelLegal
 from pacientes.servicos import (
     cadastrar_paciente,
@@ -152,7 +152,7 @@ class NovoPaciente(LoginRequiredMixin, CreateView):
             tipo_vencimento_padrao=self.request.user.tipo_vencimento_mensalidade))
         # ADR-095: o que outros apps perguntam no cadastro — hoje, o horário de atendimento.
         contexto.setdefault("blocos", [bloco(self.request) for bloco in blocos_registrados()])
-        contexto.update(convite=self.convite(), generos=GENEROS_SUGERIDOS)
+        contexto.update(convite=self.convite())
         return contexto
 
     def post(self, request, *args, **kwargs):
@@ -166,7 +166,9 @@ class NovoPaciente(LoginRequiredMixin, CreateView):
         # os dois erros de uma vez, e não um de cada vez a cada envio.
         validos = [form.is_valid(), cobranca.is_valid()] + [bloco.is_valid() for bloco in blocos]
         if all(validos) and self.cadastrar(form, cobranca, blocos):
-            messages.success(self.request, f"Paciente {self.object.nome} cadastrado.")
+            nome = self.object.nome
+            messages.success(self.request, generizar(self.object, f"Paciente {nome} cadastrada.",
+                                                     f"Paciente {nome} cadastrado.", f"Cadastro de {nome} salvo."))
             self._avisar_sobre_a_cobranca(cobranca)
             return redirect(self.get_success_url())
         return self.render_to_response(self.get_context_data(form=form, cobranca=cobranca, blocos=blocos))
@@ -202,8 +204,14 @@ class NovoPaciente(LoginRequiredMixin, CreateView):
         """
         dados = cobranca.cleaned_data
         if dados.get("valor") is None:
-            messages.warning(self.request, "Este paciente ficou sem valor combinado, então não gera cobrança "
-                                           "nenhuma. Defina o valor em “Atendimento”, na ficha dele.")
+            messages.warning(self.request, generizar(
+                self.object,
+                "Esta paciente ficou sem valor combinado, então não gera cobrança nenhuma. Defina o valor em "
+                "“Atendimento”, na ficha dela.",
+                "Este paciente ficou sem valor combinado, então não gera cobrança nenhuma. Defina o valor em "
+                "“Atendimento”, na ficha dele.",
+                "Este cadastro ficou sem valor combinado, então não gera cobrança nenhuma. Defina o valor em "
+                "“Atendimento”, na ficha."))
         elif dados.get("modalidade") == CondicaoCobranca.Modalidade.POR_SESSAO:
             messages.info(self.request, "Cobrança por sessão: o valor entra no financeiro quando você registrar "
                                         "que a sessão aconteceu. Quem paga por mês tem a cobrança no dia 1º.")
@@ -225,9 +233,6 @@ class EditarPaciente(LoginRequiredMixin, UpdateView):
         resposta = super().get(request, *args, **kwargs)
         auditoria.registrar(auditoria.Acao.VER, self.object)  # o formulário mostra o cadastro inteiro
         return resposta
-
-    def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), "generos": GENEROS_SUGERIDOS}
 
     def form_valid(self, form):
         resposta = super().form_valid(form)
@@ -280,15 +285,18 @@ class ExcluirPaciente(LoginRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         nome = self.object.nome
+        excluido = generizar(self.object, f"Paciente {nome} excluída.", f"Paciente {nome} excluído.",
+                             f"Cadastro de {nome} excluído.")
         try:
             excluir_paciente(self.object)
         except ValidationError as erro:
             messages.error(self.request, erro.messages[0])
             return redirect("pacientes:detalhe", pk=self.object.pk)
         except ProtectedError:
-            messages.error(self.request, "Não foi possível excluir: há registros ligados a este paciente.")
+            messages.error(self.request, "Não foi possível excluir: há registros ligados a " + generizar(
+                self.object, "esta paciente.", "este paciente.", "este cadastro."))
             return redirect("pacientes:detalhe", pk=self.object.pk)
-        messages.success(self.request, f"Paciente {nome} excluído.")
+        messages.success(self.request, excluido)
         return redirect(self.success_url)
 
 
@@ -468,7 +476,7 @@ class ExcluirCasoColetivo(LoginRequiredMixin, DeleteView):
     def get_object(self, queryset=None):
         caso = super().get_object(queryset)
         if caso.individual:
-            raise Http404("O atendimento individual acompanha o paciente e sai junto com ele.")
+            raise Http404("O atendimento individual acompanha o cadastro e sai junto com ele.")
         return caso
 
     def form_valid(self, form):

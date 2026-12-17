@@ -39,7 +39,7 @@ da psicóloga, sem separar (`sem_origem`) — quem quer a origem abre o financei
     {% if receita.tudo_recebido %}
       <div class="linha-receita ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Todo o total do mês já entrou</div>
     {% elif receita.total_receitas %}
-      <div class="linha-receita">Falta receber <strong>{{ receita.a_receber_total|reais }}</strong></div>
+      <div class="linha-receita">A receber <strong>{{ receita.a_receber_total|reais }}</strong></div>
       <div class="apoio-receita">de {{ receita.total_receitas|reais }} do total do mês</div>
       {% if receita.receitas_atrasadas %}
         <div class="linha-receita atrasado"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ receita.receitas_atrasadas|reais }} atrasado</div>

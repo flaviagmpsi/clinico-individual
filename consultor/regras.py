@@ -92,7 +92,7 @@ def conferir_conflitos(documento: Documento) -> str:
         documento.conflitos = conflitos_com_normas(documento.texto)
     except ia.IAIndisponivel:
         documento.save(update_fields=["atualizado_em"])
-        return "Não consegui comparar a regra com as normas agora: confira os conflitos antes de publicar."
+        return "Não foi possível comparar a regra com as normas agora: confira os conflitos antes de publicar."
     documento.save(update_fields=["conflitos", "atualizado_em"])
     return ""
 

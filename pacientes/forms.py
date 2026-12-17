@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from core.calendario import MAIOR_DIA_UTIL, TipoDia, descrever_dia
 from core.enderecos import no_brasil, telefone_de_qualquer_pais
 from core.formularios import LimpaMascara, Segmentado, SelecioneNoVazio
+from core.generos import generizar
 from pacientes import servicos
 from pacientes.models import Caso, CondicaoCobranca, Paciente, ResponsavelLegal
 
@@ -190,10 +191,6 @@ class TrocaCobrancaForm(CondicaoCobrancaForm):
         self.fields["valor"].help_text = ""
 
 
-GENEROS_SUGERIDOS = ["Mulher cisgênero", "Homem cisgênero", "Mulher transgênero", "Homem transgênero",
-                     "Pessoa não binária", "Prefiro não informar"]
-
-
 def _campo_de_emergencia(rotulo: str, **atributos) -> forms.CharField:
     return forms.CharField(label=rotulo, required=False, max_length=255,
                            widget=forms.TextInput(attrs={**_TEXTO, **atributos}))
@@ -223,10 +220,11 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
     class Meta:
         model = Paciente
         # Raça/cor segue fora do cadastro (rodada 87) — a coluna existe no banco, mas não é coletada. **Gênero
-        # voltou** (E6): preenchido **pelo psicólogo** nesta tela, para o perfil do relatório — e de propósito
-        # **não** entra no link público de cadastro (`forms_convite`), que o paciente preenche sozinho (ADR-081).
+        # voltou** (E6): preenchido **pelo psicólogo** nesta tela, para o perfil do relatório e a concordância dos
+        # textos — e de propósito **não** entra no link público de cadastro (`forms_convite`), que o paciente
+        # preenche sozinho (ADR-081). Desde 2026-12-17 é lista fechada, com "Qual?" para "Outro".
         fields = ["nome", "nome_social", "cpf", "documento_estrangeiro", "data_nascimento", "telefone", "email",
-                  "estado_civil", "profissao", "genero",
+                  "estado_civil", "profissao", "genero", "genero_descricao",
                   "pais", "cep", "logradouro", "numero", "complemento", "bairro", "cidade", "uf", "estado_exterior",
                   "medicamento", "modalidade", "data_primeira_sessao", "observacoes"]
         widgets = {
@@ -235,9 +233,8 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
             "documento_estrangeiro": forms.TextInput(attrs=_TEXTO),
             "estado_civil": forms.Select(attrs=_SELECT),
             "profissao": forms.TextInput(attrs=_TEXTO),
-            # Texto com sugestões (datalist no template): nudge de consistência para o relatório agregar, sem
-            # forçar a identidade numa lista fechada.
-            "genero": forms.TextInput(attrs={**_TEXTO, "list": "generos-sugeridos", "autocomplete": "off"}),
+            "genero": forms.Select(attrs=_SELECT),
+            "genero_descricao": forms.TextInput(attrs=_TEXTO),
             "pais": forms.TextInput(attrs=_TEXTO),
             "estado_exterior": forms.TextInput(attrs=_TEXTO),
             "cpf": forms.TextInput(attrs=_CPF),
@@ -251,8 +248,7 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
             "bairro": forms.TextInput(attrs=_TEXTO),
             "cidade": forms.TextInput(attrs=_TEXTO),
             "uf": forms.Select(attrs={"class": "form-select"}),
-            "medicamento": forms.Textarea(attrs={**_TEXTO, "rows": 2,
-                "placeholder": "O que o paciente relata usar. Deixe vazio se não houver."}),
+            "medicamento": forms.Textarea(attrs={**_TEXTO, "rows": 2}),
             "modalidade": Segmentado(),
             "data_primeira_sessao": forms.DateInput(attrs=_DATA, format="%Y-%m-%d"),
             "observacoes": forms.Textarea(attrs={**_TEXTO, "rows": 3}),
@@ -260,9 +256,12 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
         help_texts = {
             "cpf": "Opcional. Quem nasceu antes de 2018 pode não ter.",
             "nome_social": "Opcional. Como a pessoa prefere ser chamada.",
-            "genero": "Opcional. Como a pessoa se identifica — usado no perfil do relatório.",
-            "medicamento": "Registro do relato do paciente — o psicólogo não prescreve.",
-            "modalidade": "Proposta a cada sessão deste paciente, e ajustável sessão a sessão.",
+            "genero": "Opcional. Como a pessoa se identifica. Com Mulher ou Homem, os textos sobre ela seguem esse "
+                      "gênero. Com as outras opções, ficam neutros.",
+            "genero_descricao": "Só para “Outro”.",
+            "medicamento": "O que a pessoa relata usar. Se não usa nenhum, escreva “Nenhum”. É registro do relato, "
+                           "não prescrição.",
+            "modalidade": "Proposta a cada sessão deste cadastro, e ajustável sessão a sessão.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -270,6 +269,10 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
         # A modalidade tem padrão no model, e o `<select>` da tela nunca chega vazio. Exigi-la no
         # formulário só quebraria quem grava sem passar pela tela — importação, comando, teste.
         self.fields["modalidade"].required = False
+        self.fields["modalidade"].help_text = generizar(
+            self.instance, "Proposta a cada sessão desta paciente, e ajustável sessão a sessão.",
+            "Proposta a cada sessão deste paciente, e ajustável sessão a sessão.",
+            "Proposta a cada sessão deste cadastro, e ajustável sessão a sessão.")
         if self.instance.pk and not self.is_bound:
             for posicao, contato in enumerate(self.instance.contatos_de_emergencia.all()[:2], start=1):
                 for campo in ("nome", "parentesco", "telefone"):
@@ -289,7 +292,7 @@ class PacienteForm(SelecioneNoVazio, LimpaMascara, forms.ModelForm):
         if cpf:
             outro = Paciente.objects.filter(cpf=cpf).exclude(pk=self.instance.pk).first()
             if outro is not None:
-                raise ValidationError(f"Você já tem um paciente com este CPF: {outro.nome}.")
+                raise ValidationError(f"Você já tem um cadastro com este CPF: {outro.nome}.")
         return cpf
 
     def clean(self):
@@ -323,7 +326,7 @@ class WhatsappDoPacienteForm(forms.ModelForm):
     """
 
     consentimento = forms.BooleanField(
-        label="Tenho o consentimento do paciente para enviar lembretes por WhatsApp", required=False,
+        label="Tenho consentimento desta pessoa para enviar lembretes por WhatsApp", required=False,
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}))
 
     class Meta:
@@ -339,6 +342,10 @@ class WhatsappDoPacienteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["consentimento"].initial = self.instance.whatsapp_consentimento_em is not None
+        self.fields["consentimento"].label = generizar(
+            self.instance, "Tenho o consentimento da paciente para enviar lembretes por WhatsApp",
+            "Tenho o consentimento do paciente para enviar lembretes por WhatsApp",
+            "Tenho consentimento desta pessoa para enviar lembretes por WhatsApp")
 
     # O que, mudado, pode fazer a hora do aviso da próxima sessão já ter passado.
     _AJUSTAM_O_LEMBRETE = {"consentimento", "whatsapp_lembrete_sessao", "whatsapp_antecedencia_horas"}

@@ -17,7 +17,7 @@ TEMAS_SUGERIDOS: tuple[tuple[str, str, str], ...] = (
     ("historia_da_queixa", "História da queixa",
      "Quando começou, como evoluiu, o que piora e o que alivia, o que já tentou."),
     ("tratamentos_anteriores", "Tratamentos anteriores",
-     "Psicoterapia, acompanhamento psiquiátrico, internações — quando, com quem, como foi."),
+     "Psicoterapia, acompanhamento psiquiátrico, internações. Quando, com quem e como foi."),
     ("saude_geral", "Saúde geral",
      "Doenças, cirurgias, condições crônicas e medicamentos em uso, conforme o relato."),
     ("sono_alimentacao_substancias", "Sono, alimentação e uso de substâncias",
@@ -35,8 +35,8 @@ TEMAS_SUGERIDOS: tuple[tuple[str, str, str], ...] = (
      "Como é um dia comum; o que faz por prazer; atividade física."),
     ("expectativas", "Expectativas com a terapia",
      "O que espera da terapia, e o que seria melhorar."),
-    ("observacoes", "Observações do psicólogo",
-     "Impressões suas da entrevista. Lembre que isto é registro seu — não vai para o prontuário geral."),
+    ("observacoes", "Suas observações",
+     "Impressões suas da entrevista. É registro seu: não vai para o prontuário geral."),
 )
 
 CHAVES = tuple(chave for chave, _, _ in TEMAS_SUGERIDOS)

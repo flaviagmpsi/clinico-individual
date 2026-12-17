@@ -332,7 +332,7 @@ def _recusar_invalido(data: date, forma: str) -> None:
     if forma not in Pagamento.Forma.values:
         raise ValidationError("Informe a forma de pagamento: Pix, cartão, dinheiro ou transferência.")
     if data > timezone.localdate():
-        raise ValidationError("O pagamento se registra quando é recebido — a data não pode estar no futuro.")
+        raise ValidationError("A data do pagamento não pode estar no futuro. Ele se registra quando é recebido.")
 
 
 @transaction.atomic
@@ -357,7 +357,7 @@ def registrar_pagamento_sessao(
     _recusar_invalido(data, forma)
     cobranca = sessao(consulta)
     if cobranca is None:
-        raise ValidationError("Esta consulta não gera pagamento por sessão.")
+        raise ValidationError("Esta sessão não tem cobrança própria.")
     if valor is None:
         if cobranca.quitada:
             raise ValidationError("Esta sessão já está paga.")

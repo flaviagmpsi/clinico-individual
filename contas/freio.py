@@ -50,7 +50,7 @@ def limpar(request, email: str) -> None:
 
 def recado() -> str:
     return (f"Muitas tentativas seguidas. Por segurança, espere {MINUTOS_TRAVADO} minutos antes de tentar de novo "
-            "— ou use “Esqueci a minha senha”.")
+            "ou use “Esqueci a minha senha”.")
 
 
 def minutos_restantes() -> int:

@@ -63,7 +63,7 @@ class ResumoSemanal(TransactionTestCase):
 
 
 class AvisoDePacienteSemHorario(TransactionTestCase):
-    AVISO = "não tem frequência nem sessão marcada"
+    AVISO = "frequência nem sessão marcada na agenda"
 
     def setUp(self):
         self.ana = Psicologo.objects.create_user(
