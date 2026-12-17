@@ -28,7 +28,7 @@ from consultor import busca, ia, rede_local, roteamento
 from consultor.models import Conversa, OrientacoesDaCuradoria, Pergunta
 from core.anonimizacao import SUBSTITUTO, anonimizar
 
-TRECHOS_PARA_A_IA = 8
+TRECHOS_PARA_A_IA = 10
 TRECHOS_SEM_IA = 3
 _TAMANHO_DO_TITULO = 80
 
@@ -51,6 +51,10 @@ Responda SOMENTE com base nos trechos numerados que vêm junto da pergunta. Regr
 3. Se reproduzir palavras exatas de um trecho, ponha-as entre aspas e copie-as sem mudar nenhuma letra.
 4. Se os trechos respondem só a uma parte da pergunta, responda essa parte e diga, numa frase sem número, o que os
    trechos não cobrem. Só devolva "encontrou": false e "resposta": "" quando nenhum trecho ajudar em nada.
+   Não seja tímida: quando a regra do trecho se aplica ao caso, afirme a conclusão ("Sim, é obrigatório…", "Não
+   pode…", "Use a declaração…"). Se um trecho diz que algo é obrigatório para o psicólogo, isso vale para a
+   psicóloga autônoma também. Só aponte o que falta quando a falta mudar a resposta; não termine toda resposta com
+   "os trechos não esclarecem".
 5. Não dê diagnóstico, não diga qual conduta clínica adotar com um paciente e não calcule o imposto de ninguém.
    Se a pergunta pedir isso, diga só o que os trechos estabelecem como regra.
 6. Português do Brasil, direto, sem introdução nem despedida, em até 120 palavras. Trate a leitora por "você".
@@ -250,26 +254,32 @@ def com_caput(trechos: list) -> list:
 
 
 def _buscar_na_conversa(pergunta_limpa: str, historico, rota: roteamento.Rota | None = None) -> list:
-    """Os trechos para a pergunta de agora, sabendo da anterior.
+    """Os trechos para a pergunta de agora: várias buscas no assunto escolhido, juntas por posição (RRF).
 
-    Duas buscas, juntas por posição: a pergunta sozinha e a pergunta com a anterior. "E se eu abrir CNPJ?" só se
-    entende com a anterior; mas, quando o assunto muda (de INSS para Instagram), somar a anterior puxava trechos do
-    assunto velho e a resposta não saía (visto em teste, 2026-12-02). Juntando as duas listas, o trecho que aparece
-    nas duas sobe, e o da pergunta de agora nunca some.
+    - **A pergunta como foi escrita.**
+    - **A pergunta traduzida para a língua das normas** (`ia.consultas_de_busca`). A auditoria de 2026-12-02 mostrou
+      que, em 31 de 76 perguntas de ética e documentos, a busca nem entregava o artigo certo: "um papel para provar
+      que veio à sessão" não tem nenhuma palavra da "declaração" da Res. 06/2019.
+    - **Na conversa, a pergunta somada à anterior.** "E se eu abrir CNPJ?" só se entende com ela; e, juntando por
+      posição, o trecho da pergunta de agora nunca some quando o assunto muda.
+
+    Todas ficam dentro do assunto que o roteamento escolheu (ADR-162); sem rota, no acervo inteiro.
     """
     rota = rota or roteamento.Rota()
+    trechos: dict = {}
 
-    def ids_e_trechos(consulta):
+    def ids(consulta):
         achados = busca.buscar(consulta.replace(SUBSTITUTO, " "), limite=TRECHOS_PARA_A_IA, areas=rota.areas,
                                tipos=rota.tipos).resultados
-        return [r.trecho.pk for r in achados], {r.trecho.pk: r.trecho for r in achados}
+        trechos.update({r.trecho.pk: r.trecho for r in achados})
+        return [r.trecho.pk for r in achados]
 
-    sozinha, trechos = ids_e_trechos(pergunta_limpa)
-    if not historico:
-        return [trechos[i] for i in sozinha]
-    junto, mais = ids_e_trechos(f"{historico[-1][0]} {pergunta_limpa}")
-    trechos.update(mais)
-    return [trechos[i] for i, _ in busca.fundir(sozinha, junto)[:TRECHOS_PARA_A_IA]]
+    listas = [ids(pergunta_limpa)]
+    for consulta in ia.consultas_de_busca(pergunta_limpa):
+        listas.append(ids(consulta))
+    if historico:
+        listas.append(ids(f"{historico[-1][0]} {pergunta_limpa}"))
+    return [trechos[i] for i, _ in busca.fundir(*listas)[:TRECHOS_PARA_A_IA]]
 
 
 def redigir(pergunta_limpa: str, historico=(), rota: roteamento.Rota | None = None) -> Redacao:

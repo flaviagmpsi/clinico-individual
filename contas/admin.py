@@ -33,7 +33,7 @@ class PsicologoAdmin(UserAdmin):
         ("Identificação", {"fields": ("nome_completo", "cpf", "telefone")}),
         ("Registro profissional", {"fields": ("crp_regiao", "crp_numero", "situacao_registro", "verificado_em")}),
         ("Regime", {"fields": ("regime", "cnpj", "crp_empresa")}),
-        ("Permissões", {"fields": ("is_active", "is_staff", "is_superuser")}),
+        ("Permissões", {"fields": ("is_active", "is_staff", "is_superuser", "curadora_do_consultor")}),
     )
     add_fieldsets = (
         (None, {

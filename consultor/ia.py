@@ -105,3 +105,35 @@ def decidir(entrada: str, perguntas: list[dict]) -> dict[str, dict]:
     except Exception as erro:   # rede, cota, ou um corpo que não é o combinado (texto, lista, número em texto…)
         raise IAIndisponivel(str(erro)) from erro
     return respostas
+
+
+MODELO_DE_BUSCA_PADRAO = "gpt-4o-mini"
+
+INSTRUCOES_DA_BUSCA = """Você prepara a busca de um assistente que responde dúvidas profissionais de psicólogas
+brasileiras com base em normas: Código de Ética do Psicólogo, resoluções do CFP (documentos, prontuário, atendimento
+on-line, psicoterapia, avaliação, publicidade, perícia), LGPD, leis de imposto e INSS, Receita Saúde, Simples Nacional,
+leis de saúde mental (CAPS, RAPS, internação), notificação de violência, ECA.
+
+Reescreva a dúvida em até 3 consultas curtas de busca, usando as palavras que essas normas usam. Exemplos:
+- "um papel para provar no trabalho que veio à sessão" → "declaração de comparecimento documento psicológico"
+- "a mãe da paciente adulta quer saber como ela está" → "sigilo profissional informações a terceiros familiares"
+- "posso ganhar presente de paciente" → "vantagens além dos honorários vedações ao psicólogo"
+Não responda à dúvida. Devolva só JSON: {"consultas": ["...", "..."]}"""
+
+
+def consultas_de_busca(pergunta: str) -> list[str]:
+    """A pergunta traduzida para o vocabulário das normas. Sem IA, ou se ela falhar, devolve [] (só a original)."""
+    if not disponivel() or not (pergunta or "").strip():
+        return []
+    import json
+    from openai import OpenAI
+
+    try:
+        resposta = OpenAI(api_key=chave(), timeout=20).chat.completions.create(
+            model=getattr(settings, "OPENAI_MODELO_DE_BUSCA", MODELO_DE_BUSCA_PADRAO),
+            messages=[{"role": "system", "content": INSTRUCOES_DA_BUSCA}, {"role": "user", "content": pergunta}],
+            response_format={"type": "json_object"}, temperature=0)
+        consultas = json.loads(resposta.choices[0].message.content or "{}").get("consultas", [])
+    except Exception:   # a tradução é ajuda, nunca requisito: sem ela, busca-se pela pergunta original
+        return []
+    return [str(c).strip() for c in consultas if str(c).strip()][:3]

@@ -60,7 +60,9 @@ class EscopoDoPsicologoMiddleware:
             contexto.definir(psicologo_id)
             # ADR-115: a conta marcada como superusuária atravessa o isolamento. Quem decide é o Django, aqui;
             # o banco só obedece ao que esta transação declarou.
-            db.aplicar_escopo(psicologo_id, administradora=bool(getattr(request.user, "is_superuser", False)))
+            # ADR-164: a curadora do Consultor grava no acervo, e só nele.
+            db.aplicar_escopo(psicologo_id, administradora=bool(getattr(request.user, "is_superuser", False)),
+                              curadora=bool(getattr(request.user, "curadora_do_consultor", False)))
             try:
                 return self.get_response(request)
             finally:

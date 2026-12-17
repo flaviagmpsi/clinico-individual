@@ -129,6 +129,11 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
     # do registro de sessão é a de sempre: escrever à mão nunca saiu do escopo (ADR-058).
     usa_ia_no_prontuario = models.BooleanField("Escrita assistida no registro de sessão", default=False)
 
+    # ADR-164: quem cura o acervo do Consultor (documentos, assuntos, orientações, o chat que ensina regra nova)
+    # sem ser superusuária. Abre a curadoria e libera gravação **só** nas tabelas do acervo; o isolamento entre
+    # contas continua inteiro. Marcado pela administradora, no admin.
+    curadora_do_consultor = models.BooleanField("Curadora do Consultor", default=False)
+
     # ADR-140: aparência, escolhida em Configurações. O tema vai para o <html> já do servidor, para o Noturno não
     # piscar; "Seguir o computador" é resolvido no navegador por prefers-color-scheme. Densidade Compacta reduz
     # tudo em 10%. Padrões: seguir o computador e Confortável.

@@ -45,6 +45,12 @@ _DONO_DA_SESSAO = f"NULLIF(current_setting('{VARIAVEL_SESSAO}', true), '')::bigi
 VARIAVEL_ADMINISTRADORA = "hamilton.administradora"
 _E_ADMINISTRADORA = f"current_setting('{VARIAVEL_ADMINISTRADORA}', true) = 'sim'"
 
+# ADR-164: a curadora do Consultor grava no acervo e em nada mais. É uma terceira variável, e não a da
+# administradora, de propósito: a conta que cura o acervo é a mesma que atende no dia a dia, e marcá-la como
+# administradora abriria a ela o prontuário de todas as contas. Só as policies de escrita do acervo a consultam
+# (`consultor/migrations/0017_curadora.py`); nenhuma policy de dado de psicólogo a conhece.
+VARIAVEL_CURADORA = "hamilton.curadora"
+
 
 def _quem_ve(condicao_do_dono: str) -> str:
     """A linha é visível para quem é dono dela — **ou** para a administradora da plataforma."""

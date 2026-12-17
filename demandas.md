@@ -1053,6 +1053,9 @@ janeiro; cidade sem o serviço recebe a alternativa que a rede prevê. O texto a
   com o conflito contra a norma; (5) assuntos criados pela curadora.
 - **Testes** ✅ 154 no app. Telas conferidas no navegador (desktop e celular), num banco descartável, sem IA.
 - **Próximo passo:** backup do Neon → publicar → testar a Decisions API com a chave real em homologação.
+- **2026-12-14, ADR-164** ✅ a curadora cura pela conta do dia a dia: campo `curadora_do_consultor` (admin), marca de
+  sessão `hamilton.curadora` que só a escrita do acervo aceita, botão "Construir o Consultor" na página do Consultor.
+  **Falta (Flávia):** marcar a conta dela no admin e decidir se tira dela a superusuária.
 
 ### ✅ E11 — "Mapa do caso" (Obsidian dentro do Polaris) · v1 decidida (2026-12-01, ADR-148) · pronta para construir
 **Pedido:** ferramenta de registro em que a psicóloga alimenta à mão notas sobre cada caso, liga uma nota à outra (como o Obsidian), vê um **quadro espacial** (como o Obsidian Canvas), e o sistema cruza informações, mostra padrões e traz referências. Respeitando LGPD.

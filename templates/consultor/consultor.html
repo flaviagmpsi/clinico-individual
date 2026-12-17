@@ -8,6 +8,9 @@ campo e dois links. O que ele sabe responder, os exemplos e as conversas ficam a
 {% block titulo_pagina %}Consultor{% endblock %}
 {% block acoes_pagina %}
 <a href="{% url 'consultor:conversas' %}" class=" small text-nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> Suas conversas</a>
+{% if pode_curar %}{# ADR-164: só a curadoria vê a porta #}
+<a href="{% url 'consultor:acervo' %}" class="small text-nowrap"><i class="bi bi-tools" aria-hidden="true"></i> Construir o Consultor</a>
+{% endif %}
 {% endblock %}
 
 {% block conteudo %}
