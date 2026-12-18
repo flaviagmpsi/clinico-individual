@@ -36,7 +36,8 @@
   {% csrf_token %}
   <input type="hidden" name="origem" value="{{ origem_url }}">
   {% if form.non_field_errors %}
-    <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+    <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}
+      {% if form.saida_ocupado %}<a href="{{ form.saida_ocupado.0 }}" class="alert-link d-inline-block mt-1">{{ form.saida_ocupado.1 }}</a>{% endif %}</div>
   {% endif %}
   {% include "atendimentos/_conflito_google.html" with conflitos=form.conflitos_google %}
   <div class="card mb-3">

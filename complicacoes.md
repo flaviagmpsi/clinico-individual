@@ -5734,11 +5734,19 @@ da ADR-165 pôs o menu da conta (tema, sair) no cabeçalho de toda página, e a 
 "o primeiro formulário" que achava — o do tema. A ADR-167 já tinha visto isso para o botão preso no pé, mas não para o
 envio. Consertado e publicado à parte (`7370212`), a pedido dela.
 
-**Em aberto — conflitos entre decisões, para ela escolher:** a palavra "Pendências" no Painel (ADR-104) contra
-"pendente é palavra da agenda" (ADR-163/166); "Cobrar esta sessão" vir marcado (ADR-065) contra "nada vem pré-marcado"
-(ADR-140 §10); os lembretes lerem o Painel (adendo da ADR-158) contra "ninguém depende de `indicadores`" (`claude.md`
-§4); a marcada por cima do horário fixo de outro paciente, sem aviso (ADR-139 "ocupa o horário" e ADR-056 "avisa e
-nunca bloqueia"); e nove pontos do guia visual em que o código e o guia divergem sem ADR. A quinta aba "Estudo de
+**Conflitos que ela decidiu (2026-12-18):**
+5. **Horário que já tem sessão** (ADR-139 "ocupa o horário" × ADR-056 "avisa e nunca bloqueia"): "o polaris deve avisar
+   pra pessoa e pedir pra que ela escolha outro horario ou exclua a sessao marcada atual". Não salva, e a tela mostra a
+   saída (abrir a sessão que está lá, ou cadastrar a prevista como cancelada ou remarcada). Vale ao marcar uma sessão
+   antes da hora, ao dar o horário novo de uma remarcação e ao definir uma frequência sobre uma sessão marcada. A ADR-056
+   continua valendo para a **grade** (os horários de atendimento), que avisa e nunca bloqueia: é outra coisa.
+6. **"Cobrar esta sessão" vem marcado** (ADR-065 × ADR-140 §10): fica marcado. O "nada pré-marcado" é da escolha de como
+   foi a sessão; a caixa só aparece depois de escolhido "o paciente cancelou", que cobra por padrão.
+7. **"Pendências" no Painel** (ADR-104 × ADR-163/166): fica. É o título do que falta resolver; o dinheiro dentro dele já
+   diz "atrasado" e "a receber".
+
+**Em aberto, para a próxima rodada:** os lembretes lerem o Painel (adendo da ADR-158) contra "ninguém depende de
+`indicadores`" (`claude.md` §4); e nove pontos do guia visual em que o código e o guia divergem sem ADR. A quinta aba "Estudo de
 caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
 
 ## Impeditivos

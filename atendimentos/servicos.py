@@ -30,7 +30,7 @@ from agenda import compromissos
 from agenda.models import HorarioDisponivel, Pausa, Recorrencia
 from agenda.pausas import dias_em_pausa
 from atendimentos import google_sync
-from atendimentos.models import Consulta, Desfecho
+from atendimentos.models import DURACAO_MAXIMA, Consulta, Desfecho, HorarioOcupado
 from core import contexto
 from pacientes.models import Caso, CondicaoCobranca, Paciente
 
@@ -397,6 +397,18 @@ def _conflito_da_regra(nova: Recorrencia) -> str | None:
             ):
                 return (f"Horário ocupado: {outra.caso} tem sessão {outra.get_frequencia_display().lower()} "
                         f"às {outra.hora:%H:%M}. A primeira coincidência seria em {dia:%d/%m/%Y}.")
+    # ADR-168: a sessão marcada antes da hora também ocupa. Sem isto, a frequência nova passava por cima dela.
+    if datas:
+        marcadas = (Consulta.objects.filter(estado=Consulta.Estado.AGENDADA,
+                                            inicio__gte=momento(min(datas), time.min),
+                                            inicio__lt=momento(max(datas) + timedelta(days=1), time.min))
+                    .select_related("caso"))
+        for marcada in marcadas:
+            dia = timezone.localtime(marcada.inicio).date()
+            if dia in datas and _sobrepoe(momento(dia, nova.hora), nova.duracao, marcada.inicio, marcada.duracao):
+                return (f"Horário ocupado: {marcada.caso} tem sessão marcada às "
+                        f"{timezone.localtime(marcada.inicio):%H:%M} de {dia:%d/%m/%Y}. Escolha outro horário ou tire "
+                        "essa sessão da agenda antes.")
     return None
 
 
@@ -562,8 +574,47 @@ def _recusar_prevista_que_passou(estado: str, inicio: datetime, agora: datetime 
         raise ValidationError("Esta sessão já passou. Escolha como ela foi.")
 
 
+def _recusar_sobre_prevista(caso: Caso, inicio: datetime, duracao: int, *, origem: Consulta | None = None) -> None:
+    """Marcar uma sessão por cima de outra que a frequência ou uma remarcação prevê (ADR-168). A gravada já era
+    recusada pelo modelo; a prevista é cálculo e passava sem aviso, e no dia o cadastro dela era recusado. A sessão
+    nova de uma remarcação passa: ela **é** a sessão prevista naquele horário."""
+    dia = timezone.localdate(inicio)
+    for sessao in sessoes_previstas(dia, dia) + sessoes_remarcadas(dia, dia):
+        if isinstance(sessao, SessaoRemarcada) and (
+                (sessao.caso.pk == caso.pk and sessao.inicio == inicio)
+                or (origem is not None and sessao.origem.pk == origem.pk)):
+            continue
+        if _sobrepoe(inicio, duracao, sessao.inicio, sessao.duracao):
+            local = timezone.localtime(sessao.inicio)
+            raise HorarioOcupado(
+                f"Horário ocupado: {sessao.caso} tem sessão prevista às {local:%H:%M} de {local:%d/%m}. Escolha outro "
+                "horário ou, se essa sessão não vai acontecer, cadastre-a como cancelada ou remarcada antes.",
+                prevista=sessao)
+
+
+def _recusar_destino_ocupado(consulta: Consulta) -> None:
+    """O horário novo de uma remarcação também é uma sessão marcada (ADR-168): não pode cair sobre outra."""
+    if consulta.estado != Consulta.Estado.REMARCADA or consulta.remarcada_para is None:
+        return
+    destino = consulta.remarcada_para
+    fim = destino + timedelta(minutes=consulta.duracao)
+    for outra in (Consulta.objects.exclude(pk=consulta.pk).filter(estado__in=Consulta.OCUPAM_O_HORARIO,
+                                                                 inicio__lt=fim,
+                                                                 inicio__gt=destino - timedelta(minutes=DURACAO_MAXIMA))
+                  .select_related("caso")):
+        if outra.fim > destino and not (outra.caso_id == consulta.caso_id and outra.inicio == destino):
+            local = timezone.localtime(outra.inicio)
+            raise HorarioOcupado(
+                f"O horário novo está ocupado: já existe sessão de {outra.caso} às {local:%H:%M} de {local:%d/%m}. "
+                "Escolha outro horário ou tire essa sessão da agenda antes.", consulta=outra)
+    _recusar_sobre_prevista(consulta.caso, destino, consulta.duracao, origem=consulta if consulta.pk else None)
+
+
 def _cadastrar(consulta: Consulta, agora: datetime | None) -> Consulta:
     _exigir_situacao(consulta.estado)
+    if consulta.estado == Consulta.Estado.AGENDADA and consulta.recorrencia_id is None:
+        _recusar_sobre_prevista(consulta.caso, consulta.inicio, consulta.duracao)
+    _recusar_destino_ocupado(consulta)
     _recusar_prevista_que_passou(consulta.estado, consulta.inicio, agora)
     # ADR-131: remarcação e cancelamento podem ser cadastrados antes da sessão — são decisões da véspera.
     # Presença e falta, não: dependem de a sessão ter acontecido.
@@ -650,7 +701,11 @@ def alterar_situacao(consulta: Consulta, estado: str, *, cobrada: bool | None = 
     consulta.estado = estado
     consulta.cobrada = cobra
     consulta.valor = _valor_da_sessao(estado, cobrada, valor)
-    consulta.remarcada_para = _remarcacao(estado, remarcada_para or consulta.remarcada_para)
+    novo_destino = _remarcacao(estado, remarcada_para or consulta.remarcada_para)
+    mudou_destino = novo_destino is not None and novo_destino != consulta.remarcada_para
+    consulta.remarcada_para = novo_destino
+    if mudou_destino:
+        _recusar_destino_ocupado(consulta)
     if modalidade:
         consulta.modalidade = modalidade
     consulta.save()

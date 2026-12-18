@@ -364,6 +364,11 @@ O sistema **nunca grava consulta sozinho**. A frequência prevê sessões por c�
 passou sem cadastro é **pendente**. A avulsa marcada antes da hora é gravada como `AGENDADA`, mas para quem usa é
 **a mesma prevista** (ADR-142): mesma palavra, mesma cor, mesma pendência, mesma conta no que falta do mês. **Ter
 uma consulta gravada não quer dizer que a sessão aconteceu** — quem conta feitas, horas ou presença olha o estado.
+**Horário que já tem sessão não recebe outra** (ADR-024; e a ADR-168 para a prevista): marcar antes da hora, dar o
+horário novo de uma remarcação ou definir uma frequência por cima de uma sessão gravada **ou prevista** levanta
+`HorarioOcupado`, e a tela mostra a saída (abrir a que está lá, ou cadastrar a prevista como cancelada ou remarcada).
+No cancelamento pelo paciente, "Cobrar esta sessão" vem marcado: é a consequência da escolha, não uma escolha feita
+por ela (ADR-065, confirmado na ADR-168).
 `consulta.cobrada` e `consulta.avulsa` são derivados — não crie campo para eles. Consulta de casal é registrada **uma vez**, sem presença por
 participante: quem não veio, o psicólogo relata no prontuário (ADR-054).
 

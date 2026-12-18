@@ -321,10 +321,9 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 4. Ficaram de fora de propósito: links no meio de frase (no balão de ajuda, nos aniversariantes) continuam pequenos.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
-- **Conflitos entre decisões achados em 2026-12-18 (ADR-168, "Em aberto"):** a palavra "Pendências" no Painel contra
-  "pendente é da agenda"; "Cobrar esta sessão" vir marcado contra "nada pré-marcado"; os lembretes lerem o Painel contra
-  "ninguém depende de `indicadores`"; a sessão marcada por cima do horário fixo de outro paciente sem aviso; nove pontos
-  do guia visual em que o código e o guia divergem sem ADR (cor da prevista e da remarcada, `--g-2`, "Vence hoje",
+- **Conflitos entre decisões achados em 2026-12-18 (ADR-168):** três ela já decidiu (horário com sessão não recebe
+  outra, com a saída na tela; "Cobrar" fica marcado; "Pendências" fica). Faltam: os lembretes lerem o Painel contra
+  "ninguém depende de `indicadores`"; nove pontos do guia visual em que o código e o guia divergem sem ADR (cor da prevista e da remarcada, `--g-2`, "Vence hoje",
   título da confirmação, letra do campo clínico, borda da opção grande, dock no Noturno do celular, `--barra`, rótulo).
 - **Segunda rodada de UX/UI (ADR-165):** o favicon com a estrela ✦. As outras três propostas ela decidiu em
   2026-12-16 (já publicadas): autora e "Polaris" nas propriedades do PDF e do

@@ -38,7 +38,7 @@ from atendimentos.forms import (
     FrequenciaForm,
     SituacaoForm,
 )
-from atendimentos.models import Consulta, Desfecho
+from atendimentos.models import Consulta, Desfecho, HorarioOcupado
 from pacientes.models import Caso, CondicaoCobranca, Paciente
 
 
@@ -71,6 +71,24 @@ def _origem_de(request) -> str:
     """O valor para o campo escondido, montado na renderização: o POST tem prioridade (re-render com erro),
     senão o `?origem=` do link que abriu a tela."""
     return request.POST.get("origem") or request.GET.get("origem") or ""
+
+
+def _saida_do_ocupado(request, erro) -> tuple[str, str] | None:
+    """ADR-168: horário ocupado não salva, e a tela mostra a saída — abrir a sessão que está lá para tirá-la da agenda,
+    ou cadastrar a prevista como cancelada ou remarcada. Escolher outro horário é ficar no formulário."""
+    if not isinstance(erro, HorarioOcupado):
+        return None
+    volta = urlencode({"origem": request.get_full_path()})
+    if erro.consulta is not None:
+        return f"{reverse('atendimentos:editar', args=[erro.consulta.pk])}?{volta}", "Abrir a sessão que está lá"
+    prevista = erro.prevista
+    if isinstance(prevista, servicos.SessaoRemarcada):
+        return (f"{reverse('atendimentos:editar', args=[prevista.origem.pk])}?{volta}",
+                "Abrir a remarcação que marcou esse horário")
+    if prevista is not None:
+        return (f"{reverse('atendimentos:cadastrar_prevista', args=[prevista.regra.pk, prevista.data_iso])}?{volta}",
+                "Cadastrar essa sessão como cancelada ou remarcada")
+    return None
 
 
 def _armar_desfazer(request, consulta, texto: str) -> None:
@@ -302,6 +320,7 @@ class CadastrarAvulsa(LoginRequiredMixin, FormView):
                 remarcada_para=form.remarcada_para())
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         _armar_desfazer(self.request, consulta,
                         f"Sessão de {consulta.caso} cadastrada: {consulta.get_estado_display().lower()}.")
@@ -364,6 +383,7 @@ class CadastrarRemarcada(LoginRequiredMixin, FormView):
                 remarcada_para=form.remarcada_para())
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         _armar_desfazer(self.request, consulta,
                         f"Sessão remarcada de {consulta.caso} cadastrada: {consulta.get_estado_display().lower()}.")
@@ -468,6 +488,7 @@ class CadastrarPrevista(LoginRequiredMixin, FormView):
                 remarcada_para=form.remarcada_para())
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         _armar_desfazer(self.request, consulta,
                         f"Sessão de {consulta.caso} cadastrada: {consulta.get_estado_display().lower()}.")
@@ -533,6 +554,7 @@ class EditarConsulta(LoginRequiredMixin, _ComConsulta, FormView):
                                       remarcada_para=form.remarcada_para())
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         messages.success(self.request, f"Situação corrigida: {consulta.get_estado_display().lower()}.")
         return redirect(_origem(self.request) or _semana_de(timezone.localtime(consulta.inicio).date()))
@@ -612,6 +634,7 @@ class FrequenciaDoCaso(LoginRequiredMixin, _ComCaso, FormView):
                 descartar_pendentes_anteriores=dados.get("descartar_pendentes", False))
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         messages.success(self.request, "Frequência atualizada.")
         if regra is not None:
@@ -653,6 +676,7 @@ class RegistrarDesfecho(LoginRequiredMixin, _ComCaso, FormView):
                 caso, tipo=dados["tipo"], iniciativa=dados["iniciativa"], motivo=dados["motivo"], data=dados["data"])
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
+            form.saida_ocupado = _saida_do_ocupado(self.request, erro)
             return self.form_invalid(form)
         texto = f"Atendimento encerrado: {desfecho.get_tipo_display().lower()}."
         if tiradas:

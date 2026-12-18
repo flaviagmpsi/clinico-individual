@@ -25,6 +25,17 @@ from pacientes.models import Caso, Paciente
 DURACAO_MAXIMA = 240
 
 
+class HorarioOcupado(ValidationError):
+    """O horário já tem sessão (decisão da Flávia, 2026-12-18, ADR-168): o Polaris avisa, não salva, e mostra a saída —
+    escolher outro horário ou tirar da agenda a sessão que está lá. `consulta` é a sessão gravada que ocupa; `prevista`,
+    a que a frequência ou uma remarcação prevê. A tela monta o link a partir delas."""
+
+    def __init__(self, mensagem: str, *, consulta=None, prevista=None):
+        super().__init__(mensagem)
+        self.consulta = consulta
+        self.prevista = prevista
+
+
 class Consulta(TenantOwnedModel):
     class Estado(models.TextChoices):
         # ADR-139/ADR-142: a avulsa marcada antes da hora. Para quem usa, é só uma sessão **prevista** (mesma
@@ -165,8 +176,9 @@ class Consulta(TenantOwnedModel):
         for outra in vizinhas:
             if outra.fim > self.inicio:
                 local = timezone.localtime(outra.inicio)
-                raise ValidationError(
-                    f"Horário ocupado: já existe sessão de {outra.caso} às {local:%H:%M} de {local:%d/%m}.")
+                raise HorarioOcupado(
+                    f"Horário ocupado: já existe sessão de {outra.caso} às {local:%H:%M} de {local:%d/%m}. "
+                    "Escolha outro horário ou tire essa sessão da agenda antes.", consulta=outra)
 
 
 class Desfecho(TenantOwnedModel):

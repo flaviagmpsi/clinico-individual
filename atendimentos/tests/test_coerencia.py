@@ -110,3 +110,67 @@ class DescarteDaTrocaDeHorario(Base):
             servicos.cadastrar_prevista(regra, ontem + timedelta(weeks=1), estado=E.CANCELADA_CLIENTE)
             descartaveis = servicos.pendentes_descartaveis(self.caso, self.hoje)
         self.assertEqual([s.data for s in descartaveis], [ontem - timedelta(weeks=1), ontem])
+
+
+class HorarioJaMarcado(Base):
+    """Decisão da Flávia (2026-12-18): se o horário já tem sessão, o Polaris avisa, não salva e mostra a saída —
+    escolher outro horário ou tirar da agenda a sessão que está lá."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        with contexto.como(cls.ana.pk):
+            cls.outro = cadastrar_paciente(Paciente(nome="Outro Ficticio"))
+        cls.dia = cls.hoje + timedelta(days=7)
+
+    def semanal_do_outro(self, hora=15):
+        return Recorrencia.objects.create(
+            caso=self.outro, frequencia=Recorrencia.Frequencia.SEMANAL, dia_semana=self.dia.weekday(),
+            hora=time(hora), duracao=50, inicio=self.hoje)
+
+    def test_marcar_por_cima_da_sessao_prevista_de_outro_paciente_nao_salva(self):
+        with contexto.como(self.ana.pk):
+            self.semanal_do_outro()
+            with self.assertRaises(servicos.HorarioOcupado) as erro:
+                servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=momento(self.dia, 15))
+            self.assertFalse(Consulta.objects.filter(caso=self.caso).exists())
+        self.assertIn("Outro Ficticio tem sessão prevista às 15:00", str(erro.exception))
+        self.assertEqual(erro.exception.prevista.data, self.dia)
+
+    def test_ao_lado_da_sessao_prevista_salva(self):
+        with contexto.como(self.ana.pk):
+            self.semanal_do_outro()
+            servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=momento(self.dia, 16))
+
+    def test_a_sessao_nova_de_uma_remarcacao_entra_no_horario_que_ela_marcou(self):
+        with contexto.como(self.ana.pk):
+            destino = momento(self.dia, 11)
+            servicos.cadastrar_avulsa(self.caso, estado=E.REMARCADA, inicio=momento(self.hoje - timedelta(days=1), 11),
+                                      remarcada_para=destino)
+            servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=destino)
+
+    def test_remarcar_para_um_horario_ocupado_nao_salva(self):
+        with contexto.como(self.ana.pk):
+            self.semanal_do_outro()
+            with self.assertRaises(servicos.HorarioOcupado):
+                servicos.cadastrar_avulsa(self.caso, estado=E.REMARCADA,
+                                          inicio=momento(self.hoje - timedelta(days=1), 11),
+                                          remarcada_para=momento(self.dia, 15))
+
+    def test_frequencia_nova_nao_passa_por_cima_de_sessao_marcada(self):
+        with contexto.como(self.ana.pk):
+            self.marcar(7, hora=15)
+            with self.assertRaisesMessage(ValidationError, "tem sessão marcada às 15:00"):
+                servicos.definir_frequencia(self.outro, frequencia=Recorrencia.Frequencia.SEMANAL,
+                                            dia_semana=self.dia.weekday(), hora=time(15), a_partir_de=self.hoje)
+
+    def test_a_tela_mostra_a_saida(self):
+        with contexto.como(self.ana.pk):
+            regra = self.semanal_do_outro()
+        self.client.force_login(self.ana)
+        resposta = self.client.post(reverse("atendimentos:nova"), {
+            "caso": self.caso.pk, "estado": E.AGENDADA, "data": f"{self.dia:%Y-%m-%d}", "hora": "15:00",
+            "duracao": 50, "modalidade": "PRESENCIAL"})
+        self.assertContains(resposta, "tem sessão prevista às 15:00")
+        self.assertContains(resposta, reverse("atendimentos:cadastrar_prevista", args=[regra.pk, f"{self.dia:%Y-%m-%d}"]))
+        self.assertContains(resposta, "Cadastrar essa sessão como cancelada ou remarcada")
