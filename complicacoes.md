@@ -5786,7 +5786,7 @@ caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se deci
 ## ADR-169 — Seus horários em lista: semana-tipo, filtro, "+ Adicionar" e o pessoal com nome (revisa a ADR-160, a ADR-161 e a rodada de UX de 2026-12-14)
 
 **Status:** ✅ Aceita — 2026-12-18 ("Sim, o recomendado"). Construída na branch `meus-horarios`; a migração do Google
-como trabalho foi aprovada em 2026-12-18 ("Sim, pode criar"). Publicação depende da aprovação dela.
+como trabalho foi aprovada em 2026-12-18 ("Sim, pode criar"). Publicada em 2026-12-18.
 
 **Pedido da Flávia:** a tela tinha ~1.700px, e a lista de compromissos, o que ela mais usa, aparecia no meio da segunda
 tela, espremida numa coluna. Ela mandou a ordem nova, os nomes e o comportamento, com uma imagem de referência.
