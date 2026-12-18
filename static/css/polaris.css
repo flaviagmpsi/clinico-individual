@@ -717,6 +717,10 @@ input[type="date"].form-control { min-width: 10.5rem; font-variant-numeric: tabu
 .bloco-grade.tipo-paciente { background: var(--tinta-fundo); border-color: var(--tinta); color: var(--tinta-escura); }
 .bloco-grade.tipo-fora { background: var(--compromisso-fundo); border-color: var(--compromisso); color: var(--compromisso); }
 .bloco-grade.tipo-livre { background: var(--ok-fundo); border: 1px dashed var(--ok-forte); color: var(--ok); }
+/* ADR-169: o pessoal (médico, pilates do Google) só ocupa o horário — discreto, tracejado e neutro. Borda #8E8CA4 a
+   3,3:1 e texto --suave a 6:1 sobre o branco; no Noturno, a borda de campo (4,1:1) e o --suave. */
+.bloco-grade.tipo-pessoal { background: var(--superficie); border: 1px dashed var(--linha-campo); color: var(--suave); }
+.bloco-grade.apagado { opacity: .25; }  /* o que o filtro de Seus horários não pede, no mapa */
 a.bloco-grade.tipo-livre:hover, a.bloco-grade.tipo-paciente:hover { box-shadow: var(--sombra-hover); }
 .bloco-grade.em-linha { display: inline-block; font-size: var(--t-apoio); padding: 2px 8px; }
 .legenda-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

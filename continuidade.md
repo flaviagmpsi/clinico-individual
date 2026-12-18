@@ -81,6 +81,7 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
+| Seus horários reorganizada (2026-12-18) | `meus-horarios` | `agenda`: a tela de horários em lista, filtro, "+ Adicionar" com três tipos, horário livre dentro do dia, categoria Trabalho fora · Pessoal, Google em Seus horários; "grade" vira "horário livre" nos textos | ADR-169 (revisa ADR-160, ADR-161 e a rodada de UX de 2026-12-14) | Decididos em 2026-12-18: o Google pode contar como trabalho (migração aprovada no mesmo dia); no celular, só a lista; a categoria vem marcada pelo menu |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
@@ -320,6 +321,10 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
 4. Ficaram de fora de propósito: links no meio de frase (no balão de ajuda, nos aniversariantes) continuam pequenos.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **Seus horários reorganizada (ADR-169, branch `meus-horarios`, 2026-12-18):** construída e esperando a aprovação dela
+  para commit e publicação. A migração do Google como trabalho foi aprovada e feita (`0017`/`0018`, só o código do
+  evento, com RLS). Observação, sem decisão pedida: o compromisso pessoal que se repete fora do horário
+  livre (pilates às 12h) estica a semana do mapa como o de trabalho já esticava (ADR-124) e entra no total da ocupação.
 - **Conflitos entre decisões achados em 2026-12-18 (ADR-168):** três ela já decidiu (horário com sessão não recebe
   outra, com a saída na tela; "Cobrar" fica marcado; "Pendências" fica). Os lembretes saíram do Painel e as cores
   da agenda passaram na ADR-110 (ADR-168, itens 10 e 11), e o guia visual diz o que está no ar (item 8). As telas

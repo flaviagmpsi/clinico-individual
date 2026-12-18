@@ -388,7 +388,7 @@ class GradePelaTela(BaseTelasAgenda):
         resposta = self.client.post(reverse("atendimentos:nova"), {
             "caso": self.caso_joao.pk, "estado": REALIZADA, "data": f"{self.ontem:%Y-%m-%d}",
             "hora": "20:00", "duracao": "50"}, follow=True)
-        self.assertContains(resposta, "fora da sua grade")
+        self.assertContains(resposta, "fora dos seus horários livres")
         self.assertTrue(Consulta.objetos_todos.filter(caso=self.caso_joao).exists())
 
     def test_consulta_dentro_da_grade_nao_avisa(self):
@@ -398,7 +398,7 @@ class GradePelaTela(BaseTelasAgenda):
         resposta = self.client.post(reverse("atendimentos:nova"), {
             "caso": self.caso_joao.pk, "estado": REALIZADA, "data": f"{self.ontem:%Y-%m-%d}",
             "hora": "10:00", "duracao": "50"}, follow=True)
-        self.assertNotContains(resposta, "fora da sua grade")
+        self.assertNotContains(resposta, "fora dos seus horários livres")
 
 
 

@@ -1,0 +1,88 @@
+/* Seus horários (ADR-169): a semana-tipo em lista, a barra de filtro e o "+ Adicionar". As cores dos itens são as do
+   mapa (`.bloco-grade.tipo-*`, no polaris.css); aqui só o arranjo desta tela. */
+
+.apoio-horarios { margin: .9rem 0 .75rem; font-size: var(--t-apoio); color: var(--suave-fundo); }
+
+.barra-horarios { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: .9rem; }
+.barra-horarios .rola-de-lado { flex: 1 1 auto; min-width: 0; }
+.barra-horarios-acoes { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+
+/* --- "+ Adicionar": menu que desce do botão no computador e sobe de baixo no celular --- */
+.menu-adicionar { position: relative; }
+.menu-adicionar > summary { list-style: none; }
+.menu-adicionar > summary::-webkit-details-marker { display: none; }
+.menu-adicionar .opcoes { position: absolute; right: 0; top: calc(100% + 6px); z-index: 1050; width: 22rem;
+  display: grid; gap: 2px; padding: 6px; background: var(--painel); backdrop-filter: var(--painel-desfoque);
+  border: 1px solid var(--linha); border-radius: var(--raio-grande); box-shadow: var(--sombra-flutuante); }
+.menu-adicionar .cabeca-opcoes { display: none; }
+.menu-adicionar .opcoes a { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--raio-controle);
+  color: var(--texto); text-decoration: none; }
+.menu-adicionar .opcoes a:hover, .menu-adicionar .opcoes a:focus-visible { background: var(--tinta-fundo); }
+.menu-adicionar .opcoes a:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+.menu-adicionar .nome { font-weight: 600; }
+.menu-adicionar .nome .bi { color: var(--tinta); margin-right: 4px; }
+.menu-adicionar .explica { font-size: var(--t-apoio); color: var(--suave); }
+
+/* --- a semana-tipo: uma coluna por dia --- */
+.semana-lista { display: grid; grid-template-columns: repeat(var(--dias), minmax(0, 1fr)); gap: 8px; align-items: start; }
+.dia-lista { display: grid; gap: 6px; align-content: start; padding: 10px 8px; background: var(--superficie);
+  border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); }
+.nome-dia { margin: 0 4px 2px; font-family: var(--f-texto); font-size: var(--t-apoio); font-weight: 600; color: var(--suave); }
+.dia-vazio { margin: 0 4px; font-size: var(--t-apoio); color: var(--suave); }
+
+.item-semana { display: flex; align-items: flex-start; gap: 2px; padding: 5px 8px; line-height: 1.3; overflow: visible; }
+.item-semana .corpo-item { flex: 1; min-width: 0; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+a.item-semana .corpo-item:hover, .item-semana a.corpo-item:hover .titulo-item { text-decoration: underline; }
+.item-semana .hora { margin-right: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.item-semana .titulo-item { font-weight: 600; color: inherit; text-decoration: none; }
+.item-semana a.titulo-item:hover { text-decoration: underline; }
+.item-semana .detalhe { display: block; }
+.item-semana .apagar-item { flex: none; width: 28px; height: 28px; min-height: 28px; padding: 0; margin: -3px -5px -3px 0;
+  color: inherit; }
+.item-semana.tipo-livre a.corpo-item:hover { text-decoration: none; }
+.item-semana.tipo-livre:has(a.corpo-item:hover) { box-shadow: var(--sombra-hover); }
+.selo-google { white-space: nowrap; }
+/* ADR-169: a troca de categoria do Google, discreta, dentro do item. */
+.categoria-do-google { display: inline; margin: 0; }
+.categoria-do-google .btn-link { padding: 0; min-height: 0; font-size: var(--t-apoio); font-weight: 500; color: var(--tinta);
+  vertical-align: baseline; }
+
+/* --- compromissos únicos e números --- */
+.lista-unicos { display: grid; margin: 0; padding: 0; list-style: none; }
+.lista-unicos li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 0;
+  border-bottom: 1px solid var(--linha-fina); }
+.lista-unicos li:last-child { border-bottom: 0; }
+.lista-unicos .quando { min-width: 10rem; font-size: var(--t-apoio); color: var(--suave); font-variant-numeric: tabular-nums; }
+.lista-unicos .titulo-item { font-weight: 600; color: var(--texto); }
+.lista-unicos .etiquetas { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--t-apoio); }
+.anteriores > summary, .semana-a-semana > summary { font-size: var(--t-apoio); font-weight: 500; color: var(--tinta); cursor: pointer; }
+.numeros-horarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; }
+
+@media (max-width: 767.98px) {
+  .semana-lista { grid-template-columns: 1fr; }
+  .barra-horarios { flex-direction: column; align-items: stretch; }
+  /* O filtro rola para o lado (ADR-169): cinco escolhas com contagem não cabem em 375px. */
+  .barra-horarios .rola-de-lado { overflow-x: auto; margin-inline: -12px; padding-inline: 12px; scrollbar-width: none; }
+  .barra-horarios .rola-de-lado::-webkit-scrollbar { display: none; }
+  .filtro-horarios.segmentado { display: inline-flex; width: max-content; }
+  .filtro-horarios.segmentado > a { flex: none; padding-inline: .8rem; }
+  .filtro-horarios.segmentado > a:has(.conta) { flex-direction: row; gap: .35rem; }
+  .so-no-computador { display: none !important; }
+  .barra-horarios > * { min-width: 0; max-width: 100%; }
+  .barra-horarios-acoes { display: grid; margin-left: 0; }
+  .menu-adicionar, .menu-adicionar > summary { width: 100%; }
+  /* A folha sobe de baixo, por cima do dock: com o menu aberto o dock desce de camada (ele mora fora da tela). */
+  body:has(.menu-adicionar[open]) .dock { z-index: 0; }
+  .menu-adicionar[open]::before { content: ""; position: fixed; inset: 0; z-index: 1049; background: var(--veu); }
+  .menu-adicionar .opcoes { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto;
+    padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); border-radius: var(--raio-grande) var(--raio-grande) 0 0; }
+  .menu-adicionar .cabeca-opcoes { display: block; padding: 8px 12px 4px; font-weight: 600; text-align: center; }
+  .menu-adicionar .opcoes a { min-height: 44px; }
+  .item-semana .apagar-item { width: 44px; height: 44px; margin: -10px -8px -10px 0; }
+  .lista-unicos .quando { min-width: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-adicionar[open] .opcoes { animation: sobe-menu .18s cubic-bezier(.2,.8,.2,1); }
+}
+@keyframes sobe-menu { from { opacity: 0; transform: translateY(6px); } }

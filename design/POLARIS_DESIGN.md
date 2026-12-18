@@ -303,8 +303,9 @@ o primeiro campo ao abrir e volta para o botão que abriu ao fechar.
 
 Painéis desenhados: Cadastrar sessão (no Painel; na Agenda do computador abre o mesmo painel, sem prancheta
 própria), Novo paciente, Registrar pagamento (Financeiro e ficha), Nova despesa, Novo ganho. Em Seus horários,
-adicionar horário e compromisso são formulários no próprio cartão, não painéis: recolhidos atrás de "+ Horário
-livre" e "+ Fora da clínica" (`details.recolhido`), abrem já preenchidos pelo clique na grade (ADR-163).
+adicionar horário livre e compromisso são formulários no próprio cartão, não painéis: recolhidos atrás do
+"+ Adicionar" (Horário livre, Trabalho fora da clínica, Compromisso pessoal; ADR-169), abrem já preenchidos pelo clique
+no mapa ou com a categoria escolhida no menu.
 
 ### Aviso flutuante (toast) com Desfazer
 
@@ -344,7 +345,7 @@ novo" no pedido por fetch que falha, e `.espera-da-ia` (faixa que anda sem porce
 
 As rodadas de UX (ADR-163, 165, 167) e a agenda do Google (ADR-160) trouxeram peças que não estão nas pranchetas:
 `.cabeca-secao`, `.lista-atalhos`, `.receita-do-mes`, a ajuda `(?)` do título, `_tudo_em_dia.html`, a escala de
-gravidade do cartão de paciente, `.alterna-periodo`, `.com-controles`, `details.recolhido`, `.grade-semana`,
+gravidade do cartão de paciente, `.alterna-periodo`, `.com-controles`, `details.recolhido`, `.grade-semana`, `.semana-lista` e `.bloco-grade.tipo-pessoal` (ADR-169),
 `.lista-horas`, o cartão do Google, a marca de conflito, o selo de dia inteiro e `.alvo-de-toque`. A descrição de cada
 uma mora na seção 3.2b do `claude.md`, e o exemplo vivo, na vitrine `/vitrine/`.
 
@@ -417,7 +418,7 @@ a ficha, Prontuários, Financeiro, Documentos, Configurações e Seu perfil, e p
 | 1 | Painel | `01-painel*` | `painel.html`, `indicadores/_retrato_da_clinica.html`, `_periodo.html`, `_graficos.html` | "Hoje" com ação por linha (Cadastrar sessão para a que passou, Remarcar ou cancelar para a futura, Corrigir para a cadastrada); Pendências agrupadas e abrindo a pedido; cartões de sessões e receita do mês; bloco "Como a clínica funcionou"; modal de aniversário. As sessões previstas que passaram sem cadastro (pela frequência ou avulsas marcadas antes) são uma pendência só, "N sessões previstas esperando cadastro" (ADR-142). | 072, 104, 131, 132, 134, 136, 139, 142 |
 | 2 | Cadastrar sessão | `01-painel-cadastrar-sessao` | `atendimentos/cadastrar.html`, `atendimentos/editar.html`, `atendimentos/_dinamica.html` | vira painel lateral aberto de onde a pessoa está (Painel ou Agenda); quatro opções grandes (Presente, Faltou, Cancelada, Remarcar), e o que cada uma pede aparece só depois de escolhida (pagamento, quem cancelou, novo dia e horário), como na ADR-074, mais o lembrete opcional para o prontuário. O "Cobrar esta sessão" do cancelamento pelo paciente não foi desenhado: manter, logo abaixo de "Quem cancelou"; na sessão futura, Presente e Faltou travadas com a explicação; salvar volta para a mesma tela com aviso e Desfazer | 074, 110, 131 |
 | 3 | Agenda | `02-agenda*` | `atendimentos/agenda.html`, `_cartao.html`, `_situacao.html`, `_abas.html`, `indicadores/_retrato_da_agenda.html` | semana em colunas de cartões; legenda com ícones; hoje em destaque; período em segmentado e filtro de situação em lista; "Cadastrar sessão avulsa" (ADR-166); bloco de estatísticas do mês. A avulsa cadastrada antes da hora é só uma sessão prevista, com a palavra e a cor da prevista (ADR-142, que tirou o estado "Agendada" da interface); antes da hora, o cadastro mostra só Remarcar e Cancelar. | 110, 139, 142 |
-| 4 | Seus horários | `03-agenda-meus-horarios*` | `agenda/horarios.html` | mapa da semana em linha do tempo; quatro números (Disponível, Com paciente fixo, Livre = disponível − com paciente fixo, Ocupação); formulários de horário e de compromisso; grade declarada em lista | 124 |
+| 4 | Seus horários | `03-agenda-meus-horarios*` | `agenda/horarios.html` | mapa da semana em linha do tempo; quatro números (Disponível, Com paciente fixo, Livre = disponível − com paciente fixo, Ocupação); formulários de horário e de compromisso; grade declarada em lista. **No ar (ADR-169):** semana-tipo em lista por padrão, filtro, Lista \| Mapa, "+ Adicionar", compromissos únicos e números no fim | 124, 169 |
 | 5 | Pacientes | `04-pacientes*` | `pacientes/lista.html`, `indicadores/_presenca_dos_pacientes.html` | blocos com faixa colorida da frequência e barra de presença total; abas Em atendimento e Encerrados; busca; botão "Link de cadastro" com a contagem de links abertos | 109, 135 |
 | 6 | Novo paciente | `05-novo-paciente*` | `pacientes/formulario.html`, `components/_endereco_por_pais.html`, `atendimentos/_horario_no_cadastro.html` | painel lateral largo por cima da lista; só o nome é obrigatório; horários livres como chips que preenchem dia e hora; ao salvar, o bloco novo aparece marcado e o aviso oferece "Abrir ficha" | 081, 109 |
 | 7 | Ficha do paciente | `06-ficha-*` | `pacientes/detalhe.html`, `pacientes/_abas.html`, `prontuarios/anamnese.html`, `documentos/aba.html`, `documentos/_lista.html` | cabeçalho com nome, idade, frequência e próxima sessão; quatro abas no topo; Cadastro em duas colunas (dados à esquerda, frequência e financeiro à direita); Anamnese com temas que se movem e arquivam; Documentos com o prontuário geral em destaque e os modelos do CFP em cartões; um cabeçalho só nas quatro abas (`pacientes/_cabecalho_ficha.html`: nome, idade, Editar e Voltar; ADR-163) | 088, 101, 102, 163 |

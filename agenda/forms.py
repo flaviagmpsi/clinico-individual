@@ -26,12 +26,14 @@ class CompromissoForm(SelecioneNoVazio, forms.ModelForm):
     entra nas horas trabalhadas, e um padrão escolhido pelo sistema faria a conta mentir sem ninguém perceber.
     """
 
+    # ADR-169: a mesma pergunta da ADR-161, com os nomes da tela. O campo no banco continua `trabalho`.
     trabalho = forms.TypedChoiceField(
-        label="É trabalho?",
-        choices=[(True, "Sim, é trabalho — conta nas minhas horas"), (False, "Não é trabalho — só ocupa a agenda")],
+        label="Tipo",
+        choices=[(True, "Trabalho fora"), (False, "Pessoal")],
         coerce=lambda valor: valor in (True, "True"),
-        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        error_messages={"required": "Diga se este compromisso é trabalho ou não."},
+        widget=Segmentado(),
+        help_text="Trabalho fora conta nas suas horas de trabalho. Pessoal só ocupa o horário.",
+        error_messages={"required": "Escolha se é trabalho fora ou pessoal."},
     )
 
     class Meta:
@@ -48,12 +50,17 @@ class CompromissoForm(SelecioneNoVazio, forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        # Seus horários põe este formulário e o do horário livre na mesma página, e os dois têm `inicio` e `fim`: sem
+        # um prefixo nos ids, o rótulo "A partir de" apontava para o campo "Das" do outro formulário.
+        kwargs.setdefault("auto_id", "id_compromisso_%s")
         super().__init__(*args, **kwargs)
         self.fields["inicio"].initial = timezone.localdate()
         self.fields["dia_semana"].required = False
         self.fields["fim"].required = False
-        if self.instance.pk is None:
-            self.initial["trabalho"] = None  # o `default=True` do modelo é para o que já existia, não para a tela
+        if self.instance.pk is None and "trabalho" not in (kwargs.get("initial") or {}):
+            # O `default=True` do modelo é para o que já existia, não para a tela. Quem vem do "+ Adicionar" já
+            # escolheu a categoria no menu (ADR-169), e ela vem marcada.
+            self.initial["trabalho"] = None
 
     def clean(self):
         dados = super().clean()

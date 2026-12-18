@@ -22,7 +22,7 @@ from datetime import date, datetime, time, timedelta
 from django.utils import timezone
 
 from agenda.google_api import CALENDARIO_NOME, AgendaDoGoogle, CompromissoLido, ErroDoGoogle, cliente_para
-from agenda.models import IntegracaoGoogle
+from agenda.models import IntegracaoGoogle, TrabalhoNoGoogle
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +59,10 @@ class CompromissoDoGoogle:
     @property
     def dia_inteiro(self) -> bool:
         return self.lido.dia_inteiro
+
+    @property
+    def chave(self) -> str:
+        return self.lido.chave
 
     @property
     def ocupa_horario(self) -> bool:
@@ -187,6 +191,8 @@ class FixoDoGoogle:
     hora: time
     duracao: int
     frequencia: str = "SEMANAL"
+    serie_id: str = ""  # para "Compromissos únicos" não repetir o que já está na semana-tipo
+    trabalho: bool = False  # ADR-169: a psicóloga disse que é trabalho; o mapa o pinta como trabalho fora
 
     @property
     def rotulo(self) -> str:
@@ -196,8 +202,30 @@ class FixoDoGoogle:
 def fixos_da_semana(cliente=None) -> list[FixoDoGoogle]:
     """Os compromissos do Google que tomam um lugar fixo na semana: a mesma série, no mesmo dia e hora, em pelo menos
     duas das próximas quatro semanas. Tiram a vaga oferecida ao paciente novo e entram no mapa (US-E8-09)."""
+    return fixos_de(ler_semanas_da_semana_tipo(cliente), chaves_de_trabalho())
+
+
+def ler_semanas_da_semana_tipo(cliente=None) -> Leitura:
+    """As próximas quatro semanas, de uma vez: Seus horários tira daqui os fixos e os únicos, numa leitura só."""
     hoje = timezone.localdate()
-    leitura = ler(hoje, hoje + timedelta(weeks=SEMANAS_DA_SEMANA_TIPO) - timedelta(days=1), cliente)
+    return ler(hoje, hoje + timedelta(weeks=SEMANAS_DA_SEMANA_TIPO) - timedelta(days=1), cliente)
+
+
+def chaves_de_trabalho() -> set[str]:
+    """Os compromissos do Google que ela marcou como trabalho (ADR-169): só os códigos, nunca o que eles dizem."""
+    return set(TrabalhoNoGoogle.objects.values_list("chave", flat=True))
+
+
+def marcar_trabalho(chave: str, trabalho: bool) -> None:
+    """Liga ou desliga a marca. Desligar é apagar a linha: sem marca, o que vem do Google é pessoal."""
+    if trabalho:
+        TrabalhoNoGoogle.objects.get_or_create(chave=chave)
+    else:
+        TrabalhoNoGoogle.objects.filter(chave=chave).delete()
+
+
+def fixos_de(leitura: Leitura, trabalho: set[str] = frozenset()) -> list[FixoDoGoogle]:
+    hoje = timezone.localdate()
     semanas = defaultdict(set)
     for c in leitura.com_horario:
         if not (c.lido.serie_id and c.ocupa_horario):
@@ -206,11 +234,17 @@ def fixos_da_semana(cliente=None) -> list[FixoDoGoogle]:
         chave = (c.lido.serie_id, c.titulo, local.weekday(), local.time().replace(second=0, microsecond=0), c.duracao)
         semanas[chave].add((local.date() - hoje).days // 7)
     fixos = []
-    for (_, titulo, dia_semana, hora, duracao), vistas in semanas.items():
+    for (serie, titulo, dia_semana, hora, duracao), vistas in semanas.items():
         if len(vistas) >= 2:
             fixos.append(FixoDoGoogle(titulo, dia_semana, hora, duracao,
-                                      "SEMANAL" if len(vistas) >= 3 else "QUINZENAL"))
+                                      "SEMANAL" if len(vistas) >= 3 else "QUINZENAL", serie, serie in trabalho))
     return sorted(fixos, key=lambda f: (f.dia_semana, f.hora))
+
+
+def unicos_de(leitura: Leitura, fixos: list[FixoDoGoogle]) -> list[CompromissoDoGoogle]:
+    """O que ocupa horário e não é fixo: o dentista, a reunião de uma vez. Vão para "Compromissos únicos"."""
+    series = {fixo.serie_id for fixo in fixos if fixo.serie_id}
+    return [c for c in leitura.com_horario if c.ocupa_horario and not (c.lido.serie_id and c.lido.serie_id in series)]
 
 
 # --- A chave "Trazer" -------------------------------------------------------------------------------------------
@@ -232,7 +266,7 @@ def escolher_agendas(integracao: IntegracaoGoogle, ids: list[str], cliente=None)
 def desligar_trazer(integracao: IntegracaoGoogle, cliente=None) -> None:
     """Desliga "Trazer": a lista das agendas sai do banco. Com "Mandar" desligado, a credencial sai também e é
     devolvida ao Google; com ele ligado, fica, porque é a mesma das duas chaves e o Google não a devolve pela metade.
-    Não há mais nada a limpar: nenhum compromisso do Google foi gravado."""
+    Do Google, só as marcas "trabalho" (o código do evento, ADR-169) estavam guardadas, e saem também."""
     if not integracao.conectado and integracao.refresh_token:
         try:
             (cliente or cliente_para(integracao)).revogar()
@@ -243,3 +277,5 @@ def desligar_trazer(integracao: IntegracaoGoogle, cliente=None) -> None:
     integracao.trazer = False
     integracao.agendas_trazidas = []
     integracao.save()
+    # ADR-169: a marca "trabalho" só tem sentido com o Google lido; sai junto, para nada do Google ficar no banco.
+    TrabalhoNoGoogle.objects.all().delete()

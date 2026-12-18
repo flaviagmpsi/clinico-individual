@@ -148,9 +148,12 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   atalhos do dia a dia. **Controle secundário repetido** por item (subir, descer, arquivar tema) vai em `.controles`
   dentro de `.com-controles`: aparece ao passar o mouse ou no foco do teclado, e no celular fica sempre.
   **Formulário que não é o assunto da tela** fica recolhido em `details.recolhido` (o `summary` é o botão "+ …") e
-  abre pedido; clique na tela que já sabe o que preencher abre o formulário com `?abrir=…` e os valores. **Grade da
-  semana** (Seus horários) é `.grade-semana` com `.bloco-grade.tipo-paciente|tipo-fora|tipo-livre` (a palavra vai no
-  bloco) e, no celular, a lista por dia com os mesmos blocos `.em-linha`. Não use a classe `.paciente` fora do
+  abre pedido; clique na tela que já sabe o que preencher abre o formulário com `?abrir=…` e os valores. **Seus
+  horários** (ADR-169) abre na semana-tipo em lista (`.semana-lista`, um `.dia-lista` por dia, itens `.item-semana` com
+  as cores `.bloco-grade.tipo-paciente|tipo-fora|tipo-pessoal|tipo-livre`; `tipo-fora` é o trabalho fora, `tipo-pessoal`
+  o que só ocupa, tracejado neutro); o Mapa é `.grade-semana`, só no computador, e o que o filtro não pede fica
+  `.apagado`. O nome do recurso é **horário livre**, nunca "grade". "+ Adicionar" é `details.menu-adicionar` (no celular
+  sobe de baixo). Não use a classe `.paciente` fora do
   cartão de paciente: ela traz o layout dele junto.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
 - **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
@@ -308,7 +311,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core` | `TenantOwnedModel`, `TenantManager`, middleware de RLS, trilha de auditoria. **Nenhum domínio** |
 | `contas` | `User`, `Psicologo` (CRP, CPF, regime PF/PJ, padrões, dados fiscais opcionais). Raiz do tenant |
 | `pacientes` | `Paciente`, `Caso`, `ResponsavelLegal`, `Pagador`, `ContatoDeEmergencia`, `ConviteDeCadastro` (link de cadastro, ADR-081) |
-| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `Compromisso` (supervisão, reunião, médico: ocupa a agenda; `trabalho` diz se conta nas horas — ADR-122, ADR-161); `IntegracaoGoogle` (Google Agenda nos dois sentidos, ADR-159 e ADR-160 — "Mandar" a agenda inteira, frequência como evento que se repete, compromissos, férias; `agenda` não conhece consulta, os sinais moram em `atendimentos.google_sinais`; "Trazer" lê na hora as agendas escolhidas em `agenda.google_leitura`, mostra na agenda, tira vaga e avisa conflito ao salvar; duas chaves, uma credencial — "Mandar" com `calendar.app.created`, "Trazer" com escopo sensível de leitura, e a credencial só sai quando as duas desligam; **título do Google nunca é gravado**; o "Trazer" lê as outras agendas dela e nunca o calendário do Polaris, para a sessão não aparecer duas vezes — esse calendário só é lido para achar a sessão arrastada lá) |
+| `agenda` | `HorarioDisponivel`, `Recorrencia`, `Pausa` (férias: nos dias dela nada é previsto nem lembrado — ADR-157); `Compromisso` (supervisão, reunião, médico: ocupa a agenda; `trabalho` diz se conta nas horas — ADR-122, ADR-161); `IntegracaoGoogle` (Google Agenda nos dois sentidos, ADR-159 e ADR-160 — "Mandar" a agenda inteira, frequência como evento que se repete, compromissos, férias; `agenda` não conhece consulta, os sinais moram em `atendimentos.google_sinais`; "Trazer" lê na hora as agendas escolhidas em `agenda.google_leitura`, mostra na agenda, tira vaga e avisa conflito ao salvar; duas chaves, uma credencial — "Mandar" com `calendar.app.created`, "Trazer" com escopo sensível de leitura, e a credencial só sai quando as duas desligam; **título do Google nunca é gravado** (o que fica é só o código do evento que ela marcou como trabalho, `TrabalhoNoGoogle`, ADR-169); o "Trazer" lê as outras agendas dela e nunca o calendário do Polaris, para a sessão não aparecer duas vezes — esse calendário só é lido para achar a sessão arrastada lá) |
 | `atendimentos` | `Consulta`, `Desfecho`; `EventoGoogle` e `SerieGoogle`, o mapa do que foi mandado ao Google (ADR-160). A sessão arrastada no Google vira pergunta, nunca mudança sozinha (`google_mudancas`). A agenda de hoje (`hoje.sessoes_de_hoje`), que o Painel e o resumo de WhatsApp leem (ADR-168) |
 | `prontuarios` | `Relato`, `Prontuario`, versões, `FichaDoProntuario` (demanda e encerramento, só-acréscimo — ADR-079), exportação. **A aba é só dos registros de sessão** (ADR-080) |
 | `documentos` | `Documento` (contrato, anexo de avaliação, cópia emitida), IA de documentos, e a tela do **prontuário geral** do paciente, montado com os registros de sessão (ADR-080) |

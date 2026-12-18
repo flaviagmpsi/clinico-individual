@@ -372,6 +372,25 @@ class IntegracaoGoogle(TenantOwnedModel):
         return self.conectado and bool(self.ultimo_erro)
 
 
+class TrabalhoNoGoogle(TenantOwnedModel):
+    """Um compromisso do Google que a psicóloga disse ser trabalho (ADR-169): conta nas horas como trabalho fora.
+
+    Guarda **só o código** do evento no Google — a série, quando se repete, ou o evento — e nunca o título, a data ou
+    qualquer coisa que ele diga (ADR-160: o título do Google não é gravado). Sem a marca, o que vem do Google é pessoal.
+    Some quando "Trazer" é desligado, junto com tudo o que vinha de lá.
+    """
+
+    chave = models.CharField(max_length=1024)
+
+    class Meta:
+        verbose_name = "Compromisso do Google que é trabalho"
+        verbose_name_plural = "Compromissos do Google que são trabalho"
+        constraints = [models.UniqueConstraint(fields=["psicologo", "chave"], name="trabalho_no_google_uma_vez")]
+
+    def __str__(self) -> str:
+        return "Compromisso do Google marcado como trabalho"
+
+
 class HorarioDisponivel(TenantOwnedModel):
     """Um bloco da grade semanal que o psicólogo declara: "terça, das 14h às 20h" (ADR-029).
 

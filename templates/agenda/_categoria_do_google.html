@@ -1,0 +1,9 @@
+{% comment %}A única coisa que se muda no Polaris sobre um compromisso do Google (ADR-169): se conta como trabalho fora.
+Recebe `chave` (o código do evento, nunca o título) e `tipo` (como está agora).{% endcomment %}
+<form method="post" action="{% url 'agenda:categoria_do_google' %}" class="categoria-do-google">
+  {% csrf_token %}
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <input type="hidden" name="trabalho" value="{% if tipo == 'trabalho' %}False{% else %}True{% endif %}">
+  <input type="hidden" name="visao" value="{{ visao }}"><input type="hidden" name="filtro" value="{{ filtro }}">
+  <button type="submit" class="btn btn-link alvo-de-toque">{% if tipo == 'trabalho' %}Contar como pessoal{% else %}Contar como trabalho{% endif %}</button>
+</form>

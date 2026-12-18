@@ -115,7 +115,8 @@ PASSOS: tuple[Passo, ...] = (
     Passo("agenda", "Agenda", "bi-calendar-week", "A agenda",
           "A aba Agenda mostra as suas sessões em calendário. Escolha Dia, Próximos (de hoje em diante), Semana ou "
           "Mês, e filtre por situação. Cada cor é uma situação (prevista, pendente, presente, faltou, remarcada, "
-          "cancelada), e os horários vagos da sua grade aparecem como livre; a legenda mostra só as que estão na tela. "
+          "cancelada), e os seus horários livres que ainda estão vagos aparecem como livre; a legenda mostra só as que "
+          "estão na tela. "
           "Clique numa sessão para registrar como foi.",
           legenda="“Cadastrar sessão avulsa” é para a sessão fora do horário fixo."),
     Passo("agenda-mes", "Agenda", "bi-calendar3", "O mês inteiro",
@@ -126,14 +127,15 @@ PASSOS: tuple[Passo, ...] = (
           "horário e o dia em que mais atende, e as sessões por horário e por dia da semana. Bom para enxergar onde a "
           "agenda aperta e onde sobra espaço."),
     Passo("agenda-horarios", "Agenda", "bi-clock", "Seus horários",
-          "Diga em que dias e horários você atende. O Polaris cruza essa grade com a frequência de cada paciente e "
-          "monta a grade da semana, dia por dia e hora por hora: paciente, fora da clínica e livre, cada um com a sua "
-          "cor. Clique num horário livre para marcar algo fora da clínica ali, ou numa hora vazia para dizer que atende "
-          "nela. Não é preciso apagar um horário ao marcar alguém, e marcar fora da grade continua possível: só "
-          "aparece um aviso.",
+          "A sua semana-tipo, dia por dia: os pacientes de horário fixo, o trabalho fora da clínica, os compromissos "
+          "pessoais e os horários livres, cada um com a sua cor. Em “+ Adicionar” você diz quando pode receber "
+          "paciente novo (horário livre) ou registra um compromisso; clique num horário livre para mudá-lo. Em Mapa, "
+          "a mesma semana em blocos, hora por hora. Não é preciso apagar um horário livre ao marcar alguém, e marcar "
+          "fora dele continua possível: só aparece um aviso.",
           itens=(
-              "Fora da clínica: supervisão, aula, trabalho em ONG. Ocupa a agenda e conta nas suas horas, sem virar "
-              "sessão nem cobrança.",
+              "Trabalho fora da clínica: supervisão, aula, trabalho em ONG. Ocupa a agenda e conta nas suas horas, "
+              "sem virar sessão nem cobrança.",
+              "Pessoal: o médico, a academia. Só ocupa o horário e não conta nas horas.",
           )),
     Passo("agenda-ferias", "Agenda", "bi-sun", "Férias e folgas",
           "Cadastre os dias em que você não vai atender. Neles a agenda fica limpa, os pacientes não recebem "

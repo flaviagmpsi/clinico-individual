@@ -137,10 +137,13 @@ class Trecho:
 
     @property
     def tipo(self) -> str:
-        """Para a cor na tela: "livre", "paciente" (há atendimento no trecho) ou "fora" (só compromisso)."""
+        """Para a cor na tela: "livre", "paciente" (há atendimento no trecho), "fora" (trabalho fora da clínica) ou
+        "pessoal" (só o que não é trabalho: o médico, o pilates do Google — ADR-169)."""
         if self.livre:
             return "livre"
-        return "paciente" if any(isinstance(regra, Recorrencia) for regra in self.regras) else "fora"
+        if any(isinstance(regra, Recorrencia) for regra in self.regras):
+            return "paciente"
+        return "fora" if any(getattr(regra, "trabalho", False) for regra in self.regras) else "pessoal"
 
 
 @dataclass
@@ -208,7 +211,7 @@ def _trechos(inicio: int, fim: int, regras) -> tuple[list[Trecho], float]:
     return trechos, ocupado
 
 
-def mapa_da_semana() -> Mapa:
+def mapa_da_semana(do_google: list | None = None) -> Mapa:
     """A semana-tipo: cada bloco declarado cortado em livre e ocupado, e as sessões fixas fora da grade.
 
     Considera só a regra **aberta** de cada atendimento. Uma regra com fim marcado está saindo — a que
@@ -221,7 +224,8 @@ def mapa_da_semana() -> Mapa:
     # ADR-160: o que se repete na agenda pessoal (o pilates de toda terça) aparece no mapa **onde cai dentro da
     # grade**, ocupando o trecho. Não estica a grade como o atendimento estica (ADR-124): o pilates das 7h não faz das
     # 7h horário de trabalho. O mapa responde "quanto do meu tempo de atender está tomado".
-    do_google = google_leitura.fixos_da_semana()
+    if do_google is None:  # Seus horários já leu o Google uma vez e passa o que leu (ADR-169)
+        do_google = google_leitura.fixos_da_semana()
     dias = []
     disponivel = 0
     ocupado = 0.0
@@ -275,6 +279,11 @@ class BlocoDaGrade:
     ficha: str = ""  # o link para a ficha, quando o bloco é de um paciente só
 
     @property
+    def filtro(self) -> str:
+        """A chave do filtro de Seus horários (ADR-169) que mostra este bloco."""
+        return {"paciente": "clinica", "fora": "trabalho", "pessoal": "pessoal", "livre": "livres"}[self.tipo]
+
+    @property
     def duracao(self) -> int:
         return _minutos(self.fim) - _minutos(self.inicio)
 
@@ -305,7 +314,8 @@ def _tipo_e_texto(trecho: Trecho) -> tuple[str, str]:
         return "livre", "livre"
     texto = ", ".join(regra.rotulo + (" · quinzenal" if regra.frequencia == Recorrencia.Frequencia.QUINZENAL else "")
                       for regra in trecho.regras)
-    return trecho.tipo, texto if trecho.tipo == "paciente" else texto + " · fora da clínica"
+    sufixo = {"paciente": "", "fora": " · trabalho fora", "pessoal": " · pessoal"}[trecho.tipo]
+    return trecho.tipo, texto + sufixo
 
 
 def grade_da_semana(mapa: Mapa) -> GradeDaSemana | None:

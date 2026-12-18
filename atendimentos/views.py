@@ -114,7 +114,7 @@ def _ficha_do_caso(caso: Caso):
 def _avisar_se_fora_da_grade(request, dia_semana: int, hora: time, duracao: int) -> None:
     """ADR-056: a grade avisa, nunca bloqueia — o que foi pedido já está gravado quando o aviso aparece."""
     if fora_da_grade(dia_semana, hora, duracao):
-        messages.warning(request, "Este horário fica fora da sua grade de horários. Gravado mesmo assim.")
+        messages.warning(request, "Este horário fica fora dos seus horários livres. Gravado mesmo assim.")
 
 
 def _parar_no_conflito(request, form, horarios) -> bool:

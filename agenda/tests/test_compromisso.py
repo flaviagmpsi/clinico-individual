@@ -220,7 +220,7 @@ class Telas(TransactionTestCase):
         resposta = self.client.post(reverse("agenda:compromisso_novo"), {
             "titulo": "Sem resposta", "frequencia": "SEMANAL", "dia_semana": str(TERCA),
             "inicio": self.hoje.strftime("%Y-%m-%d"), "hora": "10:00", "duracao": "50", "fim": ""})
-        self.assertContains(resposta, "Diga se este compromisso é trabalho ou não.")
+        self.assertContains(resposta, "Escolha se é trabalho fora ou pessoal.")
         with contexto.como(self.ana.pk):
             self.assertFalse(Compromisso.objects.filter(titulo="Sem resposta").exists())
 

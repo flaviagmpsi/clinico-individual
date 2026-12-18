@@ -4,8 +4,9 @@ A pergunta é da psicóloga: "quantas horas eu trabalho nesta semana, e neste m�
 não responde, porque é uma média — a quinzenal pesa meia sessão em toda semana, e a semana real tem a sessão
 inteira ou nenhuma. Aqui a conta é feita **dia a dia**, com o que está de fato na agenda.
 
-**O que é trabalho:** sessão sempre; compromisso só quando a psicóloga disse que é trabalho (`Compromisso.trabalho`).
-O que não é trabalho ocupa a agenda e não entra em conta nenhuma.
+**O que é trabalho:** sessão sempre; compromisso só quando a psicóloga disse que é trabalho (`Compromisso.trabalho`),
+e o compromisso do Google que ela marcou como trabalho (ADR-169, lido na hora). O que não é trabalho ocupa a agenda e
+não entra em conta nenhuma.
 
 **Cada hora cai numa de três partes**, e a tela mostra as três separadas, porque um número só esconderia de onde vem:
 - **feita** — sessão registrada como realizada, ou compromisso de trabalho cujo horário já chegou;
@@ -24,7 +25,7 @@ from datetime import date, datetime, time, timedelta
 
 from django.utils import timezone
 
-from agenda import compromissos
+from agenda import compromissos, google_leitura
 from atendimentos import servicos
 from atendimentos.models import Consulta
 from indicadores.periodo import MESES_POR_EXTENSO
@@ -175,6 +176,15 @@ def _itens(de: date, ate: date, agora: datetime) -> list[tuple[date, str, int]]:
             continue  # ADR-161: ocupa a agenda, não conta
         parte = "outro_feito" if ocorrencia.inicio <= agora else "outro_pela_frente"
         itens.append((ocorrencia.data, parte, ocorrencia.duracao))
+
+    # ADR-169: o do Google só entra se ela o marcou como trabalho. Sem marca nenhuma, nem se chama o Google; se a
+    # leitura falhar, as horas saem sem ele, e a tela já mostra o recado da leitura dela.
+    trabalho = google_leitura.chaves_de_trabalho()
+    if trabalho:
+        for google in google_leitura.ler(de, ate).com_horario:
+            if google.ocupa_horario and google.chave in trabalho:
+                parte = "outro_feito" if google.inicio <= agora else "outro_pela_frente"
+                itens.append((timezone.localtime(google.inicio).date(), parte, google.duracao))
     return itens
 
 

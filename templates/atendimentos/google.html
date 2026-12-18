@@ -87,7 +87,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
     <div class="card h-100">
       <div class="card-header bg-white py-2 fw-semibold">Trazer os compromissos do Google para o Polaris</div>
       <div class="card-body">
-        <p class="small text-muted">A consulta médica, a reunião, o pilates: o que está no seu Google aparece na sua agenda do Polaris, sai dos horários livres oferecidos a quem chega, e o Polaris avisa quando você marca uma sessão por cima. Não conta como hora trabalhada.</p>
+        <p class="small text-muted">A consulta médica, a reunião, o pilates: o que está no seu Google aparece na sua agenda do Polaris, sai dos horários livres oferecidos a quem chega, e o Polaris avisa quando você marca uma sessão por cima. Não conta como hora trabalhada, a não ser que você o marque como trabalho em Seus horários.</p>
         {% if integracao and integracao.trazer %}
           <p class="mb-2"><span class="badge text-bg-success"><i class="bi bi-check-circle"></i> Ligado</span></p>
           {% if agendas_recado %}
@@ -118,6 +118,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
             <li>Enquanto o Google termina de analisar o Polaris, ele mostra antes a tela <strong>"O Google não verificou este app"</strong>. Para seguir, clique em <strong>Avançado</strong> e depois em <strong>Acessar Polaris (não seguro)</strong>. É o aviso de todo app ainda em análise, e não muda o que o Polaris pode ver.</li>
             <li>Na tela de permissão, deixe as <strong>duas caixas marcadas</strong>.</li>
             <li>O título dos seus compromissos é lido na hora e <strong>nunca fica guardado</strong> no Polaris.</li>
+            <li>Eles entram como pessoais: ocupam o horário e não contam nas suas horas. Em Seus horários, dá para marcar um como trabalho; aí o Polaris guarda só o código dele.</li>
           </ul>
           <form method="post" action="{% url 'atendimentos:google_trazer_ligar' %}">{% csrf_token %}
             <button class="btn btn-primary"><i class="bi bi-google"></i> Trazer compromissos</button>

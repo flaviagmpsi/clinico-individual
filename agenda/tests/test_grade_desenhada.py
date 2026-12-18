@@ -34,7 +34,7 @@ class GradeDesenhada(BaseGrade):
             ("paciente", "Maria Grade", time(14), time(15)),
             ("paciente", "João Grade · quinzenal", time(15), time(16)),
             ("livre", "livre", time(16), time(17)),
-            ("fora", "Supervisão fictícia · fora da clínica", time(17), time(18)),
+            ("fora", "Supervisão fictícia · trabalho fora", time(17), time(18)),
         ])
 
     def test_colunas_de_segunda_a_sexta_e_linhas_de_dez_minutos(self):
@@ -70,21 +70,27 @@ class TelaDosHorarios(TransactionTestCase):
 
     def test_sem_clique_os_dois_formularios_ficam_recolhidos(self):
         resposta = self.client.get(self.url)
-        self.assertContains(resposta, '<details class="recolhido mb-3" id="horario-livre">')
-        self.assertContains(resposta, '<details class="recolhido mb-3" id="fora-da-clinica">')
-        self.assertContains(resposta, 'class="grade-semana"')
+        self.assertContains(resposta, 'class="card mb-3 formulario-horarios" id="horario-livre" hidden>')
+        self.assertContains(resposta, 'class="card mb-3 formulario-horarios" id="fora-da-clinica" hidden>')
+        # ADR-169: a lista é o padrão; o mapa aparece pedido
+        self.assertContains(resposta, 'class="semana-lista')
+        self.assertNotContains(resposta, 'class="grade-semana"')
+        self.assertContains(self.client.get(self.url, {"visao": "mapa"}), 'class="grade-semana"')
 
     def test_clicar_no_livre_abre_fora_da_clinica_preenchido(self):
-        resposta = self.client.get(self.url, {"abrir": "fora", "dia": SEGUNDA, "hora": "09:00", "duracao": "60"})
-        self.assertContains(resposta, 'id="fora-da-clinica" open')
+        resposta = self.client.get(self.url, {"visao": "mapa", "abrir": "fora", "dia": SEGUNDA, "hora": "09:00",
+                                              "duracao": "60"})
+        self.assertContains(resposta, 'id="fora-da-clinica">')
         form = resposta.context["compromisso"]
         self.assertEqual((form.initial["dia_semana"], form.initial["hora"], form.initial["duracao"]),
                          (SEGUNDA, time(9), 60))
-        self.assertContains(resposta, "?abrir=fora&amp;dia=0&amp;hora=08:00&amp;duracao=240#fora-da-clinica")
+        # do mapa, a categoria fica para ela responder (ADR-161)
+        self.assertIsNone(form.initial["trabalho"])
+        self.assertContains(resposta, "?visao=mapa&amp;abrir=fora&amp;dia=0&amp;hora=08:00&amp;duracao=240#fora-da-clinica")
 
     def test_clicar_na_hora_vazia_abre_horario_livre_preenchido(self):
         resposta = self.client.get(self.url, {"abrir": "livre", "dia": TERCA, "inicio": "14:00", "fim": "15:00"})
-        self.assertContains(resposta, 'id="horario-livre" open')
+        self.assertContains(resposta, 'id="horario-livre">')
         self.assertEqual({k: resposta.context["form"].initial[k] for k in ("dia_semana", "inicio", "fim")},
                          {"dia_semana": TERCA, "inicio": time(14), "fim": time(15)})
 
@@ -95,7 +101,7 @@ class TelaDosHorarios(TransactionTestCase):
 
     def test_erro_ao_declarar_volta_com_o_formulario_aberto(self):
         resposta = self.client.post(self.url, {"dia_semana": SEGUNDA, "inicio": "", "fim": ""})
-        self.assertContains(resposta, 'id="horario-livre" open')
+        self.assertContains(resposta, 'id="horario-livre">')
         with contexto.como(self.ana.pk):
             self.assertEqual(HorarioDisponivel.objects.count(), 1)
 

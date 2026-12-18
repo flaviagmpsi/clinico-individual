@@ -1,0 +1,12 @@
+{% comment %}Um compromisso que não se repete, em "Compromissos únicos" (ADR-169). Recebe `u` (`semana_tipo.ItemUnico`).
+O do Google não tem link: ele se edita no Google.{% endcomment %}
+<li>
+  <span class="quando">{{ u.data|date:"D, d/m" }} · {{ u.inicio|time:"H:i" }}–{{ u.fim|time:"H:i" }}</span>
+  {% if u.link %}<a href="{{ u.link }}#fora-da-clinica" class="titulo-item" title="Editar">{{ u.titulo }}</a>{% else %}<span class="titulo-item">{{ u.titulo }}</span>{% endif %}
+  <span class="etiquetas">
+    <span class="bloco-grade em-linha {{ u.classe }}">{% if u.tipo == "trabalho" %}<i class="bi bi-briefcase" aria-hidden="true"></i> Trabalho fora{% else %}<i class="bi bi-person" aria-hidden="true"></i> Pessoal{% endif %}</span>
+    {% if u.do_google %}<span class="selo-google"><i class="bi bi-google" aria-hidden="true"></i> Google</span>{% endif %}
+    {% if u.chave_google %}{% include "agenda/_categoria_do_google.html" with chave=u.chave_google tipo=u.tipo %}{% endif %}
+    {% if u.encerrado %}<span class="small text-muted">se repetia, terminou nesta data</span>{% endif %}
+  </span>
+</li>

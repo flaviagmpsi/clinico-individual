@@ -10,6 +10,7 @@ Guardar uma linha por semana seria inventar estado para repetir o que a regra j�
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+from django.db.models import Q
 from django.utils import timezone
 
 from agenda.models import Compromisso
@@ -64,5 +65,9 @@ def que_ocupam_a_grade() -> list[Compromisso]:
 
     O compromisso de uma vez só não entra: ele acontece num dia, não toda semana, e tirá-lo da grade faria o
     horário parecer ocupado para sempre por causa de uma reunião.
+
+    O que tem data para acabar ("Até 30/06") ainda vale até lá e ocupa a semana como o que não tem: antes só o sem
+    fim entrava, e a supervisão que termina em junho sumia da semana-tipo em dezembro (conserto de 2026-12-18).
     """
-    return list(Compromisso.objects.filter(fim__isnull=True).exclude(frequencia=Compromisso.Frequencia.UNICO))
+    return list(Compromisso.objects.filter(Q(fim__isnull=True) | Q(fim__gt=timezone.localdate()))
+                .exclude(frequencia=Compromisso.Frequencia.UNICO))

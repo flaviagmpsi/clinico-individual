@@ -1,265 +1,305 @@
 {% extends "base.html" %}
-{% load ajuda %}
+{% load ajuda static %}
 {% block titulo %}Seus horários{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/horarios.css' %}">{% endblock %}
 
-{% block titulo_pagina %}Seus horários {% ajuda "horarios" sozinho %}Declare quando você atende. O sistema descobre sozinho o que já tem atendimento fixo, pela frequência de cada paciente. Não é preciso apagar um horário ao marcar alguém. Dá para marcar fora da grade: só aparece um aviso.{% fimajuda %}{% endblock %}
+{% block titulo_pagina %}Seus horários {% ajuda "horarios" sozinho %}Diga quando você pode atender: são os seus horários livres. O Polaris descobre sozinho o que já tem paciente fixo, pela frequência de cada um. Não é preciso apagar um horário livre ao marcar alguém, e dá para marcar fora dele: só aparece um aviso.{% fimajuda %}{% endblock %}
 
 {% block conteudo %}
+{% url 'agenda:horarios' as esta_tela %}
 {% url 'agenda:compromisso_novo' as acao_padrao %}
 {% include "atendimentos/_abas.html" with aba="horarios" %}
-<div class="mb-3"></div>
 
 {% comment %}
-ADR-161: as horas de trabalho de verdade, e não mais a média da semana-tipo. A média contava a quinzenal como meia
-sessão em toda semana; a semana real tem a sessão inteira ou nenhuma, e é essa que a psicóloga vive. Aqui ficam a
-semana, o mês e as próximas quatro semanas (o ciclo da quinzenal). Livres e ocupação continuam pela semana-tipo,
-porque respondem outra pergunta: "quanto da minha grade ainda cabe paciente?".
+ADR-169 (2026-12-18): a tela em ordem de uso. Primeiro a semana-tipo em lista (o que ela mais consulta), depois os
+compromissos que não se repetem e, no fim, os números. Visão e filtro vão na URL, como na Agenda. No celular só há a
+lista (decisão da rodada de UX de 2026-12-14, mantida pela Flávia na ADR-169): sete colunas não cabem.
 {% endcomment %}
-{% if horas_agora %}{% include "indicadores/_semana_e_mes.html" %}{% endif %}
-<div class="row g-3 mb-3">
-  {% if horas_agora %}
-  <div class="col-lg-6">
-    <div class="card h-100"><div class="card-body py-3">
-      <div class="cabeca-secao">
-        <span class="titulo">Esta semana e as quatro seguintes</span>
-        <a class="ir" href="{% url 'atendimentos:agenda' %}?visao=mes#horas-de-trabalho">Semana a semana do mês <i class="bi bi-chevron-right"></i></a>
-      </div>
-      {% include "indicadores/_lista_de_horas.html" with faixas=horas_agora.todas maior=horas_agora.maior_proxima %}
-    </div></div>
+<p class="apoio-horarios">Sua semana-tipo: o que se repete toda semana. Para as datas reais, com faltas e remarcações,
+  veja a <a href="{% url 'atendimentos:agenda' %}">Agenda</a>.</p>
+{% if recado_google %}<div class="alert alert-warning py-2 small">{{ recado_google }}</div>{% endif %}
+
+<div class="barra-horarios">
+  <div class="rola-de-lado">
+    <nav class="segmentado filtro-horarios" aria-label="Mostrar">
+      {% for chave, nome, quantos in filtros %}
+        <a href="?visao={{ visao }}&amp;filtro={{ chave }}"{% if filtro == chave %} aria-current="true"{% endif %}>{{ nome }} <span class="conta">{{ quantos }}</span></a>
+      {% endfor %}
+    </nav>
   </div>
-  {% endif %}
-  {% if mapa.tem_grade %}
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="small text-muted">Livres</div><div class="h4 mb-0">{{ mapa.horas_livres }}</div>
-    <div class="small text-muted">horários sobrando na grade, numa semana-tipo</div>
-  </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="small text-muted">Ocupação</div><div class="h4 mb-0">{{ mapa.ocupacao }}%</div>
-    <div class="small text-muted">da grade, numa semana-tipo (quinzenal conta metade)</div>
-  </div></div></div>
-  {% endif %}
+  <div class="barra-horarios-acoes">
+    <nav class="segmentado so-no-computador" aria-label="Ver como">
+      <a href="?visao=lista&amp;filtro={{ filtro }}"{% if visao == "lista" %} aria-current="true"{% endif %}><i class="bi bi-list-ul" aria-hidden="true"></i> Lista</a>
+      <a href="?visao=mapa&amp;filtro={{ filtro }}"{% if visao == "mapa" %} aria-current="true"{% endif %}><i class="bi bi-grid-3x3" aria-hidden="true"></i> Mapa</a>
+    </nav>
+    {% comment %}Um botão só no lugar de "+ Horário livre" e "+ Fora da clínica" (ADR-169). No computador o menu desce do
+    botão; no celular ele sobe de baixo, como a folha. Sem JavaScript, cada opção é um link que abre o formulário.{% endcomment %}
+    <details class="menu-adicionar">
+      <summary class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar</summary>
+      <div class="opcoes" role="menu" aria-label="Adicionar">
+        <div class="cabeca-opcoes">Adicionar</div>
+        <a role="menuitem" href="{{ esta_tela }}?abrir=livre#horario-livre" data-abrir="livre">
+          <span class="nome"><i class="bi bi-calendar-check" aria-hidden="true"></i> Horário livre</span>
+          <span class="explica">Quando você pode receber paciente novo. Aparece como "livre" na Agenda.</span></a>
+        <a role="menuitem" href="{{ esta_tela }}?abrir=trabalho#fora-da-clinica" data-abrir="trabalho">
+          <span class="nome"><i class="bi bi-briefcase" aria-hidden="true"></i> Trabalho fora da clínica</span>
+          <span class="explica">Supervisão, atendimento em outro lugar, reunião. Conta nas suas horas de trabalho.</span></a>
+        <a role="menuitem" href="{{ esta_tela }}?abrir=pessoal#fora-da-clinica" data-abrir="pessoal">
+          <span class="nome"><i class="bi bi-person" aria-hidden="true"></i> Compromisso pessoal</span>
+          <span class="explica">Só bloqueia o horário. Não conta como trabalho.</span></a>
+      </div>
+    </details>
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-8">
-    <div class="card">
-      {% comment %}
-      Rodada de UX de 2026-12-14: no computador, o mapa virou grade — dias nas colunas, horas nas linhas, e cada
-      cor com a palavra escrita no bloco. Clicar no livre abre "+ Fora da clínica" com o trecho; clicar numa hora
-      vazia abre "+ Horário livre" com o dia e a hora; o bloco com paciente não abre nada. No celular, sete colunas
-      não cabem: fica a lista por dia, um dia por vez (ADR-140).
-      {% endcomment %}
-      <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
-        <span class="fw-semibold">Mapa da semana</span>
-        <div class="ms-auto legenda-grade" aria-label="Legenda das cores">
-          <span class="bloco-grade tipo-paciente">paciente</span>
-          <span class="bloco-grade tipo-fora">fora da clínica</span>
-          <span class="bloco-grade tipo-livre">livre</span>
-          <span class="text-muted small">quinzenal conta metade</span>
-        </div>
-      </div>
-      {% if grade %}
-      <div class="card-body d-none d-md-block">
-        <div class="grade-semana" style="--dias: {{ grade.dias|length }}; --linhas: {{ grade.linhas }}">
-          {% for numero, nome in grade.dias %}
-            <div class="cabeca-dia" style="grid-column: {{ forloop.counter|add:1 }}">{{ nome }}</div>
-          {% endfor %}
-          {% for hora, linha in grade.horas %}
-            <div class="hora" style="grid-row: {{ linha }}">{{ hora|time:"H:i" }}</div>
-          {% endfor %}
-          {% for v in grade.vazios %}
-            <a class="vazio" style="grid-column: {{ v.coluna }}; grid-row: {{ v.linha_inicio }} / {{ v.linha_fim }}"
-               href="?abrir=livre&amp;dia={{ v.dia_semana }}&amp;inicio={{ v.inicio|time:'H:i' }}&amp;fim={{ v.fim|time:'H:i' }}#horario-livre"
-               aria-label="Declarar horário livre às {{ v.inicio|time:'H:i' }}"></a>
-          {% endfor %}
-          {% for b in grade.blocos %}
-            {% if b.tipo == "livre" %}
-              <a class="bloco-grade tipo-livre" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
-                 href="?abrir=fora&amp;dia={{ b.dia_semana }}&amp;hora={{ b.inicio|time:'H:i' }}&amp;duracao={{ b.duracao }}#fora-da-clinica"
-                 title="Livre, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Clique para marcar algo fora da clínica aqui.">
-                <b>livre</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
-            {% else %}
-              {% if b.ficha %}
-              <a class="bloco-grade tipo-{{ b.tipo }}" href="{{ b.ficha }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
-                 title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Abrir a ficha.">
-                <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
-              {% else %}
-              <div class="bloco-grade tipo-{{ b.tipo }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
-                   title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}">
-                <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></div>
-              {% endif %}
-            {% endif %}
-          {% endfor %}
-        </div>
-      </div>
+{% comment %}Os formulários de sempre, recolhidos: só aparecem pelo "+ Adicionar", pelo clique num item ou ao voltar
+com erro. O `hidden` vem do servidor, para funcionar sem JavaScript.{% endcomment %}
+<section class="card mb-3 formulario-horarios" id="horario-livre"{% if abrir != "livre" %} hidden{% endif %}>
+  <div class="card-body">
+    <div class="cabeca-secao">
+      <h2 class="titulo">{% if editando_horario %}Editar horário livre{% else %}Novo horário livre{% endif %}</h2>
+      <a href="{{ esta_tela }}" class="ir" data-fechar-formulario>Cancelar</a>
+    </div>
+    <p class="small text-muted mb-2">Quando você pode receber paciente novo. É só dentro dele que o Polaris oferece horário para quem começa.</p>
+    <form method="post"{% if acao_horario %} action="{{ acao_horario }}"{% endif %} novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
       {% endif %}
-      {% if mapa.dias %}
-      <div class="list-group list-group-flush{% if grade %} d-md-none{% endif %}">
-        {% for dia in mapa.dias %}
-        {% comment %}d-block: o .list-group-item do tema é flex em linha (para listas de uma linha). Aqui a linha
-        empilha nome do dia + faixas, então precisa ser bloco, senão tudo vira uma fila horizontal que vaza.{% endcomment %}
-        <div class="list-group-item d-block">
-          <div class="fw-semibold small mb-1">{{ dia.nome }}</div>
-          {% for bloco, trechos in dia.blocos %}
-            <div class="d-flex flex-wrap align-items-center gap-1 small mb-1">
-              {% if bloco.declarado is False %}<span class="text-muted" title="Você atende neste horário. Não precisa declarar."><i class="bi bi-dot"></i></span>{% endif %}
-              {% for t in trechos %}
-                {% if t.livre %}
-                  <a href="?abrir=fora&amp;dia={{ dia.numero }}&amp;hora={{ t.hora_inicio|time:'H:i' }}&amp;duracao={{ t.duracao }}#fora-da-clinica"
-                     class="bloco-grade tipo-livre em-linha"
-                     title="Marcar algo fora da clínica neste horário">
-                    {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} · livre</a>
-                {% else %}
-                  <{% if t.ficha %}a href="{{ t.ficha }}"{% else %}span{% endif %} class="bloco-grade tipo-{{ t.tipo }} em-linha">
-                    {{ t.hora_inicio|time:"H:i" }}–{{ t.hora_fim|time:"H:i" }} ·
-                    {% for r in t.regras %}{{ r.rotulo }}{% if r.frequencia == 'QUINZENAL' %} (quinzenal){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</{% if t.ficha %}a{% else %}span{% endif %}>
-                {% endif %}
-              {% endfor %}
-            </div>
-          {% endfor %}
-          {% comment %}ADR-124: a grade é o declarado **mais** onde já há paciente fixo, então nada fica "fora"
-          por construção. A lista continua desenhada para o caso de uma regra que não caiba inteira numa faixa —
-          e, se um dia aparecer, é aviso de verdade e não acusação de quem declarou pouco.{% endcomment %}
-          {% if dia.fora %}
-            <div class="small text-warning-emphasis">
-              <i class="bi bi-exclamation-circle"></i> Não cabe na faixa:
-              {% for r in dia.fora %}{{ r.hora|time:"H:i" }} {{ r.rotulo }}{% if r.frequencia == 'QUINZENAL' %} (quinzenal){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
-            </div>
-          {% endif %}
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-4">{% include "components/_campo.html" with campo=form.dia_semana %}</div>
+        <div class="col-6 col-md-4">{% include "components/_campo.html" with campo=form.inicio %}</div>
+        <div class="col-6 col-md-4">{% include "components/_campo.html" with campo=form.fim %}</div>
+      </div>
+      <button type="submit" class="btn btn-grande btn-primary">{% if editando_horario %}Salvar horário livre{% else %}Adicionar horário livre{% endif %}</button>
+    </form>
+  </div>
+</section>
+
+{% comment %}ADR-122 e ADR-161: o que ocupa a agenda e não é paciente particular. A categoria (Trabalho fora · Pessoal,
+ADR-169) decide só a conta de horas: os dois ocupam o horário igual.{% endcomment %}
+<section class="card mb-3 formulario-horarios" id="fora-da-clinica"{% if abrir != "trabalho" and abrir != "pessoal" and abrir != "fora" %} hidden{% endif %}>
+  <div class="card-body">
+    <div class="cabeca-secao">
+      <h2 class="titulo">{% if editando %}Editar: {{ editando.titulo }}{% else %}Novo compromisso{% endif %}</h2>
+      <a href="{{ esta_tela }}" class="ir" data-fechar-formulario>Cancelar</a>
+    </div>
+    <form method="post" action="{{ acao_compromisso|default:acao_padrao }}" novalidate>
+      {% csrf_token %}
+      {% if compromisso.non_field_errors %}
+        <div class="alert alert-danger py-2 small">{{ compromisso.non_field_errors }}</div>
+      {% endif %}
+      <div class="row g-2">
+        <div class="col-12 col-md-6">{% include "components/_campo.html" with campo=compromisso.titulo %}</div>
+        <div class="col-12 col-md-6">{% include "components/_campo.html" with campo=compromisso.trabalho %}</div>
+        <div class="col-12">{% include "components/_campo.html" with campo=compromisso.frequencia %}</div>
+        <div class="col-12 col-md-4" data-so-repete>{% include "components/_campo.html" with campo=compromisso.dia_semana %}</div>
+        <div class="col-6 col-md-4">{% include "components/_campo.html" with campo=compromisso.inicio %}</div>
+        <div class="col-6 col-md-4">{% include "components/_campo.html" with campo=compromisso.hora %}</div>
+        <div class="col-6 col-md-4">{% include "components/_campo.html" with campo=compromisso.duracao %}</div>
+        <div class="col-6 col-md-4" data-so-repete>{% include "components/_campo.html" with campo=compromisso.fim %}</div>
+      </div>
+      <button type="submit" class="btn btn-grande btn-primary mt-3">
+        {% if editando %}Salvar compromisso{% else %}Adicionar compromisso{% endif %}</button>
+    </form>
+    {% if editando %}
+      <form method="post" action="{% url 'agenda:compromisso_excluir' editando.pk %}" class="mt-3"
+            data-confirmar="Apagar {{ editando.titulo }}?" data-confirmar-texto="O compromisso sai da agenda{% if not editando.unico %}, em todas as semanas{% endif %}." data-confirmar-botao="Apagar compromisso">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> Apagar compromisso</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% if visao == "mapa" and grade %}
+<div class="card mb-3 d-none d-md-block">
+  {% comment %}
+  O mapa da semana de antes (rodada de UX de 2026-12-14), com os mesmos dados da lista e o mesmo filtro: o que o filtro
+  não pede fica apagado, e não some, para o desenho do dia continuar legível. Clicar numa hora vazia abre "Novo horário
+  livre" com o dia e a hora; clicar no livre abre "Novo compromisso" com o trecho.
+  {% endcomment %}
+  <div class="card-header bg-white py-2 d-flex align-items-center flex-wrap gap-2">
+    <h2 class="h6 fw-semibold mb-0">Mapa da semana</h2>
+    <div class="ms-auto legenda-grade" aria-label="Legenda das cores">
+      <span class="bloco-grade tipo-paciente">paciente</span>
+      <span class="bloco-grade tipo-fora">trabalho fora</span>
+      <span class="bloco-grade tipo-pessoal">pessoal</span>
+      <span class="bloco-grade tipo-livre">livre</span>
+      <span class="text-muted small">quinzenal conta metade</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="grade-semana" style="--dias: {{ grade.dias|length }}; --linhas: {{ grade.linhas }}">
+      {% for numero, nome in grade.dias %}
+        <div class="cabeca-dia" style="grid-column: {{ forloop.counter|add:1 }}">{{ nome }}</div>
+      {% endfor %}
+      {% for hora, linha in grade.horas %}
+        <div class="hora" style="grid-row: {{ linha }}">{{ hora|time:"H:i" }}</div>
+      {% endfor %}
+      {% for v in grade.vazios %}
+        <a class="vazio" style="grid-column: {{ v.coluna }}; grid-row: {{ v.linha_inicio }} / {{ v.linha_fim }}"
+           href="{{ esta_tela }}?visao=mapa&amp;abrir=livre&amp;dia={{ v.dia_semana }}&amp;inicio={{ v.inicio|time:'H:i' }}&amp;fim={{ v.fim|time:'H:i' }}#horario-livre"
+           aria-label="Adicionar horário livre às {{ v.inicio|time:'H:i' }}"></a>
+      {% endfor %}
+      {% for b in grade.blocos %}
+        {% if b.tipo == "livre" %}
+          <a class="bloco-grade tipo-livre{% if filtro != 'tudo' and b.filtro != filtro %} apagado{% endif %}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+             href="{{ esta_tela }}?visao=mapa&amp;abrir=fora&amp;dia={{ b.dia_semana }}&amp;hora={{ b.inicio|time:'H:i' }}&amp;duracao={{ b.duracao }}#fora-da-clinica"
+             title="Livre, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Clique para marcar um compromisso aqui.">
+            <b>livre</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
+        {% elif b.ficha %}
+          <a class="bloco-grade tipo-{{ b.tipo }}{% if filtro != 'tudo' and b.filtro != filtro %} apagado{% endif %}" href="{{ b.ficha }}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+             title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}. Abrir a ficha.">
+            <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></a>
+        {% else %}
+          <div class="bloco-grade tipo-{{ b.tipo }}{% if filtro != 'tudo' and b.filtro != filtro %} apagado{% endif %}" style="grid-column: {{ b.coluna }}; grid-row: {{ b.linha_inicio }} / {{ b.linha_fim }}"
+               title="{{ b.texto }}, {{ b.inicio|time:'H:i' }}–{{ b.fim|time:'H:i' }}">
+            <b>{{ b.texto }}</b> <span>{{ b.inicio|time:"H:i" }}–{{ b.fim|time:"H:i" }}</span></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% comment %}A semana-tipo em lista (ADR-169): uma coluna por dia no computador, um dia embaixo do outro no celular.
+No modo Mapa ela continua no celular, onde o mapa não cabe.{% endcomment %}
+<div class="semana-lista mb-3{% if visao == 'mapa' and grade %} d-md-none{% endif %}" style="--dias: {{ semana.dias|length }}">
+  {% for dia in semana.dias %}
+  <section class="dia-lista" aria-labelledby="dia-{{ dia.numero }}">
+    <h2 class="nome-dia" id="dia-{{ dia.numero }}">{{ dia.nome }}</h2>
+    {% for item in dia.itens %}
+      {% if item.tipo == "livre" %}
+        <div class="bloco-grade item-semana {{ item.classe }}">
+          <a href="{{ item.link }}#horario-livre" class="corpo-item" title="Editar o horário livre de {{ dia.nome|lower }}, {{ item.bloco.inicio|time:'H:i' }}–{{ item.bloco.fim|time:'H:i' }}">
+            <span class="hora">{{ item.inicio|time:"H:i" }}–{{ item.fim|time:"H:i" }}</span> <span class="titulo-item">livre</span></a>
+          <form method="post" action="{% url 'agenda:excluir' item.bloco.pk %}" class="m-0"
+                data-confirmar="Apagar o horário livre de {{ dia.nome|lower }}, {{ item.bloco.inicio|time:'H:i' }}–{{ item.bloco.fim|time:'H:i' }}?"
+                data-confirmar-texto="Ele deixa de aparecer como livre na Agenda. As sessões já marcadas não mudam." data-confirmar-botao="Apagar horário livre">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link btn-icone apagar-item" title="Apagar o horário livre" aria-label="Apagar o horário livre de {{ dia.nome|lower }}, {{ item.bloco.inicio|time:'H:i' }}–{{ item.bloco.fim|time:'H:i' }}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+          </form>
         </div>
+      {% else %}
+        <div class="bloco-grade item-semana {{ item.classe }}">
+          <div class="corpo-item">
+            <span class="hora">{{ item.inicio|time:"H:i" }}</span>
+            {% if item.tipo == "paciente" and item.link %}<a href="{{ item.link }}" class="link-paciente titulo-item">{{ item.titulo }}</a>
+            {% elif item.link %}<a href="{{ item.link }}#fora-da-clinica" class="titulo-item" title="Editar">{{ item.titulo }}</a>
+            {% else %}<span class="titulo-item">{{ item.titulo }}</span>{% endif %}
+            {% if item.detalhe or item.do_google %}<span class="detalhe">{{ item.detalhe }}{% if item.do_google %}{% if item.detalhe %} · {% endif %}<span class="selo-google"><i class="bi bi-google" aria-hidden="true"></i> Google</span>{% endif %}</span>{% endif %}
+            {% if item.chave_google %}{% include "agenda/_categoria_do_google.html" with chave=item.chave_google tipo=item.tipo %}{% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% empty %}
+      <p class="dia-vazio">Nada neste dia.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+
+<section class="card mb-3" aria-labelledby="titulo-unicos">
+  <div class="card-body">
+    <div class="cabeca-secao"><h2 class="titulo" id="titulo-unicos">Compromissos únicos</h2></div>
+    {% if semana.proximos %}
+      <ul class="lista-unicos">
+        {% for u in semana.proximos %}{% include "agenda/_item_unico.html" %}{% endfor %}
+      </ul>
+    {% else %}
+      <p class="small text-muted mb-0">Nenhum pela frente{% if filtro != "tudo" %} com este filtro{% endif %}. O que acontece uma vez só, como uma reunião ou o dentista, aparece aqui.</p>
+    {% endif %}
+    {% if semana.anteriores %}
+      <details class="mt-2 anteriores">
+        <summary>Anteriores ({{ semana.anteriores|length }})</summary>
+        <ul class="lista-unicos mt-2">
+          {% for u in semana.anteriores %}{% include "agenda/_item_unico.html" %}{% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card" aria-labelledby="titulo-numeros">
+  <div class="card-body">
+    <div class="cabeca-secao"><h2 class="titulo" id="titulo-numeros">Números</h2></div>
+    {% comment %}ADR-161: as horas de trabalho vêm da semana real (o mesmo cálculo da Agenda); livres e ocupação, da
+    semana-tipo, porque respondem outra pergunta: quanto dos horários livres ainda cabe paciente.{% endcomment %}
+    <div class="numeros-horarios">
+      {% if horas_agora %}
+        {% for titulo, faixa in horas_agora.pares %}
+          <div>
+            <div class="small text-muted">{{ titulo }}</div>
+            <div class="h3 numero mb-0">{{ faixa.horas.texto_total }}</div>
+            <div class="small text-muted">de trabalho · {{ faixa.horas.texto_feitas }} feitas{% if faixa.horas.por_registrar %} · <span class="text-warning-emphasis"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ faixa.horas.texto_por_registrar }} por registrar</span>{% endif %}</div>
+          </div>
         {% endfor %}
-      </div>
-      {% else %}
-        <div class="card-body text-muted small">Nenhum horário declarado e nenhum paciente com horário fixo ainda.</div>
+      {% endif %}
+      {% if mapa.tem_grade %}
+        <div>
+          <div class="small text-muted">Horas livres</div>
+          <div class="h3 numero mb-0">{{ mapa.horas_livres }}</div>
+          <div class="small text-muted">na semana-tipo</div>
+        </div>
+        <div>
+          <div class="small text-muted">Ocupação</div>
+          <div class="h3 numero mb-0">{{ mapa.ocupacao }}%</div>
+          <div class="small text-muted">da semana-tipo (quinzenal conta metade)</div>
+        </div>
       {% endif %}
     </div>
+    {% if horas_agora %}
+      <details class="mt-3 semana-a-semana">
+        <summary>Ver semana a semana</summary>
+        <div class="mt-2">
+          {% include "indicadores/_lista_de_horas.html" with faixas=horas_agora.todas maior=horas_agora.maior_proxima %}
+          <a class="small" href="{% url 'atendimentos:agenda' %}?visao=mes#horas-de-trabalho">Semana a semana do mês, na Agenda <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
+      </details>
+    {% endif %}
   </div>
+</section>
 
-  <div class="col-lg-4">
-    {% comment %}Rodada de UX de 2026-12-14: os dois formulários ficam recolhidos e só abrem pedidos — pelo botão, pelo
-    clique na grade (já com o dia e a hora) ou quando voltam com erro. `details` funciona sem JavaScript.{% endcomment %}
-    <details class="recolhido mb-3" id="horario-livre"{% if abrir == "livre" %} open{% endif %}>
-      <summary class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Horário livre</summary>
-      <div class="card mt-2"><div class="card-body">
-        <p class="small text-muted mb-2">Quando você atende. É só dentro dele que o Polaris oferece horário para quem começa.</p>
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% if form.non_field_errors %}
-            <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
-          {% endif %}
-          <div class="mb-2">{% include "components/_campo.html" with campo=form.dia_semana %}</div>
-          <div class="row g-2 mb-3">
-            <div class="col-6">{% include "components/_campo.html" with campo=form.inicio %}</div>
-            <div class="col-6">{% include "components/_campo.html" with campo=form.fim %}</div>
-          </div>
-          <button type="submit" class="btn btn-grande btn-primary">Adicionar horário livre</button>
-        </form>
-      </div></div>
-    </details>
-
-    {% comment %}ADR-122: o que o psicólogo faz fora da clínica — supervisão, ONG, aula, reunião. Ocupa a agenda e não
-    encosta em paciente, pagamento nem prontuário. ADR-161: também o que não é trabalho (médico, academia), e a
-    psicóloga diz qual é qual — só o trabalho conta nas horas.{% endcomment %}
-    <details class="recolhido mb-3" id="fora-da-clinica"{% if abrir == "fora" %} open{% endif %}>
-      <summary class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Fora da clínica</summary>
-      <div class="card mt-2"><div class="card-body">
-        <div class="cabeca-secao">
-          <span class="titulo">{% if editando %}Editando: {{ editando.titulo }}{% else %}Supervisão, reunião, médico{% endif %}</span>
-          {% if editando %}<a href="{% url 'agenda:horarios' %}" class="ir">cancelar</a>{% endif %}
-        </div>
-        <p class="small text-muted mb-2">Ocupa a agenda; nas horas, só conta o que for trabalho.</p>
-        <form method="post" action="{{ acao_compromisso|default:acao_padrao }}" novalidate>
-          {% csrf_token %}
-          {% if compromisso.non_field_errors %}
-            <div class="alert alert-danger py-2 small">{{ compromisso.non_field_errors }}</div>
-          {% endif %}
-          <div class="mb-2">{% include "components/_campo.html" with campo=compromisso.titulo %}</div>
-          {% comment %}ADR-161: obrigatória e sem nada marcado no compromisso novo — a resposta muda a conta de horas.{% endcomment %}
-          <fieldset class="mb-2">
-            <legend class="form-label small mb-1">{{ compromisso.trabalho.label }} <span class="text-danger">*</span></legend>
-            {% for opcao in compromisso.trabalho %}
-              <div class="form-check">{{ opcao.tag }}<label class="form-check-label" for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label></div>
-            {% endfor %}
-            {% for erro in compromisso.trabalho.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
-          </fieldset>
-          <div class="row g-2">
-            <div class="col-12">{% include "components/_campo.html" with campo=compromisso.frequencia %}</div>
-            <div class="col-12" data-so-repete>{% include "components/_campo.html" with campo=compromisso.dia_semana %}</div>
-            <div class="col-6">{% include "components/_campo.html" with campo=compromisso.inicio %}</div>
-            <div class="col-6">{% include "components/_campo.html" with campo=compromisso.hora %}</div>
-            <div class="col-6">{% include "components/_campo.html" with campo=compromisso.duracao %}</div>
-            <div class="col-6" data-so-repete>{% include "components/_campo.html" with campo=compromisso.fim %}</div>
-          </div>
-          <button type="submit" class="btn btn-outline-primary btn-sm mt-3">
-            {% if editando %}Salvar alterações{% else %}Adicionar compromisso{% endif %}</button>
-        </form>
-      </div></div>
-    </details>
-
-    <div class="card mb-3">
-      <div class="card-header bg-white py-2 fw-semibold">Fora da clínica</div>
-      {% if compromissos %}
-        <ul class="list-group list-group-flush small">
-          {% for c in compromissos %}
-          <li class="list-group-item d-flex align-items-center">
-            <span>
-              <a href="{% url 'agenda:compromisso_editar' c.pk %}" class="fw-semibold text-decoration-none"
-                 title="Editar">{{ c.titulo }}</a>
-              <span class="text-muted">· {% if c.unico %}{{ c.inicio|date:"d/m/Y" }}{% else %}{{ c.get_dia_semana_display|lower }}{% endif %},
-                {{ c.hora|time:"H:i" }} · {{ c.duracao }} min{% if not c.unico %} · {{ c.get_frequencia_display|lower }}{% endif %}{% if c.fim %} · até {{ c.fim|date:"d/m/Y" }}{% endif %}</span>
-              {% if c.trabalho %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-briefcase" aria-hidden="true"></i> trabalho</span>
-              {% else %}<span class="badge text-bg-light border fw-normal"><i class="bi bi-person" aria-hidden="true"></i> não é trabalho</span>{% endif %}
-            </span>
-            <form method="post" action="{% url 'agenda:compromisso_excluir' c.pk %}" class="ms-auto m-0"
-                  data-confirmar="Remover {{ c.titulo }}?" data-confirmar-texto="O compromisso sai da agenda{% if not c.unico %}, em todas as semanas{% endif %}." data-confirmar-botao="Remover compromisso">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <div class="card-body py-2 small text-muted border-top">
-          Nenhum. Registre aqui o que ocupa o seu tempo e não é paciente particular, como supervisão, reunião ou
-          médico. Assim a agenda fica fiel ao seu dia. Só o que você marcar como trabalho entra nas suas horas.
-        </div>
-      {% endif %}
-    </div>
-    <div class="card">
-      <div class="card-header bg-white py-2 fw-semibold">Grade declarada</div>
-      {% if blocos %}
-        <ul class="list-group list-group-flush small">
-          {% for b in blocos %}
-          <li class="list-group-item d-flex align-items-center">
-            {{ b }}
-            <form method="post" action="{% url 'agenda:excluir' b.pk %}" class="ms-auto m-0"
-                  data-confirmar="Remover este horário livre?" data-confirmar-texto="Ele deixa de aparecer como vaga na agenda. As sessões já marcadas não mudam." data-confirmar-botao="Remover horário">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-link btn-icone text-danger" title="Remover" aria-label="Remover"><i class="bi bi-trash" aria-hidden="true"></i></button>
-            </form>
-          </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <div class="card-body py-2 small text-muted">
-          Nenhum. Sem grade, nada é bloqueado e nenhum aviso aparece. Só a ocupação fica sem medida.
-        </div>
-      {% endif %}
-    </div>
-  </div>
-</div>
 <script>
-  // O compromisso de uma vez só não tem dia da semana nem data de término: quem manda é a data dele.
   document.addEventListener("DOMContentLoaded", () => {
-    const opcoes = document.querySelectorAll('[data-frequencia]');
-    if (!opcoes.length) return;
+    // O compromisso de uma vez só não tem dia da semana nem data de término: quem manda é a data dele.
+    const opcoes = document.querySelectorAll("[data-frequencia]");
     const ajustar = () => {
-      const marcada = document.querySelector('[data-frequencia]:checked');
+      const marcada = document.querySelector("[data-frequencia]:checked");
       const unico = marcada && marcada.value === "UNICO";
       document.querySelectorAll("[data-so-repete]").forEach((parte) => { parte.hidden = unico; });
     };
     opcoes.forEach((o) => o.addEventListener("change", ajustar));
-    ajustar();
+    if (opcoes.length) ajustar();
+
+    // "+ Adicionar": abre o formulário na própria tela, já com a categoria escolhida, sem recarregar.
+    const menu = document.querySelector(".menu-adicionar");
+    if (!menu) return;
+    const fechar = () => { menu.open = false; };
+    document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) fechar(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { fechar(); menu.querySelector("summary").focus(); } });
+    menu.querySelectorAll("[data-abrir]").forEach((opcao) => opcao.addEventListener("click", (e) => {
+      const tipo = opcao.dataset.abrir;
+      const alvo = document.getElementById(tipo === "livre" ? "horario-livre" : "fora-da-clinica");
+      if (!alvo || document.querySelector("form[action$='/editar/']")) return;  // editando: deixa o link recarregar
+      e.preventDefault();
+      fechar();
+      document.querySelectorAll(".formulario-horarios").forEach((f) => { f.hidden = f !== alvo; });
+      if (tipo !== "livre") {
+        const valor = tipo === "trabalho" ? "True" : "False";
+        const radio = alvo.querySelector(`input[name=trabalho][value=${valor}]`);
+        if (radio) radio.checked = true;
+      }
+      alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+      const primeiro = alvo.querySelector("input:not([type=hidden]):not([type=radio]), select");
+      if (primeiro) primeiro.focus({ preventScroll: true });
+    }));
+    document.querySelectorAll("[data-fechar-formulario]").forEach((link) => link.addEventListener("click", (e) => {
+      if (document.querySelector("form[action$='/editar/']")) return;
+      e.preventDefault();
+      link.closest(".formulario-horarios").hidden = true;
+    }));
   });
 </script>
 {% endblock %}

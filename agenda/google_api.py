@@ -94,6 +94,13 @@ class CompromissoLido:
     dia_inteiro: bool = False
     ocupa: bool = True
     serie_id: str = ""
+    evento_id: str = ""  # ADR-169: o código do evento, para a marca "trabalho" do que não se repete
+
+    @property
+    def chave(self) -> str:
+        """O que a marca "trabalho" guarda (ADR-169): a série, quando se repete (vale para todas as vezes), ou o
+        próprio evento. Nunca o título."""
+        return self.serie_id or self.evento_id
 
 
 # --- Fake: modo simulado e testes -----------------------------------------------------------------------------------
@@ -173,7 +180,8 @@ def _exemplos(de: datetime, ate: datetime) -> list[CompromissoLido]:
     hoje = timezone.localdate()
     momento = lambda dia, hora: timezone.make_aware(datetime.combine(dia, time(hora)))
     amanha = hoje + timedelta(days=1 if hoje.weekday() < 4 else 7 - hoje.weekday())
-    exemplos = [CompromissoLido("Consulta médica (exemplo)", momento(amanha, 15), momento(amanha, 16), "primary"),
+    exemplos = [CompromissoLido("Consulta médica (exemplo)", momento(amanha, 15), momento(amanha, 16), "primary",
+                                evento_id="exemplo-medico"),
                 CompromissoLido("Aniversário da Bia (exemplo)", momento(amanha, 0), momento(amanha + timedelta(days=1), 0),
                                 "exemplo-familia", dia_inteiro=True, ocupa=False)]
     terca = hoje + timedelta(days=(1 - hoje.weekday()) % 7)
@@ -311,7 +319,7 @@ class ClienteGoogle:
 
         `fields` pede só o que a agenda desenha: sem descrição, sem lugar, sem e-mail de convidado. O que não é
         pedido não chega, e o que não chega não pode vazar (ADR-160)."""
-        campos = ("items(summary,start,end,status,transparency,eventType,recurringEventId,"
+        campos = ("items(id,summary,start,end,status,transparency,eventType,recurringEventId,"
                   "attendees(self,responseStatus)),nextPageToken")
         try:
             lidos, pagina = [], None
@@ -364,7 +372,8 @@ def _compromisso(item: dict, agenda_id: str) -> CompromissoLido | None:
     livre = item.get("transparency") == "transparent"
     inicio, fim = _instante(item.get("start")), _instante(item.get("end"))
     if inicio and fim:
-        return CompromissoLido(titulo, inicio, fim, agenda_id, ocupa=not livre, serie_id=serie)
+        return CompromissoLido(titulo, inicio, fim, agenda_id, ocupa=not livre, serie_id=serie,
+                               evento_id=item.get("id", ""))
     dia_de, dia_ate = (item.get("start") or {}).get("date"), (item.get("end") or {}).get("date")
     if not (dia_de and dia_ate):
         return None

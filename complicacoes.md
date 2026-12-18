@@ -5122,7 +5122,8 @@ APIs do Google; escrever e publicar a política de privacidade e liberar o app.
 ## ADR-160 — Google Agenda nos dois sentidos: o Polaris manda a agenda inteira e, se a psicóloga quiser, traz a dela (revisa a ADR-020 e a ADR-159)
 
 **Status:** ✅ Aceita — 2026-12-12 (grill de três rodadas; "faça todo o recomendado"). **Fatias 1 e 2 construídas em
-2026-12-13** (adendos no fim); a 3 (verificação do Google) não.
+2026-12-13** (adendos no fim); a 3 (verificação do Google) não. **Revista em parte pela ADR-169** (2026-12-18): o
+compromisso do Google pode ser marcado como trabalho e contar nas horas, guardando só o código do evento.
 
 **Contexto:** a Flávia quer que a agenda do Polaris seja "o mais real possível, não apenas a agenda da clínica": a
 consulta médica ou a reunião que a psicóloga põe no Google aparece no Polaris, e as sessões e compromissos fora da
@@ -5269,7 +5270,9 @@ avisa e deixa salvar; dia inteiro não conta; Google fora do ar não derruba a a
 
 ## ADR-161 — Horas de trabalho de verdade, semana a semana e mês a mês; o compromisso diz se é trabalho (revisa a ADR-122 e a ADR-128)
 
-**Status:** ✅ Aceita e construída — 2026-12-13 (grill de duas rodadas; "faça todo o recomendado").
+**Status:** ✅ Aceita e construída — 2026-12-13 (grill de duas rodadas; "faça todo o recomendado"). **Revista em parte
+pela ADR-169** (2026-12-18): a categoria vem marcada quando ela a escolhe no "+ Adicionar", e na tela se chama
+"Trabalho fora · Pessoal".
 
 **Pedido da Flávia:** ver quantas horas foram trabalhadas na semana e no mês, nas estatísticas da agenda e em Meus
 horários, e no relatório: no mensal, o mês e **semana a semana**; no anual, **mês a mês** e o total do ano. O motivo:
@@ -5779,6 +5782,52 @@ envio. Consertado e publicado à parte (`7370212`), a pedido dela.
 
 **Em aberto:** a quinta aba "Estudo de
 caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
+
+## ADR-169 — Seus horários em lista: semana-tipo, filtro, "+ Adicionar" e o pessoal com nome (revisa a ADR-160, a ADR-161 e a rodada de UX de 2026-12-14)
+
+**Status:** ✅ Aceita — 2026-12-18 ("Sim, o recomendado"). Construída na branch `meus-horarios`; a migração do Google
+como trabalho foi aprovada em 2026-12-18 ("Sim, pode criar"). Publicação depende da aprovação dela.
+
+**Pedido da Flávia:** a tela tinha ~1.700px, e a lista de compromissos, o que ela mais usa, aparecia no meio da segunda
+tela, espremida numa coluna. Ela mandou a ordem nova, os nomes e o comportamento, com uma imagem de referência.
+
+**O que vale agora:**
+1. **Ordem da tela:** abas; uma linha de explicação ("Sua semana-tipo…", com link para a Agenda); a barra com o filtro
+   segmentado (Tudo · Clínica · Trabalho fora · Pessoal · Livres, com contagem), o seletor Lista | Mapa e o botão
+   "+ Adicionar"; a semana-tipo em lista (padrão); "Compromissos únicos" (os próximos; os que passaram em "Anteriores (n)",
+   recolhido); "Números" no fim, com "Ver semana a semana" recolhido. Visão e filtro na URL (`?visao=`, `?filtro=`).
+2. **A lista:** uma coluna por dia, segunda a sexta sempre e sábado e domingo só com algo; itens em ordem de horário, sem
+   cortar nome. Paciente (nome leva à ficha, "quinzenal"), trabalho fora ("Trabalho fora · toda semana/quinzenal"), pessoal
+   ("Pessoal · até 13:00", e "Google" quando vem de lá) e horário livre (verde tracejado, ✕ com a janela de confirmação,
+   clique para editar). Um horário livre de 8h às 18h com pacientes no meio aparece em pedaços; cada pedaço edita e apaga o
+   horário **inteiro**, e a confirmação diz qual (decisão de 2026-12-18).
+3. **"Grade declarada" deixa de existir como bloco; o recurso continua.** O nome é um só: **horário livre**. Mudaram os
+   textos da tela, o aviso ao salvar sessão ("fora dos seus horários livres") e o tutorial.
+4. **"+ Adicionar"** no lugar de "+ Horário livre" e "+ Fora da clínica": Horário livre, Trabalho fora da clínica,
+   Compromisso pessoal. No celular o menu sobe de baixo.
+5. **Duas categorias:** Trabalho fora (conta nas horas) e Pessoal (só ocupa). É o `Compromisso.trabalho` da ADR-161, sem
+   campo novo; no formulário vira o segmentado "Trabalho fora · Pessoal".
+   **Revisa a ADR-161 (2026-12-13)**, que pedia a pergunta sem nada marcado: quem vem do "+ Adicionar" já respondeu no
+   menu, e a categoria vem marcada. Por outro caminho (o clique no mapa), continua sem nada marcado e obrigatória.
+6. **Mapa só no computador.** Escolha da Flávia entre a rodada de UX de 2026-12-14 ("no celular sete colunas não cabem")
+   e o pedido de hoje (seletor no celular): fica a de 14/12. No celular só a lista, e o filtro rola para o lado.
+7. **Google em Seus horários:** o que se repete entra na semana-tipo como pessoal, com o título real e "Google"; o que é
+   de uma vez entra em "Compromissos únicos". Só leitura: edita-se no Google. Nenhuma permissão nova: é a mesma chave
+   "Trazer" da ADR-160, e quem já conectou não autoriza de novo. As agendas são as que ela já escolheu; o calendário do
+   Polaris nunca volta, então nada aparece duas vezes.
+   **Revisa a ADR-160 (2026-12-12)**, que dizia que o compromisso do Google não entra nas horas: a Flávia escolheu poder
+   marcar um compromisso do Google como "Trabalho fora", para contar. Isso exige guardar **só o código do evento** (nunca
+   o título); a migração foi aprovada em 2026-12-18. Como ficou: `agenda.TrabalhoNoGoogle` guarda a `chave` (a série,
+   quando se repete, para valer em todas as vezes; o evento, quando é de uma vez), com RLS. O item do Google ganha
+   "Contar como trabalho" / "Contar como pessoal" (`agenda:categoria_do_google`). As horas leem o Google na hora só se
+   houver alguma marca; se a leitura falhar, saem sem ele. Desligar "Trazer" apaga as marcas. A política de privacidade
+   e a aba Google dizem isso.
+8. **Horas:** nada mudou na regra. Um cálculo só (`indicadores.horas`) para a Agenda e Seus horários: sessão presente,
+   avulsa marcada, prevista e o horário novo da remarcada; trabalho fora recorrente e único. Falta, cancelamento, o
+   horário antigo da remarcada e o pessoal ficam de fora. Refeito a cada vez que a tela abre.
+
+**Conserto que veio junto (falha, não conflito):** o compromisso que se repete com data para acabar ("Até 30/06") não
+entrava na semana-tipo enquanto valia; agora entra até a data (`compromissos.que_ocupam_a_grade`).
 
 ## Impeditivos
 
