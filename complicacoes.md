@@ -4244,6 +4244,8 @@ antes (ADR-131) e o adendo da ADR-135 não cobriam isso; o usuário tinha razão
 
 **Status:** ✅ Aceita — Rodada 92. Planejamento; implementação no ramo `redesign`, fora do ar até a usuária aprovar
 o conjunto. Fonte da verdade do visual: `design/POLARIS_DESIGN.md` e `design/tokens.css`.
+⚠️ **Revista em parte pela ADR-168, item 8 (2026-12-18):** o campo onde a psicóloga escreve é Figtree, não Newsreader;
+a Newsreader fica nos títulos e no papel.
 
 **Pedido da usuária:** aplicar o redesign fechado fora do sistema (guia + tokens), no computador e no celular, com o
 design acompanhando as atualizações futuras pela seção 3.2b do `claude.md` e, depois, pela vitrine de componentes.
@@ -5748,9 +5750,21 @@ envio. Consertado e publicado à parte (`7370212`), a pedido dela.
    foi a sessão; a caixa só aparece depois de escolhido "o paciente cancelou", que cobra por padrão.
 7. **"Pendências" no Painel** (ADR-104 × ADR-163/166): fica. É o título do que falta resolver; o dinheiro dentro dele já
    diz "atrasado" e "a receber".
+8. **Guia visual × o que está no ar** (2026-12-18): "faça o recomendado", isto é, fica o que está no ar e o guia passa a
+   dizê-lo. Corrigidos no `design/POLARIS_DESIGN.md` e no `design/tokens.css`: "Vence hoje" é o selo de atenção
+   (laranja claro, relógio), não a linha com barra à esquerda; `--g-2` laranja não é mais a cor da quinzenal e nenhum
+   gráfico de hoje o usa; o título da janela de confirmação é Figtree 18px peso 600, numa janela de até 440px; o campo
+   de escrita clínica é o campo comum, em Figtree, com `.leitura-clinica` (isto **revê a ADR-140** onde ela punha em
+   Newsreader "o que a psicóloga escreve": a Newsreader fica nos títulos e no papel); a opção grande tem a borda de
+   campo #8E8CA4; o dock do celular no Noturno é o mesmo do computador; `--barra` é a coluna de 96px e o dock tem 64px
+   (`--dock-largura`). O rótulo já estava em 14px nos dois lugares. As cores da prevista (azul) e da remarcada
+   (violeta) **não** entraram: medidas, ficam a menos de ΔE 10 de "outro compromisso" (6,9 e 6,2) e uma da outra (7,4),
+   abaixo do que a ADR-110 exige. Isso volta para ela como conflito (ADR-110 × o pedido do commit 674061b).
+9. **Ícone da aba** (proposta da ADR-165): a estrela da marca, clara, num quadrado índigo #544CE8 — SVG, PNG de 32px e
+   o ícone de 180px do iPhone, em `static/img/`, ligados no `_tema.html` e na folha de imprimir.
 
 **Em aberto, para a próxima rodada:** os lembretes lerem o Painel (adendo da ADR-158) contra "ninguém depende de
-`indicadores`" (`claude.md` §4); e nove pontos do guia visual em que o código e o guia divergem sem ADR. A quinta aba "Estudo de
+`indicadores`" (`claude.md` §4); e as cores da prevista e da remarcada contra o ΔE ≥ 10 da ADR-110 (item 8). A quinta aba "Estudo de
 caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
 
 ## Impeditivos

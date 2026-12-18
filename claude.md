@@ -96,7 +96,7 @@ mostra dado de paciente nem toca tabela clínica; quem um dia escrever ali uma c
 ### 3.2b A aparência mora num lugar só (ADR-140, redesign; revoga a ADR-108)
 Direção **céu claro com luz índigo**: fundo em degradê lavanda com luz índigo no topo (`--ceu`), cartões brancos
 com sombra suave e grão por cima, acento **índigo `--tinta` #544CE8**, tipografia **Figtree** (interface) e
-**Newsreader** (título de página/seção grande e o que a psicóloga escreve). A Bitter saiu. A fonte da verdade do
+**Newsreader** (título de página/seção grande e a folha de papel; o campo onde a psicóloga escreve é Figtree, ADR-168). A Bitter saiu. A fonte da verdade do
 visual é `design/POLARIS_DESIGN.md` e os valores em `design/tokens.css`, mesclados no `:root` de
 `static/css/polaris.css` (carregado por `templates/components/_tema.html`, que também traz as fontes; o CSS saiu do
 template em 2026-12-14 para o navegador guardar em cache). **Durante a migração**, a referência de cada tela é a seção 10 do guia + o canvas;

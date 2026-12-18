@@ -77,7 +77,7 @@ Cada situação aparece sempre com **ícone e palavra**, nunca só com cor.
 | A cadastrar, pendente (só agenda e sessão; "pendente" não é palavra do dinheiro, ADR-163) | #FFE9D6 | #7A3A0C | #F0C29C | relógio/alerta #C2581A | agenda, painel |
 | Faltou | #FAD9DA | #8A2D2D | #F3CACA | × | agenda, painel |
 | Atrasado (era "Vencido"; ADR-163) | #FDECEA | #8A2D2D | barra de 3px #A8281E à esquerda | triângulo | painel, financeiro. No cartão de paciente, selo cheio `.selo-atrasado`: fundo #A8281E, texto `--sobre-erro` #FFFFFF (7,0:1) |
-| Vence hoje | sem fundo | #15123F | barra de 3px #C2581A à esquerda | relógio | financeiro |
+| Vence hoje | #FFE9D6 | #7A3A0C | #F0C29C (o selo de atenção, `.badge.text-bg-warning`) | relógio | financeiro |
 | A receber (dinheiro; ADR-163) | como o selo neutro | | | ampulheta | financeiro |
 | Cancelada | transparente | #5A586E riscado (ADR-165) | #E3E2EF | nenhum | agenda |
 | Prevista (pela frequência ou avulsa cadastrada antes da hora; ADR-142) | #FFFFFF | #15123F | #DCDDF3 | nenhum | agenda |
@@ -113,7 +113,9 @@ O gráfico por frequência usa os mesmos traços desta tabela (`--f-*-traco`).
 
 ### 2.4 Gráficos
 
-Categórico, sempre nesta ordem: #544CE8, #C98A2B, #3E8FD9 (Noturno: #747AED, #C0851F, #248FCC).
+Categórico, sempre nesta ordem: #544CE8, #C98A2B, #3E8FD9 (Noturno: #747AED, #C0851F, #248FCC). Nenhum gráfico de hoje
+usa a ordem categórica: o de frequência usa os traços da 2.3. As variáveis `--g-1` a `--g-3` ficam para o primeiro
+gráfico de três séries que não sejam frequência; o laranja de `--g-2` não é mais a cor da quinzenal.
 Presença: presentes #2B7A4B, canceladas pelo paciente #9A948A, faltas sem avisar #DA4A3D
 (Noturno: #3D9C5E, #67635C, #E06255). Fundo de barra #EEEDF6. Barras com canto de 3px, sem grade pesada,
 rótulo de valor direto na barra quando couber, dica ao passar o mouse.
@@ -149,8 +151,8 @@ Duas famílias, carregadas do Google Fonts (link no topo de `tokens.css`). A Bit
 
 - **Figtree** em toda a interface: texto, botões, rótulos, números. Números com `font-variant-numeric: tabular-nums`
   (horas, datas, valores, contagens), na mesma letra, como já é a regra do `--f-num`.
-- **Newsreader** só em dois lugares: títulos de página e de seção grande, e o que a psicóloga escreve (prontuário,
-  anamnese, notas, a folha dos documentos).
+- **Newsreader** só em dois lugares: títulos de página e de seção grande, e o papel (a folha dos documentos e do
+  prontuário). O campo onde a psicóloga escreve é o campo comum, em Figtree (decidido em 2026-12-18, ADR-168).
 
 **Seis tamanhos e três pesos, e só eles** (ADR-165, em rem para a densidade Compacta): `--t-apoio` 14px ·
 `--t-texto` 15px · `--t-secao` 18px · `--t-destaque` 22px · `--t-pagina` 28px · `--t-saudacao` 34px; pesos 400, 500
@@ -171,7 +173,7 @@ de um número vira `.rotulo-numero` embaixo dele.
 | Nome em lista | Figtree | 15px | 500 | |
 | Botão | Figtree | 15px (14px no compacto) | 600 | |
 | Secundário, meta, legenda, rótulo de campo, cabeçalho de tabela, caminho | Figtree | 14px (`--t-apoio`) | 400 a 500 | `--suave` (sobre o céu, `--suave-fundo`) |
-| Texto clínico (campo de escrita) | Newsreader | 18px | 400 | entrelinha 1,6; para ler e escrever, `.leitura-clinica` (~70 caracteres por linha) |
+| Texto clínico (campo de escrita) | Figtree | 15px (16px no celular) | 400 | o campo comum com `.leitura-clinica`: ~70 caracteres por linha, entrelinha 1,6 |
 
 Sem caixa alta na interface nova. A classe `.rotulo` existe ainda, mas agora é frase normal: 14px, peso 500,
 `--suave`, sem caixa alta (ADR-165). **Cuidado com o nome:** no HTML das pranchetas, o balão com o
@@ -255,7 +257,9 @@ indicador girando e o texto no gerúndio ("Salvando").
 no vazio (ADR-165).
 Foco: borda 2px #544CE8 e anel de 4px em índigo a 14%. Erro: borda #A8281E e mensagem abaixo com ícone, dizendo
 o que fazer ("O CPF tem 11 números. Faltou um."). Campo que pode ficar vazio leva "(opcional)" ao lado do rótulo;
-**sem asterisco**. Campo de escrita clínica: Newsreader 18px, canto 12px, preenchimento 14px 16px.
+**sem asterisco**. Campo de escrita clínica: o campo comum (Figtree 15px, 16px no celular, canto 10px) com
+`.leitura-clinica`, que limita a linha a ~70 caracteres e abre a entrelinha para 1,6. A Newsreader fica no papel: a
+folha impressa do prontuário.
 
 ### Escolhas
 
@@ -265,8 +269,8 @@ o que fazer ("O CPF tem 11 números. Faltou um."). Campo que pode ficar vazio le
   (Online/Presencial, Mês/Ano, tema). Filtro que muda a URL são links com `aria-current` e a contagem em `.conta`;
   pergunta de formulário de 2 ou 3 opções usa o widget `core.formularios.Segmentado`.
 - Escolha de 3 ou 4 opções tocada na folha do celular: `.escolha-em-botoes` (a forma de pagamento; ADR-167).
-- Opção grande (painel lateral): cartão com borda #DDDCEB, ícone em quadradinho colorido, selecionada com
-  contorno interno de 2px índigo e fundo #F0F0FF. Usada em "Como foi a sessão?" e na pergunta do recibo.
+- Opção grande (painel lateral): cartão com a borda de campo #8E8CA4 (3:1, porque é um controle), ícone em
+  quadradinho colorido, selecionada com borda índigo de 1px mais 1px de contorno interno e fundo #F0F0FF. Usada em "Como foi a sessão?" e na pergunta do recibo.
 - Chips de catálogo (abordagens, ADR-107): pílulas com borda, marcadas com ✓ e fundo #F0F0FF.
 
 ### Selos
@@ -307,7 +311,7 @@ nome: "Sessão de Otávio cadastrada: presente", "Cadastro de Ana salvo" (com "A
 
 ### Confirmação destrutiva
 
-Modal de 420px no centro, título em Newsreader com a pergunta ("Excluir Clara Vidal Prado?"), o que acontece em uma frase,
+Janela de até 440px no centro (no celular, folha presa embaixo), título em Figtree 18px peso 600 com a pergunta ("Excluir Clara Vidal Prado?"), o que acontece em uma frase,
 campo para escrever o primeiro nome, e os botões "Manter paciente" (secundário) e "Excluir" (perigo cheio).
 Para ações reversíveis não há modal: faz e oferece Desfazer. **Nada de `confirm()` do navegador** (ADR-165): a
 janela é o `<dialog>` do `base.html`, ligado por `data-confirmar` (a pergunta), `data-confirmar-texto` (a
@@ -414,7 +418,7 @@ a ficha, Prontuários, Financeiro, Documentos, Configurações e Seu perfil, e p
 | 5 | Pacientes | `04-pacientes*` | `pacientes/lista.html`, `indicadores/_presenca_dos_pacientes.html` | blocos com faixa colorida da frequência e barra de presença total; abas Em atendimento e Encerrados; busca; botão "Link de cadastro" com a contagem de links abertos | 109, 135 |
 | 6 | Novo paciente | `05-novo-paciente*` | `pacientes/formulario.html`, `components/_endereco_por_pais.html`, `atendimentos/_horario_no_cadastro.html` | painel lateral largo por cima da lista; só o nome é obrigatório; horários livres como chips que preenchem dia e hora; ao salvar, o bloco novo aparece marcado e o aviso oferece "Abrir ficha" | 081, 109 |
 | 7 | Ficha do paciente | `06-ficha-*` | `pacientes/detalhe.html`, `pacientes/_abas.html`, `prontuarios/anamnese.html`, `documentos/aba.html`, `documentos/_lista.html` | cabeçalho com nome, idade, frequência e próxima sessão; quatro abas no topo; Cadastro em duas colunas (dados à esquerda, frequência e financeiro à direita); Anamnese com temas que se movem e arquivam; Documentos com o prontuário geral em destaque e os modelos do CFP em cartões; um cabeçalho só nas quatro abas (`pacientes/_cabecalho_ficha.html`: nome, idade, Editar e Voltar; ADR-163) | 088, 101, 102, 163 |
-| 8 | Prontuários | `07-prontuarios-*` | `prontuarios/lista.html`, `prontuarios/escrever.html`, `prontuarios/_convite_ia.html` | lista do que falta escrever com selo "Não escrito" e filtro por paciente; escrita em Newsreader com a escrita assistida no topo (gravar, transcrever, gerar) e, ao lado, o lembrete deixado no cadastro da sessão e a sessão anterior; Salvar rascunho; "Escrever o próximo" | 111, 127 |
+| 8 | Prontuários | `07-prontuarios-*` | `prontuarios/lista.html`, `prontuarios/escrever.html`, `prontuarios/_convite_ia.html` | lista do que falta escrever com selo "Não escrito" e filtro por paciente; escrita no campo comum com `.leitura-clinica`, a escrita assistida no topo (gravar, transcrever, gerar) e, ao lado, o lembrete deixado no cadastro da sessão e a sessão anterior; Salvar rascunho; "Escrever o próximo" | 111, 127 |
 | 9 | Financeiro | `08-financeiro-*` | `financeiro/mes.html`, `outros_ganhos.html`, `despesas.html`, `fluxo.html`, `_abas.html`, `_cabecalho.html`, `pagamento_form.html`, `receita_externa_form.html`, `despesa_form.html`, `_categoria_da_despesa.html`, `indicadores/_resultado_previsto.html` | quatro abas (Receitas, Outros ganhos, Despesas, Fluxo de caixa); três números no topo de cada aba; cobranças do mês em tabela com filtro por situação; atrasadas de meses anteriores em bloco próprio; pagamento, despesa e ganho em painel lateral; no pagamento, a pergunta do recibo é obrigatória e sem opção marcada | 132, 133, 136 |
 | 10 | Documento | `09-documento-*` | `documentos/modelo.html`, `documentos/_folha.html`, `documentos/_folha_estilo.html`, `documentos/imprimir.html`, `documentos/prontuario.html`, e na raiz de `templates/`: `_folha_preenchivel_estilo.html`, `_folha_preenchivel_js.html` | a folha A4 no centro, preenchida no próprio papel (lacunas em amarelo claro); ao lado, a lista do que falta para emitir; "Emitir" com confirmação e um tempo para desfazer; baixar só depois do primeiro rascunho salvo | 102 |
 | 11 | Configurações e Seu perfil | `10-*` | `contas/configuracoes.html`, `contas/perfil.html`, `components/_catalogo.html` | Configurações: interruptores (despesas, IA), Aparência (tema e densidade), pessoa física ou jurídica com confirmação no lugar, Sair. Seu perfil: índice à esquerda, seções em cartões, regime só leitura com link para Configurações, barra de alterações não salvas | 105, 107, 111 |
@@ -527,7 +531,7 @@ que já se ajeita em uma coluna nas larguras de tablet.
   66px de altura, canto 22px, o mesmo degradê índigo. Cinco itens de largura igual, ícone de 22px e o **nome sempre
   visível** em 12px peso 600 (exceção aos 14px; abaixo de 360px volta a 11px, porque nem 12px cabe; ADR-165), porque
   no toque não existe passar o mouse. Item atual com fundo #3A30A8 e texto
-  branco. No Noturno, o fundo é `rgba(30,24,98,.88)` com desfoque, para o conteúdo de trás não aparecer através.
+  branco. No Noturno, o mesmo dock do computador: `rgba(35,27,113,.38)` com desfoque de 18px.
   O dock some na escrita do prontuário, nos formulários em tela cheia e no tour.
 - **Conteúdo** com 16px de margem lateral, cartões com canto de 16px e 108px livres no fim da página, para o último
   item não ficar atrás do dock.

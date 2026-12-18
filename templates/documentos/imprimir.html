@@ -12,6 +12,7 @@ assinatura; laudas numeradas — a rubrica e o carimbo são de punho, ou a assin
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ documento.nome }} · Polaris</title>
+  {% load static %}<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   {% include "documentos/_folha_estilo.html" %}
   <style>
     @page { size: A4; margin: 2.5cm 2.5cm 2.2cm; @bottom-center { content: counter(page) "/" counter(pages); font-size: 9pt; } }

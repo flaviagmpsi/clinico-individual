@@ -19,9 +19,10 @@
 
 :root {
   /* ---------- moldura ---------- */
-  --barra: 64px;                 /* largura do dock flutuante (era 52px) */
+  --barra: 96px;                 /* coluna do dock: o dock de 64px mais 16px de cada lado */
+  --dock-largura: 64px;          /* a barra flutuante dentro da coluna (era 52px) */
   --barra-margem: 16px;          /* novo: distância do dock até a borda da janela */
-  --barra-aberta: 64px;          /* o dock não abre mais; mantido só para não quebrar quem lê a variável */
+  --barra-aberta: 96px;          /* o dock não abre mais; mantido só para não quebrar quem lê a variável */
   --largura-max: 1240px;         /* novo: largura máxima do conteúdo */
 
   /* ---------- fundo: céu claro com luz índigo no topo ---------- */
