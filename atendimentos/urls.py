@@ -24,6 +24,7 @@ urlpatterns = [
     path("ferias/", views_pausas.Ferias.as_view(), name="ferias"),
     path("ferias/<int:pk>/", views_pausas.Ferias.as_view(), name="ferias_editar"),
     path("ferias/<int:pk>/voltei/", views_pausas.VolteiAntes.as_view(), name="ferias_voltei"),
+    path("ferias/<int:pk>/sem-ajuste/", views_pausas.SemAjuste.as_view(), name="ferias_sem_ajuste"),
     path("ferias/<int:pk>/apagar/", views_pausas.ApagarPausa.as_view(), name="ferias_apagar"),
     path("consultas/nova/", views.CadastrarAvulsa.as_view(), name="nova"),
     path("previstas/<int:regra_pk>/<str:data>/", views.CadastrarPrevista.as_view(), name="cadastrar_prevista"),

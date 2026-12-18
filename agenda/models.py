@@ -448,6 +448,10 @@ class Pausa(TenantOwnedModel):
                                  help_text="Como aparece na agenda. Por exemplo: Férias, Licença, Feriado.")
     inicio = models.DateField("Primeiro dia")
     fim = models.DateField("Último dia", help_text="O último dia sem atendimento. No dia seguinte, a agenda volta.")
+    # ADR-170: "sem ajuste para todos" nestas férias — a decisão dela, para a tela parar de pedir o ajuste. Não muda
+    # cobrança: sem ajuste, a mensalidade é a combinada. Mora na pausa, e não no financeiro, porque é dela o período,
+    # e a tela de férias (`atendimentos`) não pode ler o financeiro (que já depende dela).
+    mensalidade_sem_ajuste = models.BooleanField("Mensalidade sem ajuste", default=False)
 
     class Meta:
         verbose_name = "Pausa na agenda"

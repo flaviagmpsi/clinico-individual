@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% load links_de_paciente %}
+{% load links_de_paciente ajustes_de_ferias %}
 {% load ajuda %}
 {% block titulo %}Férias e folgas{% endblock %}
 
-{% block titulo_pagina %}Férias e folgas {% ajuda "ferias" sozinho %}Cadastre os dias em que você não atende. Neles a agenda fica limpa, os pacientes não recebem confirmação e nada aparece como sessão a cadastrar. No dia seguinte ao último, tudo volta sozinho. A cobrança não muda: se você não recebe nas férias, ajuste cada paciente que paga por mês.{% fimajuda %}{% endblock %}
+{% block titulo_pagina %}Férias e folgas {% ajuda "ferias" sozinho %}Cadastre os dias em que você não atende. Neles a agenda fica limpa, os pacientes não recebem confirmação e nada aparece como sessão a cadastrar. No dia seguinte ao último, tudo volta sozinho. A cobrança não muda: se você não recebe nas férias, ajuste cada paciente que paga por mês. Se todos continuam pagando o mesmo, use "Sem ajuste para todos", ou ligue isso de uma vez em Configurações.{% fimajuda %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -87,17 +87,34 @@ quem paga por mês leva ao ajuste de cada um, e quem decide se recebe nas féria
               · a agenda volta em {{ p.volta_em|date:"d/m" }}
             </div>
             {% if item.mensalistas %}
+              {% ajustes_nas_ferias item.mensalistas p.inicio p.fim as ajustes %}
               <div class="small mt-2">
-                <div class="text-muted mb-1">Pagam por mês nessas datas. A mensalidade continua a mesma até você ajustar:</div>
-                <ul class="list-unstyled mb-0">
-                  {% for caso in item.mensalistas %}
-                    <li class="py-1"><a class="link-paciente" href="{{ caso|ficha_do_caso }}">{{ caso }}</a> · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a></li>
-                  {% endfor %}
-                </ul>
-                {% comment %}Rodada de UX de 2026-12-14: todos de uma vez, com o valor sugerido de cada um já preenchido.{% endcomment %}
-                {% if item.mensalistas|length > 1 %}
-                  <a href="{% url 'financeiro:ajuste_ferias' %}?de={{ p.inicio|date:'Y-m-d' }}&amp;ate={{ p.fim|date:'Y-m-d' }}&amp;origem={{ request.get_full_path|urlencode }}"
-                     class="btn btn-sm btn-outline-primary mt-1"><i class="bi bi-sun"></i> Ajustar todos ({{ item.mensalistas|length }})</a>
+                {% if item.sem_ajuste %}
+                  {% comment %}ADR-170: a decisão já foi tomada, então a lista vira uma linha e fica a um clique, para as
+                  exceções. Quem já tinha valor ajustado continua com ele.{% endcomment %}
+                  <div class="mb-1"><i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <strong>Mensalidade sem ajuste.</strong>
+                    {% if ajustes.ajustados %}{{ ajustes.ajustados }} com valor ajustado; {{ ajustes.sem_ajuste }} pag{{ ajustes.sem_ajuste|pluralize:"a,am" }} o combinado.
+                    {% else %}{% if ajustes.total == 1 %}Quem paga por mês continua pagando o combinado.{% else %}Os {{ ajustes.total }} que pagam por mês continuam pagando o combinado.{% endif %}{% endif %}
+                    {% if item.sem_ajuste_pela_conta %}<span class="text-muted">Vem da sua conta, em <a href="{% url 'contas:configuracoes' %}">Configurações</a>.</span>{% endif %}
+                  </div>
+                  <details class="recolhido">
+                    <summary class="btn btn-sm btn-outline-secondary mb-1"><i class="bi bi-people" aria-hidden="true"></i> Ver pacientes e ajustar alguém</summary>
+                    {% include "atendimentos/_mensalistas_das_ferias.html" %}
+                    {% if not item.sem_ajuste_pela_conta %}
+                      <form method="post" action="{% url 'atendimentos:ferias_sem_ajuste' p.pk %}" class="mt-1">{% csrf_token %}
+                        <input type="hidden" name="sem_ajuste" value="0">
+                        <button type="submit" class="btn btn-sm btn-link px-0">Voltar a pedir o ajuste</button>
+                      </form>
+                    {% endif %}
+                  </details>
+                {% else %}
+                  <div class="text-muted mb-1">Pagam por mês nessas datas. A mensalidade continua a mesma até você ajustar:</div>
+                  {% include "atendimentos/_mensalistas_das_ferias.html" %}
+                  <form method="post" action="{% url 'atendimentos:ferias_sem_ajuste' p.pk %}" class="mt-1 d-inline-block">{% csrf_token %}
+                    <input type="hidden" name="sem_ajuste" value="1">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-check2-circle" aria-hidden="true"></i> Sem ajuste para {% if ajustes.total == 1 %}este{% else %}todos{% endif %}</button>
+                  </form>
                 {% endif %}
               </div>
             {% endif %}

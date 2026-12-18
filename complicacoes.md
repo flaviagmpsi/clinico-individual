@@ -5007,7 +5007,8 @@ e o Consultor não é lembrete).
 
 ## ADR-157 — Férias e folgas: a agenda em pausa, sem apagar nada; a mensalidade ajusta-se à mão, por período (resolve a P-47)
 
-**Status:** ✅ Aceita — 2026-12-02 (grill-me de 3 rodadas). Ideia da Alice, psicóloga: *"colocar o sistema em pausa
+**Status:** ✅ Aceita — 2026-12-02 (grill-me de 3 rodadas). **Acrescida pela ADR-170** (2026-12-18): "sem ajuste para
+todos", nas férias ou de uma vez na conta. Ideia da Alice, psicóloga: *"colocar o sistema em pausa
 durante as férias, porque senão vai ficar apitando confirmação para os meus pacientes"*.
 
 **Decisões da Flávia:**
@@ -5828,6 +5829,37 @@ tela, espremida numa coluna. Ela mandou a ordem nova, os nomes e o comportamento
 
 **Conserto que veio junto (falha, não conflito):** o compromisso que se repete com data para acabar ("Até 30/06") não
 entrava na semana-tipo enquanto valia; agora entra até a data (`compromissos.que_ocupam_a_grade`).
+
+## ADR-170 — Férias sem ajuste: "sem ajuste para todos" nas férias e na conta, com exceção por paciente (acrescenta à ADR-157)
+
+**Status:** ✅ Aceita — 2026-12-18. Construída na branch `ferias-sem-ajuste`; publicação depende da aprovação dela.
+
+**Pedido da Flávia:** *"queria que tivesse como marcar todos os pacientes como 'sem ajuste' pq tem psicologos que o
+paciente continua pagando a mesma mensalidade mesmo se ele entrar de ferias"*, com a ressalva de que pode haver
+exceção (*"todos os pacientes mantem a mensalidade exceto duas pessoas"*).
+
+**Conflito conferido (ADR-168):** nenhum. A ADR-157 diz que o Polaris não mexe na cobrança sozinho, e "sem ajuste" é
+deixar a cobrança como está. O "Ajustar todos" da rodada de UX de 2026-12-14 continua igual (todos marcados), porque
+quem o abre quer ajustar.
+
+**Decisões da Flávia (2026-12-18):**
+1. **Nas duas pontas.** Cada férias ganha "Sem ajuste para todos"; Configurações ganha "Nas férias, meus pacientes
+   continuam pagando a mesma mensalidade" (`Psicologo.ferias_sem_ajuste`), que vale em todas as férias sem perguntar
+   (ADR-025: configura uma vez, ajusta na exceção). A tela diz de onde veio quando é da conta.
+2. **A lista vira uma linha:** "Mensalidade sem ajuste. Os N que pagam por mês continuam pagando o combinado", e a
+   lista fica em "Ver pacientes e ajustar alguém", com o ajuste de cada um e o "Ajustar todos". A marca das férias se
+   desfaz em "Voltar a pedir o ajuste"; a da conta, em Configurações.
+3. **Quem já foi ajustado fica.** "Sem ajuste" não apaga ajuste nenhum; a linha conta "1 com valor ajustado; 2 pagam
+   o combinado", e a lista marca "valor ajustado · mudar". A exceção é o ajuste de sempre, paciente a paciente.
+
+**Modelagem:** `agenda.Pausa.mensalidade_sem_ajuste` (a decisão nestas férias; mora na pausa porque a tela de férias,
+em `atendimentos`, não pode ler o `financeiro`, que já depende dela) e `contas.Psicologo.ferias_sem_ajuste`. Nenhum
+cálculo muda: sem ajuste, `mensalidade()` já devolvia o combinado. Quem já foi ajustado chega ao template pela tag
+`financeiro.templatetags.ajustes_de_ferias`, sem o `atendimentos` importar o `financeiro`. Marcar grava só o campo
+(`update`), sem passar pelo `save` da pausa, cujas datas vão para o Google.
+
+**Testes:** `atendimentos/tests/test_ferias_sem_ajuste.py` (sem decisão, marcar e desfazer, exceção que fica, conta,
+Configurações, isolamento, valor intocado).
 
 ## Impeditivos
 

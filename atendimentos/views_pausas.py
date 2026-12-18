@@ -22,9 +22,14 @@ from atendimentos import servicos
 from core.generos import generizar
 
 
-def _com_atingidos(pausas, hoje):
-    """Cada pausa que ainda não terminou leva quem paga por mês nas datas dela, para o atalho do ajuste."""
-    return [{"pausa": p, "mensalistas": [] if p.terminou(hoje) else servicos.mensalistas_no_periodo(p.inicio, p.fim)}
+def _com_atingidos(pausas, hoje, psicologo):
+    """Cada pausa que ainda não terminou leva quem paga por mês nas datas dela, para o atalho do ajuste.
+
+    ADR-170: e se a mensalidade fica sem ajuste — decidido nestas férias, ou de uma vez na conta. Aí a tela troca a
+    lista por uma linha, e a lista fica a um clique para as exceções."""
+    return [{"pausa": p, "mensalistas": [] if p.terminou(hoje) else servicos.mensalistas_no_periodo(p.inicio, p.fim),
+             "sem_ajuste": p.mensalidade_sem_ajuste or psicologo.ferias_sem_ajuste,
+             "sem_ajuste_pela_conta": psicologo.ferias_sem_ajuste and not p.mensalidade_sem_ajuste}
             for p in pausas]
 
 
@@ -47,7 +52,7 @@ class Ferias(LoginRequiredMixin, TemplateView):
             editando=editando,
             travada=editando is not None and editando.terminou(hoje),
             so_o_fim=editando is not None and editando.comecou(hoje) and not editando.terminou(hoje),
-            ativas=_com_atingidos([p for p in pausas if not p.terminou(hoje)][::-1], hoje),
+            ativas=_com_atingidos([p for p in pausas if not p.terminou(hoje)][::-1], hoje, self.request.user),
             terminadas=[p for p in pausas if p.terminou(hoje)][:6],
         )
         contexto.setdefault("form", PausaForm(instance=editando))
@@ -79,6 +84,26 @@ class Ferias(LoginRequiredMixin, TemplateView):
         for consulta in ficaram:
             messages.warning(request, f"A sessão de {timezone.localtime(consulta.inicio):%d/%m às %H:%M} ficou: "
                                       "ela já tem prontuário ou pagamento.")
+        return redirect("atendimentos:ferias")
+
+
+class SemAjuste(LoginRequiredMixin, View):
+    """"Sem ajuste para todos" nestas férias, ou voltar atrás (ADR-170).
+
+    Não mexe em cobrança nenhuma: sem ajuste, a mensalidade é a combinada, como já era. Só guarda a decisão, para a
+    tela parar de pedir o ajuste. Quem já foi ajustado continua ajustado. Grava só o campo, sem passar pelo `save`
+    da pausa: a decisão não muda as datas, e as datas são o que vai para o Google e para a agenda.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        pausa = get_object_or_404(Pausa, pk=pk)
+        sem_ajuste = request.POST.get("sem_ajuste") == "1"
+        Pausa.objects.filter(pk=pausa.pk).update(mensalidade_sem_ajuste=sem_ajuste)
+        messages.success(request, f"{pausa}: a mensalidade fica a combinada para quem paga por mês. Quem já tinha "
+                                  "valor ajustado continua com ele." if sem_ajuste
+                         else f"{pausa}: a lista de quem paga por mês voltou, para ajustar.")
         return redirect("atendimentos:ferias")
 
 

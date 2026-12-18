@@ -15,7 +15,7 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
 
   <form method="post" class="card mb-3">
     {% csrf_token %}
-    <div class="card-header bg-white py-2 fw-semibold">Despesas</div>
+    <div class="card-header bg-white py-2 fw-semibold">Preferências</div>
     <div class="card-body">
       <div class="form-check">
         {{ despesas.usa_despesas }}
@@ -44,7 +44,20 @@ controlar despesas ou não, e trocar de pessoa física para jurídica (ou o cont
         de volta um rascunho no formato do CFP, para revisar e assinar. Desligado, o registro continua sendo
         escrito à mão.
       </div>
-      <button type="submit" class="btn btn-grande btn-primary mt-3">Salvar despesas e IA</button>
+      {% comment %}ADR-170: quem combina que o paciente paga o mesmo nas férias responde uma vez aqui, e a aba
+      Férias para de pedir o ajuste. Exceção continua possível, paciente a paciente, nas próprias férias.{% endcomment %}
+      <hr class="my-3">
+      <div class="form-check">
+        {{ despesas.ferias_sem_ajuste }}
+        <label class="form-check-label" for="{{ despesas.ferias_sem_ajuste.id_for_label }}">
+          Nas férias, meus pacientes continuam pagando a mesma mensalidade</label>
+      </div>
+      <div class="form-text small mt-2">
+        Ligado, a aba <strong>Férias</strong> não pede para ajustar a mensalidade de ninguém. Se alguém for exceção,
+        ajuste só essa pessoa, nas próprias férias, em "Ver pacientes e ajustar alguém". Desligado, a aba mostra quem
+        paga por mês e oferece o ajuste. Em nenhum dos dois o Polaris muda um valor sozinho.
+      </div>
+      <button type="submit" class="btn btn-grande btn-primary mt-3">Salvar preferências</button>
     </div>
   </form>
 

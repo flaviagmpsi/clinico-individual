@@ -19,13 +19,15 @@ _NUMERO = {"class": "form-control", "inputmode": "numeric"}
 
 
 class PreferenciasForm(forms.ModelForm):
-    """Os interruptores de Configurações. Nasceu só com despesas (ADR-100); a IA entrou na ADR-111."""
+    """Os interruptores de Configurações. Nasceu só com despesas (ADR-100); a IA entrou na ADR-111 e a mensalidade
+    nas férias na ADR-170."""
 
     class Meta:
         model = Psicologo
-        fields = ["usa_despesas", "usa_ia_no_prontuario"]
+        fields = ["usa_despesas", "usa_ia_no_prontuario", "ferias_sem_ajuste"]
         widgets = {"usa_despesas": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-                   "usa_ia_no_prontuario": forms.CheckboxInput(attrs={"class": "form-check-input"})}
+                   "usa_ia_no_prontuario": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+                   "ferias_sem_ajuste": forms.CheckboxInput(attrs={"class": "form-check-input"})}
 
 
 # O nome antigo continua valendo enquanto houver quem o importe.

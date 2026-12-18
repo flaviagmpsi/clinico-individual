@@ -1,0 +1,14 @@
+{% comment %}Quem paga por mês numa pausa, com o atalho do ajuste de cada um (ADR-157) e o de todos de uma vez (rodada
+de UX de 2026-12-14). Quem já tem valor ajustado nessas datas aparece marcado (ADR-170). Recebe `item`, `p` e `ajustes`.{% endcomment %}
+{% load links_de_paciente %}
+<ul class="list-unstyled mb-0">
+  {% for caso in item.mensalistas %}
+    <li class="py-1"><a class="link-paciente" href="{{ caso|ficha_do_caso }}">{{ caso }}</a> ·
+      {% if caso.pk in ajustes.pks %}<span class="text-muted">valor ajustado</span> · <a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">mudar</a>
+      {% else %}<a href="{% url 'financeiro:ajuste' caso.pk %}?de={{ p.inicio|date:'Y-m-d' }}&ate={{ p.fim|date:'Y-m-d' }}&origem={{ request.get_full_path|urlencode }}">ajustar nas férias</a>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% if item.mensalistas|length > 1 %}
+  <a href="{% url 'financeiro:ajuste_ferias' %}?de={{ p.inicio|date:'Y-m-d' }}&amp;ate={{ p.fim|date:'Y-m-d' }}&amp;origem={{ request.get_full_path|urlencode }}"
+     class="btn btn-sm btn-outline-primary mt-1"><i class="bi bi-sun"></i> Ajustar todos ({{ item.mensalistas|length }})</a>
+{% endif %}

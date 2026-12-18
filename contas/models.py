@@ -143,6 +143,11 @@ class Psicologo(ValidaAoSalvar, AbstractUser):
     # do registro de sessão é a de sempre: escrever à mão nunca saiu do escopo (ADR-058).
     usa_ia_no_prontuario = models.BooleanField("Escrita assistida no registro de sessão", default=False)
 
+    # ADR-170: tem quem combine que o paciente paga a mesma mensalidade nas férias. Marcado, a aba Férias já nasce
+    # "sem ajuste" e não pede para ajustar ninguém; quem for exceção se ajusta um a um. Não mexe em cobrança nenhuma:
+    # sem ajuste, a mensalidade é a combinada, como sempre foi (ADR-157).
+    ferias_sem_ajuste = models.BooleanField("Mensalidade sem ajuste nas férias", default=False)
+
     # ADR-164: quem cura o acervo do Consultor (documentos, assuntos, orientações, o chat que ensina regra nova)
     # sem ser superusuária. Abre a curadoria e libera gravação **só** nas tabelas do acervo; o isolamento entre
     # contas continua inteiro. Marcado pela administradora, no admin.
