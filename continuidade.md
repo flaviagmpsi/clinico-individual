@@ -81,7 +81,6 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
-| Férias sem ajuste (2026-12-18) | `ferias-sem-ajuste` | `contas` (padrão da conta), `financeiro` (a decisão por férias), a aba Férias e Configurações: "sem ajuste para todos", com exceção por paciente | ADR-170 (acrescenta à ADR-157, não revoga) | Nenhum: a ADR-157 já diz que o Polaris não mexe na cobrança sozinho, e "sem ajuste" é deixá-la como está. Decididos em 2026-12-18: nas duas (conta e cada férias), a lista vira uma linha com "Ver pacientes e ajustar alguém", e quem já foi ajustado fica |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou

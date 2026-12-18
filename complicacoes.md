@@ -5832,7 +5832,7 @@ entrava na semana-tipo enquanto valia; agora entra até a data (`compromissos.qu
 
 ## ADR-170 — Férias sem ajuste: "sem ajuste para todos" nas férias e na conta, com exceção por paciente (acrescenta à ADR-157)
 
-**Status:** ✅ Aceita — 2026-12-18. Construída na branch `ferias-sem-ajuste`; publicação depende da aprovação dela.
+**Status:** ✅ Aceita — 2026-12-18. Publicada em 2026-12-18.
 
 **Pedido da Flávia:** *"queria que tivesse como marcar todos os pacientes como 'sem ajuste' pq tem psicologos que o
 paciente continua pagando a mesma mensalidade mesmo se ele entrar de ferias"*, com a ressalva de que pode haver
