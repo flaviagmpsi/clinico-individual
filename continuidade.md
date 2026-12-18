@@ -77,11 +77,10 @@ voltar ao mapa do caso (E11)".
 ## 3c. Rodadas em andamento
 
 Toda rodada entra aqui ao começar e sai ao ser publicada. Pedido novo é conferido contra cada linha desta tabela antes
-de construir (ADR-168).
+de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18; o que ficou para decidir está na seção 6.
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
-| Conferência de coerência (2026-12-18) | `coerencia` | Alta tira as sessões marcadas para depois; a prevista marcada à mão nas contas do Painel, no filtro, no valor e no descarte; salvar volta à origem; telas que as rodadas não alcançaram; `claude.md` e guia visual em dia | ADR-168; marca a ADR-139 | Os da ADR-168, "Em aberto" (seção 6) |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
