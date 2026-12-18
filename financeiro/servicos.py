@@ -547,3 +547,22 @@ def gravar_ajustes_das_ferias(de: date, ate: date, por_caso: dict) -> int:
 def desfazer_ajuste(ajuste: AjusteDeMensalidade) -> None:
     """Volta o mês ao valor combinado. O que já foi pago fica onde está."""
     ajuste.delete()
+
+
+def ajustes_das_ferias(de: date, ate: date):
+    """Os ajustes de quem paga por mês nestas férias: os motivados por um período que cruza as datas delas (ADR-170).
+    É a mesma conta da linha "N com valor ajustado" da aba Férias, para o desfazer apagar o que a linha contou."""
+    from atendimentos.servicos import mensalistas_no_periodo
+
+    return AjusteDeMensalidade.objects.filter(caso__in=mensalistas_no_periodo(de, ate),
+                                              periodo_inicio__lte=ate, periodo_fim__gte=de)
+
+
+@transaction.atomic
+def desfazer_ajustes_das_ferias(de: date, ate: date) -> int:
+    """Volta ao combinado todos os meses ajustados nestas férias, um a um pelo mesmo caminho do desfazer de cada
+    paciente. O que já foi pago fica onde está. Devolve quantos pacientes voltaram."""
+    ajustes = list(ajustes_das_ferias(de, ate))
+    for ajuste in ajustes:
+        desfazer_ajuste(ajuste)
+    return len({ajuste.caso_id for ajuste in ajustes})

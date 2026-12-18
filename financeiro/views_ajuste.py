@@ -120,6 +120,37 @@ class DesfazerAjuste(LoginRequiredMixin, View):
         return redirect(reverse("financeiro:ajuste", args=[caso.pk]))
 
 
+class SemAjusteNasFerias(LoginRequiredMixin, View):
+    """"Sem ajuste" quando já há ajustes gravados nestas férias (ADR-170, revista no mesmo dia).
+
+    A tela pergunta na hora: desfazer os ajustes, e todos ficam no combinado, ou manter, e eles ficam como exceção.
+    O botão "Desfazer os ajustes destas férias" usa o mesmo caminho sem marcar nada. Mora no `financeiro` porque
+    apaga ajuste, e a tela de férias (`atendimentos`) não pode importar o `financeiro`.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, pausa_pk):
+        from agenda.models import Pausa
+
+        pausa = get_object_or_404(Pausa, pk=pausa_pk)
+        partes = []
+        if request.POST.get("ajustes") == "desfazer":
+            voltaram = servicos.desfazer_ajustes_das_ferias(pausa.inicio, pausa.fim)
+            if voltaram:
+                partes.append("1 paciente voltou ao valor combinado" if voltaram == 1
+                              else f"{voltaram} pacientes voltaram ao valor combinado")
+        if request.POST.get("marcar") == "1":
+            # Só o campo: as datas da pausa, que vão para o Google e para a agenda, não mudam.
+            Pausa.objects.filter(pk=pausa.pk).update(mensalidade_sem_ajuste=True)
+            partes.insert(0, "a mensalidade fica a combinada")
+            if request.POST.get("ajustes") == "manter":
+                partes.append("quem já tinha valor ajustado continua com ele")
+        texto = "; ".join(partes) if partes else "nenhum ajuste a desfazer"
+        messages.success(request, f"{pausa}: {texto}.")
+        return redirect("atendimentos:ferias")
+
+
 class AjusteDasFerias(LoginRequiredMixin, TemplateView):
     """"Ajustar todos" (rodada de UX de 2026-12-14): todos os que pagam por mês numa pausa, numa tela só.
 

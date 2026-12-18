@@ -105,3 +105,72 @@ class FeriasSemAjuste(TransactionTestCase):
         self.marcar(self.pausa)
         with contexto.como(self.ana.pk):
             self.assertFalse(AjusteDeMensalidade.objects.exists())
+
+
+class DesfazerOsAjustes(FeriasSemAjuste):
+    """ADR-170 revista no mesmo dia: com ajuste já gravado, "sem ajuste" pergunta, e há como desfazer todos."""
+
+    def setUp(self):
+        super().setUp()
+        with contexto.como(self.ana.pk):
+            for caso in self.casos[:2]:
+                AjusteDeMensalidade.objects.create(caso=caso, mes_referencia=self.inicio.replace(day=1),
+                                                   valor=Decimal("400"), periodo_inicio=self.inicio,
+                                                   periodo_fim=self.fim)
+
+    def sem_ajuste(self, pausa, **dados):
+        return self.client.post(reverse("financeiro:ajuste_ferias_sem_ajuste", args=[pausa.pk]), dados)
+
+    def test_com_ajuste_gravado_o_sem_ajuste_pergunta(self):
+        html = self.tela()
+        self.assertIn("2 pacientes já têm valor ajustado nestas férias.", html)
+        self.assertIn("Desfazer os ajustes", html)
+        self.assertIn("Manter os ajustes", html)
+
+    def test_desfazer_ao_marcar_deixa_todos_no_combinado(self):
+        self.assertRedirects(self.sem_ajuste(self.pausa, marcar="1", ajustes="desfazer"), reverse("atendimentos:ferias"))
+        with contexto.como(self.ana.pk):
+            self.assertFalse(AjusteDeMensalidade.objects.exists())
+            self.pausa.refresh_from_db()
+            self.assertTrue(self.pausa.mensalidade_sem_ajuste)
+        self.assertIn("Os 3 que pagam por mês continuam pagando o combinado.", self.tela())
+
+    def test_manter_ao_marcar_guarda_as_excecoes(self):
+        self.sem_ajuste(self.pausa, marcar="1", ajustes="manter")
+        with contexto.como(self.ana.pk):
+            self.assertEqual(AjusteDeMensalidade.objects.count(), 2)
+            self.pausa.refresh_from_db()
+            self.assertTrue(self.pausa.mensalidade_sem_ajuste)
+        html = self.tela()
+        self.assertIn("2 com valor ajustado; 1 paga o combinado.", html)
+        self.assertIn("Desfazer os ajustes destas férias", html)
+
+    def test_o_botao_de_desfazer_volta_todos_ao_combinado(self):
+        self.marcar(self.pausa)
+        self.sem_ajuste(self.pausa, ajustes="desfazer")
+        with contexto.como(self.ana.pk):
+            self.assertFalse(AjusteDeMensalidade.objects.exists())
+        self.assertNotIn("Desfazer os ajustes destas férias", self.tela())
+
+    def test_ajuste_de_outro_periodo_nao_sai(self):
+        with contexto.como(self.ana.pk):
+            longe = self.fim + timedelta(days=90)
+            AjusteDeMensalidade.objects.create(caso=self.casos[2], mes_referencia=longe.replace(day=1),
+                                               valor=Decimal("0"), periodo_inicio=longe, periodo_fim=longe)
+        self.sem_ajuste(self.pausa, ajustes="desfazer")
+        with contexto.como(self.ana.pk):
+            self.assertEqual(AjusteDeMensalidade.objects.count(), 1)
+
+    def test_nao_alcanca_as_ferias_de_outra_conta(self):
+        self.assertEqual(self.sem_ajuste(self.pausa_da_bia, marcar="1", ajustes="desfazer").status_code, 404)
+        with contexto.como(self.ana.pk):
+            self.assertEqual(AjusteDeMensalidade.objects.count(), 2)
+
+    # Os testes herdados que supõem nenhum ajuste gravado não valem aqui.
+    test_sem_decisao_a_tela_pede_o_ajuste_e_oferece_sem_ajuste = None
+    test_sem_ajuste_nas_ferias_vira_uma_linha_e_a_lista_fica_ao_alcance = None
+    test_voltar_atras_devolve_a_lista = None
+    test_quem_ja_foi_ajustado_fica_e_a_linha_conta = None
+    test_pela_conta_vale_em_todas_as_ferias_e_diz_de_onde_veio = None
+    test_configuracoes_liga_a_opcao = None
+    test_sem_ajuste_nao_mexe_no_valor = None

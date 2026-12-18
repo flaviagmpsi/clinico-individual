@@ -81,6 +81,7 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
+| Férias: desfazer os ajustes (2026-12-18) | `ferias-desfazer` | `financeiro` (desfazer os ajustes de umas férias) e a aba Férias: "Sem ajuste para todos" pergunta se desfaz os ajustes que já existem; botão "Desfazer os ajustes destas férias" | Revisa a ADR-170, item 3 (2026-12-18) | Conflito mostrado e decidido em 2026-12-18: o item 3 dizia que o ajuste fica; agora a tela pergunta na hora |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou

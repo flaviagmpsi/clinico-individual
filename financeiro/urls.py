@@ -16,6 +16,8 @@ urlpatterns = [
     path("ajuste/<int:caso_pk>/", views_ajuste.AjusteTemporario.as_view(), name="ajuste"),
     path("ajuste/desfazer/<int:pk>/", views_ajuste.DesfazerAjuste.as_view(), name="ajuste_desfazer"),
     path("ajuste/ferias/", views_ajuste.AjusteDasFerias.as_view(), name="ajuste_ferias"),
+    path("ajuste/ferias/<int:pausa_pk>/sem-ajuste/", views_ajuste.SemAjusteNasFerias.as_view(),
+         name="ajuste_ferias_sem_ajuste"),
     path("pagamentos/<int:pk>/editar/", views.EditarPagamento.as_view(), name="editar_pagamento"),
     path("pagamentos/<int:pk>/excluir/", views.ExcluirPagamento.as_view(), name="excluir"),
     path("recibos/emitidos/", views.MarcarRecibosEmitidos.as_view(), name="recibos_emitidos"),

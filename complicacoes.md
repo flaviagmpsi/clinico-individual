@@ -5832,7 +5832,7 @@ entrava na semana-tipo enquanto valia; agora entra até a data (`compromissos.qu
 
 ## ADR-170 — Férias sem ajuste: "sem ajuste para todos" nas férias e na conta, com exceção por paciente (acrescenta à ADR-157)
 
-**Status:** ✅ Aceita — 2026-12-18. Publicada em 2026-12-18.
+**Status:** ✅ Aceita — 2026-12-18. Publicada em 2026-12-18. **Item 3 revisto no mesmo dia** (adendo no fim).
 
 **Pedido da Flávia:** *"queria que tivesse como marcar todos os pacientes como 'sem ajuste' pq tem psicologos que o
 paciente continua pagando a mesma mensalidade mesmo se ele entrar de ferias"*, com a ressalva de que pode haver
@@ -5860,6 +5860,19 @@ cálculo muda: sem ajuste, `mensalidade()` já devolvia o combinado. Quem já fo
 
 **Testes:** `atendimentos/tests/test_ferias_sem_ajuste.py` (sem decisão, marcar e desfazer, exceção que fica, conta,
 Configurações, isolamento, valor intocado).
+
+**Adendo (2026-12-18, revisa o item 3):** em produção, a Flávia marcou "sem ajuste" e a linha disse "10 com valor
+ajustado; 1 paga o combinado". Eram ajustes já gravados (o "Ajustar todos" abre com todos marcados e grava o de
+todos), e o item 3 os mantinha sem dar como desfazer de uma vez. Conflito mostrado com o item 3 e decidido por ela
+("Sim, o recomendado"):
+- **"Sem ajuste para todos" pergunta na hora** quando já há ajuste nas datas: "N pacientes já têm valor ajustado
+  nestas férias. O que fazer com eles?", com **Desfazer os ajustes** (todos ficam no combinado) e **Manter os
+  ajustes** (ficam como exceção). Sem ajuste gravado, o botão marca de primeira, como antes.
+- Na linha "Mensalidade sem ajuste", com ajuste gravado, entra **"Desfazer os ajustes destas férias"**, com
+  confirmação: os meses voltam ao combinado, e o que já foi pago fica onde está.
+- Os ajustes "destas férias" são os de quem paga por mês, motivados por um período que cruza as datas delas
+  (`financeiro.servicos.ajustes_das_ferias`), a mesma conta da linha. Desfazer passa por `desfazer_ajuste`, um a um.
+  A ação mora no `financeiro` (`SemAjusteNasFerias`), porque apaga ajuste e o `atendimentos` não pode importá-lo.
 
 ## Impeditivos
 
