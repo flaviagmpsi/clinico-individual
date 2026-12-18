@@ -136,7 +136,7 @@ Painel conta a prevista como não cadastrada ("prevista" ou "a cadastrar", com "
 diz "Cadastrar sessão". Branch `sessao-prevista`. O banco Neon ao alcance do Claude é o antigo (último acesso em 01/12):
 o de produção não foi consultado.
 
-### 5.1 Consertar os testes que já falhavam (item 1 resolvido em 2026-12-02; os demais seguem)
+### 5.1 Consertar os testes que já falhavam: ✅ todos resolvidos (item 1 em 2026-12-02, itens 2 a 4 em 2026-12-18)
 A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
 1. ✅ **Resolvido em 2026-12-02** (`atendimentos/google_sync.py`, `_depois_do_commit`). Era defeito real do E8 e
    **quebrava produção**: toda sessão cadastrada era salva, mas a tela respondia com erro, porque a projeção no
@@ -146,19 +146,17 @@ A suíte completa tem 4 grupos de falha antigos, nenhum do Consultor:
    para uma paciente de terça, e às quartas essa data cai na própria terça, quando a regra começa hoje por decisão
    (ADR-120, `c0deed5`). O código estava certo; o teste fixa agora o dia da semana e ganhou o caso oposto.
    `atendimentos` passa inteiro (171 testes).
-2. **`documentos/tests/test_telas.py::ArquivoDoPaciente` (1 erro):** o texto "1 guardado" não aparece na tela de
-   arquivos do paciente. Investigar se mudou o template ou o teste.
-3. **`assinaturas/tests/test_fluxo.py` (16 erros):** o teste cria a conta com a senha `uma-senha-bem-longa-123`, que
-   o `SenhaForteValidator` (ADR-130) recusa. Trocar a senha do teste.
-4. **`indicadores/tests/test_graficos.py::GraficoDeHorarios` (1 falha):** usa "ontem", e no dia 1º ontem cai no mês
-   anterior. Fixar a data.
+2. ✅ **`documentos/tests/test_telas.py::ArquivoDoPaciente`:** o teste procurava "1 guardado", e a tela diz desde a
+   ADR-112 "1 produzido aqui, 1 em rascunho". O teste foi atualizado.
+3. ✅ **`assinaturas/tests/test_fluxo.py` (16 erros):** a senha do teste ganhou maiúsculas (ADR-130).
+4. ✅ **`indicadores/tests/test_graficos.py::GraficoDeHorarios`:** olha o mês de ontem, não o de hoje.
 
 ### 5.2 Consultor (E10), fatia 2: ✅ construída em 2026-12-02 (ADR-154)
 Página `/consultor/` com botão no topo, resposta com fonte numerada e trecho literal, nomes tirados por código,
 citações conferidas por código, "não encontrei" com a quem perguntar, conversas e 👍/👎 com dono. 60 testes do app;
 conferida na tela, no banco local, com a IA de verdade. Detalhes em [demandas.md](demandas.md) ("E10 — fatia 2
-construída"). **Próximo do E10:** a fatia 3 (item 5.6). Pendência pequena: `prontuarios/ia.anonimizar` passar a
-importar de `core/anonimizacao.py` quando ninguém estiver mexendo nele.
+construída"). **Próximo do E10:** a fatia 3 (item 5.6). ✅ 2026-12-18: `prontuarios/ia` importa a anonimização de
+`core/anonimizacao.py`; não há mais cópia.
 **Decisões da Flávia:**
 1. ✅ **Botão no topo**, ao lado da conta, em toda tela, que **leva a uma página só do Consultor** (`/consultor/`),
    não a um painel lateral (2026-12-02).
@@ -357,7 +355,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   `DATABASE_URL=postgresql://hamilton_owner:<senha local do README>@127.0.0.1:5432/<nome>` e `DEBUG=True`, rode
   `python manage.py test <app>`. Ele não tem a extensão de vetores: a busca do Consultor roda só por palavra, e o
   caminho do vetor se pula sozinho.
-  ⚠️ Com algum teste falhando, `--parallel` cai com "cannot pickle traceback". Rode por app, em série, até o item 5.1
-  ser resolvido.
+  ⚠️ Com algum teste falhando, `--parallel` cai com "cannot pickle traceback". A suíte ficou verde em 2026-12-18; se
+  algo voltar a falhar, rode por app, em série.
 - **Branches:** `main` (a que vale) · `ux-ui-melhorias` (ADR-163, já unida; pode ser apagada) · `mapa-do-caso` (E11, não unido) · `redesign` e `whatsapp-destravado` (antigos).
 - **Segredos:** só no `.env` (fora do Git) e no Environment do Render. Nunca em arquivo versionado.

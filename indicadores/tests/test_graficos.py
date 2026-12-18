@@ -65,7 +65,8 @@ class GraficoDeHorarios(Base):
                 agenda.cadastrar_avulsa(
                     caso, estado=Consulta.Estado.REALIZADA,
                     inicio=timezone.make_aware(__import__("datetime").datetime.combine(ontem, time(hora))))
-            retrato = estatisticas.retrato_da_agenda(Periodo(self.hoje.year, self.hoje.month))
+            # O mês de ontem, não o de hoje: no dia 1º, ontem cai no mês anterior.
+            retrato = estatisticas.retrato_da_agenda(Periodo(ontem.year, ontem.month))
         rotulos = [r for r, _ in retrato.horarios]
         self.assertEqual(rotulos, [f"{h:02d}h" for h in range(9, 19)])   # sem buracos
         valores = dict(retrato.horarios)

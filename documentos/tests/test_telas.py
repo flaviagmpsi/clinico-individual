@@ -158,7 +158,7 @@ class ArquivoDoPaciente(BaseTelasDocumentos):
         corpo = self.client.get(self.do_marcos).content.decode()
         self.assertIn("Documentos de Marcos Tela", corpo)
         self.assertIn("Relatório psicológico", corpo[:corpo.index("Produzir um documento sobre")])
-        self.assertIn("1 guardado", corpo)
+        self.assertIn("1 produzido aqui, 1 em rascunho", corpo)
         # Só os dele — o da Lúcia não aparece aqui, e aparece na aba geral.
         self.assertNotIn("Lúcia Outra", corpo)
         self.assertContains(self.client.get(reverse("documentos:aba")), "Lúcia Outra")

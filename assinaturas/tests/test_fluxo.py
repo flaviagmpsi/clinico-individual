@@ -19,7 +19,7 @@ from core import contexto
 
 SENHA = "senha-de-teste-123"
 CONTA = {"email": "cora@exemplo.com", "crp_regiao": "06", "crp_numero": "55555",
-         "password1": "uma-senha-bem-longa-123", "password2": "uma-senha-bem-longa-123"}
+         "password1": "Uma-Senha-Bem-Longa-123", "password2": "Uma-Senha-Bem-Longa-123"}
 
 
 class ContaNova(TransactionTestCase):
