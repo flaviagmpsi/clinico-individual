@@ -61,7 +61,10 @@ class ResumoDaAgendaComRemarcacao(TransactionTestCase):
 
     def marcar(self, caso, inicio):
         with contexto.como(self.ana.pk):
-            return cadastrar_avulsa(caso, estado=E.AGENDADA, inicio=inicio, cobrada=False)
+            # Marcada na véspera: a sessão de hoje pode já ter passado quando o teste roda, e prevista só se
+            # grava antes do horário (ADR-168).
+            return cadastrar_avulsa(caso, estado=E.AGENDADA, inicio=inicio, cobrada=False,
+                                    agora=inicio - timedelta(days=1))
 
     def test_remarcada_dentro_do_dia_troca_o_horario(self):
         regra = self.frequencia(self.caso, 10)

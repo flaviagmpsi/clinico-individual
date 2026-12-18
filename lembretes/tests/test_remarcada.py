@@ -65,7 +65,9 @@ class Base(TransactionTestCase):
 
     def marcar(self, inicio) -> Consulta:
         with contexto.como(self.ana.pk):
-            return cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=inicio, cobrada=False)
+            # Marcada na véspera: prevista só se grava antes do horário (ADR-168), e a hora do teste varia.
+            return cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=inicio, cobrada=False,
+                                    agora=inicio - timedelta(days=1))
 
     def remarcar(self, consulta, para) -> Consulta:
         with contexto.como(self.ana.pk):
