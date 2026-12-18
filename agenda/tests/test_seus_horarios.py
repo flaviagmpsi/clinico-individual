@@ -18,7 +18,10 @@ from agenda import compromissos, google_leitura, grade
 from agenda.google_api import CompromissoLido
 from agenda.models import Compromisso, HorarioDisponivel
 from agenda.semana_tipo import semana_em_lista
-from agenda.tests.test_grade import QUINZENAL, SEGUNDA, TERCA, BaseGrade, bloco, criar_psicologo
+from agenda.tests.test_grade import QUINZENAL, SEGUNDA, SEMANAL, TERCA, BaseGrade, bloco, criar_psicologo, proxima
+from atendimentos import servicos
+from pacientes.models import Paciente
+from pacientes.servicos import cadastrar_paciente
 from core import contexto
 
 QUARTA, QUINTA, SABADO = 2, 3, 5
@@ -64,6 +67,7 @@ class SemanaEmLista(BaseGrade):
         self.assertEqual([(i.inicio, i.fim) for i in livres], [(time(8), time(10)), (time(11), time(12))])
         self.assertEqual({i.bloco.pk for i in livres}, {declarado.pk})
         self.assertEqual(livres[0].link, reverse("agenda:editar", args=[declarado.pk]))
+        self.assertEqual([i.pedacos for i in livres], [2, 2])  # o ✕ avisa que os dois saem (2026-12-18)
 
     def test_segunda_a_sexta_sempre_e_fim_de_semana_so_com_algo(self):
         with contexto.como(self.ana.pk):
@@ -81,7 +85,9 @@ class SemanaEmLista(BaseGrade):
         self.assertEqual(semana.contagem, {"tudo": 4, "clinica": 1, "trabalho": 1, "pessoal": 1, "livres": 1})
         so_pessoal = semana.filtrada("pessoal")
         self.assertEqual([i.titulo for d in so_pessoal.dias for i in d.itens], ["Médico fictício"])
-        self.assertEqual(len(so_pessoal.dias), 5)  # o dia vazio continua, e diz que ali não há nada
+        # Com filtro, só os dias em que ele aparece (2026-12-18); em "Tudo", segunda a sexta continuam.
+        self.assertEqual([d.numero for d in so_pessoal.dias], [QUINTA])
+        self.assertEqual(len(semana.filtrada("tudo").dias), 5)
 
     def test_o_que_tem_data_para_acabar_ainda_ocupa_a_semana(self):
         """Conserto de 2026-12-18: a supervisão "até junho" sumia da semana-tipo em dezembro."""
@@ -197,6 +203,28 @@ class TelaNova(TransactionTestCase):
         self.client.post(reverse("agenda:excluir", args=[self.bloco.pk]))
         with contexto.como(self.ana.pk):
             self.assertFalse(HorarioDisponivel.objects.exists())
+
+    def test_no_celular_o_x_avisa_os_pedacos_e_a_faixa_leva_ao_dia(self):
+        """Revisão de 2026-12-18 no celular: o ✕ de um pedaço diz que o horário inteiro sai, e a faixa de dias aparece
+        quando há três dias ou mais."""
+        with contexto.como(self.ana.pk):
+            caso = cadastrar_paciente(Paciente(nome="Paciente Fictícia"))
+            servicos.definir_frequencia(caso, frequencia=SEMANAL, dia_semana=SEGUNDA, hora=time(10), duracao=60,
+                                        a_partir_de=proxima(SEGUNDA), semanas_do_mes="")
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("Nesta lista ele aparece em 2 pedaços, entre as sessões, e os dois saem.", html)
+        self.assertIn('aria-label="Ir para o dia"', html)
+        self.assertIn('<a href="#dia-0" title="Segunda">Seg</a>', html)
+
+    def test_filtro_sem_nada_diz_isso_e_esconde_a_faixa(self):
+        html = self.client.get(self.url, {"filtro": "pessoal"}).content.decode()
+        self.assertIn("Nada com o filtro Pessoal na semana-tipo.", html)
+        self.assertNotIn('aria-label="Ir para o dia"', html)
+        self.assertNotIn("Nada neste dia.", html)
+
+    def test_o_veu_do_menu_fecha_o_menu(self):
+        """O véu do celular é o ::before do <details>: o toque nele chegava como "dentro" e o menu não fechava."""
+        self.assertContains(self.client.get(self.url), "e.target === menu")
 
     def test_horario_livre_de_outra_conta_da_404(self):
         bruno = criar_psicologo("bruno.seushorarios@exemplo.com", "77777777777", "989797")

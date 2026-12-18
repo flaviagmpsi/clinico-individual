@@ -29,6 +29,9 @@
   border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra); }
 .nome-dia { margin: 0 4px 2px; font-family: var(--f-texto); font-size: var(--t-apoio); font-weight: 600; color: var(--suave); }
 .dia-vazio { margin: 0 4px; font-size: var(--t-apoio); color: var(--suave); }
+/* O formulário e o dia que se abre por âncora param abaixo da barra compacta do topo, sem o título ficar por baixo. */
+.formulario-horarios { scroll-margin-top: 72px; }
+.dia-lista .nome-dia { scroll-margin-top: 84px; }
 
 .item-semana { display: flex; align-items: flex-start; gap: 2px; padding: 5px 8px; line-height: 1.3; overflow: visible; }
 .item-semana .corpo-item { flex: 1; min-width: 0; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
@@ -79,6 +82,19 @@ a.item-semana .corpo-item:hover, .item-semana a.corpo-item:hover .titulo-item { 
   .menu-adicionar .cabeca-opcoes { display: block; padding: 8px 12px 4px; font-weight: 600; text-align: center; }
   .menu-adicionar .opcoes a { min-height: 44px; }
   .item-semana .apagar-item { width: 44px; height: 44px; margin: -10px -8px -10px 0; }
+  /* Toque de 44px (ADR-167): o item tem a altura do dedo, e o link dele vale o item inteiro. O ✕ e a troca de
+     categoria do Google ficam por cima, cada um com a sua área. */
+  .item-semana { position: relative; min-height: 44px; align-items: center; }
+  .item-semana a.corpo-item::after, .item-semana a.titulo-item::after { content: ""; position: absolute; inset: 0; }
+  .item-semana form, .item-semana .categoria-do-google { position: relative; z-index: 1; }
+  /* O filtro que rola para o lado mostra que há mais: a borda se apaga do lado em que ainda há opção. */
+  .barra-horarios .rola-de-lado[data-mais~="direita"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  .barra-horarios .rola-de-lado[data-mais~="esquerda"] { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+  .barra-horarios .rola-de-lado[data-mais~="esquerda"][data-mais~="direita"] {
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  /* A faixa de dias: um atalho por dia, dividindo a largura. */
+  .dias-atalho { display: flex; width: 100%; }
+  .dias-atalho > a { flex: 1 1 0; min-width: 0; justify-content: center; }
   .lista-unicos .quando { min-width: 0; width: 100%; }
 }
 

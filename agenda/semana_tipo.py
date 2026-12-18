@@ -42,6 +42,7 @@ class ItemDaSemana:
     do_google: bool = False
     bloco: HorarioDisponivel | None = None  # no livre: o horário declarado inteiro, que o ✕ apaga
     chave_google: str = ""  # no do Google: o código que a marca "trabalho" guarda (ADR-169)
+    pedacos: int = 1        # no livre: em quantos pedaços o horário declarado aparece no dia, para o ✕ avisar
 
     @property
     def filtro(self) -> str:
@@ -94,12 +95,13 @@ class SemanaEmLista:
     contagem: dict           # filtro -> quantos itens
 
     def filtrada(self, filtro: str) -> "SemanaEmLista":
-        """A mesma semana só com o tipo pedido. Os dias continuam todos: um dia vazio diz que ali não há nada."""
+        """A mesma semana só com o tipo pedido, e só com os dias em que ele aparece: com filtro, "Nada neste dia." em
+        quase todos os dias era ruído (2026-12-18, revendo a ADR-169). Em "Tudo", segunda a sexta continuam sempre."""
         if filtro == "tudo":
             return self
         def so(itens):
             return [item for item in itens if item.filtro == filtro]
-        dias = [DiaDaLista(d.numero, d.nome, so(d.itens)) for d in self.dias]
+        dias = [DiaDaLista(d.numero, d.nome, so(d.itens)) for d in self.dias if so(d.itens)]
         return SemanaEmLista(dias, so(self.proximos), so(self.anteriores), self.contagem)
 
     @property
@@ -162,6 +164,9 @@ def _livres(mapa: Mapa, blocos: list[HorarioDisponivel]) -> dict[int, list[ItemD
                 por_dia.setdefault(dia.numero, []).append(ItemDaSemana(
                     "livre", t.hora_inicio, t.hora_fim, "livre", link=reverse("agenda:editar", args=[bloco.pk]),
                     bloco=bloco))
+    for itens in por_dia.values():
+        for item in itens:
+            item.pedacos = sum(1 for outro in itens if outro.bloco.pk == item.bloco.pk)
     return por_dia
 
 

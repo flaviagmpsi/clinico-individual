@@ -5830,6 +5830,19 @@ tela, espremida numa coluna. Ela mandou a ordem nova, os nomes e o comportamento
 **Conserto que veio junto (falha, não conflito):** o compromisso que se repete com data para acabar ("Até 30/06") não
 entrava na semana-tipo enquanto valia; agora entra até a data (`compromissos.que_ocupam_a_grade`).
 
+**Adendo (2026-12-18, a tela no celular):** a Flávia pediu a revisão de Seus horários no celular. Falhas consertadas, que
+divergiam de regra já decidida: o "+ Adicionar" não fechava (o véu é o `::before` do próprio `<details>`, e o toque
+nele contava como "dentro"); o item da lista respondia ao toque numa faixa de uns 24px, e agora tem 44px e o link vale o
+item inteiro (o ✕ e a troca de categoria do Google ficam por cima); o filtro marcado podia ficar fora da tela, e agora
+vem para a vista, com a borda esmaecendo do lado em que há mais; e o formulário aberto pelo menu parava com o título
+por baixo da barra compacta. Decidido por ela ("Sim, o recomendado"):
+- **Com filtro ligado, só os dias em que ele aparece.** Isso revê o item da lista desta ADR que mantinha todos os dias
+  (`SemanaEmLista.filtrada`); em "Tudo", segunda a sexta continuam sempre. Filtro sem nada diz "Nada com o filtro …".
+- **O ✕ de um pedaço do horário livre avisa que o horário inteiro sai:** "Nesta lista ele aparece em 2 pedaços, entre
+  as sessões, e os dois saem." (`ItemDaSemana.pedacos`).
+- **Faixa de dias no celular** (`.segmentado.dias-atalho`, abaixo do "+ Adicionar", com três dias ou mais): tocar num dia
+  leva até ele, parando abaixo da barra compacta.
+
 ## ADR-170 — Férias sem ajuste: "sem ajuste para todos" nas férias e na conta, com exceção por paciente (acrescenta à ADR-157)
 
 **Status:** ✅ Aceita — 2026-12-18. Publicada em 2026-12-18. **Item 3 revisto no mesmo dia** (adendo no fim).

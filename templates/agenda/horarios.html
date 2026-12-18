@@ -165,6 +165,15 @@ ADR-169) decide só a conta de horas: os dois ocupam o horário igual.{% endcomm
 
 {% comment %}A semana-tipo em lista (ADR-169): uma coluna por dia no computador, um dia embaixo do outro no celular.
 No modo Mapa ela continua no celular, onde o mapa não cabe.{% endcomment %}
+{% if semana.dias|length > 2 %}
+  {% comment %}No celular a lista tem quatro telas de altura: a faixa leva direto ao dia (2026-12-18).{% endcomment %}
+  <nav class="segmentado dias-atalho d-md-none mb-2" aria-label="Ir para o dia">
+    {% for dia in semana.dias %}<a href="#dia-{{ dia.numero }}" title="{{ dia.nome }}">{{ dia.nome|slice:":3" }}</a>{% endfor %}
+  </nav>
+{% endif %}
+{% if not semana.dias %}
+  <p class="dia-vazio mb-3">Nada com o filtro {{ nome_do_filtro }} na semana-tipo.</p>
+{% endif %}
 <div class="semana-lista mb-3{% if visao == 'mapa' and grade %} d-md-none{% endif %}" style="--dias: {{ semana.dias|length }}">
   {% for dia in semana.dias %}
   <section class="dia-lista" aria-labelledby="dia-{{ dia.numero }}">
@@ -176,7 +185,7 @@ No modo Mapa ela continua no celular, onde o mapa não cabe.{% endcomment %}
             <span class="hora">{{ item.inicio|time:"H:i" }}–{{ item.fim|time:"H:i" }}</span> <span class="titulo-item">livre</span></a>
           <form method="post" action="{% url 'agenda:excluir' item.bloco.pk %}" class="m-0"
                 data-confirmar="Apagar o horário livre de {{ dia.nome|lower }}, {{ item.bloco.inicio|time:'H:i' }}–{{ item.bloco.fim|time:'H:i' }}?"
-                data-confirmar-texto="Ele deixa de aparecer como livre na Agenda. As sessões já marcadas não mudam." data-confirmar-botao="Apagar horário livre">
+                data-confirmar-texto="{% if item.pedacos > 1 %}Nesta lista ele aparece em {{ item.pedacos }} pedaços, entre as sessões, e {% if item.pedacos == 2 %}os dois saem{% else %}todos saem{% endif %}. {% endif %}Ele deixa de aparecer como livre na Agenda. As sessões já marcadas não mudam." data-confirmar-botao="Apagar horário livre">
             {% csrf_token %}
             <button type="submit" class="btn btn-link btn-icone apagar-item" title="Apagar o horário livre" aria-label="Apagar o horário livre de {{ dia.nome|lower }}, {{ item.bloco.inicio|time:'H:i' }}–{{ item.bloco.fim|time:'H:i' }}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
           </form>
@@ -273,11 +282,31 @@ No modo Mapa ela continua no celular, onde o mapa não cabe.{% endcomment %}
     opcoes.forEach((o) => o.addEventListener("change", ajustar));
     if (opcoes.length) ajustar();
 
+    // O filtro rola para o lado no celular: a opção marcada vem para a vista, e a borda diz se há mais de algum lado.
+    const rola = document.querySelector(".barra-horarios .rola-de-lado");
+    if (rola) {
+      const marcar = () => {
+        const mais = [];
+        if (rola.scrollLeft > 2) mais.push("esquerda");
+        if (rola.scrollLeft + rola.clientWidth < rola.scrollWidth - 2) mais.push("direita");
+        rola.dataset.mais = mais.join(" ");
+      };
+      const ativa = rola.querySelector("[aria-current]");
+      if (ativa && rola.scrollWidth > rola.clientWidth) {
+        const distancia = ativa.getBoundingClientRect().left - rola.getBoundingClientRect().left;
+        rola.scrollLeft += distancia - (rola.clientWidth - ativa.offsetWidth) / 2;
+      }
+      marcar();
+      rola.addEventListener("scroll", marcar, { passive: true });
+      window.addEventListener("resize", marcar);
+    }
+
     // "+ Adicionar": abre o formulário na própria tela, já com a categoria escolhida, sem recarregar.
     const menu = document.querySelector(".menu-adicionar");
     if (!menu) return;
     const fechar = () => { menu.open = false; };
-    document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) fechar(); });
+    // O véu do celular é o ::before do próprio menu: tocar nele chega como clique no <details>, que conta como "dentro".
+    document.addEventListener("click", (e) => { if (menu.open && (!menu.contains(e.target) || e.target === menu)) fechar(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { fechar(); menu.querySelector("summary").focus(); } });
     menu.querySelectorAll("[data-abrir]").forEach((opcao) => opcao.addEventListener("click", (e) => {
       const tipo = opcao.dataset.abrir;

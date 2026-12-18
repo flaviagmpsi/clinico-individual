@@ -152,7 +152,8 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   horários** (ADR-169) abre na semana-tipo em lista (`.semana-lista`, um `.dia-lista` por dia, itens `.item-semana` com
   as cores `.bloco-grade.tipo-paciente|tipo-fora|tipo-pessoal|tipo-livre`; `tipo-fora` é o trabalho fora, `tipo-pessoal`
   o que só ocupa, tracejado neutro); o Mapa é `.grade-semana`, só no computador, e o que o filtro não pede fica
-  `.apagado`. O nome do recurso é **horário livre**, nunca "grade". "+ Adicionar" é `details.menu-adicionar` (no celular
+  `.apagado`. Na lista, o filtro mostra só os dias que têm algo; no celular, a faixa `.segmentado.dias-atalho` leva a
+  cada dia, e o item tem 44px com o link valendo o item inteiro. O nome do recurso é **horário livre**, nunca "grade". "+ Adicionar" é `details.menu-adicionar` (no celular
   sobe de baixo). Não use a classe `.paciente` fora do
   cartão de paciente: ela traz o layout dele junto.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.

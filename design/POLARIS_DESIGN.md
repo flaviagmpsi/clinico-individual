@@ -305,7 +305,8 @@ Painéis desenhados: Cadastrar sessão (no Painel; na Agenda do computador abre 
 própria), Novo paciente, Registrar pagamento (Financeiro e ficha), Nova despesa, Novo ganho. Em Seus horários,
 adicionar horário livre e compromisso são formulários no próprio cartão, não painéis: recolhidos atrás do
 "+ Adicionar" (Horário livre, Trabalho fora da clínica, Compromisso pessoal; ADR-169), abrem já preenchidos pelo clique
-no mapa ou com a categoria escolhida no menu.
+no mapa ou com a categoria escolhida no menu. No celular, o menu sobe de baixo e fecha tocando no véu; abaixo dele, uma
+faixa de dias (`.segmentado.dias-atalho`) leva direto a cada dia da lista, e com filtro só aparecem os dias que têm algo.
 
 ### Aviso flutuante (toast) com Desfazer
 

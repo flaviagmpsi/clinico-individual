@@ -49,7 +49,7 @@ def contexto_dos_horarios(abrir: str = "", pedido=None) -> dict:
     semana = semana_em_lista(mapa, fixos, google_leitura.unicos_de(leitura, fixos), trabalho)
     contexto = {"mapa": mapa, "grade": grade_da_semana(mapa), "abrir": abrir, "visao": visao, "filtro": filtro,
                 "filtros": [(chave, nome, semana.contagem[chave]) for chave, nome in FILTROS],
-                "semana": semana.filtrada(filtro), "recado_google": leitura.recado}
+                "semana": semana.filtrada(filtro), "nome_do_filtro": dict(FILTROS)[filtro], "recado_google": leitura.recado}
     for funcao in _acrescimos:
         contexto.update(funcao())
     return contexto
