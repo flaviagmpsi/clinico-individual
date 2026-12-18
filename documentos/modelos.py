@@ -28,6 +28,8 @@ RESOLUCAO_06_2019 = ("https://site.cfp.org.br/wp-content/uploads/2019/09/"
 VERSAO_DA_NORMA = "Res. CFP nº 06/2019 · Manual Orientativo do CFP, 1ª ed., 2025"
 
 LINHA, TEXTO, DATA = "linha", "texto", "data"
+# Quem assina o relatório e o parecer: concorda com a conta, e "Autoria" no neutro (ADR-166; decidido em 2026-12-18).
+_AUTORIA = ("Autora", "Autor", "Autoria")
 
 
 @dataclass(frozen=True)
@@ -128,8 +130,8 @@ def _identificacao(*, atendido: str, ajuda_atendido: str, autor_extra: tuple = (
         Campo("finalidade", "Finalidade",
               "A razão do pedido, de forma específica. Ela delimita o uso do documento depois de entregue. É por "
               "ela que você se resguarda."),
-        Campo("autor", "Autora(or)", "Seu nome completo e o número de inscrição no CRP.",
-              origem="psicologo.nome_e_crp"),
+        Campo("autor", "Autoria", "Seu nome completo e o número de inscrição no CRP.",
+              origem="psicologo.nome_e_crp", por_genero=_AUTORIA),
         *autor_extra,
         Campo("outras_informacoes", "Outras informações de identificação",
               "Opcional. Nada clínico aqui: só o que ajuda a identificar. Ex.: data de nascimento, idade, "
@@ -457,14 +459,17 @@ AUTORIZACAO_MENOR = ModeloDeDocumento(
     grupo="apoio", norma="Res. CFP nº 13/2022, Anexo I",
     titulo_impresso="AUTORIZAÇÃO PARA ACOMPANHAMENTO PSICOTERAPÊUTICO DE CRIANÇAS E ADOLESCENTES "
                     "(MENORES DE 18 ANOS)",
-    gabarito="Eu, {responsavel}, data de nascimento {responsavel_nascimento}, portador(a) do documento de identidade "
-             "nº {responsavel_documento}, domiciliado(a) à {responsavel_endereco}, responsável legal pela(o) "
-             "criança/adolescente {atendido}, data de nascimento {atendido_nascimento}[[, portador(a) do documento de "
+    # O Anexo I é um modelo: o Art. 12, I pede a autorização por escrito, não esta redação (conferido no DOU de
+    # 21/06/2022). Por isso o conteúdo é o do anexo e as marcas de gênero, "(a)", viraram frases sem gênero: o
+    # cadastro do responsável não guarda gênero (ADR-166; decidido em 2026-12-18).
+    gabarito="Eu, {responsavel}, data de nascimento {responsavel_nascimento}, com documento de identidade "
+             "nº {responsavel_documento}, residente em {responsavel_endereco}, responsável legal por {atendido}, "
+             "criança ou adolescente, data de nascimento {atendido_nascimento}[[, com documento de "
              "identidade nº {atendido_documento}]], autorizo o acompanhamento psicoterapêutico e os encaminhamentos "
              "cabíveis.\n\nTodas as intervenções e documentos produzidos serão regidos pelos dispositivos legais "
              "vigentes, em especial pelo disposto na Resolução CFP nº 10, de 2005 (Código de Ética Profissional do "
              "Psicólogo), bem como pelas demais Resoluções da Psicologia relacionadas ao exercício da profissão."
-             "\n\nEm especial, serão garantidos à(s) criança(s) ou adolescente(s) o sigilo das informações e a "
+             "\n\nEm especial, serão garantidos à criança ou ao adolescente o sigilo das informações e a "
              "preservação da dignidade e da intimidade durante a prestação dos serviços de que trata esta "
              "autorização.",
     resumo="O responsável legal autoriza, por escrito, o acompanhamento psicoterapêutico da criança ou "
@@ -489,10 +494,11 @@ AUTORIZACAO_MENOR = ModeloDeDocumento(
             Campo("responsavel_nascimento", "Data de nascimento do responsável", "Como no documento de identidade.",
                   tipo=DATA),
             Campo("responsavel_documento", "Documento de identidade do responsável", "Número e órgão emissor."),
-            Campo("responsavel_endereco", "Endereço do responsável", "Onde o responsável é domiciliado."),
+            Campo("responsavel_endereco", "Endereço do responsável",
+                  "Onde mora quem responde pela criança ou adolescente."),
         )),
         Secao("Criança ou adolescente", (
-            Campo("atendido", "Nome completo da criança ou adolescente", "Quem será atendido.",
+            Campo("atendido", "Nome completo da criança ou adolescente", "A pessoa que vai ser atendida.",
                   origem="paciente.nome"),
             Campo("atendido_nascimento", "Data de nascimento", "Da criança ou adolescente.", tipo=DATA,
                   origem="paciente.data_nascimento"),
@@ -619,8 +625,12 @@ def _corpo_corrido(modelo: ModeloDeDocumento, d: dict, psicologo=None) -> str:
 
 _ROTULOS_DA_IDENTIFICACAO = [
     ("atendido", "Pessoa ou instituição atendida"), ("solicitante", "Solicitante"), ("finalidade", "Finalidade"),
-    ("autor", "Autora(or)"), ("titulacao", "Titulação"), ("outras_informacoes", "Outras informações"),
+    ("autor", _AUTORIA), ("titulacao", "Titulação"), ("outras_informacoes", "Outras informações"),
 ]
+
+
+def _rotulo(rotulo, psicologo) -> str:
+    return generizar(psicologo, *rotulo) if isinstance(rotulo, tuple) else rotulo
 
 
 def compor(modelo: ModeloDeDocumento, dados: dict, psicologo=None) -> dict:
@@ -630,7 +640,8 @@ def compor(modelo: ModeloDeDocumento, dados: dict, psicologo=None) -> dict:
     """
     blocos = []
     if modelo.itemizado:
-        linhas = [f"{rotulo}: {_v(dados, nome)}" for nome, rotulo in _ROTULOS_DA_IDENTIFICACAO if _v(dados, nome)]
+        linhas = [f"{_rotulo(rotulo, psicologo)}: {_v(dados, nome)}"
+                  for nome, rotulo in _ROTULOS_DA_IDENTIFICACAO if _v(dados, nome)]
         blocos.append(("Identificação", "\n".join(linhas)))
         for secao in modelo.secoes:
             if secao.titulo in ("Identificação", "Encerramento"):

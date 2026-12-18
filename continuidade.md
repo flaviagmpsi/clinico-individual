@@ -305,8 +305,8 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    `textos_da_interface`. A conversão é reversível; a marca de cis ou trans não volta.
 3. Depois do deploy: cada conta aparece como Neutro até escolher em Seu perfil. Os eventos do Google são reenviados
    uma vez com o título "Sessão — …".
-4. Ficaram para decidir: "Autora(or)" na identificação de relatório e parecer; a redação da Autorização (Res. CFP
-   13/2022, Anexo I, ainda com "portador(a)"); o masculino genérico no plural ("os pacientes") não foi mexido.
+4. ✅ Decididos em 2026-12-18 (branch `pendencias`): "Autoria" segue a conta; a Autorização ficou sem "(a)" (o anexo do
+   CFP é modelo); o masculino genérico no plural fica.
 5. O pedido "Polaris no celular" veio em seguida (item 5.12).
 
 ### 5.12 Polaris no celular (ADR-167): publicado

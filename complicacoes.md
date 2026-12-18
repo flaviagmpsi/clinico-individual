@@ -5631,9 +5631,13 @@ digitou; levantamento primeiro, com cada ocorrência e a proposta, e o ok dela a
   Elas entram também no texto sugerido para o registro de encerramento do prontuário e no relatório de perfil, onde
   "você" e "sua" ficariam na voz errada; só a ajuda do formulário fala com quem preenche.
 - **Documentos:** a linha da assinatura segue a conta (o catálogo guarda a forma neutra; `Campo.rotulo_para`), e o
-  termo de entrega concorda por `<<feminino|masculino|neutro>>` no gabarito (`documentos.modelos.concordar`). O modelo
-  de **Autorização** (Res. CFP 13/2022, Anexo I) continua com "portador(a)": é a redação do anexo, a conferir antes.
-  "Autora(or)" na identificação de relatório e parecer ficou para decidir.
+  termo de entrega concorda por `<<feminino|masculino|neutro>>` no gabarito (`documentos.modelos.concordar`). **Decidido em
+  2026-12-18** ("faça todo o recomendado"): "Autora(or)" virou "Autora", "Autor" ou "Autoria", pela conta, no formulário
+  e na folha. A **Autorização** (Res. CFP 13/2022, Anexo I) perdeu as marcas de gênero ("com documento de identidade",
+  "residente em", "responsável legal por {nome}, criança ou adolescente"): conferido no DOU de 21/06/2022 que o Art.
+  12, I pede a autorização por escrito e o anexo é modelo, não redação obrigatória. O **masculino genérico no plural**
+  ("os pacientes", "o responsável" como nome de papel) fica: a regra de gênero é sobre quem lê, e a troca alongaria
+  toda frase.
 - **O nome interno do dono de todo dado** (`TenantOwnedModel.psicologo`) não mudou de rótulo: não aparece em tela e
   geraria uma migração em cada app.
 
