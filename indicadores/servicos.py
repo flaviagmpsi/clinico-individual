@@ -18,15 +18,15 @@ from decimal import Decimal
 
 from django.utils import timezone
 
+from atendimentos.hoje import ItemDoDia, sessoes_de_hoje  # noqa: F401 — ItemDoDia continua importável daqui
 from atendimentos.models import Consulta
 from atendimentos.servicos import _DESDE_SEMPRE  # o mesmo "desde sempre" das pendências: a leitura tem de cobri-las
 from atendimentos.servicos import (agendadas_vencidas, sessoes_pendentes, sessoes_previstas,
-                                   sessoes_remarcadas, so_no_destino)
+                                   sessoes_remarcadas)
 from financeiro.despesas import Fluxo, fluxo_de_caixa, previsto_por_mes
 from financeiro.receitas_externas import recebimentos_pendentes
 from financeiro.servicos import (carregar, cobrancas_em_aberto, recibos_pendentes,
                                  ultimo_dia)
-from pacientes.models import Paciente
 from pacientes.servicos import pacientes_ativos
 from prontuarios.servicos import prontuarios_pendentes
 
@@ -42,32 +42,6 @@ class Resumo:
     recebido: Decimal
     a_receber: Decimal
     pacientes_ativos: int
-
-
-@dataclass
-class ItemDoDia:
-    """Uma sessão de hoje: a que já foi cadastrada, a que a frequência prevê, a que foi remarcada para cá.
-
-    Só a agenda do dia. Os avisos moram no bloco de pendências, uma vez cada (ADR-072).
-    """
-
-    inicio: datetime
-    caso: object
-    modalidade: str
-    situacao: str
-    consulta: Consulta | None = None
-    espera: object | None = None
-
-    @property
-    def cadastrada(self) -> bool:
-        # A sessão marcada antes da hora (AGENDADA, "prevista") está gravada mas não foi cadastrada: falta dizer como
-        # foi. Contá-la como cadastrada mostrava "Corrigir" no lugar de "Cadastrar sessão", e sem a situação não nasce
-        # o prontuário (relato da Flávia, 2026-12-17).
-        return self.consulta is not None and self.consulta.estado != Consulta.Estado.AGENDADA
-
-    @property
-    def online(self) -> bool:
-        return self.modalidade == Paciente.Modalidade.ONLINE
 
 
 @dataclass
@@ -106,30 +80,6 @@ class Painel:
     hoje_itens: list
     pendencias: Pendencias
     receita: Fluxo | None = None
-
-
-def _itens_de_hoje(agora: datetime, hoje: date, esperadas: list) -> list[ItemDoDia]:
-    """As sessões de hoje: as cadastradas, as previstas pela frequência e as remarcadas para cá.
-
-    `esperadas` são as previstas e as remarcadas já lidas por `montar_painel`; aqui só se escolhem as de hoje."""
-    itens = []
-    cadastradas = (
-        Consulta.objects.filter(inicio__gte=_meia_noite(hoje), inicio__lt=_meia_noite(hoje + timedelta(days=1)))
-        .select_related("caso").prefetch_related("caso__pacientes")
-    )
-    for consulta in cadastradas:
-        if so_no_destino(consulta):  # ADR-158: a remarcada aparece só no horário novo, como na aba Agenda
-            continue
-        if consulta.estado == Consulta.Estado.AGENDADA:
-            situacao = "a cadastrar" if consulta.inicio <= agora else "prevista"
-        else:
-            situacao = consulta.get_estado_display()
-        itens.append(ItemDoDia(inicio=consulta.inicio, caso=consulta.caso, modalidade=consulta.modalidade,
-                               situacao=situacao, consulta=consulta))
-    for sessao in (sessao for sessao in esperadas if sessao.data == hoje):
-        itens.append(ItemDoDia(inicio=sessao.inicio, caso=sessao.caso, modalidade=sessao.modalidade,
-                               situacao="a cadastrar" if sessao.pendente(agora) else "prevista", espera=sessao))
-    return sorted(itens, key=lambda item: item.inicio)
 
 
 def montar_painel(agora: datetime | None = None) -> Painel:
@@ -185,5 +135,5 @@ def montar_painel(agora: datetime | None = None) -> Painel:
         ganhos_externos=recebimentos_pendentes(hoje),
         agendadas=[c for c in marcadas if timezone.localtime(c.inicio).date() < hoje],
     )
-    return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=_itens_de_hoje(agora, hoje, esperadas),
+    return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=sessoes_de_hoje(agora, esperadas=esperadas),
                   pendencias=pendencias, receita=receita)

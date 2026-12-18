@@ -46,9 +46,10 @@
   --remarcada-borda: #DCDDF3;
   /* Agenda: cor própria por tipo de horário, para a diferença ser visual (pedido da usuária). Prevista = azul
      (vai acontecer); remarcada = violeta (foi para outro dia). Presente/faltou/pendente/cancelada usam ok/falta/
-     atenção/cinza, já definidos. */
-  --prevista-texto: #1F5F96; --prevista-fundo: #E6F1FB; --prevista-linha: #BBD8F0;
-  --remarcada-texto: #6A3DA8; --remarcada-fundo: #F0E9FA; --remarcada-linha: #DDCBF0;
+     atenção/cinza, já definidos. Os fundos foram reforçados em 2026-12-18 (ADR-168): os de antes, #E6F1FB e #F0E9FA,
+     ficavam a menos de ΔE 10 de "outro compromisso" e um do outro (ADR-110). O Noturno já passava. */
+  --prevista-texto: #1F5F96; --prevista-fundo: #D2EAFE; --prevista-linha: #BBD8F0;
+  --remarcada-texto: #6A3DA8; --remarcada-fundo: #EFE3FD; --remarcada-linha: #DDCBF0;
   --desligado: #ECE9F2; --desligado-texto: #8E8BA3;
   /* brilhos usados por telas antigas, nos tons novos */
   --ok-brilho: rgba(44,90,60,.30); --erro-brilho: rgba(168,40,30,.30);

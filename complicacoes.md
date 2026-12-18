@@ -5762,9 +5762,19 @@ envio. Consertado e publicado à parte (`7370212`), a pedido dela.
    abaixo do que a ADR-110 exige. Isso volta para ela como conflito (ADR-110 × o pedido do commit 674061b).
 9. **Ícone da aba** (proposta da ADR-165): a estrela da marca, clara, num quadrado índigo #544CE8 — SVG, PNG de 32px e
    o ícone de 180px do iPhone, em `static/img/`, ligados no `_tema.html` e na folha de imprimir.
+10. **Os lembretes liam o Painel** (adendo da ADR-158 × "ninguém depende de `indicadores`", `claude.md` §4): "faça o
+    recomendado". A agenda de hoje saiu do `indicadores` para `atendimentos/hoje.py` (`sessoes_de_hoje`, `ItemDoDia`),
+    e o Painel e o resumo de WhatsApp leem dali; o resumo das pendências conta das mesmas funções do bloco Pendências
+    (`prontuarios_pendentes`, `cobrancas_em_aberto`), sem passar pelo Painel. Nada muda na tela nem na mensagem.
+    `core.tests.test_dependencias` falha se um módulo fora das telas voltar a importar `indicadores`.
+11. **Cores da prevista e da remarcada** (ADR-110 × o pedido do commit 674061b): "faça o recomendado". Ficam o azul e o
+    violeta, com o fundo mais forte no Claro: prevista #D2EAFE e remarcada #EFE3FD (eram #E6F1FB e #F0E9FA). Medidas: 10,2 e
+    10,0 de outro compromisso, 12,6 entre as duas, texto a 5,4:1 e 6,0:1. O Noturno já passava (11,2, 17,3 e 12,8) e
+    não mudou.
 
-**Em aberto, para a próxima rodada:** os lembretes lerem o Painel (adendo da ADR-158) contra "ninguém depende de
-`indicadores`" (`claude.md` §4); e as cores da prevista e da remarcada contra o ΔE ≥ 10 da ADR-110 (item 8). A quinta aba "Estudo de
+**Em aberto, para a próxima rodada:** as telas de Agenda, Financeiro e Pacientes (`views*.py`) importam `indicadores`
+para mostrar os blocos de estatística ao lado de cada assunto (ADR-103); a regra do `claude.md` §4 diz "ninguém
+depende de `indicadores`" sem exceção. O teste do item 10 deixa as telas de fora até ela decidir. A quinta aba "Estudo de
 caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
 
 ## Impeditivos

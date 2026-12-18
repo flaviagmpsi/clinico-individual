@@ -80,9 +80,9 @@ Cada situação aparece sempre com **ícone e palavra**, nunca só com cor.
 | Vence hoje | #FFE9D6 | #7A3A0C | #F0C29C (o selo de atenção, `.badge.text-bg-warning`) | relógio | financeiro |
 | A receber (dinheiro; ADR-163) | como o selo neutro | | | ampulheta | financeiro |
 | Cancelada | transparente | #5A586E riscado (ADR-165) | #E3E2EF | nenhum | agenda |
-| Prevista (pela frequência ou avulsa cadastrada antes da hora; ADR-142) | #FFFFFF | #15123F | #DCDDF3 | nenhum | agenda |
+| Prevista (pela frequência ou avulsa cadastrada antes da hora; ADR-142) | #D2EAFE (Noturno: azul a 18%) | #1F5F96 (Noturno #8CC8EE) | #BBD8F0 | nenhum; azul = vai acontecer | agenda |
 | Próxima | #F0F0FF | #15123F | #C9CDF7 (no Painel, barra de 3px #544CE8 à esquerda) | palavra "próxima" em #450CB0 | agenda, painel |
-| Remarcada | #FFFFFF | #15123F | #DCDDF3 | círculo, "remarcada de dd/mm" | agenda |
+| Remarcada | #EFE3FD (Noturno: violeta a 18%) | #6A3DA8 (Noturno #C9B3EC) | #DDCBF0 | círculo, "remarcada de dd/mm"; violeta = foi para outro dia | agenda |
 | Prevista que passou sem cadastro (também a avulsa marcada antes) | igual a "A cadastrar" | igual a "A cadastrar" | igual a "A cadastrar" | relógio, "pendente · cadastrar" | agenda; no Painel, uma pendência só: "N sessões previstas esperando cadastro" (ADR-142) |
 | Livre | transparente | #66647A | tracejado 1,5px #CFCDE0 | nenhum | agenda, novo paciente |
 | Outro compromisso | #E0DFE8 | #4A4760 | igual ao fundo | nenhum | agenda, seus horários |
@@ -96,7 +96,10 @@ Claro (agendada e outro compromisso) e **ΔE 11,0**
 no Noturno (Lab, distância euclidiana;
 no Noturno, a cor já composta sobre o cartão). Presente e prevista ficam a 11,8: perto do 11,1 que a ADR-110 achou
 pouco para a paleta antiga. Aqui elas também se separam pela borda (prevista tem, presente não), pelo ícone ✓ e pela
-palavra; a usuária decidiu manter assim (seção 12, item 7). "Próxima" fica fora da conta de propósito: é uma prevista
+palavra; a usuária decidiu manter assim (seção 12, item 7). **Desde 2026-12-18 (ADR-168)** a prevista é azul e a
+remarcada violeta, a pedido dela; medidas no Claro, a menor distância delas é 10,0 (remarcada e outro compromisso),
+10,2 (prevista e outro compromisso) e 12,6 entre as duas; presente e prevista passam a 17,2. No Noturno, 11,2, 17,3 e
+12,8. "Próxima" fica fora da conta de propósito: é uma prevista
 destacada, e se separa pela borda índigo e pela palavra. Para chegar nisso, três fundos mudaram em relação ao que
 estava no canvas antes deste pacote: presente (#EAF3EC → #DDEFE2), faltou (#FBE4E4 → #FAD9DA) e outro compromisso
 (#EEEDF4 → #E0DFE8); no Noturno, faltou (16% → 20%, mais rosado) e outro compromisso (6% → 14% de branco).

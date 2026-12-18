@@ -19,16 +19,17 @@ from django.conf import settings
 from django.utils import timezone
 
 from agenda.pausas import pausa_em
+from atendimentos.hoje import sessoes_de_hoje
 from atendimentos.models import Consulta
 from atendimentos.servicos import sessoes_previstas, sessoes_remarcadas
 from contas.models import Psicologo
 from core import contexto, db
 from core.generos import generizar
 from financeiro.servicos import cobrancas_em_aberto
-from indicadores.servicos import montar_painel
 from lembretes import meta
 from lembretes.models import LembreteEnviado
 from pacientes.models import Paciente
+from prontuarios.servicos import prontuarios_pendentes
 
 logger = logging.getLogger("lembretes")
 
@@ -98,7 +99,7 @@ def _agenda_da_manha(psicologo, agora) -> bool:
     assunto = f"agenda_do_dia:{timezone.localdate(agora).isoformat()}"
     if _ja_saiu(assunto):
         return False
-    sessoes = [item for item in montar_painel(agora).hoje_itens if _vai_acontecer(item)]
+    sessoes = [item for item in sessoes_de_hoje(agora) if _vai_acontecer(item)]
     if not sessoes:
         return False
     # Todos os horários do dia, sem nome de paciente (ADR-144: o WhatsApp nunca leva conteúdo clínico). Ordenados —
@@ -141,9 +142,11 @@ def _pendencias_da_semana(psicologo, agora) -> bool:
     assunto = f"pendencias:{local.date().isoformat()}"
     if _ja_saiu(assunto):
         return False
-    painel = montar_painel(agora)
-    prontuarios = len(painel.pendencias.prontuarios)
-    cobrancas = len(painel.pendencias.pagamentos) + len(painel.pendencias.pendentes)
+    # As mesmas contas do bloco Pendências do Painel, lidas das mesmas funções, sem passar pelo Painel (ADR-168):
+    # prontuário por escrever, e cobrança vencida mais a que existe com prazo correndo.
+    hoje = local.date()
+    prontuarios = len(prontuarios_pendentes())
+    cobrancas = sum(1 for c in cobrancas_em_aberto(hoje) if c.vencida(hoje) or c.pendente(hoje))
     envio = meta.enviar_modelo(psicologo.telefone, "pendencias_da_semana",
                                [_primeiro_nome(psicologo), prontuarios, cobrancas])
     if envio.ok:

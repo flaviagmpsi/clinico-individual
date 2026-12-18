@@ -319,10 +319,10 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
 - **Conflitos entre decisões achados em 2026-12-18 (ADR-168):** três ela já decidiu (horário com sessão não recebe
-  outra, com a saída na tela; "Cobrar" fica marcado; "Pendências" fica). Faltam: os lembretes lerem o Painel contra
-  "ninguém depende de `indicadores`"; e as cores da prevista (azul) e da remarcada (violeta), que ficam a menos de
-  ΔE 10 de "outro compromisso" e uma da outra, contra a ADR-110 (ADR-168, item 8). Os outros oito pontos do guia
-  visual ela decidiu em 2026-12-18: fica o que está no ar, e o guia foi corrigido.
+  outra, com a saída na tela; "Cobrar" fica marcado; "Pendências" fica). Os lembretes saíram do Painel e as cores
+  da agenda passaram na ADR-110 (ADR-168, itens 10 e 11), e o guia visual diz o que está no ar (item 8). Falta: as
+  telas de Agenda, Financeiro e Pacientes importam `indicadores` para os blocos de estatística (ADR-103), e a regra
+  do `claude.md` §4 não abre exceção para tela.
 - ~~**Segunda rodada de UX/UI (ADR-165):** o favicon com a estrela ✦.~~ ✅ Decidido e feito em 2026-12-18 (ADR-168,
   item 9). As outras três propostas ela decidiu em
   2026-12-16 (já publicadas): autora e "Polaris" nas propriedades do PDF e do
