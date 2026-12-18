@@ -333,6 +333,16 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
 
   // A cabeça da folha no celular repete o título e o contexto da tela que veio dentro dela (o h1 e a linha de apoio),
   // e o botão que grava desce para um pé preso embaixo. No computador a cabeça fica escondida e nada muda.
+  // O formulário da tela, e não o do menu da conta (tema, sair), que vem escondido no cabeçalho da página desde a
+  // Etapa 4 da rodada de UX (2026-12-16). Pegar "o primeiro formulário" pegava o do tema: o da sessão saía sem o
+  // tratamento da folha, para o endereço da tela de baixo, e a psicóloga via "não foi possível carregar a página"
+  // ao salvar (relato de 2026-12-18).
+  function formDaTela(raiz) {
+    return Array.prototype.filter.call(raiz.querySelectorAll("form"), function (f) {
+      return !f.closest(".topo-pagina");
+    })[0] || null;
+  }
+
   function arrumarFolha(wrap) {
     var corpo = wrap.querySelector(".corpo");
     var h1 = corpo.querySelector(".titulo-pagina");
@@ -346,11 +356,8 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
       contexto.textContent = apoio ? apoio.textContent.trim() : "";
     }
     contexto.hidden = !contexto.textContent;
-    // O formulário da tela, e não o do menu da conta, que vem escondido no cabeçalho da página.
-    var form = Array.prototype.filter.call(corpo.querySelectorAll('form[method="post"]'), function (f) {
-      return !f.closest(".topo-pagina");
-    })[0];
-    if (!form) return;
+    var form = formDaTela(corpo);
+    if (!form || (form.getAttribute("method") || "").toLowerCase() !== "post") return;
     var botoes = form.querySelectorAll('button[type="submit"]');
     var ultimo = botoes[botoes.length - 1];
     if (!ultimo) return;
@@ -468,12 +475,14 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
       var txt = (a.textContent || "").trim().toLowerCase();
       if (txt === "cancelar") a.addEventListener("click", function (e) { e.preventDefault(); fecharPainel(); });
     });
-    var foco = wrap.querySelector("input, select, textarea, button");
+    var foco = Array.prototype.filter.call(wrap.querySelectorAll("input, select, textarea, button"), function (el) {
+      return !el.closest(".topo-pagina") && el.type !== "hidden";
+    })[0];
     if (foco) foco.focus();
   }
 
   function ligarForm(wrap, urlDaTela) {
-    var form = wrap.querySelector("form");
+    var form = formDaTela(wrap);
     if (!form) return;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -500,7 +509,8 @@ validação, o formulário volta dentro da folha. Sem JS, o link navega e a orig
         reexecutarScripts(wrap.querySelector(".corpo"));
         arrumarFolha(wrap);
         ligarForm(wrap, urlDaTela);
-        var foco = wrap.querySelector(".is-invalid, .alert-danger, input, select, textarea");
+        var foco = formDaTela(wrap);
+        foco = foco && foco.querySelector(".is-invalid, .alert-danger, input:not([type=hidden]), select, textarea");
         if (foco && foco.focus) foco.focus();
       }).catch(function () {
         if (botao) botao.disabled = false;
