@@ -4215,7 +4215,9 @@ inofensivo e até informativo; não vale backfill.
 
 ## ADR-139 — Estado "Agendada": a sessão avulsa que ainda vai acontecer
 
-**Status:** ✅ Aceita — Rodada 91.
+**Status:** ✅ Aceita — Rodada 91. ⚠️ **Revisada pela ADR-142** (a palavra "Agendada", o azul próprio e a sugestão
+de "Presente" na data passada saíram; o estado `AGENDADA` ficou) e **pela ADR-168** (encerramento, valor guardado,
+contas do Painel).
 
 **Pedido do usuário:** "o site nao deixa marcar consulta avulsa antes dela ter acontecido... é necessario marcar uma
 consulta avulsa antes do horario dela pra que a agenda fique fiel ao que a pessoa marca."
@@ -5570,9 +5572,8 @@ local, menos duas falhas antigas, de antes da rodada: `documentos` (`ArquivoDoPa
 
 ## ADR-166 — Escrita de interface: o glossário dela, o texto que concorda com quem lê e o sistema que não fala em primeira pessoa (revisa a ADR-163 e o rótulo de gênero do E6)
 
-**Status:** ✅ Construída — 2026-12-17, na branch **`escrita`** (worktree `.claude/worktrees/escrita`), a partir da
-`main` de 2026-12-16. **Sem commit, push nem deploy** até a aprovação dela ("espere minha aprovação antes de qualquer
-commit").
+**Status:** ✅ Construída e publicada — 2026-12-17 (commit `acca013`, unido à `main` e publicado a pedido dela junto
+com a ADR-167).
 
 **Pedido da Flávia:** mudar **só o texto exibido** (rótulo, título, botão, ajuda, mensagem, opção de menu, título da
 aba, `aria-label`, `title`, e-mail, PDF, WhatsApp), nunca nome de campo, valor guardado, rota, URL nem o que a pessoa
@@ -5652,6 +5653,9 @@ cadastro" e a recusa de exclusão concordam, sem erro em nenhuma tela.
 
 ## ADR-167 — O Polaris no celular: o registro começa no botão de gravar, o cadastro sobe de baixo e todo toque tem 44px
 
+**Status:** ✅ Construída e publicada — 2026-12-17 (commit `de4ecd2`). Revisa o §14 do `design/POLARIS_DESIGN.md`
+(folha no celular, toque de 44px), atualizado na ADR-168.
+
 **Data:** 2026-12-17 · **Decidido por:** Flávia (pedido "Polaris no celular", plano e as três respostas recomendadas)
 
 **Contexto.** No consultório o Polaris é usado no celular, entre uma sessão e outra. Três coisas atrapalhavam: o
@@ -5693,6 +5697,49 @@ o dock e o "ver a agenda" do bloco Hoje.
 
 **Fica igual (pedido dela):** o desenho do celular, sem rolagem lateral, o dock de 68×54, a Agenda em dias empilhados,
 campo com 16px, os teclados de e-mail e de números e a tela de entrada.
+
+## ADR-168 — Conferir o conflito antes de construir, e o que a primeira conferência achou
+
+**Status:** ✅ Aceita — 2026-12-18. Construída na branch `coerencia`; publicação depende da aprovação dela.
+**Revisa** a regra de ouro do `claude.md` (entra a seção 0) e marca como revisadas a ADR-139 e o guia visual.
+
+**Pedido da Flávia:** "preciso que voce verifique se cada prompt que eu mandei nao dá conflito de ideias com outros
+[...] pro polaris nao virar um frankenstein". Depois: "se conflitar com decisoes anteriores, eu vou decidir qual tem
+prioridade [...] preciso ter clareza de quais entram em conflito", e "estou pensando mais pros casos em que estou
+fazendo varias atualizaçoes ao mesmo tempo".
+
+**O que causou.** Cada rodada virava ADR, mas os resumos que a rodada seguinte lê (`claude.md` §5, o guia visual)
+paravam. A ADR-139 criou a consulta gravada no futuro; o código de antes supunha que toda consulta gravada tinha
+acontecido. O bug do "Corrigir" no Painel (2026-12-17) foi o primeiro sintoma.
+
+**Decisões:**
+1. **O processo** (seção 0 do `claude.md`): antes de construir, listar as decisões que o pedido toca, publicadas e
+   em andamento; conflito entre decisões vai para a Flávia com os dois lados e a data de cada um, e **ela escolhe**;
+   código que diverge de decisão é falha e se conserta. Rodadas em andamento ficam registradas no `continuidade.md`;
+   antes de unir uma branch, confere-se de novo contra a `main`; ao fechar, as três conferências.
+2. **Alta com sessão marcada para depois** (escolhida por ela): as `AGENDADA` e o horário novo das remarcadas que caem
+   depois do dia do encerramento saem da agenda, do Google e dos lembretes; a tela avisa antes quantas; o passado
+   fica. A remarcação continua no histórico, sem o horário novo.
+3. **Falhas consertadas** (código contra decisão, sem nova escolha): o Painel não repete a prevista de hoje nas
+   pendências (ADR-072) e conta a marcada para frente no que falta e no Total do mês (ADR-142); o filtro "Previstas"
+   da agenda traz a marcada e o menu não repete "Prevista" (ADR-142); o valor digitado ao marcar fica guardado até a
+   sessão acontecer; o servidor recusa gravar "Prevista" depois do horário (ADR-139: prevista é o que vai acontecer);
+   o descarte da troca de horário ignora cancelamento lançado para a frente (ADR-147 com ADR-131); salvar paciente
+   novo, pagamento e os links de sessão voltam para a tela de origem (ADR-140, item 8).
+4. **Resumos atualizados:** `claude.md` (§0, §3.2 com a exceção da ADR-144, §3.2b, §4, §5 com os seis estados, §12) e
+   `design/POLARIS_DESIGN.md` (parado na ADR-140; agora até a ADR-167).
+
+**Segundo sintoma, no mesmo dia:** salvar dentro da folha lateral dava "não foi possível carregar a página". A Etapa 4
+da ADR-165 pôs o menu da conta (tema, sair) no cabeçalho de toda página, e a folha, escrita antes (ADR-140), enviava
+"o primeiro formulário" que achava — o do tema. A ADR-167 já tinha visto isso para o botão preso no pé, mas não para o
+envio. Consertado e publicado à parte (`7370212`), a pedido dela.
+
+**Em aberto — conflitos entre decisões, para ela escolher:** a palavra "Pendências" no Painel (ADR-104) contra
+"pendente é palavra da agenda" (ADR-163/166); "Cobrar esta sessão" vir marcado (ADR-065) contra "nada vem pré-marcado"
+(ADR-140 §10); os lembretes lerem o Painel (adendo da ADR-158) contra "ninguém depende de `indicadores`" (`claude.md`
+§4); a marcada por cima do horário fixo de outro paciente, sem aviso (ADR-139 "ocupa o horário" e ADR-056 "avisa e
+nunca bloqueia"); e nove pontos do guia visual em que o código e o guia divergem sem ADR. A quinta aba "Estudo de
+caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
 
 ## Impeditivos
 

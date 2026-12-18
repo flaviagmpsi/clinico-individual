@@ -48,7 +48,7 @@ recebo normalmente". Nada é gravado sem o Salvar, e o ajuste de cada um continu
                 <label class="visually-hidden" for="{{ campo }}">Valor de {{ m.rotulo }} para {{ caso }}</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">R$</span>
-                  <input type="text" inputmode="decimal" class="form-control" style="font-variant-numeric: tabular-nums"
+                  <input type="text" inputmode="numeric" data-mascara="valor" class="form-control"
                          id="{{ campo }}" name="{{ campo }}" value="{% if digitado %}{{ digitado }}{% else %}{{ m.sugerido|floatformat:2 }}{% endif %}">
                 </div>
               </div>

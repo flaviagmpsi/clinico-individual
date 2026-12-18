@@ -149,18 +149,25 @@ def montar_painel(agora: datetime | None = None) -> Painel:
     # Só as futuras: a que passou sem cadastro é pendência, não previsão (ADR-061).
     futuras = [sessao for sessao in previstas_do_resto_do_mes if not sessao.pendente(agora)]
 
+    # As avulsas marcadas antes da hora (AGENDADA) até o fim do mês, numa leitura só: as que passaram são pendência
+    # (antes de hoje; a de hoje mora em "Hoje", ADR-072), as que vêm contam como previstas no que falta e no Total do
+    # mês (ADR-142). Antes o Painel as lia só para a pendência, e sem cortar hoje: a de hoje aparecia duas vezes.
+    marcadas = agendadas_vencidas(_meia_noite(fim + timedelta(days=1)))
+    marcadas_futuras = [c for c in marcadas if c.inicio > agora]
+
     feitas = Consulta.objects.filter(
         estado=Consulta.Estado.REALIZADA,
         inicio__gte=_meia_noite(inicio), inicio__lt=_meia_noite(fim + timedelta(days=1))).count()
 
     # ADR-136: o "quanto ganhei no mês" é completo — clínica mais os ganhos de fora (supervisão, ONG, CLT). É a
     # mesma conta do Fluxo de caixa e da aba Receitas: um total do mês só no sistema (rodada de UX de 2026-12-13).
-    previstos = previsto_por_mes(hoje, fim, agora, carga, sessoes=previstas_do_resto_do_mes)
+    previstos = previsto_por_mes(hoje, fim, agora, carga, sessoes=previstas_do_resto_do_mes,
+                                 marcadas=marcadas_futuras)
     receita = fluxo_de_caixa(hoje.year, hoje.month, agora, carga=carga, previstos=previstos)
 
     resumo = Resumo(
         sessoes_feitas=feitas,
-        sessoes_faltam=len(futuras),
+        sessoes_faltam=len(futuras) + len(marcadas_futuras),
         recebido=receita.recebidas_total,
         a_receber=receita.a_receber_total,
         pacientes_ativos=pacientes_ativos().count(),
@@ -176,7 +183,7 @@ def montar_painel(agora: datetime | None = None) -> Painel:
         pendentes=[c for c in abertas if c.pendente(hoje)],
         recibos=recibos_pendentes(),
         ganhos_externos=recebimentos_pendentes(hoje),
-        agendadas=agendadas_vencidas(agora),
+        agendadas=[c for c in marcadas if timezone.localtime(c.inicio).date() < hoje],
     )
     return Painel(hoje=hoje, mes=inicio, resumo=resumo, hoje_itens=_itens_de_hoje(agora, hoje, esperadas),
                   pendencias=pendencias, receita=receita)

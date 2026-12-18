@@ -6,7 +6,7 @@ fica no navegador (localStorage), como o aviso de aniversário do painel — sem
 novo, cada explicação abre uma vez de novo.
 
     {% load ajuda %}
-    <h1>Meus horários {% ajuda "horarios" sozinho %}Declare quando você atende…{% fimajuda %}</h1>
+    <h1>Seus horários {% ajuda "horarios" sozinho %}Declare quando você atende…{% fimajuda %}</h1>
 
 `sozinho` só no (?) do título da página: o de um cartão nunca abre sem pedido, para a tela não abrir dois balões de
 uma vez — e o painel não tem nenhum, porque lá quem explica na primeira visita é o tutorial.

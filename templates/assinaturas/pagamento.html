@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% load formatos %}
 {% block titulo %}Assinar{% endblock %}
+{% comment %}Durante o teste a conta está liberada e o base.html desenha o cabeçalho: o título vai nele. Com o teste
+encerrado não há cabeçalho, e o título fica no centro da tela (o mesmo `esconder_barra` do base.html).{% endcomment %}
+{% block caminho %}<a href="{% url 'assinaturas:plano' %}">Assinatura</a><span class="separa">›</span>Assinar{% endblock %}
+{% block titulo_pagina %}Assinar o Polaris<span class="apoio-titulo">{% if valor_mensal %}{{ valor_mensal|reais }} por mês · {% endif %}cobrança automática, cancela quando quiser</span>{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -8,10 +12,12 @@ ADR-094 e ADR-036. Aqui só se escolhe o **meio**. Dado de cartão nunca é digi
 (S-01), o botão leva à página de pagamento do Asaas, e a assinatura é ativada pelo aviso de pagamento confirmado.
 {% endcomment %}
 <div style="max-width:520px; margin-inline:auto">
+  {% if esconder_barra %}
   <div class="text-center mb-4">
-    <h1 class="h5 mb-1">Assinar o Polaris</h1>
+    <h1 class="mb-1">Assinar o Polaris</h1>
     <div class="text-muted small">{% if valor_mensal %}<span class="valor">{{ valor_mensal|reais }}</span> por mês · {% endif %}cobrança automática, cancela quando quiser</div>
   </div>
+  {% endif %}
 
   <form method="post">
     {% csrf_token %}

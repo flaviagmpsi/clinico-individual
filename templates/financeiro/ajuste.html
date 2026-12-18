@@ -74,7 +74,7 @@ editável. Nenhuma opção vem marcada: receber ou não nas férias é decisão 
               <label class="visually-hidden" for="{{ campo }}">Valor de {{ m.rotulo }}</label>
               <div class="input-group">
                 <span class="input-group-text">R$</span>
-                <input type="text" inputmode="decimal" class="form-control" style="font-variant-numeric: tabular-nums"
+                <input type="text" inputmode="numeric" data-mascara="valor" class="form-control"
                        id="{{ campo }}" name="{{ campo }}" value="{% if digitado %}{{ digitado }}{% else %}{{ m.sugerido|floatformat:2 }}{% endif %}">
               </div>
             </div>

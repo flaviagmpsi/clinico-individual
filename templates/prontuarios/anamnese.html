@@ -37,7 +37,7 @@ obrigatório. Diferente do registro de sessão, ela se edita.
                 <button type="submit" name="acao" value="tema:subir:{{ tema.pk }}" class="btn btn-sm btn-link btn-icone text-muted" title="Subir" aria-label="Subir {{ tema.titulo }}">↑</button>
                 <button type="submit" name="acao" value="tema:descer:{{ tema.pk }}" class="btn btn-sm btn-link btn-icone text-muted" title="Descer" aria-label="Descer {{ tema.titulo }}">↓</button>
                 {% if not tema.arquivado %}
-                  <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do roteiro">Arquivar</button>
+                  <button type="submit" name="acao" value="tema:arquivar:{{ tema.pk }}" class="btn btn-sm btn-link text-muted py-0 px-1" title="Tirar do roteiro">Arquivar tema</button>
                 {% endif %}
               </span>
               {% if tema.arquivado %}

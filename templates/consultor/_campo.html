@@ -9,7 +9,7 @@ conta tem cadastrado.{% endcomment %}
     <textarea class="form-control" id="texto" name="texto" rows="2" maxlength="{{ tamanho_maximo }}" required{% if pergunta_inicial %} autofocus{% endif %}
               aria-describedby="texto_helptext"
               placeholder="{% if conversa %}Outra dúvida sobre o mesmo assunto…{% else %}Escreva sua dúvida…{% endif %}">{{ pergunta_inicial }}</textarea>
-    <button type="submit" class="btn btn-grande btn-primary align-self-sm-start text-nowrap">Perguntar</button>
+    <button type="submit" class="btn btn-grande btn-primary align-self-sm-start text-nowrap">Enviar dúvida</button>
   </div>
   <div class="form-text small" id="texto_helptext">Não escreva nome de paciente. Antes de enviar, o Polaris também tira os nomes dos pacientes cadastrados.</div>
   {% if teto and restam <= 10 %}

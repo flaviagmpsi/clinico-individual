@@ -9,7 +9,7 @@ quando um atrasado paga no mês seguinte — muda só de "a receber" para "receb
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time, timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -17,7 +17,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from atendimentos.servicos import sessoes_previstas
+from atendimentos.models import Consulta
+from atendimentos.servicos import momento, sessoes_previstas
 from financeiro.models import BaixaDeDespesa, Despesa
 from financeiro.servicos import Carga, carregar, cobrancas_do_mes, ultimo_dia
 from pacientes.models import CondicaoCobranca
@@ -198,12 +199,17 @@ class Fluxo:
         return self.recebidas_total - self.despesas_pagas
 
 
-def previsto_por_mes(de: date, ate: date, agora, carga: Carga, *, sessoes: list | None = None) -> dict:
+def previsto_por_mes(de: date, ate: date, agora, carga: Carga, *, sessoes: list | None = None,
+                     marcadas: list | None = None) -> dict:
     """Quanto as sessões que a frequência ainda prevê vão render, mês a mês — só de quem paga por sessão (ADR-061).
 
     A que passou sem cadastro não é previsão: é pendência. Uma chamada só para o período inteiro, e a condição de
     cobrança sai da `carga`, já na memória (ADR-086). Quem já calculou a previsão de `de` a `ate` (o Painel) passa
     as `sessoes` e a função não lê de novo.
+
+    Entram também as avulsas marcadas antes da hora (AGENDADA), que para a psicóloga são previstas como as da
+    frequência (ADR-142): rendem o valor digitado para elas ou, sem ele, o da condição por sessão — a mesma conta que
+    a cobrança fará quando a sessão acontecer (`financeiro.servicos.sessao`). Quem já as leu passa as `marcadas`.
     """
     totais: dict = {}
     if de > ate:
@@ -216,6 +222,23 @@ def previsto_por_mes(de: date, ate: date, agora, carga: Carga, *, sessoes: list 
         if condicao is not None and condicao.modalidade == CondicaoCobranca.Modalidade.POR_SESSAO:
             mes = sessao.data.replace(day=1)
             totais[mes] = totais.get(mes, ZERO) + condicao.valor
+    if marcadas is None:
+        marcadas = Consulta.objects.filter(estado=Consulta.Estado.AGENDADA, inicio__gt=agora,
+                                           inicio__gte=momento(de, time.min),
+                                           inicio__lt=momento(ate + timedelta(days=1), time.min))
+    for consulta in marcadas:
+        dia = timezone.localtime(consulta.inicio).date()
+        if consulta.inicio <= agora or not de <= dia <= ate:
+            continue
+        valor = consulta.valor
+        if valor is None:
+            caso = carga.caso(consulta.caso_id) or consulta.caso
+            condicao = caso.condicao_vigente(dia)
+            if condicao is None or condicao.modalidade != CondicaoCobranca.Modalidade.POR_SESSAO:
+                continue
+            valor = condicao.valor
+        mes = dia.replace(day=1)
+        totais[mes] = totais.get(mes, ZERO) + valor
     return totais
 
 

@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load formatos %}
+{% load static %}
 {% block titulo %}Assinatura{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'css/telas/assinatura.css' %}">{% endblock %}
+{% comment %}Com a conta liberada (teste em andamento, assinatura ativa) o base.html desenha o cabeçalho da página, e o
+título vai nele; sem ela (escolher como começar, teste encerrado, cadastro por terminar) não há cabeçalho, e o título
+fica no centro da tela. A condição é o mesmo `esconder_barra` do base.html, para o título nunca sair duas vezes nem
+nenhuma.{% endcomment %}
+{% block titulo_pagina %}{% if assinatura.estado == "ATIVA" %}Assinatura<span class="apoio-titulo">Tudo certo: a cobrança é automática.</span>{% elif assinatura.em_teste %}Assinatura<span class="apoio-titulo">O sistema inteiro liberado, sem cartão, até o fim do teste.</span>{% endif %}{% endblock %}
 
 {% block conteudo %}
 {% comment %}
@@ -48,10 +55,12 @@ cobrança (o modelo não guarda — ADR-012).
   </div>
 
 {% elif assinatura.estado == "ATIVA" %}
+  {% if esconder_barra %}
   <div class="text-center mb-4">
     <h1 class="mb-1">Assinatura</h1>
     <div class="text-muted">Tudo certo: a cobrança é automática.</div>
   </div>
+  {% endif %}
   <div class="card"><div class="card-body" style="padding:26px">
     <span class="badge text-bg-success mb-3"><i class="bi bi-check-lg"></i> Ativa</span>
     <dl class="mb-3" style="display:grid; grid-template-columns:140px minmax(0,1fr); gap:0 16px">
@@ -68,10 +77,12 @@ cobrança (o modelo não guarda — ADR-012).
   </div></div>
 
 {% elif assinatura.em_teste %}
+  {% if esconder_barra %}
   <div class="text-center mb-4">
     <h1 class="mb-1">Assinatura</h1>
     <div class="text-muted">O sistema inteiro liberado, sem cartão, até o fim do teste.</div>
   </div>
+  {% endif %}
   <div class="card"><div class="card-body" style="padding:26px">
     <span class="badge text-bg-light border mb-3">Teste grátis</span>
     {% with dias=assinatura.dias_de_teste_restantes %}
@@ -82,7 +93,7 @@ cobrança (o modelo não guarda — ADR-012).
     </div>
     <div class="d-flex gap-1 mb-3" role="img" aria-label="{{ dias }} de {{ dias_de_teste }} dias de teste ainda">
       {% for usado in barra_teste %}
-        <span style="flex:1; height:6px; border-radius:999px; background:{% if usado %}var(--tinta){% else %}var(--g-trilho){% endif %}"></span>
+        <span class="dia-de-teste{% if usado %} usado{% endif %}"></span>
       {% endfor %}
     </div>
     {% endwith %}
@@ -96,9 +107,8 @@ cobrança (o modelo não guarda — ADR-012).
     <div class="text-muted">Seus dados continuam aqui.</div>
   </div>
   <div class="card"><div class="card-body text-center" style="padding:30px 26px">
-    <span aria-hidden="true" class="d-inline-flex align-items-center justify-content-center mb-3"
-          style="width:56px; height:56px; border-radius:999px; background:var(--atencao-fundo); color:var(--atencao-icone)">
-      <i class="bi bi-hourglass-split" style="font-size:1.5rem"></i>
+    <span aria-hidden="true" class="icone-teste-encerrado mb-3">
+      <i class="bi bi-hourglass-split"></i>
     </span>
     <p class="mb-3" style="max-width:440px; margin-inline:auto">Foi até {{ assinatura.teste_termina_em|date:"d/m/Y" }}.
       Tudo o que você cadastrou continua guardado: assine para voltar de onde parou.</p>

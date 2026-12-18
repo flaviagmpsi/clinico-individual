@@ -239,7 +239,7 @@ Primeiro o dia; depois as pendências, num bloco; por fim o resumo do mês.
               </summary>
               <ul class="list-unstyled small mb-1 mt-1">
               {% for r in recibos_pendentes %}
-                <li class="pend-linha recibo-linha"><span class="pend-texto"><a href="{{ r.url_editar }}" class="text-decoration-none fw-medium">{{ r.caso }}</a>
+                <li class="pend-linha recibo-linha"><span class="pend-texto"><a href="{{ r.url_editar }}?origem={{ request.get_full_path|urlencode }}" class="text-decoration-none fw-medium">{{ r.caso }}</a>
                   <span class="text-muted">{{ r.descricao|lower }} · pago {{ r.pagamento.data|date:"d/m" }} · {{ r.pagamento.valor|reais }}</span></span>
                   <form method="post" action="{% url 'financeiro:recibos_emitidos' %}" class="m-0 flex-shrink-0">{% csrf_token %}
                     <input type="hidden" name="pagamento" value="{{ r.pagamento.pk }}">
@@ -326,15 +326,14 @@ não bloqueia: a pessoa usa o sistema normalmente, e fecha em JavaScript puro, s
 "visto" no navegador (localStorage), uma vez por dia. Sem JavaScript, nem aparece — e, por não cobrir a tela, nunca
 trava.{% endcomment %}
 <div class="aviso-flutuante aviso-aniversario" role="status" id="avisoAniversario" hidden>
-  <i class="bi bi-cake2" aria-hidden="true" style="color: var(--ok-forte); font-size: 1.2rem"></i>
+  <i class="bi bi-cake2 icone-aniversario" aria-hidden="true"></i>
   <div>
     <strong>Aniversário hoje 🎉</strong>
     <div class="small" style="opacity: .92">
       {% for a in aniversariantes_hoje %}<a href="{% url 'pacientes:detalhe' a.paciente.pk %}">{{ a.paciente.nome_social|default:a.paciente.nome }}</a> · faz {{ a.idade }} ano{{ a.idade|pluralize }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
     </div>
   </div>
-  <button type="button" class="ms-auto" aria-label="Fechar" data-fechar-aniversario
-          style="background: none; border: 0; color: inherit; opacity: .8; cursor: pointer; padding: 2px; line-height: 1; align-self: flex-start">
+  <button type="button" class="ms-auto fechar-aniversario" aria-label="Fechar" data-fechar-aniversario>
     <i class="bi bi-x-lg" aria-hidden="true"></i>
   </button>
 </div>

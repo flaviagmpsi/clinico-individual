@@ -33,6 +33,13 @@ def _integracao(request):
     return IntegracaoGoogle.objects.filter(psicologo=request.user).first()
 
 
+def _itens(quantos: int, participio: str) -> str:
+    """"1 item enviado", "3 itens enviados": o recado concorda com o número, sem "item(ns)" (ADR-166)."""
+    if quantos == 1:
+        return f"1 item {participio}"
+    return f"{quantos} itens {participio}s"
+
+
 def _redirect_uri(request) -> str:
     return request.build_absolute_uri(reverse("atendimentos:google_callback"))
 
@@ -72,7 +79,7 @@ def conectar(request):
         integracao.save()
         google_sync.esquecer_mapas()
         enviadas = google_sync.ressincronizar()
-        messages.success(request, f"Agenda ligada ao Google (modo simulado). {enviadas} item(ns) enviado(s).")
+        messages.success(request, f"Agenda ligada ao Google (modo simulado). {_itens(enviadas, 'enviado')}.")
         return redirect("atendimentos:google")
     return _pedir_permissao(request, _MANDAR)
 
@@ -158,7 +165,7 @@ def callback(request):
         integracao.save()
         google_sync.esquecer_mapas()  # calendário novo: os ids antigos apontariam para o que não existe mais
         enviadas = google_sync.ressincronizar()
-        messages.success(request, f"Agenda ligada ao Google. {enviadas} item(ns) enviado(s) ao calendário “Polaris — Atendimentos”.")
+        messages.success(request, f"Agenda ligada ao Google. {_itens(enviadas, 'enviado')} ao calendário “Polaris — Atendimentos”.")
     except google_api.ErroDoGoogle as erro:
         messages.error(request, f"Não deu para conectar ao Google. {erro}")
     return redirect("atendimentos:google")
@@ -216,7 +223,7 @@ def sincronizar(request):
     if request.method != "POST":
         return redirect("atendimentos:google")
     enviadas = google_sync.ressincronizar(forcar=True)
-    messages.success(request, f"Sincronização refeita. {enviadas} item(ns) conferido(s) no Google.")
+    messages.success(request, f"Sincronização refeita. {_itens(enviadas, 'conferido')} no Google.")
     return redirect("atendimentos:google")
 
 

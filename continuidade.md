@@ -1,6 +1,8 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-17**, com o Polaris no celular (ADR-167, branch `celular`) e a escrita de interface
+> **Atualizado em 2026-12-18**, com a conferência de conflitos entre as rodadas (ADR-168, branch `coerencia`): a regra
+> de conferir antes de construir, a lista de rodadas em andamento (seção 3c) e as falhas da sessão marcada antes da hora
+> consertadas. **Antes**, em 2026-12-17, o Polaris no celular (ADR-167, branch `celular`) e a escrita de interface
 > (ADR-166, branch `escrita`), as duas unidas à `main` e publicadas a pedido da Flávia, e com o conserto da sessão prevista
 > que aparecia com "Corrigir" e travava o prontuário (item 5.0); antes, a segunda rodada de UX/UI em nove etapas (ADR-165, na branch
 > `ux-ui-melhorias-4-a-8`, unida à `main` e publicada em 2026-12-16); antes, a rodada de UX/UI em nove blocos (ADR-163, unida à
@@ -63,9 +65,24 @@ voltar ao mapa do caso (E11)".
   `claude.md`.
 - **Testes nunca rodam contra o Neon** do `.env`. Use o PostgreSQL local (item 7).
 - **Artefatos se editam cirurgicamente:** só o trecho que mudou, nunca o arquivo inteiro reescrito.
+- **Nenhuma rodada passa por cima de outra** (Flávia, 2026-12-18, ADR-168): antes de construir, confira o pedido
+  contra as ADRs publicadas **e** as rodadas em andamento (seção 3c). Conflito entre decisões vai para ela, com os dois
+  lados e a data de cada um, e **ela escolhe** qual vale; código que diverge de decisão é falha e se conserta. Registre a
+  rodada na seção 3c ao começar e tire ao publicar; antes de unir uma branch, confira de novo contra a `main`. O passo a
+  passo está no `claude.md`, seção 0.
 - **O Consultor (E10) é banco de conhecimento, não lembrete** (Flávia, 2026-12-02): serve para a psicóloga tirar
   dúvidas sobre o fazer psicológico quando ela quiser. Não lembra de prazo nem de obrigação, não aparece no painel e
   não manda nada por WhatsApp. Não proponha aviso nem notificação nas fatias do E10.
+
+## 3c. Rodadas em andamento
+
+Toda rodada entra aqui ao começar e sai ao ser publicada. Pedido novo é conferido contra cada linha desta tabela antes
+de construir (ADR-168).
+
+| Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
+|---|---|---|---|---|
+| Conferência de coerência (2026-12-18) | `coerencia` | Alta tira as sessões marcadas para depois; a prevista marcada à mão nas contas do Painel, no filtro, no valor e no descarte; salvar volta à origem; telas que as rodadas não alcançaram; `claude.md` e guia visual em dia | ADR-168; marca a ADR-139 | Os da ADR-168, "Em aberto" (seção 6) |
+| Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
 
@@ -304,6 +321,11 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 4. Ficaram de fora de propósito: links no meio de frase (no balão de ajuda, nos aniversariantes) continuam pequenos.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **Conflitos entre decisões achados em 2026-12-18 (ADR-168, "Em aberto"):** a palavra "Pendências" no Painel contra
+  "pendente é da agenda"; "Cobrar esta sessão" vir marcado contra "nada pré-marcado"; os lembretes lerem o Painel contra
+  "ninguém depende de `indicadores`"; a sessão marcada por cima do horário fixo de outro paciente sem aviso; nove pontos
+  do guia visual em que o código e o guia divergem sem ADR (cor da prevista e da remarcada, `--g-2`, "Vence hoje",
+  título da confirmação, letra do campo clínico, borda da opção grande, dock no Noturno do celular, `--barra`, rótulo).
 - **Segunda rodada de UX/UI (ADR-165):** o favicon com a estrela ✦. As outras três propostas ela decidiu em
   2026-12-16 (já publicadas): autora e "Polaris" nas propriedades do PDF e do
   Word; dock do celular com 12px; a borda de campo sobre o céu fica como está.

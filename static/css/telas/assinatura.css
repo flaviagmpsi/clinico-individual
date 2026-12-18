@@ -1,0 +1,10 @@
+/* Estilos próprios da tela de Assinatura (antes em style= no template). */
+
+/* A barrinha do teste: um segmento por dia, os já usados na cor da marca. */
+.dia-de-teste { flex: 1; height: 6px; border-radius: var(--raio-pilula); background: var(--g-trilho); }
+.dia-de-teste.usado { background: var(--tinta); }
+
+/* O teste encerrado é aviso, não erro: o relógio vai no círculo laranja de atenção. */
+.icone-teste-encerrado { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px;
+  border-radius: var(--raio-pilula); background: var(--atencao-fundo); color: var(--atencao-icone); }
+.icone-teste-encerrado .bi { font-size: 1.5rem; }

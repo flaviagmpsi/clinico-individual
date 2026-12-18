@@ -2,6 +2,9 @@
   Polaris · tokens do redesign (outubro de 2026)
 
   Proposta para substituir o bloco :root de templates/components/_tema.html (ADR-108, direção terrosa).
+  Atualizado em 2026-12-18 com as ADR-142 a 167. O tema saiu do _tema.html para static/css/polaris.css (ADR-165), e o
+  que vai ao ar é o :root de lá: quando este arquivo e ele discordarem sem uma ADR que decida, o conflito é listado
+  para a Flávia escolher, não resolvido aqui.
   Os nomes seguem os do tema atual sempre que o papel é o mesmo (--fundo, --superficie, --texto, --tinta...),
   para que os componentes já ajustados continuem lendo as mesmas variáveis. Os outros nomes são novos.
   Mesclar com o :root atual, não trocar às cegas: o fim do bloco :root traz os valores novos das variáveis antigas
@@ -19,16 +22,15 @@
   --barra: 64px;                 /* largura do dock flutuante (era 52px) */
   --barra-margem: 16px;          /* novo: distância do dock até a borda da janela */
   --barra-aberta: 64px;          /* o dock não abre mais; mantido só para não quebrar quem lê a variável */
-  --topo: 48px;
   --largura-max: 1240px;         /* novo: largura máxima do conteúdo */
 
   /* ---------- fundo: céu claro com luz índigo no topo ---------- */
-  --ceu:                         /* novo: fundo de toda tela logada, rola junto com a página */
-    radial-gradient(ellipse 1100px 360px at 46% -150px, rgba(84,76,232,.30), rgba(84,76,232,0) 70%),
-    radial-gradient(ellipse 700px 300px at 88% -120px, rgba(150,110,235,.22), rgba(150,110,235,0) 70%),
-    linear-gradient(180deg, #E9EBFF 0%, #F0F0FD 32%, #F7F6FC 70%, #FBFAFD 100%);
-  --grao-opacidade: .12;         /* novo: textura design/assets/grao.png por cima do céu */
-  --fundo: #F7F6FC;              /* cor sólida de reserva, para quem não pinta o céu */
+  --ceu:                         /* fundo de toda tela logada, rola junto; lavanda cheio até o fim (ADR-143) */
+    radial-gradient(ellipse 1100px 380px at 46% -150px, rgba(84,76,232,.24), rgba(84,76,232,0) 70%),
+    radial-gradient(ellipse 700px 300px at 88% -120px, rgba(150,110,235,.18), rgba(150,110,235,0) 70%),
+    linear-gradient(180deg, #D9DBFA 0%, #DFE0FA 38%, #E4E3F8 72%, #E7E6F7 100%);
+  --grao-opacidade: .12;         /* textura de grão por cima do céu, só no Claro */
+  --fundo: #E2E2F9;              /* cor sólida de reserva, para quem não pinta o céu (ADR-143) */
   --superficie: #FFFFFF;         /* cartão */
   --superficie-2: #F8F8FC;       /* cabeçalho de tabela, faixa de rodapé do cartão */
   --veu: rgba(21,18,63,.18);     /* novo: o véu atrás do painel lateral e do modal */
@@ -36,14 +38,15 @@
   /* ---------- texto ---------- */
   --texto: #15123F;              /* nomes, títulos, valores (17,6:1 sobre o cartão) */
   --texto-corrido: #2A2750;      /* novo: parágrafo longo, texto clínico (14,0:1) */
-  --suave: #5E617A;              /* meta, legenda, rótulo (6,1:1 sobre o cartão, 5,1:1 no topo do céu) */
+  --suave: #5E617A;              /* meta, legenda, rótulo, dentro de cartão (6,1:1 sobre o cartão) */
+  --suave-fundo: #4F5269;        /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 na luz do topo (ADR-143) */
   --placeholder: #6B6D85;        /* novo (5,1:1) */
 
   /* ---------- linhas ---------- */
   --linha: #E3E2EF;              /* borda de cartão */
   --linha-fina: #EEEDF6;         /* divisória entre linhas de lista */
   --linha-forte: #C4C2D6;        /* novo: borda de botão secundário em foco, pontilhado */
-  --linha-campo: #D6D5E6;        /* novo: borda de campo, de botão secundário e de selo neutro */
+  --linha-campo: #8E8CA4;        /* borda de campo, de botão secundário e de selo neutro: 3:1 (ADR-140; era #D6D5E6, 1,45:1) */
   --linha-livre: #CFCDE0;        /* novo: tracejado do horário livre */
 
   /* ---------- acento (índigo) ---------- */
@@ -61,18 +64,18 @@
   --ok: #2C5A3C;          --ok-fundo: #DDEFE2;                          /* presente, pago, ativa (6,7:1) */
   --ok-forte: #2B7A4B;                                                  /* novo: barra de presença, gráfico */
   --atencao: #7A3A0C;     --atencao-fundo: #FFE9D6;  --atencao-borda: #F0C29C;  --atencao-icone: #C2581A;  /* a cadastrar, pendente (7,3:1) */
-  --erro: #A8281E;        --erro-fundo: #FDECEA;     --erro-texto: #8A2D2D;     /* vencido, erro de campo, excluir */
+  --erro: #A8281E;        --erro-fundo: #FDECEA;     --erro-texto: #8A2D2D;     /* atrasado, erro de campo, excluir */
+  --sobre-erro: #FFFFFF;                                                /* texto no selo vermelho cheio: 7,0:1 (ADR-163) */
   --falta: #8A2D2D;       --falta-fundo: #FAD9DA;    --falta-borda: #F3CACA;    /* novo: faltou (6,4:1) */
   --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;  /* novo: prontuário não escrito (8,2:1) */
   --cancelada: #5A586E;                                                 /* texto riscado: 5,4:1 no lavanda (2026-12-14) */
   --compromisso: #4A4760; --compromisso-fundo: #E0DFE8;                 /* novo: outro compromisso na agenda (6,7:1) */
   --remarcada-borda: #DCDDF3;                                           /* novo */
-  --agendada: #18507F;    --agendada-fundo: #C9E1F7; --agendada-borda: #9EC5EC;   /* ADR-139 (6,3:1) */
   --desligado: #ECE9F2;   --desligado-texto: #8E8BA3;                   /* novo: botão desativado */
 
   /* ---------- frequência do paciente (ADR-109) ---------- */
   --f-semanal: #3F37C4;   --f-semanal-fundo: #ECEBFD;   --f-semanal-traco: #544CE8;
-  --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;   /* verde-azulado (2026-12-14) */
+  --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;   /* verde-azulado (ADR-165) */
   --f-avulso: #1F5F96;    --f-avulso-fundo: #E6F1FB;    --f-avulso-traco: #3E8FD9;
 
   /* ---------- gráficos ---------- */
@@ -88,7 +91,7 @@
   --dock-separador: rgba(207,203,245,.18);
   --dock-borda: rgba(255,255,255,.10);
   --dock-sombra: 0 2px 6px rgba(35,27,113,.20), 0 18px 40px rgba(35,27,113,.30);
-  --dica-fundo: #15123F;          /* balão com o nome do ícone, e dica do "Meu perfil" */
+  --dica-fundo: #15123F;          /* balão com o nome do ícone do dock */
   --dica-texto: #FFFFFF;
   --estrela-clara: #EEEBFF; --estrela-escura: #9C95FF;
   --ouro: #F2CB83; --ouro-escuro: #B07A20;  /* só a estrela e o brilho de "tudo em dia" */
@@ -128,6 +131,14 @@
   --f-titulo: "Newsreader", Georgia, serif;           /* novo: título de página e de seção grande */
   --f-clinico: "Newsreader", Georgia, serif;          /* novo: o que o psicólogo escreve (prontuário, anamnese, folha) */
 
+  /* ---------- tamanhos de texto: seis e só seis, em rem; pesos 400, 500 e 600 (ADR-165) ---------- */
+  --t-apoio: .875rem;     /* 14px: rótulo, legenda, data, dica, cabeçalho de tabela, caminho */
+  --t-texto: .9375rem;    /* 15px: o texto da interface */
+  --t-secao: 1.125rem;    /* 18px: título de seção e de cartão */
+  --t-destaque: 1.375rem; /* 22px: número de destaque */
+  --t-pagina: 1.75rem;    /* 28px: título de página, todo h1, em Newsreader */
+  --t-saudacao: 2.125rem; /* 34px: só o "Olá" do Painel, em Newsreader */
+
   /* ---------- o Bootstrap lê daqui ---------- */
   --bs-body-font-family: var(--f-texto);
   --bs-body-font-size: .9375rem;       /* 15px (era 13,5px) */
@@ -165,12 +176,13 @@
     radial-gradient(1100px 520px at 62% 118%, rgba(122,98,214,.30), rgba(122,98,214,0) 70%),
     radial-gradient(800px 420px at 12% 108%, rgba(70,104,206,.18), rgba(70,104,206,0) 70%),
     linear-gradient(180deg, #06070D 0%, #0A0C18 52%, #15122A 100%);   /* fixo: background-attachment: fixed */
-  --grao-opacidade: .55;
+  --grao-opacidade: 0;           /* sem grão no Noturno: virava estática em tela de alta densidade (ADR-143) */
   --fundo: #0A0C18;
   --superficie: rgba(18,21,31,.74);          /* cartão fosco: usar com backdrop-filter: blur(16px) saturate(115%) */
   --superficie-2: rgba(255,255,255,.025);
   --veu: rgba(0,0,0,.35);
   --texto: #E8EBF2;  --texto-corrido: #D5D8E4;  --suave: #ABB1C2;  --placeholder: #8A90A3;
+  --suave-fundo: #ABB1C2;   /* no Noturno o céu já é escuro: igual ao --suave (ADR-143) */
   --linha: rgba(255,255,255,.07);  --linha-fina: rgba(255,255,255,.05);  --linha-forte: rgba(255,255,255,.22);
   --linha-campo: rgba(255,255,255,.42);  --linha-livre: rgba(255,255,255,.22);   /* 4,1:1 (2026-12-14) */
   --tinta: #929BF5;  --tinta-hover: #A3AAF7;  --tinta-escura: #BAB9F9;  --tinta-clara: #A3AAF7;
@@ -179,12 +191,12 @@
   --ok: #A1E3B7;  --ok-fundo: rgba(80,170,110,.16);  --ok-forte: #3D9C5E;
   --atencao: #FFC9A0;  --atencao-fundo: rgba(240,140,70,.16);  --atencao-borda: rgba(240,140,70,.45);  --atencao-icone: #F29A5E;
   --erro: #F5B1B1;  --erro-fundo: rgba(230,100,100,.14);  --erro-texto: #F5B1B1;
+  --sobre-erro: #0E1024;   /* no Noturno o vermelho é claro: texto escuro, 10,6:1 (ADR-163) */
   --falta: #F5B1B1;  --falta-fundo: rgba(230,90,120,.20);  --falta-borda: rgba(230,100,100,.40);
   --nao-escrito: #F2CB83;  --nao-escrito-fundo: rgba(242,203,131,.14);  --nao-escrito-borda: rgba(242,203,131,.40);
   --cancelada: #9EA3B5;
   --compromisso: #C9CDDA;  --compromisso-fundo: rgba(255,255,255,.14);
   --remarcada-borda: rgba(146,155,245,.35);
-  --agendada: #8CC8EE;  --agendada-fundo: rgba(60,150,230,.22);  --agendada-borda: rgba(60,150,230,.45);
   --desligado: rgba(255,255,255,.08);  --desligado-texto: #7D8296;
   --f-semanal: #BAB9F9;  --f-semanal-fundo: rgba(116,122,237,.18);  --f-semanal-traco: #747AED;
   --f-quinzenal: #9FE1CB; --f-quinzenal-fundo: rgba(29,158,117,.16); --f-quinzenal-traco: #5DCAA5;

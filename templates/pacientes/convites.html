@@ -20,7 +20,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
     <div class="fw-semibold mb-1"><i class="bi bi-check-circle text-success"></i> Link gerado{% if rotulo_do_link %} para {{ rotulo_do_link }}{% endif %}</div>
     <div class="input-group input-group-sm mb-2">
       <input type="text" class="form-control font-monospace" id="link-do-convite" value="{{ link }}" readonly>
-      <button type="button" class="btn btn-primary" id="copiar-link"><i class="bi bi-clipboard"></i> Copiar</button>
+      <button type="button" class="btn btn-primary" id="copiar-link"><i class="bi bi-clipboard"></i> Copiar link</button>
       <a href="{{ whatsapp }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success"><i class="bi bi-whatsapp"></i> WhatsApp</a>
     </div>
     <div class="small text-muted"><strong>Copie agora.</strong> Por segurança o sistema não guarda o link, só uma
@@ -72,7 +72,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
           </td>
           <td class="text-end text-nowrap">
             {% if c.situacao == "respondido" %}
-              <a href="{% url 'pacientes:novo' %}?convite={{ c.pk }}" class="btn btn-sm btn-primary py-0">Revisar e cadastrar</a>
+              <a href="{% url 'pacientes:novo' %}?convite={{ c.pk }}&origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary py-0">Revisar e cadastrar</a>
             {% endif %}
             {% if c.situacao != "cadastrado" %}
               <form method="post" action="{% url 'pacientes:convite_cancelar' c.pk %}" class="d-inline"
@@ -105,7 +105,7 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
     (navigator.clipboard ? navigator.clipboard.writeText(campo.value) : Promise.reject()).catch(function () {
       document.execCommand('copy');
     });
-    botao.innerHTML = '<i class="bi bi-check2"></i> Copiado';
+    botao.innerHTML = '<i class="bi bi-check2"></i> Link copiado';
   });
 })();
 </script>

@@ -61,8 +61,11 @@ mensal mínimo para o Anexo III (6%), e — se o psicólogo digitar o pró-labor
           <label class="form-label small mb-1" for="pro_labore">Seu pró-labore mensal atual</label>
           <div class="input-group">
             <span class="input-group-text">R$</span>
-            <input type="text" inputmode="decimal" class="form-control" id="pro_labore" name="pro_labore"
-                   value="{{ pro_labore_digitado }}" placeholder="ex.: 3000" autocomplete="off">
+            {% comment %}O valor volta já lido (com centavos) e não como veio na URL: a máscara conta centavos primeiro,
+              e um "3000" antigo viraria "30,00" ao abrir a tela.{% endcomment %}
+            <input type="text" inputmode="numeric" data-mascara="valor" class="form-control" id="pro_labore" name="pro_labore"
+                   value="{% if resultado.pro_labore_informado is not None %}{{ resultado.pro_labore_informado|floatformat:2 }}{% else %}{{ pro_labore_digitado }}{% endif %}"
+                   placeholder="0,00" autocomplete="off">
           </div>
         </div>
         <div class="col-auto">

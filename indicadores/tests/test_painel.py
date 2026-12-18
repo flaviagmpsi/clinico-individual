@@ -138,6 +138,25 @@ class AgendaDeHoje(BasePainel):
         self.assertEqual((passou.situacao, passou.cadastrada), ("a cadastrar", False))
         self.assertEqual((vai.situacao, vai.cadastrada), ("prevista", False))
 
+    def test_a_marcada_de_hoje_mora_em_hoje_e_nao_repete_nas_pendencias(self):
+        """ADR-072: a pendência de hoje fica no bloco do dia. A de ontem é pendência."""
+        with contexto.como(self.ana.pk):
+            for dia in (setembro(19), setembro(20)):
+                agenda.cadastrar_avulsa(self.caso_marcos, estado=AGENDADA, inicio=momento(dia, 9),
+                                        agora=AGORA - timedelta(days=3))
+        painel = self.painel()
+        self.assertEqual([timezone.localtime(c.inicio).day for c in painel.pendencias.agendadas], [19])
+
+    def test_a_marcada_para_frente_conta_no_que_falta_e_no_total_do_mes(self):
+        """ADR-142: para a psicóloga, a avulsa marcada é prevista como a da frequência."""
+        antes = self.painel()
+        with contexto.como(self.ana.pk):
+            agenda.cadastrar_avulsa(self.caso_marcos, estado=AGENDADA, inicio=momento(setembro(25), 10),
+                                    valor=Decimal("180"), agora=AGORA)
+        depois = self.painel()
+        self.assertEqual(depois.resumo.sessoes_faltam, antes.resumo.sessoes_faltam + 1)
+        self.assertEqual(depois.receita.receitas_previstas, antes.receita.receitas_previstas + Decimal("180"))
+
     def test_sessao_remarcada_para_hoje_espera_cadastro(self):
         with contexto.como(self.ana.pk):
             agenda.cadastrar_avulsa(self.caso_marcos, estado=REMARCADA, inicio=momento(setembro(14)),

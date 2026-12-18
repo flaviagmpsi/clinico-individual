@@ -74,7 +74,9 @@ class Cadastro(Base):
 class Vencida(Base):
     def test_agendada_que_passou_vira_pendencia(self):
         with contexto.como(self.ana.pk):
-            servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=self.passado())
+            # Marcada quando ainda estava no futuro; agora, sem ninguém dizer como foi, o horário passou.
+            servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=self.passado(),
+                                      agora=self.passado() - timedelta(days=7))
             vencidas = servicos.agendadas_vencidas()
         self.assertEqual(len(vencidas), 1)
         self.assertEqual(vencidas[0].caso_id, self.caso.pk)
@@ -86,7 +88,8 @@ class Vencida(Base):
 
     def test_atualizar_para_presente_tira_da_pendencia(self):
         with contexto.como(self.ana.pk):
-            c = servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=self.passado())
+            c = servicos.cadastrar_avulsa(self.caso, estado=E.AGENDADA, inicio=self.passado(),
+                                          agora=self.passado() - timedelta(days=7))
             servicos.alterar_situacao(c, E.REALIZADA)
             self.assertEqual(servicos.agendadas_vencidas(), [])
         self.assertEqual(Consulta.objetos_todos.get(pk=c.pk).estado, E.REALIZADA)

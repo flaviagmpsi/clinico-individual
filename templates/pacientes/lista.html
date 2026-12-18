@@ -33,7 +33,7 @@ lista e deixa o `?q=` na URL. Sem JavaScript, o botão Buscar continua enviando 
     <a href="{% url 'pacientes:lista' %}{% if situacao == 'encerrados' %}?situacao=encerrados{% endif %}"
        class="limpar-busca"{% if not busca %} hidden{% endif %} title="Limpar busca" aria-label="Limpar busca"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
   </div>
-  <button class="btn btn-outline-primary sem-js">Buscar</button>
+  <button class="btn btn-outline-primary sem-js">Buscar paciente</button>
 </form>
 <div id="resultado-da-busca" aria-live="polite">
 

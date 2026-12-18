@@ -47,7 +47,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
             </form>
             <form method="post" action="{% url 'atendimentos:google_desconectar' %}"
                   data-confirmar="Desligar o envio para o Google?" data-confirmar-texto="O calendário Polaris — Atendimentos sai da sua conta Google, com todos os eventos dele. Sua agenda no Polaris não muda." data-confirmar-botao="Desligar envio">{% csrf_token %}
-              <button class="btn btn-sm btn-outline-secondary">Desligar</button>
+              <button class="btn btn-sm btn-outline-secondary">Desligar envio</button>
             </form>
           </div>
           <p class="small text-muted mt-3 mb-0">Desligar apaga o calendário Polaris — Atendimentos da sua conta Google,
@@ -55,7 +55,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
         {% else %}
           <p class="small text-muted">Desligado. Com esta permissão, o Polaris não vê nem mexe na sua agenda pessoal. Ao ligar, o Google vai pedir permissão para <strong>criar um calendário e cuidar dos eventos dele</strong>. Vale só para o calendário que o Polaris cria, onde ficam suas sessões.</p>
           <form method="post" action="{% url 'atendimentos:google_conectar' %}">{% csrf_token %}
-            <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar</button>
+            <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar envio</button>
           </form>
         {% endif %}
       </div>
@@ -109,7 +109,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
           {% endif %}
           <form method="post" action="{% url 'atendimentos:google_trazer_desligar' %}"
                 data-confirmar="Parar de trazer do Google?" data-confirmar-texto="Os compromissos do Google somem da sua agenda do Polaris. Nada muda no seu Google." data-confirmar-botao="Parar de trazer">{% csrf_token %}
-            <button class="btn btn-sm btn-outline-secondary">Desligar</button>
+            <button class="btn btn-sm btn-outline-secondary">Parar de trazer</button>
           </form>
         {% else %}
           <p class="small fw-semibold mb-1">O que acontece ao ligar</p>
@@ -120,7 +120,7 @@ Polaris, lidos na hora e nunca guardados. Cada chave pede a própria permissão,
             <li>O título dos seus compromissos é lido na hora e <strong>nunca fica guardado</strong> no Polaris.</li>
           </ul>
           <form method="post" action="{% url 'atendimentos:google_trazer_ligar' %}">{% csrf_token %}
-            <button class="btn btn-primary"><i class="bi bi-google"></i> Ligar</button>
+            <button class="btn btn-primary"><i class="bi bi-google"></i> Trazer compromissos</button>
           </form>
         {% endif %}
       </div>

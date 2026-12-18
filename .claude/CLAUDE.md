@@ -3,6 +3,9 @@
 ## Antes de tudo: `continuidade.md`
 Ao começar qualquer conversa sobre o `clinico-individual`, leia `clinico-individual/continuidade.md`: o estado de cada épico, as conversas em paralelo, onde cada uma parou e o que fazer a seguir. Ao fechar um ciclo, atualize as seções 3b a 6 dele no mesmo commit.
 
+## Nenhuma rodada passa por cima de outra
+A Flávia costuma mandar **várias atualizações ao mesmo tempo**, em conversas e branches separadas. Antes de construir qualquer pedido, confira-o contra as ADRs publicadas **e** as rodadas em andamento (`continuidade.md`, seção 3c). Se duas decisões conflitam, mostre os dois lados, com a ADR e a data de cada um, e **ela escolhe** qual vale — nunca "a mais nova vence" por conta própria. Código que diverge de decisão é falha e se conserta. Antes de unir uma branch, confira de novo contra a `main`. Passo a passo: `clinico-individual/claude.md`, seção 0 (ADR-168).
+
 ## Estrutura do workspace
 - `clinico-individual/` — **diretório de trabalho**. Todo commit e push acontece aqui.
 - `hamilton-api/` — repositório de referência de arquitetura (clonado; Django 5.2 + DRF, apps `principais`/`acessorios`, deploy Render). **Somente leitura, nunca alterar.** Ver `hamilton-api/CLAUDE.md` para o mapa da arquitetura base.

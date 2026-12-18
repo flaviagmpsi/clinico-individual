@@ -55,3 +55,6 @@
   .bv .bv-quadro-cel .bv-print { max-height: 42vh; object-fit: cover; object-position: top; }
   .bv footer .btn { min-height: 44px; }
 }
+
+/* A estrela do título na cor da marca (antes em style= no template). */
+.bv header .bi-stars { color: var(--tinta); }

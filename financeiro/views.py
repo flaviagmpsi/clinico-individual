@@ -196,7 +196,7 @@ class EditarPagamento(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
-        contexto.update(pagamento=self.pagamento(), editando=True)
+        contexto.update(pagamento=self.pagamento(), editando=True, origem_url=_origem_de(self.request))
         return contexto
 
     def form_valid(self, form):
@@ -209,8 +209,9 @@ class EditarPagamento(LoginRequiredMixin, FormView):
         messages.success(
             self.request,
             "Recibo marcado como emitido." if emitiu_agora else "Pagamento atualizado.")
+        # ADR-140: volta para onde a pessoa estava (o Painel, nos recibos a emitir); sem origem, o mês do pagamento.
         mes = p.mes_referencia or timezone.localtime(p.consulta.inicio).date()
-        return redirect(_url_do_mes(mes))
+        return redirect(_origem(self.request) or _url_do_mes(mes))
 
 
 class _MensalidadeDoMes(LoginRequiredMixin, View):
@@ -295,5 +296,5 @@ class ExcluirPagamento(LoginRequiredMixin, View):
         # Volta ao mês da **cobrança**, que é onde o pagamento aparece (ADR-092) — e não ao mês em que foi pago.
         mes = pagamento.mes_referencia or timezone.localtime(pagamento.consulta.inicio).date()
         servicos.excluir_pagamento(pagamento)
-        messages.success(request, "Pagamento excluído. A cobrança voltou a ficar em aberto.")
+        messages.success(request, "Pagamento excluído. O valor voltou para A receber.")
         return redirect(_url_do_mes(mes))

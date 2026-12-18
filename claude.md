@@ -1,11 +1,33 @@
 # Contexto de geração de código — Hamilton Individual
 
-Este arquivo é a instrução definitiva para escrever o código do projeto. Ele condensa 22 rodadas
-de planejamento registradas em [complicacoes.md](complicacoes.md) (ADRs), [demandas.md](demandas.md)
+Este arquivo é a instrução definitiva para escrever o código do projeto. Ele condensa as rodadas
+de planejamento e de construção registradas em [complicacoes.md](complicacoes.md) (ADRs), [demandas.md](demandas.md)
 (User Stories) e [documentacao.md](documentacao.md) (arquitetura).
 
 > **Regra de ouro:** quando este arquivo e uma ADR discordarem, **a ADR vence** — ela tem o
 > contexto e o porquê. Este arquivo é resumo operacional, não fonte da verdade.
+
+## 0. Antes de mudar qualquer regra: conferir o conflito (ADR-168)
+
+A Flávia manda pedidos em rodadas, muitas vezes **várias ao mesmo tempo**, em conversas e branches separadas. Uma
+rodada não enxerga a outra, e foi assim que o Polaris acumulou regras que se contradizem (a sessão marcada antes da
+hora, de uma rodada, quebrou o Painel, de outra). Por isso, em toda mudança:
+
+1. **Antes de construir**, liste as decisões que o pedido toca: as ADRs publicadas **e** as das rodadas em andamento
+   (`continuidade.md`, seção "Rodadas em andamento"). Para cada choque, mostre à Flávia os dois lados, com a ADR e a
+   data de cada um. **Quem escolhe a prioridade é ela** — ela quer poder atualizar decisões antigas, mas sabendo quais.
+   Nunca resolva sozinho por "a mais nova vence".
+2. Separe **falha** de **conflito**. Código que faz diferente de uma decisão é falha: conserta-se para seguir a
+   decisão. Duas decisões que dizem coisas diferentes é conflito: pergunta-se antes.
+3. Ao começar a rodada, registre-a em "Rodadas em andamento" no `continuidade.md`: o que muda, as ADRs que cria ou
+   revisa e as áreas que toca. Ao publicar, tire-a de lá.
+4. A ADR nova diz no título o que **revisa** ou **revoga**, e a antiga ganha a marca na mesma entrega. Este arquivo e
+   o `design/POLARIS_DESIGN.md` são atualizados **no mesmo commit** da mudança: resumo velho faz a rodada seguinte
+   construir em cima da regra errada.
+5. **Antes de unir uma branch à `main`**, confira de novo contra o que entrou na `main` desde que ela nasceu. Conflito
+   aparece para a Flávia antes da união.
+6. **Ao fechar**, as três conferências: regras contra regras (ADRs, este arquivo, o guia visual), telas contra o
+   glossário e os componentes (3.2b a 3.2d), e comportamento contra as decisões (código antigo que supõe a regra velha).
 
 ---
 
@@ -56,12 +78,16 @@ outro, em nenhuma hipótese.** Três camadas:
 
 ⚠️ O mecanismo de supervisão / "view-as" do `hamilton-api` é **funcionalidade proibida** aqui.
 
-### 3.2 O sistema não se comunica com pacientes (ADR-039)
-Sem portal do paciente, sem login do paciente, sem envio automático, sem link compartilhável de prontuário
-ou documento. O único destinatário de qualquer coisa que **sai** do sistema é **o próprio psicólogo**.
-Toda feature que proponha falar com o paciente precisa revogar esta ADR antes de existir.
+### 3.2 O sistema não se comunica com pacientes (ADR-039, revisada pela ADR-144)
+Sem portal do paciente, sem login do paciente, sem link compartilhável de prontuário ou documento. Fora as duas
+exceções abaixo, o único destinatário de qualquer coisa que **sai** do sistema é **o próprio psicólogo**.
+Toda feature nova que proponha falar com o paciente precisa revisar esta ADR antes de existir.
 
-**Única exceção (ADR-081): o link de cadastro.** Uma tela pública, de uso único, que só **recebe** — o paciente
+**Exceção da ADR-144: o lembrete por WhatsApp.** Com consentimento registrado por paciente, o Polaris manda a
+confirmação de sessão (Sim/Não) e o aviso de pagamento. Só aviso: nada clínico, nada que o paciente não saiba, e o
+cadastro do que aconteceu continua sendo do psicólogo.
+
+**Exceção da ADR-081: o link de cadastro.** Uma tela pública, de uso único, que só **recebe** — o paciente
 preenche os próprios dados, e a resposta espera no convite até o psicólogo revisar e salvar. A view é anônima,
 corre sob `hamilton_web` e só alcança a linha do próprio convite (`core.db.aplicar_convite` + RLS). Ela **nunca**
 mostra dado de paciente nem toca tabela clínica; quem um dia escrever ali uma consulta a `Paciente` recebe
@@ -179,7 +205,9 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   salvar, a pessoa continua na mesma tela**, com um **aviso no canto e Desfazer** — o sistema nunca muda de tela
   sozinho. Sem JavaScript, o formulário continua como página e **volta para a origem** (nunca redireciona para outra
   tela). No cadastro de sessão **nenhuma opção vem pré-marcada** ("Escolha como foi a sessão") e não há atalho de
-  presença: todo registro passa pelo painel.
+  presença: todo registro passa pelo painel. A exceção é da ADR-142: na avulsa com data **futura**, a situação
+  escondida "Prevista" (`AGENDADA`) é o padrão, para marcar antes da hora ser só salvar; o JavaScript a tira quando a
+  data já passou, e o servidor recusa gravar "Prevista" depois do horário.
   **No celular (ADR-167)** a folha ganha sozinha alça, título e contexto (o `h1` e o `.apoio-titulo` da tela) e ✕, e
   prende no pé o último botão de envio do formulário: a tela **não** precisa escrever nada disso, só manter o título com
   o apoio e o botão final no fim do `<form>`. Fecha puxando ou tocando fora e pergunta antes se algo foi digitado
@@ -197,7 +225,8 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Tema e densidade moram na conta** (Configurações > Aparência): Claro / Noturno / **Seguir o computador**
   (padrão) via `data-bs-theme` no `<html>` **vindo do servidor** para não piscar; **Confortável** (padrão) /
   Compacta via `data-densidade`. O tema todo em rem.
-- **Sem caixa alta na interface**: a `.rotulo` (caixa alta) não se usa nas telas novas; rótulo é frase normal 13px.
+- **Sem caixa alta na interface**: rótulo é frase normal em `--t-apoio` (14px). A classe `.rotulo` continua em uso,
+  mas foi redefinida sem caixa alta e com 14px (`polaris.css`); não a use para outra coisa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
 - **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   **sem faixa fixa no topo**: o Consultor e a pílula da conta (iniciais e nome curto) ficam à direita do cabeçalho, e o
@@ -286,7 +315,7 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 | `core.exportacao` | Folha composta → PDF (`reportlab`) e DOCX (`python-docx`). Não conhece o domínio: quem compõe a folha é o app de origem (ADR-078) |
 | `financeiro` | `Pagamento`; `AjusteDeMensalidade` (valor de um mês trocado por um período, decidido pela psicóloga — ADR-157); `Despesa` em texto livre + `BaixaDeDespesa` (a ocorrência mensal é cálculo — ADR-083); fluxo de caixa por competência |
 | `assinaturas` | Ciclo de vida da conta, Asaas, exportação e descarte. No ar: assinar ou testar 7 dias, com pagamento simulado fora de produção (ADR-094). Depende só de `core` e `contas` |
-| `indicadores` | Painel, aba Estatísticas e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084); `horas.py`, as horas de trabalho de verdade, dia a dia (sessão sempre, compromisso só se for trabalho; feitas, por registrar e pela frente — ADR-161), que entra em Meus horários pelo encaixe `agenda.views.registrar_nos_horarios`. **Só leitura** |
+| `indicadores` | Painel, os blocos de estatística ao lado de cada assunto (Painel, Agenda, Pacientes, Fluxo — ADR-103, que revogou a aba) e as template tags que levam frequência e situação financeira à ficha do paciente (ADR-084); `horas.py`, as horas de trabalho de verdade, dia a dia (sessão sempre, compromisso só se for trabalho; feitas, por registrar e pela frente — ADR-161), que entra em Meus horários pelo encaixe `agenda.views.registrar_nos_horarios`. **Só leitura** |
 | `consultor` | O acervo do Consultor (E10): `Documento` e `Trecho` **globais**, sem dono, com RLS de leitura para todos e escrita só da curadoria (ADR-151); corte por artigo, busca híbrida, curadoria em `/consultor/curadoria/` (superusuária ou conta com `curadora_do_consultor`; a escrita no acervo aceita a marca `hamilton.curadora`, que nenhuma policy de dado de psicólogo conhece — ADR-164). A página da psicóloga (`/consultor/`, botão no topo): `Conversa` e `Pergunta` **com dono** e RLS, resposta conferida por código em `respostas.py` (ADR-154). O vigia (`/consultor/vigiar/`, chamado pelo agendador) confere as fontes oficiais e importa do CNES os CAPS de cada município — só tipo e município, sem endereço; "existe CAPS na cidade" é montado por código, nunca pela IA (ADR-156). Depende de `core`; de `pacientes` lê **só os nomes**, para tirá-los da pergunta; **nunca lê prontuário, ficha nem agenda** (ADR-149) |
 
 ### Regras de dependência
@@ -317,18 +346,25 @@ O vínculo terapêutico, com 1..N pacientes.
 em silêncio. A palavra "Caso" só aparece para quem atende casal. A **pessoa é única** entre
 atendimentos — Maria em terapia individual e Maria no casal são o mesmo cadastro.
 
-### Consulta: só existe quando o psicólogo cadastra (ADR-060)
+### Consulta: só existe quando o psicólogo cadastra (ADR-060, ADR-131, ADR-139, ADR-142)
 
-| Situação (`estado`) | Cobrada | Dispara |
-|---|---|---|
-| `REALIZADA` | Sempre | **prontuário pendente** e **conta a receber** |
-| `FALTA_COBRADA` | Sim | **conta a receber** |
-| `FALTA_REMARCADA` | Não | nada — a sessão nova é cadastrada quando acontecer |
+Seis estados no banco, quatro conceitos na tela ("Como foi a sessão?": Presente, Faltou, Cancelou, Remarcou).
+
+| Situação (`estado`) | Na tela | Cobrada | Quando | Dispara |
+|---|---|---|---|---|
+| `AGENDADA` | **Prevista** | Não | só no futuro | nada; ocupa o horário, guarda o valor digitado; passou sem cadastro = **pendente** |
+| `REALIZADA` | Presente | Sempre | depois de começar | **prontuário pendente** e **conta a receber** |
+| `FALTOU` | Faltou | Sim | depois de começar | **conta a receber** |
+| `CANCELADA_CLIENTE` | Cancelou: o cliente | Escolha ("Cobrar") | antes ou depois | conta a receber, se cobrada |
+| `CANCELADA_PROFISSIONAL` | Cancelou: você | Não | antes ou depois | nada |
+| `REMARCADA` | Remarcou | Não | antes ou depois | com `remarcada_para`, a sessão nova é esperada **só no horário novo** (ADR-158) |
 
 O sistema **nunca grava consulta sozinho**. A frequência prevê sessões por cálculo
 (`atendimentos.servicos.sessoes_previstas`); a prevista vira consulta quando o psicólogo a cadastra, e a que
-passou sem cadastro é **pendente**. Só se cadastra o que já aconteceu. `consulta.cobrada` e `consulta.avulsa`
-são derivados — não crie campo para eles. Consulta de casal é registrada **uma vez**, sem presença por
+passou sem cadastro é **pendente**. A avulsa marcada antes da hora é gravada como `AGENDADA`, mas para quem usa é
+**a mesma prevista** (ADR-142): mesma palavra, mesma cor, mesma pendência, mesma conta no que falta do mês. **Ter
+uma consulta gravada não quer dizer que a sessão aconteceu** — quem conta feitas, horas ou presença olha o estado.
+`consulta.cobrada` e `consulta.avulsa` são derivados — não crie campo para eles. Consulta de casal é registrada **uma vez**, sem presença por
 participante: quem não veio, o psicólogo relata no prontuário (ADR-054).
 
 ### Trilha de auditoria (F-05, ADR-057)
@@ -340,16 +376,18 @@ acrescenta: `hamilton_app` não tem `UPDATE`/`DELETE` nela. Não grave dado clí
 `QuerySet.update()` nem `bulk_create` — esses caminhos não passam pela trilha.
 
 ### Desfecho e grade (ADR-055, ADR-056)
-**Desfecho** encerra o caso: a frequência termina hoje, as consultas futuras agendadas saem e o passado
-fica. Só um desfecho **em aberto** por caso; retomar reabre o mesmo caso. Caso encerrado não aceita
+**Desfecho** encerra o caso: a frequência termina hoje, as sessões marcadas para depois do dia do encerramento
+(`AGENDADA` e o horário novo de uma remarcada) saem da agenda, do Google e dos lembretes, e o passado fica; a tela
+avisa antes quantas saem (ADR-168). Só um desfecho **em aberto** por caso; retomar reabre o mesmo caso. Caso encerrado não aceita
 frequência, consulta nem remarcação — confira com `caso.desfecho_aberto()`. **Grade de horários** avisa e
 nunca bloqueia; a ocupação é derivada da regra aberta de cada caso (quinzenal pesa metade).
 
 ### Frequência (ADR-022, ADR-053, ADR-060)
-A **regra** ("toda terça 15h", semanal ou quinzenal com âncora; paciente avulso não tem regra) só **prevê**
-sessões — nada é materializado. Mudar a frequência vale "desta data em diante": encerra a regra vigente numa
-data e cria outra; o que já foi cadastrado não é tocado. Remarcar não existe: a sessão que não aconteceu é
-cadastrada como falta remarcada, e a nova, como avulsa, quando acontecer.
+A **regra** ("toda terça 15h", semanal ou quinzenal num par fixo de semanas do mês, ADR-146; paciente avulso não
+tem regra) só **prevê** sessões — nada é materializado. Mudar a frequência vale "desta data em diante": encerra a
+regra vigente numa data e cria outra; o que já foi cadastrado não é tocado, e o que o horário antigo só previa pode ser
+descartado (ADR-147). A sessão remarcada é cadastrada como `REMARCADA` (antes ou depois da data, ADR-131), com o
+horário novo se já combinado; a sessão nova é cadastrada quando acontecer.
 
 ### Financeiro
 Modalidade por caso: `MENSAL` (uma cobrança, vence num dia do mês, ADR-059) ou `POR_SESSAO`
@@ -499,7 +537,8 @@ Não construir, não deixar gancho pela metade. Cada um tem ADR explicando por q
 
 ## 12. Antes de escrever código, ler
 
-1. [complicacoes.md](complicacoes.md) — as 39 ADRs, com o porquê de cada decisão.
+1. [complicacoes.md](complicacoes.md) — as ADRs, com o porquê de cada decisão. A seção 0 deste arquivo diz como
+   conferir se um pedido novo conflita com elas.
 2. [demandas.md](demandas.md) — as User Stories, rastreáveis até a ADR de origem.
 3. [perguntas.md](perguntas.md) — o que **ainda não** foi decidido. Se a tarefa esbarrar num item
    aberto, **perguntar**, não decidir sozinho.

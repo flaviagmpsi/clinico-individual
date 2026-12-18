@@ -137,7 +137,8 @@ class Consulta(TenantOwnedModel):
             raise ValidationError("A frequência pertence a outro atendimento.")
         if self.recorrencia_id and self.data_prevista and not self.recorrencia.ocorre_em(self.data_prevista):
             raise ValidationError("Esta data não é uma sessão prevista pela frequência.")
-        if self.valor is not None and not self.cobrada:
+        # A prevista (AGENDADA) ainda não cobra, mas guarda o valor combinado para quando acontecer.
+        if self.valor is not None and not self.cobrada and self.estado != self.Estado.AGENDADA:
             raise ValidationError("Sessão que não entra na cobrança não tem valor.")
         if self.remarcada_para:
             if self.estado != self.Estado.REMARCADA:

@@ -26,6 +26,13 @@ continua pendente.
       <li class="text-warning-emphasis">{{ pendentes }} sess{{ pendentes|pluralize:"ão,ões" }} pendente{{ pendentes|pluralize }} de cadastro
         {{ pendentes|pluralize:"continua,continuam" }} aparecendo. O encerramento não cadastra nada por você.</li>
     {% endif %}
+    {% if marcadas %}
+      {% with n=marcadas|length %}
+      <li class="text-warning-emphasis">{{ n }} sess{{ n|pluralize:"ão marcada,ões marcadas" }} para depois de hoje
+        {{ n|pluralize:"sai,saem" }} da agenda, do Google e dos lembretes:
+        {% for c in marcadas %}{% if c.estado == "REMARCADA" %}{{ c.remarcada_para|date:"d/m H:i" }}{% else %}{{ c.inicio|date:"d/m H:i" }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</li>
+      {% endwith %}
+    {% endif %}
     <li>Tudo o que já foi registrado fica no histórico. Sessões realizadas até aqui: <strong>{{ sessoes }}</strong>.</li>
     <li>{% if individual %}{% generizar paciente "A paciente" "O paciente" paciente.nome %} sai{% else %}Os participantes saem{% endif %} da lista de ativos, a menos que
       {% if individual %}tenha{% else %}tenham{% endif %} outro atendimento em curso. Se voltar, é só retomar.</li>

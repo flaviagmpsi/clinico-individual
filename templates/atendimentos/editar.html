@@ -18,7 +18,7 @@
   Para mudar a data, exclua este cadastro e cadastre de novo.
   {% if consulta.remarcada_para %}
     <div class="mt-1">Remarcada para <strong>{{ consulta.remarcada_para|date:"d/m/Y H:i" }}</strong> —
-      <a href="{% url 'atendimentos:cadastrar_remarcada' consulta.pk %}">cadastrar a sessão nova</a>.</div>
+      <a href="{% url 'atendimentos:cadastrar_remarcada' consulta.pk %}{% if origem_url %}?origem={{ origem_url|urlencode }}{% endif %}">cadastrar a sessão nova</a>.</div>
   {% endif %}
 </div>
 

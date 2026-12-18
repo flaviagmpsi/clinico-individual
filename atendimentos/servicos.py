@@ -328,19 +328,23 @@ def calendario(de: date, ate: date, *, situacao: str = "", duracao: int = 50,
     nessa pergunta. `PREVISTA` é o filtro das esperadas. `do_google` são os compromissos da agenda pessoal
     (`agenda.google_leitura`), lidos por quem chama: a leitura pode falhar, e o recado é da tela.
     """
-    consultas = []
-    if situacao != PREVISTA:
-        achadas = (
-            Consulta.objects.filter(inicio__gte=momento(de, time.min),
-                                    inicio__lt=momento(ate + timedelta(days=1), time.min))
-            .select_related("caso", "recorrencia").prefetch_related("caso__pacientes")
-        )
-        consultas = list(achadas.filter(estado=situacao) if situacao else achadas)
-        # ADR-158: a remarcada com data nova aparece só no destino. Dois cartões da mesma sessão, um no horário
-        # velho e outro no novo, faziam a psicóloga ver duas sessões na semana. Sem data nova, o horário velho é
-        # o único rastro e fica. O filtro "Remarcada" pergunta justamente pelas originais e as mostra.
-        if situacao != Consulta.Estado.REMARCADA:
-            consultas = [c for c in consultas if not so_no_destino(c)]
+    achadas = (
+        Consulta.objects.filter(inicio__gte=momento(de, time.min),
+                                inicio__lt=momento(ate + timedelta(days=1), time.min))
+        .select_related("caso", "recorrencia").prefetch_related("caso__pacientes")
+    )
+    # ADR-142: a avulsa marcada antes da hora (AGENDADA) é uma prevista como a da frequência, e o filtro "Previstas"
+    # traz as duas. Antes ele trazia só as da frequência, e o estado aparecia de novo no menu como "Prevista".
+    if situacao == PREVISTA:
+        achadas = achadas.filter(estado=Consulta.Estado.AGENDADA)
+    elif situacao:
+        achadas = achadas.filter(estado=situacao)
+    consultas = list(achadas)
+    # ADR-158: a remarcada com data nova aparece só no destino. Dois cartões da mesma sessão, um no horário
+    # velho e outro no novo, faziam a psicóloga ver duas sessões na semana. Sem data nova, o horário velho é
+    # o único rastro e fica. O filtro "Remarcada" pergunta justamente pelas originais e as mostra.
+    if situacao != Consulta.Estado.REMARCADA:
+        consultas = [c for c in consultas if not so_no_destino(c)]
     esperadas = []
     if situacao in ("", PREVISTA):
         esperadas = ([("prevista", s) for s in sessoes_previstas(de, ate)]
@@ -406,7 +410,9 @@ def _encerrar(regra: Recorrencia, a_partir_de: date, *, descartar_pendentes: boo
     só se descarta o rabo **não cadastrado** depois da última sessão real."""
     corte = a_partir_de
     if descartar_pendentes:
-        ultima = regra.consultas.aggregate(fim=Max("data_prevista"))["fim"]
+        # Só conta o cadastrado antes da troca. Um cancelamento ou remarcação lançado para depois (ADR-131) não
+        # é "a última sessão real" e escondia as pendentes de antes dele.
+        ultima = regra.consultas.filter(data_prevista__lt=a_partir_de).aggregate(fim=Max("data_prevista"))["fim"]
         corte = min(a_partir_de, ultima + timedelta(days=1)) if ultima else regra.inicio
     if regra.inicio >= corte and not regra.consultas.exists():
         regra.delete()  # nunca chegou a valer e não deixou rastro
@@ -424,7 +430,7 @@ def pendentes_descartaveis(caso: Caso, hoje: date | None = None) -> list[SessaoP
     if regra is None:
         return []
     hoje = hoje or timezone.localdate()
-    ultima = regra.consultas.aggregate(fim=Max("data_prevista"))["fim"]
+    ultima = regra.consultas.filter(data_prevista__lte=hoje).aggregate(fim=Max("data_prevista"))["fim"]
     de = (ultima + timedelta(days=1)) if ultima else regra.inicio
     return [SessaoPrevista(regra, dia) for dia in regra.ocorrencias(de, hoje)]
 
@@ -533,7 +539,12 @@ def _remarcacao(estado: str, remarcada_para: datetime | None) -> datetime | None
 
 
 def _valor_da_sessao(estado: str, cobrada: bool | None, valor: Decimal | None) -> Decimal | None:
-    """O valor **desta** sessão (ADR-070). Sessão que não entra na cobrança não tem valor nenhum."""
+    """O valor **desta** sessão (ADR-070). Sessão que não entra na cobrança não tem valor nenhum.
+
+    A exceção é a marcada antes da hora (AGENDADA): ainda não cobra, mas o valor combinado para ela fica guardado
+    para quando ela acontecer. Antes ele se perdia, e a psicóloga tinha de digitá-lo de novo ao cadastrar."""
+    if estado == Consulta.Estado.AGENDADA:
+        return valor
     return valor if _cobranca(estado, cobrada) else None
 
 
@@ -543,8 +554,17 @@ def modalidade_do_caso(caso: Caso) -> str:
     return participante.modalidade if participante else Paciente.Modalidade.PRESENCIAL
 
 
+def _recusar_prevista_que_passou(estado: str, inicio: datetime, agora: datetime | None) -> None:
+    """Prevista é a sessão que ainda vai acontecer (ADR-139, ADR-142). Depois do horário, o que se cadastra é como
+    foi. Na tela o JavaScript já tira essa escolha; sem ele, a sessão voltava a ser gravada como prevista e
+    continuava pendente."""
+    if estado == Consulta.Estado.AGENDADA and inicio <= (agora or timezone.now()):
+        raise ValidationError("Esta sessão já passou. Escolha como ela foi.")
+
+
 def _cadastrar(consulta: Consulta, agora: datetime | None) -> Consulta:
     _exigir_situacao(consulta.estado)
+    _recusar_prevista_que_passou(consulta.estado, consulta.inicio, agora)
     # ADR-131: remarcação e cancelamento podem ser cadastrados antes da sessão — são decisões da véspera.
     # Presença e falta, não: dependem de a sessão ter acontecido.
     if (consulta.estado in Consulta.EXIGEM_TER_ACONTECIDO
@@ -622,13 +642,14 @@ def alterar_situacao(consulta: Consulta, estado: str, *, cobrada: bool | None = 
                     remarcada_para: datetime | None = None) -> Consulta:
     """Corrige o que foi cadastrado. A data não muda: para isso, exclui-se o cadastro e cadastra-se de novo."""
     cobra = _cobranca(estado, cobrada)
+    _recusar_prevista_que_passou(estado, consulta.inicio, None)
     if estado != Consulta.Estado.REALIZADA:
         _recusar_se_tem_prontuario(consulta, "mudar a situação")
     if not cobra:
         _recusar_se_tem_pagamento(consulta, "deixar de cobrá-la")
     consulta.estado = estado
     consulta.cobrada = cobra
-    consulta.valor = valor if cobra else None
+    consulta.valor = _valor_da_sessao(estado, cobrada, valor)
     consulta.remarcada_para = _remarcacao(estado, remarcada_para or consulta.remarcada_para)
     if modalidade:
         consulta.modalidade = modalidade
@@ -648,6 +669,28 @@ def excluir_consulta(consulta: Consulta) -> None:
 
 # --- Fim do atendimento ----------------------------------------------------------------------------------------
 
+def marcadas_depois_do_encerramento(caso: Caso, data: date, agora: datetime | None = None) -> list[Consulta]:
+    """As sessões marcadas para depois do encerramento: a avulsa marcada antes da hora (AGENDADA) e o horário novo
+    de uma remarcada. A frequência termina sozinha com o desfecho; estas são gravadas e não terminavam, e a sessão
+    seguia na agenda, no Google e no lembrete ao paciente (decisão da Flávia, 2026-12-18). Só o que ainda não começou
+    e cai depois do dia do encerramento: o que já passou fica."""
+    desde = max(agora or timezone.now(), momento(data + timedelta(days=1), time.min))
+    return list(Consulta.objects.filter(
+        Q(estado=Consulta.Estado.AGENDADA, inicio__gte=desde)
+        | Q(estado=Consulta.Estado.REMARCADA, remarcada_para__gte=desde), caso=caso).order_by("inicio"))
+
+
+def _tirar_marcadas(consultas: list[Consulta]) -> None:
+    for consulta in consultas:
+        if consulta.estado == Consulta.Estado.AGENDADA:
+            excluir_consulta(consulta)
+        else:
+            # A remarcação continua no histórico; só o horário novo, que não vai acontecer, deixa de ser esperado.
+            consulta.remarcada_para = None
+            consulta.save()
+            google_sync.ao_salvar(consulta)
+
+
 @transaction.atomic
 def registrar_desfecho(
     caso: Caso,
@@ -660,7 +703,8 @@ def registrar_desfecho(
 ) -> Desfecho:
     """Encerra o atendimento (ADR-049, ADR-055).
 
-    A frequência termina hoje e nenhuma sessão nova é prevista. **O passado fica**: o que foi cadastrado e o que
+    A frequência termina hoje e nenhuma sessão nova é prevista; as marcadas para depois saem da agenda
+    (`marcadas_depois_do_encerramento`). **O passado fica**: o que foi cadastrado e o que
     ficou pendente — o desfecho não cadastra nada no lugar do psicólogo (ADR-052).
 
     Na desistência e na interrupção a iniciativa decorre do tipo; em alta e encaminhamento, é informada.
@@ -676,6 +720,7 @@ def registrar_desfecho(
     desfecho = Desfecho.objects.create(
         caso=caso, tipo=tipo, iniciativa=iniciativa or Desfecho.INICIATIVA_DO_TIPO.get(tipo, ""),
         motivo=motivo, data=data)
+    _tirar_marcadas(marcadas_depois_do_encerramento(caso, data, agora))
 
     for regra in caso.recorrencias.filter(Q(fim__isnull=True) | Q(fim__gt=hoje)):
         if regra.inicio > hoje and not regra.consultas.exists():

@@ -40,3 +40,9 @@
 [data-olho-receita], [data-olho-agenda] { line-height: 1; }
 /* Olhinho da agenda: esconde os nomes dos pacientes de quem olhar o painel junto. */
 .esconder-nomes .nome-paciente { filter: blur(5px); user-select: none; transition: filter var(--rapido); }
+
+/* O aviso de aniversário (antes em style= no template): o bolo na cor de boa notícia, e o ✕ sem cara de botão,
+   na cor do próprio aviso. */
+.aviso-aniversario .icone-aniversario { color: var(--ok-forte); font-size: 1.2rem; }
+.aviso-aniversario .fechar-aniversario { background: none; border: 0; color: inherit; opacity: .8; cursor: pointer; padding: 2px;
+  line-height: 1; align-self: flex-start; }

@@ -28,6 +28,7 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
 
 <form method="post" novalidate>
   {% csrf_token %}
+  {% if origem_url %}<input type="hidden" name="origem" value="{{ origem_url }}">{% endif %}
   {% if form.non_field_errors %}
     <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
   {% endif %}
@@ -130,7 +131,7 @@ dele — nada vira paciente antes deste "Salvar".{% endcomment %}
       campos aparecem, e o texto abaixo continua explicando qual vale para quem.{% endcomment %}
       <div class="form-text small mt-2" data-so-por-sessao>
         Cobrança por sessão vence <strong>no dia da sessão</strong>, e entra no financeiro quando você
-        registra que a sessão aconteceu. O alerta de vencido só aparece três dias depois, para registrar com
+        registra que a sessão aconteceu. O alerta de atrasado só aparece três dias depois, para registrar com
         atraso não pintar de vermelho quem já pagou.
       </div>
       <script>

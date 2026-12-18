@@ -1,5 +1,10 @@
 # Polaris · guia do redesign
 
+> **Atualizado em 2026-12-18** com o que as ADR-142 a 167 mudaram depois da ADR-140. Precedência: a ADR mais nova
+> vence a mais antiga, a ADR vence o `claude.md`, o `claude.md` vence este guia, e o que vai ao ar são os valores do
+> `:root` de `static/css/polaris.css`. Quando duas decisões conflitam, quem escolhe a prioridade é a Flávia; o
+> conflito é listado antes de construir.
+
 Outubro de 2026. Desenho fechado no canvas de design, sem tocar no sistema. Este guia é o que o código precisa
 seguir, e `tokens.css` tem os valores. Os nomes `telas/...` e `fontes/...` que aparecem aqui são as imagens e as
 pranchetas do canvas de design: quem implementa não as recebe. A usuária compara as capturas de cada etapa com o
@@ -15,9 +20,12 @@ https://claude.ai/code/artifact/5ff57f4c-12ea-4e83-a3f8-c94626b69446
 
 ## 1. As decisões que guiam tudo
 
-1. **Céu claro com luz índigo no topo.** Toda tela logada tem o mesmo fundo: degradê lavanda que clareia até
-   quase branco, com uma luz índigo vinda de cima. O fundo rola com a página (no Noturno, fica fixo).
-2. **Cartões brancos com sombra suave**, sobre o céu. Textura de grão por cima de tudo, quase invisível.
+1. **Céu claro com luz índigo no topo.** Toda tela logada tem o mesmo fundo: degradê lavanda **cheio até o fim**
+   (não clareia para branco; ADR-143), com uma luz índigo vinda de cima e uma **poeira de estrelas no alto** (Claro e
+   Noturno), atrás de tudo, que some ao descer e nunca pisca nem se mexe. O fundo rola com a página (no Noturno, fica
+   fixo).
+2. **Cartões brancos com sombra suave**, sobre o céu. No Claro, textura de grão por cima de tudo, quase invisível; o
+   Noturno não tem grão (ADR-143).
 3. **Índigo é a marca.** Cor forte só no que pede ação (botão principal, item ativo) ou no que tem significado
    (situação da sessão, do pagamento, do prontuário). O resto é tinta e cinza azulado.
 4. **Cadastrar e registrar acontece num painel lateral**, por cima da tela onde a pessoa está. Ao salvar, o painel
@@ -36,7 +44,8 @@ https://claude.ai/code/artifact/5ff57f4c-12ea-4e83-a3f8-c94626b69446
 
 ## 2. Cor
 
-Os valores completos, com o Noturno, estão em `tokens.css`. Os nomes seguem os de `_tema.html`; o papel de cada
+Os valores completos, com o Noturno, estão em `tokens.css` (o que vai ao ar é o `:root` de
+`static/css/polaris.css`, para onde o tema saiu do `_tema.html` na ADR-165). Os nomes seguem os de lá; o papel de cada
 um não mudou (`--tinta` continua sendo o acento, e a cor do texto continua sendo `--texto`).
 
 ### 2.1 Base (Claro)
@@ -49,9 +58,10 @@ um não mudou (`--tinta` continua sendo o acento, e a cor do texto continua send
 | Texto principal (nomes, títulos, valores) | `--texto` | #15123F |
 | Texto corrido e clínico | `--texto-corrido` | #2A2750 |
 | Texto secundário | `--suave` | #5E617A |
+| Texto secundário direto sobre o céu, fora de cartão (caminho, apoio do título; ADR-143) | `--suave-fundo` | #4F5269 |
 | Borda de cartão | `--linha` | #E3E2EF |
 | Divisória | `--linha-fina` | #EEEDF6 |
-| Borda de campo e botão secundário | `--linha-campo` | #D6D5E6 |
+| Borda de campo e botão secundário (3:1; ADR-140) | `--linha-campo` | #8E8CA4 |
 | Acento | `--tinta` | #544CE8 |
 | Link | `--link` | #450CB0 |
 | Lavado de seleção | `--tinta-fundo` | #F0F0FF |
@@ -64,24 +74,25 @@ Cada situação aparece sempre com **ícone e palavra**, nunca só com cor.
 | Situação | Fundo | Texto | Borda | Ícone | Onde |
 |---|---|---|---|---|---|
 | Presente, pago, ativa | #DDEFE2 | #2C5A3C | igual ao fundo | ✓ | agenda, painel, financeiro, assinatura |
-| A cadastrar, pendente | #FFE9D6 | #7A3A0C | #F0C29C | relógio/alerta #C2581A | agenda, painel, financeiro |
+| A cadastrar, pendente (só agenda e sessão; "pendente" não é palavra do dinheiro, ADR-163) | #FFE9D6 | #7A3A0C | #F0C29C | relógio/alerta #C2581A | agenda, painel |
 | Faltou | #FAD9DA | #8A2D2D | #F3CACA | × | agenda, painel |
-| Vencido | #FDECEA | #8A2D2D | barra de 3px #A8281E à esquerda | triângulo | painel, financeiro |
+| Atrasado (era "Vencido"; ADR-163) | #FDECEA | #8A2D2D | barra de 3px #A8281E à esquerda | triângulo | painel, financeiro. No cartão de paciente, selo cheio `.selo-atrasado`: fundo #A8281E, texto `--sobre-erro` #FFFFFF (7,0:1) |
 | Vence hoje | sem fundo | #15123F | barra de 3px #C2581A à esquerda | relógio | financeiro |
-| Cancelada | transparente | #66647A riscado | #E3E2EF | nenhum | agenda |
-| Prevista | #FFFFFF | #15123F | #DCDDF3 | nenhum | agenda |
+| A receber (dinheiro; ADR-163) | como o selo neutro | | | ampulheta | financeiro |
+| Cancelada | transparente | #5A586E riscado (ADR-165) | #E3E2EF | nenhum | agenda |
+| Prevista (pela frequência ou avulsa cadastrada antes da hora; ADR-142) | #FFFFFF | #15123F | #DCDDF3 | nenhum | agenda |
 | Próxima | #F0F0FF | #15123F | #C9CDF7 (no Painel, barra de 3px #544CE8 à esquerda) | palavra "próxima" em #450CB0 | agenda, painel |
 | Remarcada | #FFFFFF | #15123F | #DCDDF3 | círculo, "remarcada de dd/mm" | agenda |
-| Agendada (consulta avulsa marcada antes, ADR-139) | #C9E1F7 | #18507F | #9EC5EC | calendário com ✓, palavra "agendada" | agenda, cadastro avulso |
-| Agendada que passou sem atualizar | igual a "A cadastrar" | igual a "A cadastrar" | igual a "A cadastrar" | relógio, "agendada · atualizar" | agenda; no Painel, pendência "sessões agendadas para atualizar" |
+| Prevista que passou sem cadastro (também a avulsa marcada antes) | igual a "A cadastrar" | igual a "A cadastrar" | igual a "A cadastrar" | relógio, "pendente · cadastrar" | agenda; no Painel, uma pendência só: "N sessões previstas esperando cadastro" (ADR-142) |
 | Livre | transparente | #66647A | tracejado 1,5px #CFCDE0 | nenhum | agenda, novo paciente |
-| Outro compromisso | #E0DFE8 | #4A4760 | igual ao fundo | nenhum | agenda, meus horários |
+| Outro compromisso | #E0DFE8 | #4A4760 | igual ao fundo | nenhum | agenda, seus horários |
 | Não escrito (prontuário) | #FBEFC9 | #5C4209 | #EBCF86 | nenhum | prontuários |
 | Selo neutro | transparente | #5E617A | #DDDCEB | conforme o caso | geral |
 
 **Medido como pede a regra do `claude.md` (seção 3.2b, que veio da ADR-110):** estados que precisam se distinguir de
 relance ficam a ΔE de pelo menos 10. Entre os preenchimentos da agenda (prevista, a cadastrar, presente, faltou,
-outro compromisso, agendada), a menor distância é **ΔE 10,6** no Claro (agendada e outro compromisso) e **ΔE 11,0**
+outro compromisso e a antiga agendada, que a ADR-142 tirou), a menor distância medida em outubro foi **ΔE 10,6** no
+Claro (agendada e outro compromisso) e **ΔE 11,0**
 no Noturno (Lab, distância euclidiana;
 no Noturno, a cor já composta sobre o cartão). Presente e prevista ficam a 11,8: perto do 11,1 que a ADR-110 achou
 pouco para a paleta antiga. Aqui elas também se separam pela borda (prevista tem, presente não), pelo ícone ✓ e pela
@@ -95,8 +106,10 @@ estava no canvas antes deste pacote: presente (#EAF3EC → #DDEFE2), faltou (#FB
 | Frequência | Traço (faixa no bloco, gráfico) | Texto | Fundo da inicial |
 |---|---|---|---|
 | Semanal | #544CE8 | #3F37C4 | #ECEBFD |
-| Quinzenal | #C98A2B | #7A5410 | #FBF0DC |
+| Quinzenal (verde-azulado desde a ADR-165; era laranja #C98A2B) | #1D9E75 | #0F6E56 | #E1F5EE |
 | Avulso | #3E8FD9 | #1F5F96 | #E6F1FB |
+
+O gráfico por frequência usa os mesmos traços desta tabela (`--f-*-traco`).
 
 ### 2.4 Gráficos
 
@@ -111,21 +124,22 @@ rótulo de valor direto na barra quando couber, dica ao passar o mouse.
 |---|---|
 | Texto #15123F sobre cartão | 17,6:1 |
 | Texto corrido #2A2750 sobre cartão | 14,0:1 |
-| Suave #5E617A sobre cartão / sobre o topo do céu | 6,1:1 / 5,1:1 |
+| Suave #5E617A sobre cartão | 6,1:1 |
+| Suave sobre o céu: `--suave-fundo` #4F5269 no ponto mais escuro da luz do topo (ADR-143) | 4,6:1 |
 | Link #450CB0 sobre cartão | 10,9:1 |
 | Branco sobre botão #544CE8 | 5,9:1 |
 | Placeholder #6B6D85 sobre campo | 5,1:1 |
-| Presente / a cadastrar / faltou / vencido | 6,7 / 7,3 / 6,4 / 7,4:1 |
-| Não escrito / outro compromisso / cancelada | 8,2 / 6,7 / 5,7:1 |
-| Semanal / quinzenal / avulso (texto sobre fundo) | 7,0 / 6,0 / 5,9:1 |
+| Presente / a cadastrar / faltou / atrasado | 6,7 / 7,3 / 6,4 / 7,4:1 |
+| Não escrito / outro compromisso / cancelada (#5A586E sobre o lavanda) | 8,2 / 6,7 / 5,4:1 |
+| Semanal / quinzenal / avulso (texto sobre fundo) | 7,0 / 5,5 / 5,9:1 |
 | Ícone do dock / item ativo | 9,2 / 9,7:1 |
 | Aviso flutuante / "Desfazer" | 17,6 / 9,6:1 |
 | Noturno: texto / suave / link sobre cartão | 15,3 / 8,5 / 9,9:1 |
 | Noturno: texto escuro sobre botão #929BF5 | 7,4:1 |
 
-A borda de campo (#D6D5E6, 1,45:1) não passa dos 3:1 sozinha; o campo se reconhece também pela sombra interna
-e pelo rótulo acima. Se a regra de 3:1 para borda de controle for mantida à risca, escurecer para #8E8CA4 (3,3:1 sobre
-o cartão, 3,0:1 sobre o fundo).
+A borda de campo é **#8E8CA4** (decisão da ADR-140: cumpre 3:1 sobre o cartão, 3,3:1; o #D6D5E6 do desenho dava
+1,45:1). Direto sobre o céu mais cheio da ADR-143 ela dá 2,56:1, e fica assim (decisão da ADR-165: o campo é branco,
+e o branco já o separa do céu). No Noturno, `rgba(255,255,255,.42)`, 4,1:1 (ADR-165).
 
 ---
 
@@ -138,22 +152,29 @@ Duas famílias, carregadas do Google Fonts (link no topo de `tokens.css`). A Bit
 - **Newsreader** só em dois lugares: títulos de página e de seção grande, e o que a psicóloga escreve (prontuário,
   anamnese, notas, a folha dos documentos).
 
+**Seis tamanhos e três pesos, e só eles** (ADR-165, em rem para a densidade Compacta): `--t-apoio` 14px ·
+`--t-texto` 15px · `--t-secao` 18px · `--t-destaque` 22px · `--t-pagina` 28px · `--t-saudacao` 34px; pesos 400, 500
+e 600 (`strong` e `b` são 600, nada de 700). Tamanho fora da escala não entra: o que não couber corta com "…" e mostra
+inteiro ao passar o mouse. Exceções de propósito: ícone, folha impressa/PDF, nome do item no dock do celular (12px) e
+campo no celular (16px). **Uma linha, um estilo:** o complemento de um título desce para `.apoio-titulo`, e a unidade
+de um número vira `.rotulo-numero` embaixo dele.
+
 | Uso | Família | Tamanho | Peso | Outros |
 |---|---|---|---|---|
-| Título de página ("Olá, Marina", "Financeiro · outubro de 2026") | Newsreader | 38 a 40px | 500 | entrelinha 1,1; −0,01em |
-| Título de seção grande ("Como a clínica funcionou em outubro") | Newsreader | 26 a 28px | 500 | |
-| Título de painel lateral e de modal | Newsreader | 26px | 500 | |
-| Título de cartão ("Hoje", "Pendências") | Figtree | 17px | 600 | |
-| Número de destaque (R$ 6.880,00, 87%) | Figtree | 32 a 44px | 600 | −0,02em, tabular |
+| Saudação do Painel ("Olá, Marina"), só ela | Newsreader | 34px (`--t-saudacao`) | 500 | |
+| Título de página, todo `h1` ("Financeiro") | Newsreader | 28px (`--t-pagina`) | 500 | −0,01em; o mês desce para `.apoio-titulo` |
+| Título de seção ("Como a clínica funcionou em outubro") | Newsreader | 18px (`--t-secao`) | 500 | |
+| Título de painel lateral e da folha do celular | Newsreader | 22px (`--t-destaque`) | 500 | |
+| Título de cartão ("Hoje", "Pendências") | Figtree | 18px (`--t-secao`) | 600 | |
+| Número de destaque (R$ 6.880,00, 87%) | Figtree | 22px (`--t-destaque`) | 600 | −0,02em, tabular |
 | Corpo | Figtree | 15px | 400 | entrelinha 1,5 |
 | Nome em lista | Figtree | 15px | 500 | |
 | Botão | Figtree | 15px (14px no compacto) | 600 | |
-| Secundário, meta | Figtree | 13,5 a 14px | 400 | `--suave` |
-| Legenda, rótulo de campo | Figtree | 13px | 500 | `--suave` |
-| Texto clínico (campo de escrita) | Newsreader | 18px | 400 | entrelinha 1,6 |
+| Secundário, meta, legenda, rótulo de campo, cabeçalho de tabela, caminho | Figtree | 14px (`--t-apoio`) | 400 a 500 | `--suave` (sobre o céu, `--suave-fundo`) |
+| Texto clínico (campo de escrita) | Newsreader | 18px | 400 | entrelinha 1,6; para ler e escrever, `.leitura-clinica` (~70 caracteres por linha) |
 
-Sem caixa alta na interface nova. A classe `.rotulo` do tema atual (caixa alta, 11px) deixa de ser usada nas telas
-redesenhadas; os rótulos viram frase normal em 13px. **Cuidado com o nome:** no HTML das pranchetas, o balão com o
+Sem caixa alta na interface nova. A classe `.rotulo` existe ainda, mas agora é frase normal: 14px, peso 500,
+`--suave`, sem caixa alta (ADR-165). **Cuidado com o nome:** no HTML das pranchetas, o balão com o
 nome do ícone do dock usa a classe `rotulo`; no código, dar outro nome (por exemplo `.dock-nome`) para não colidir
 com a `.rotulo` que já existe.
 
@@ -179,22 +200,29 @@ que acompanha a rolagem (`position: sticky; top: 16px`). Fundo em degradê índi
 De cima para baixo: a estrela do Polaris (leva ao Painel), separador, Painel e Pacientes, separador, Agenda,
 Prontuários e Financeiro. Cinco entradas, como na ADR-105.
 
-- Cada item é um quadrado de 48px com canto de 14px e ícone de 22px (traço 1,75, pontas redondas).
+- Cada item é um quadrado de 48px com canto de 14px. Os ícones são **Material Symbols Rounded** (`.simbolo`), cheios
+  na tela em que se está e vazados e finos nas outras; a fonte carrega só os ícones listados em `icon_names` no
+  `_tema.html`. O Painel é a estrela da marca em SVG no `_barra.html` (ADR-163, que revê os SVGs desenhados para o
+  dock em `fontes/Painel.dc.html`).
 - **Não expande.** Ao passar o mouse ou receber foco pelo teclado, aparece ao lado do ícone um balão com o nome
-  (fundo #15123F, texto branco, 13,5px peso 600, canto 9px, com uma pontinha). Entra em 120ms, deslizando 4px.
+  (`.dock-nome`: fundo #15123F, texto branco, 14px peso 600, canto 9px, com uma pontinha). Entra em 120ms, deslizando 4px.
 - Item da seção atual: fundo #3A30A8, ícone branco, `aria-current="page"`.
-- Os SVGs dos ícones e da estrela estão em `fontes/Painel.dc.html`, no `<nav aria-label="Seções">`, prontos para
-  copiar para `_barra.html`.
 - No celular, o dock deita e vai para baixo da tela, com o nome sempre visível (seção 14).
 
-**Topo.** 48px de altura, sem fundo próprio (é o céu). À esquerda, o caminho: seção como link, depois a página
-(ADR-088). À direita, a conta (ADR-105): avatar com as iniciais (fundo #E9E8FD, letra #3F37C4), nome em peso 600 e
-"CRP rr/nnnnn" em `--suave`, saído da conta. Ao passar o mouse, balão "Meu perfil" abaixo, fora do fluxo. Ao lado,
-o ícone de ajustes leva a Configurações.
+**Cabeçalho da página, sem faixa fixa no topo** (ADR-165, que revê a ADR-088 e a moldura da ADR-140). O cabeçalho
+mora no `base.html` (`.topo-pagina`), sem fundo próprio (é o céu): o título é a primeira linha da página, e à direita
+ficam os botões da tela, o Consultor e a **pílula da conta** (avatar com as iniciais e o nome curto). Nas telas de
+dentro, o caminho fica em cima do título ("Pacientes › {nome} › Anamnese", níveis anteriores clicáveis, em
+`--suave-fundo`). A tela preenche `titulo_pagina`, `acoes_pagina` e `caminho` e **não escreve `<h1>` próprio**. No
+computador largo fica tudo numa linha; em tela média e no celular os botões descem para a linha de baixo. Ao rolar,
+uma **barra compacta** desce com o título menor, o ícone do Consultor e o avatar. A pílula abre o **menu da conta**
+(`components/_conta.html`): nome, CRP sempre vindo da conta, **Seu perfil** (ADR-166), Tema, Configurações e Sair da
+conta. O Painel troca o cabeçalho inteiro (linha de marca e saudação).
 
-**Faixa da rodada de testes** (ADR-114). Logo abaixo do topo, em toda tela: fundo #F0F0FF, borda #E1E0F5,
-canto 12px, ícone de frasco, texto 14px. A faixa do prazo do teste grátis (ADR-094) não foi desenhada à parte:
-usar o mesmo componente, com o link "Assinar".
+**Faixa da rodada de testes** (ADR-114). **No pé da página** (emenda de 2026-12-01 à ADR-114), em toda tela: fundo
+#F0F0FF, borda #E1E0F5, canto 12px, ícone de frasco, texto 14px; **fecha com "Entendi"** e não volta naquele
+navegador (ADR-163). A faixa do prazo do teste grátis (ADR-094) não foi desenhada à parte: usar o mesmo componente,
+com o link "Assinar".
 
 ---
 
@@ -207,19 +235,24 @@ Folhas de referência: `telas/20-componentes-botoes-campos.png` e `telas/21-comp
 | Tipo | Aparência | Uso |
 |---|---|---|
 | Principal | fundo #544CE8, texto branco, sombra de botão | uma por área: Salvar, Cadastrar sessão, Registrar pagamento |
-| Secundário | fundo branco, borda #D6D5E6, texto #15123F | Cancelar, Remarcar ou cancelar, Escrever |
+| Secundário | fundo branco, borda #8E8CA4, texto #15123F | Cancelar, Remarcar ou cancelar, Escrever |
 | Discreto | só texto #450CB0 | Ver agenda, Corrigir, Ver pacientes |
 | Perigo | fundo branco, borda #EBC3BE, texto #A8281E; confirmado: fundo #A8281E | Excluir |
-| Só ícone | 44×44, secundário, com `aria-label` | menu de mais opções |
+| Só ícone | `.btn-icone`, quadrado de 36px (44px no celular), secundário, sempre com `title` e `aria-label` | menu de mais opções |
 
-Altura 44px (36 a 40px no compacto ou dentro de lista), preenchimento lateral 18 a 20px, canto 10px, peso 600.
+**Dois tamanhos** (ADR-165): `.btn` tem 36px (cabeçalho, cartão, tabela, filtro); `.btn-grande` tem 44px (o botão
+final de formulário e de folha lateral, com o Cancelar ao lado; 40px no compacto). No celular todo botão tem 44px.
+Um botão cheio por área; Cancelar no rodapé é contorno, no cabeçalho é só texto; o rótulo diz verbo e objeto
+("Salvar paciente"). Preenchimento lateral 18 a 20px, canto 10px, peso 600.
 Estados: mouse em cima #4A42DA e sobe 1px com sombra maior; pressionado #3F37C4 e escala 0,98; foco pelo teclado
 com anel duplo (2px branco + 2px índigo); desativado #ECE9F2 com texto #8E8BA3; carregando #6C65EC com
 indicador girando e o texto no gerúndio ("Salvando").
 
 ### Campos
 
-44px de altura, canto 10px, borda 1px #D6D5E6, sombra interna leve, texto 15px. Rótulo acima, 13px peso 500.
+44px de altura, canto 10px, borda 1px #8E8CA4, sombra interna leve, texto 15px (16px no celular). Rótulo acima,
+14px peso 500. Instrução vai na ajuda embaixo do campo, não no placeholder (ADR-166). Menu suspenso diz "Selecione"
+no vazio (ADR-165).
 Foco: borda 2px #544CE8 e anel de 4px em índigo a 14%. Erro: borda #A8281E e mensagem abaixo com ícone, dizendo
 o que fazer ("O CPF tem 11 números. Faltou um."). Campo que pode ficar vazio leva "(opcional)" ao lado do rótulo;
 **sem asterisco**. Campo de escrita clínica: Newsreader 18px, canto 12px, preenchimento 14px 16px.
@@ -228,23 +261,27 @@ o que fazer ("O CPF tem 11 números. Faltou um."). Campo que pode ficar vazio le
 
 - Caixa de seleção e opção única: 20px, índigo quando marcadas.
 - Interruptor: 44×26, índigo ligado, #DCD8E4 desligado. Usado em Configurações.
-- Segmentado: trilho #EEEDF6, opção ativa em cartão branco com sombra leve (Online/Presencial, Mês/Ano, tema).
+- Segmentado (`.segmentado`, um só para tudo; ADR-165): trilho #EEEDF6, opção ativa em cartão branco com sombra leve
+  (Online/Presencial, Mês/Ano, tema). Filtro que muda a URL são links com `aria-current` e a contagem em `.conta`;
+  pergunta de formulário de 2 ou 3 opções usa o widget `core.formularios.Segmentado`.
+- Escolha de 3 ou 4 opções tocada na folha do celular: `.escolha-em-botoes` (a forma de pagamento; ADR-167).
 - Opção grande (painel lateral): cartão com borda #DDDCEB, ícone em quadradinho colorido, selecionada com
   contorno interno de 2px índigo e fundo #F0F0FF. Usada em "Como foi a sessão?" e na pergunta do recibo.
 - Chips de catálogo (abordagens, ADR-107): pílulas com borda, marcadas com ✓ e fundo #F0F0FF.
 
 ### Selos
 
-Pílula com preenchimento de 4px 10px, 13px peso 600, com ícone de 12px quando houver. Cores da seção 2.2.
+Pílula com preenchimento de 4px 10px, 14px peso 600, com ícone de 12px quando houver. Cores da seção 2.2. A cobrança
+tem quatro selos: Pago · A receber · Vence hoje · Atrasado (ADR-163).
 
 ### Cartão
 
-Branco, borda #E3E2EF, canto 14px, sombra leve. Cabeçalho com título 17px peso 600 e, à direita, a ação discreta
+Branco, borda #E3E2EF, canto 14px, sombra leve. Cabeçalho com título 18px peso 600 e, à direita, a ação discreta
 ("Ver agenda"). Cartão inteiro clicável ganha a sombra de hover e sobe 1px.
 
 ### Lista e tabela
 
-Linhas de 56 a 64px separadas por #EEEDF6. Cabeçalho de tabela em #F8F8FC, 13px `--suave`, sem caixa alta.
+Linhas de 56 a 64px separadas por #EEEDF6. Cabeçalho de tabela em #F8F8FC, 14px `--suave`, sem caixa alta.
 Hora e valor em tabular. Linha sob o mouse: fundo índigo a 6%. A ação da linha fica à direita, alinhada; só a
 ação que pede atenção é botão principal (por exemplo "Cadastrar sessão" na sessão que já passou).
 
@@ -252,14 +289,15 @@ ação que pede atenção é botão principal (por exemplo "Cadastrar sessão" n
 
 O padrão de todo cadastro e registro. Flutua a 12px das bordas da janela, canto 18px (20px no largo), sombra
 flutuante, véu #15123F a 18% atrás. Largura 460px; 760px para o cadastro de paciente. Cabeçalho com título em
-Newsreader 26px e uma linha de contexto ("Otávio Siqueira Melo · hoje, 14:00 · presencial"), botão de fechar.
+Newsreader 22px e uma linha de contexto ("Otávio Siqueira Melo · hoje, 14:00 · presencial"), botão de fechar.
 Rodapé fixo com Cancelar e a ação principal; a ação fica desativada até a escolha obrigatória ser feita, e o
 rodapé diz o que falta ("Escolha como foi a sessão"). Fecha com Esc, com o fechar e clicando no véu; o foco vai para
 o primeiro campo ao abrir e volta para o botão que abriu ao fechar.
 
 Painéis desenhados: Cadastrar sessão (no Painel; na Agenda do computador abre o mesmo painel, sem prancheta
-própria), Novo paciente, Registrar pagamento (Financeiro e ficha), Nova despesa, Novo ganho. Em Meus horários,
-adicionar horário e compromisso são formulários no próprio cartão, não painéis.
+própria), Novo paciente, Registrar pagamento (Financeiro e ficha), Nova despesa, Novo ganho. Em Seus horários,
+adicionar horário e compromisso são formulários no próprio cartão, não painéis: recolhidos atrás de "+ Horário
+livre" e "+ Fora da clínica" (`details.recolhido`), abrem já preenchidos pelo clique na grade (ADR-163).
 
 ### Aviso flutuante (toast) com Desfazer
 
@@ -271,7 +309,15 @@ nome: "Sessão de Otávio cadastrada: presente", "Cadastro de Ana salvo" (com "A
 
 Modal de 420px no centro, título em Newsreader com a pergunta ("Excluir Clara Vidal Prado?"), o que acontece em uma frase,
 campo para escrever o primeiro nome, e os botões "Manter paciente" (secundário) e "Excluir" (perigo cheio).
-Para ações reversíveis não há modal: faz e oferece Desfazer.
+Para ações reversíveis não há modal: faz e oferece Desfazer. **Nada de `confirm()` do navegador** (ADR-165): a
+janela é o `<dialog>` do `base.html`, ligado por `data-confirmar` (a pergunta), `data-confirmar-texto` (a
+consequência) e `data-confirmar-botao` (o nome da ação, nunca "OK"), com o foco no Cancelar; Esc fecha.
+
+### Zona de perigo
+
+O que não se desfaz (arquivar, excluir) fica numa `.zona-de-perigo` no fim da tela, de borda vermelha, nunca nos
+atalhos do dia a dia; Excluir em contorno vermelho, desativado com o motivo escrito quando há guarda obrigatória
+(ADR-163).
 
 ### Modal de aviso do dia
 
@@ -283,7 +329,17 @@ linha de apoio e "Fechar". Aparece uma vez por dia. Ver `telas/01-painel-anivers
 Vazio: ícone simples em quadrado lavado, título em Newsreader 22px, uma linha que diz o próximo passo e a ação.
 "Tudo em dia" usa só a estrela, com brilho dourado. Carregando: blocos cinza-lavanda no formato do conteúdo, sem
 girador de página inteira. Erro: ícone em quadrado vermelho claro, título que diz o que não carregou, frase que
-tranquiliza ("Seus dados estão guardados") e "Tentar de novo".
+tranquiliza ("Seus dados estão guardados") e "Tentar de novo". Desde a ADR-165: páginas próprias de erro
+(`_erro.html`, que não toca o banco), a faixa `.faixa-conexao` quando cai a conexão, `.falha-de-pedido` com "Tentar de
+novo" no pedido por fetch que falha, e `.espera-da-ia` (faixa que anda sem porcentagem, relógio e Cancelar).
+
+### Peças que vieram depois do desenho
+
+As rodadas de UX (ADR-163, 165, 167) e a agenda do Google (ADR-160) trouxeram peças que não estão nas pranchetas:
+`.cabeca-secao`, `.lista-atalhos`, `.receita-do-mes`, a ajuda `(?)` do título, `_tudo_em_dia.html`, a escala de
+gravidade do cartão de paciente, `.alterna-periodo`, `.com-controles`, `details.recolhido`, `.grade-semana`,
+`.lista-horas`, o cartão do Google, a marca de conflito, o selo de dia inteiro e `.alvo-de-toque`. A descrição de cada
+uma mora na seção 3.2b do `claude.md`, e o exemplo vivo, na vitrine `/vitrine/`.
 
 ### Calendário
 
@@ -298,7 +354,7 @@ Mês em grade de 7 colunas, título em Newsreader, dia de hoje com contorno índ
 |---|---|
 | Hover de botão, link, item | cor em 120ms |
 | Cartão clicável | sombra e 1px para cima em 180ms |
-| Balão do dock e "Meu perfil" | opacidade em 120ms, desliza 4px em 160ms |
+| Balão do dock | opacidade em 120ms, desliza 4px em 160ms |
 | Painel lateral | opacidade 160ms; desliza de fora da tela, pela direita, em 280ms com a curva `cubic-bezier(.2,.8,.2,1)` |
 | Véu | opacidade em 220ms |
 | Aviso flutuante | opacidade 200ms, sobe 16px em 260ms com a mesma curva |
@@ -312,8 +368,9 @@ Ver `fontes/Movimento.dc.html` no canvas para sentir os tempos.
 
 ## 8. Noturno
 
-Céu noturno em degradê (fixo na rolagem), cartões foscos (`rgba(18,21,31,.74)` com desfoque de 16px), grão mais
-presente (55%), dock translúcido com desfoque. O acento clareia para #929BF5 e o texto do botão principal fica
+Céu noturno em degradê (fixo na rolagem), cartões foscos (`rgba(18,21,31,.74)` com desfoque de 16px), **sem grão**
+(a textura virava estática em tela de alta densidade; ADR-143) e com a poeira de estrelas no alto, dock translúcido
+com desfoque. O acento clareia para #929BF5 e o texto do botão principal fica
 escuro (#0E1024). Os estados viram fundos translúcidos com texto claro. Todos os valores estão no bloco
 `[data-bs-theme="dark"]` de `tokens.css`; o atributo é o do próprio Bootstrap 5.3, então os componentes dele
 viram junto.
@@ -330,7 +387,8 @@ tema todo em rem). Também mora na conta.
 ## 9. Acessibilidade
 
 - Contrastes da seção 2.5. Situação sempre com ícone e palavra.
-- Alvo de clique mínimo de 44px (36px só dentro de lista densa, com espaço em volta).
+- No computador, o botão padrão tem 36px e o final de formulário 44px (ADR-165). **No celular, todo toque tem 44×44**
+  (ADR-167): o link pequeno dentro de linha ganha a área por um `::after` invisível; fora disso, `.alvo-de-toque`.
 - Foco visível em tudo, com anel índigo; nunca `outline: none` sem substituto.
 - Painel lateral e modal com `role="dialog"`, `aria-modal`, título ligado por `aria-labelledby`, foco preso dentro
   enquanto abertos.
@@ -344,22 +402,22 @@ tema todo em rem). Também mora na conta.
 ## 10. Telas, uma a uma
 
 Ordem sugerida de implementação: moldura e tema primeiro (tudo melhora junto), depois Painel, Agenda, Pacientes e
-a ficha, Prontuários, Financeiro, Documentos, Configurações e Meu perfil, e por fim as telas de fora do sistema.
+a ficha, Prontuários, Financeiro, Documentos, Configurações e Seu perfil, e por fim as telas de fora do sistema.
 
 | # | Tela | Imagens em `telas/` | Template(s) que substitui | O que muda | ADRs |
 |---|---|---|---|---|---|
 | 0 | Moldura e tema | todas | `base.html`, `components/_barra.html`, `components/_tema.html` | dock flutuante sem expansão; topo com caminho e conta; céu, grão, Figtree e Newsreader; Noturno e densidade | 088, 105, 108, 114 |
-| 1 | Painel | `01-painel*` | `painel.html`, `indicadores/_retrato_da_clinica.html`, `_periodo.html`, `_graficos.html` | "Hoje" com ação por linha (Cadastrar sessão para a que passou, Remarcar ou cancelar para a futura, Corrigir para a cadastrada); Pendências agrupadas e abrindo a pedido; cartões de sessões e receita do mês; bloco "Como a clínica funcionou"; modal de aniversário Pendência nova "sessões agendadas para atualizar" (ADR-139), no mesmo formato das outras. | 072, 104, 131, 132, 134, 136, 139 |
+| 1 | Painel | `01-painel*` | `painel.html`, `indicadores/_retrato_da_clinica.html`, `_periodo.html`, `_graficos.html` | "Hoje" com ação por linha (Cadastrar sessão para a que passou, Remarcar ou cancelar para a futura, Corrigir para a cadastrada); Pendências agrupadas e abrindo a pedido; cartões de sessões e receita do mês; bloco "Como a clínica funcionou"; modal de aniversário. As sessões previstas que passaram sem cadastro (pela frequência ou avulsas marcadas antes) são uma pendência só, "N sessões previstas esperando cadastro" (ADR-142). | 072, 104, 131, 132, 134, 136, 139, 142 |
 | 2 | Cadastrar sessão | `01-painel-cadastrar-sessao` | `atendimentos/cadastrar.html`, `atendimentos/editar.html`, `atendimentos/_dinamica.html` | vira painel lateral aberto de onde a pessoa está (Painel ou Agenda); quatro opções grandes (Presente, Faltou, Cancelada, Remarcar), e o que cada uma pede aparece só depois de escolhida (pagamento, quem cancelou, novo dia e horário), como na ADR-074, mais o lembrete opcional para o prontuário. O "Cobrar esta sessão" do cancelamento pelo paciente não foi desenhado: manter, logo abaixo de "Quem cancelou"; na sessão futura, Presente e Faltou travadas com a explicação; salvar volta para a mesma tela com aviso e Desfazer | 074, 110, 131 |
-| 3 | Agenda | `02-agenda*` | `atendimentos/agenda.html`, `_cartao.html`, `_situacao.html`, `_abas.html`, `indicadores/_retrato_da_agenda.html` | semana em colunas de cartões; legenda com ícones; hoje em destaque; período em segmentado e filtro de situação em lista; "Cadastrar consulta avulsa"; bloco de estatísticas do mês Estado Agendada (ADR-139) com as cores da seção 2.2; no cadastro avulso, data futura sugere Agendada e data passada, nada (a pessoa escolhe). | 110, 139 |
-| 4 | Meus horários | `03-agenda-meus-horarios*` | `agenda/horarios.html` | mapa da semana em linha do tempo; quatro números (Disponível, Com paciente fixo, Livre = disponível − com paciente fixo, Ocupação); formulários de horário e de compromisso; grade declarada em lista | 124 |
+| 3 | Agenda | `02-agenda*` | `atendimentos/agenda.html`, `_cartao.html`, `_situacao.html`, `_abas.html`, `indicadores/_retrato_da_agenda.html` | semana em colunas de cartões; legenda com ícones; hoje em destaque; período em segmentado e filtro de situação em lista; "Cadastrar sessão avulsa" (ADR-166); bloco de estatísticas do mês. A avulsa cadastrada antes da hora é só uma sessão prevista, com a palavra e a cor da prevista (ADR-142, que tirou o estado "Agendada" da interface); antes da hora, o cadastro mostra só Remarcar e Cancelar. | 110, 139, 142 |
+| 4 | Seus horários | `03-agenda-meus-horarios*` | `agenda/horarios.html` | mapa da semana em linha do tempo; quatro números (Disponível, Com paciente fixo, Livre = disponível − com paciente fixo, Ocupação); formulários de horário e de compromisso; grade declarada em lista | 124 |
 | 5 | Pacientes | `04-pacientes*` | `pacientes/lista.html`, `indicadores/_presenca_dos_pacientes.html` | blocos com faixa colorida da frequência e barra de presença total; abas Em atendimento e Encerrados; busca; botão "Link de cadastro" com a contagem de links abertos | 109, 135 |
 | 6 | Novo paciente | `05-novo-paciente*` | `pacientes/formulario.html`, `components/_endereco_por_pais.html`, `atendimentos/_horario_no_cadastro.html` | painel lateral largo por cima da lista; só o nome é obrigatório; horários livres como chips que preenchem dia e hora; ao salvar, o bloco novo aparece marcado e o aviso oferece "Abrir ficha" | 081, 109 |
-| 7 | Ficha do paciente | `06-ficha-*` | `pacientes/detalhe.html`, `pacientes/_abas.html`, `prontuarios/anamnese.html`, `documentos/aba.html`, `documentos/_lista.html` | cabeçalho com nome, idade, frequência e próxima sessão; quatro abas no topo; Cadastro em duas colunas (dados à esquerda, frequência e financeiro à direita); Anamnese com temas que se movem e arquivam; Documentos com o prontuário geral em destaque e os modelos do CFP em cartões; sem botão "Voltar" (o caminho no topo faz isso) | 088, 101, 102 |
+| 7 | Ficha do paciente | `06-ficha-*` | `pacientes/detalhe.html`, `pacientes/_abas.html`, `prontuarios/anamnese.html`, `documentos/aba.html`, `documentos/_lista.html` | cabeçalho com nome, idade, frequência e próxima sessão; quatro abas no topo; Cadastro em duas colunas (dados à esquerda, frequência e financeiro à direita); Anamnese com temas que se movem e arquivam; Documentos com o prontuário geral em destaque e os modelos do CFP em cartões; um cabeçalho só nas quatro abas (`pacientes/_cabecalho_ficha.html`: nome, idade, Editar e Voltar; ADR-163) | 088, 101, 102, 163 |
 | 8 | Prontuários | `07-prontuarios-*` | `prontuarios/lista.html`, `prontuarios/escrever.html`, `prontuarios/_convite_ia.html` | lista do que falta escrever com selo "Não escrito" e filtro por paciente; escrita em Newsreader com a escrita assistida no topo (gravar, transcrever, gerar) e, ao lado, o lembrete deixado no cadastro da sessão e a sessão anterior; Salvar rascunho; "Escrever o próximo" | 111, 127 |
-| 9 | Financeiro | `08-financeiro-*` | `financeiro/mes.html`, `outros_ganhos.html`, `despesas.html`, `fluxo.html`, `_abas.html`, `_cabecalho.html`, `pagamento_form.html`, `receita_externa_form.html`, `despesa_form.html`, `_categoria_da_despesa.html`, `indicadores/_resultado_previsto.html` | quatro abas (Receitas, Outros ganhos, Despesas, Fluxo de caixa); três números no topo de cada aba; cobranças do mês em tabela com filtro por situação; vencidas de meses anteriores em bloco próprio; pagamento, despesa e ganho em painel lateral; no pagamento, a pergunta do recibo é obrigatória e sem opção marcada | 132, 133, 136 |
+| 9 | Financeiro | `08-financeiro-*` | `financeiro/mes.html`, `outros_ganhos.html`, `despesas.html`, `fluxo.html`, `_abas.html`, `_cabecalho.html`, `pagamento_form.html`, `receita_externa_form.html`, `despesa_form.html`, `_categoria_da_despesa.html`, `indicadores/_resultado_previsto.html` | quatro abas (Receitas, Outros ganhos, Despesas, Fluxo de caixa); três números no topo de cada aba; cobranças do mês em tabela com filtro por situação; atrasadas de meses anteriores em bloco próprio; pagamento, despesa e ganho em painel lateral; no pagamento, a pergunta do recibo é obrigatória e sem opção marcada | 132, 133, 136 |
 | 10 | Documento | `09-documento-*` | `documentos/modelo.html`, `documentos/_folha.html`, `documentos/_folha_estilo.html`, `documentos/imprimir.html`, `documentos/prontuario.html`, e na raiz de `templates/`: `_folha_preenchivel_estilo.html`, `_folha_preenchivel_js.html` | a folha A4 no centro, preenchida no próprio papel (lacunas em amarelo claro); ao lado, a lista do que falta para emitir; "Emitir" com confirmação e um tempo para desfazer; baixar só depois do primeiro rascunho salvo | 102 |
-| 11 | Configurações e Meu perfil | `10-*` | `contas/configuracoes.html`, `contas/perfil.html`, `components/_catalogo.html` | Configurações: interruptores (despesas, IA), Aparência (tema e densidade), pessoa física ou jurídica com confirmação no lugar, Sair. Meu perfil: índice à esquerda, seções em cartões, regime só leitura com link para Configurações, barra de alterações não salvas | 105, 107, 111 |
+| 11 | Configurações e Seu perfil | `10-*` | `contas/configuracoes.html`, `contas/perfil.html`, `components/_catalogo.html` | Configurações: interruptores (despesas, IA), Aparência (tema e densidade), pessoa física ou jurídica com confirmação no lugar, Sair. Seu perfil: índice à esquerda, seções em cartões, regime só leitura com link para Configurações, barra de alterações não salvas | 105, 107, 111 |
 | 12 | Assinatura | `11-assinatura-*` | `assinaturas/plano.html`, `assinaturas/pagamento.html` | quatro estados (teste em andamento, escolher pagamento, ativa, teste encerrado); PIX Automático ou cartão, com a nota de que o cartão é digitado no Asaas; sem preço na tela | 094 |
 | 13 | Entrada | `12-entrada*` | `registration/login.html`, `registration/_entrada.html` | fundo índigo inteiro com só a estrela, brilho dourado; cartão branco; erro de senha no próprio cartão. Escolhido o tom Índigo; Violeta e Azul elétrico ficaram como alternativa | |
 | 14 | Esqueci a senha | `13-senha-*` | `registration/senha_pedir.html`, `senha_enviada.html`, `senha_trocar.html`, `senha_trocada.html` | mesmo fundo da entrada; cinco estados, incluindo link vencido | |
@@ -434,7 +492,7 @@ o próprio código. Por isso:
    migração, é ela a referência, e não as imagens.
 4. **Tela nova é montada, não desenhada.** Usa os componentes que existem e não declara cor, letra, canto nem sombra
    (a regra que já existe: variável primeiro, componente depois, tela nunca). Se faltar um componente, ele nasce no
-   `_tema.html`, entra na vitrine e ganha uma linha no `claude.md`. Cor nova é medida antes (seção 2.5 e ADR-110).
+   `static/css/polaris.css` (ADR-165), entra na vitrine e ganha uma linha no `claude.md`. Cor nova é medida antes (seção 2.5 e ADR-110).
 5. **Fluxo novo segue os padrões de fluxo.** Cadastrar e registrar em painel lateral; ficar na tela depois de salvar,
    com aviso e Desfazer; situação com ícone e palavra; CRP sempre da conta.
 6. **Conferência a cada rodada.** Um script do Playwright, guardado no repositório, tira captura das telas principais
@@ -460,29 +518,36 @@ que já se ajeita em uma coluna nas larguras de tablet.
 
 ### 14.1 Moldura
 
-- **Topo** de 60px, sem fundo próprio. À esquerda, a estrela e o nome da tela; numa tela de segundo nível, um
-  voltar com o nome de onde se veio ("‹ Pacientes", "‹ Para escrever"), que substitui o caminho do computador.
-  À direita, o avatar (leva a Meu perfil) e os ajustes (leva a Configurações), cada um num alvo de 44px. Nome e
-  CRP saem do topo, como o sistema já faz abaixo de 576px.
-- **Faixa da rodada de testes** em uma linha: "Rodada aberta de testes. Saiba mais", e o texto inteiro abre no toque.
+- **Cabeçalho** igual ao do computador (seção 5, ADR-165), no mesmo template: título com o caminho em cima nas telas
+  de dentro; à direita, o Consultor só com o ícone e a pílula da conta só com o avatar (que abre o menu da conta:
+  Seu perfil, Tema, Configurações, Sair da conta), cada um num alvo de 44px; os botões da tela descem para a linha de
+  baixo e dividem a largura.
+- **Faixa da rodada de testes** no pé da página, como no computador, e fecha com "Entendi" (seção 5).
 - **Dock embaixo.** Flutua a 12px das bordas (somando a área segura do iPhone, `env(safe-area-inset-bottom)`),
   66px de altura, canto 22px, o mesmo degradê índigo. Cinco itens de largura igual, ícone de 22px e o **nome sempre
-  visível** em 11px peso 600, porque no toque não existe passar o mouse. Item atual com fundo #3A30A8 e texto
+  visível** em 12px peso 600 (exceção aos 14px; abaixo de 360px volta a 11px, porque nem 12px cabe; ADR-165), porque
+  no toque não existe passar o mouse. Item atual com fundo #3A30A8 e texto
   branco. No Noturno, o fundo é `rgba(30,24,98,.88)` com desfoque, para o conteúdo de trás não aparecer através.
   O dock some na escrita do prontuário, nos formulários em tela cheia e no tour.
 - **Conteúdo** com 16px de margem lateral, cartões com canto de 16px e 108px livres no fim da página, para o último
   item não ficar atrás do dock.
-- **Título de página** em Newsreader de 24 a 32px.
+- **Título de página** em Newsreader 28px, como no computador (ADR-165).
 
 ### 14.2 Folha que sobe
 
 Substitui o painel lateral em todo cadastro e registro. Sobe de baixo em 280ms (mesma curva), cantos de 22px no alto,
-uma alça de 40×5px, até 92% da altura, véu atrás. Título em Newsreader 25px com a linha de contexto, botão de fechar.
-Rodapé fixo com **Cancelar e a ação principal lado a lado, do mesmo tamanho, 48px de altura**; acima deles, quando
-falta algo, a frase que diz o quê ("Escolha como foi a sessão", "Escolha a forma e diga se o recibo já saiu"). Fecha pelo ×,
-tocando no véu e, no sistema, também arrastando a alça para baixo (o protótipo não simula o arrasto). Ao salvar, fecha e a pessoa continua na mesma tela, com o aviso e o Desfazer.
+uma alça de 40×5px, até 92% da altura, véu atrás. **A folha se arruma sozinha** (ADR-167): o script do `base.html`
+monta a cabeça com alça, título em Newsreader 22px, a linha de contexto ("Carolina Mendes · Sessão de 17/12/2026") e
+✕, a partir do `h1` e do `.apoio-titulo` da própria tela, e **prende no pé o último botão de envio do formulário**,
+44px, à vista mesmo com o teclado aberto; a tela não escreve nada disso. Acima dele, quando falta algo, a frase que
+diz o quê ("Escolha como foi a sessão", "Escolha a forma e diga se o recibo já saiu"). Fecha pelo ✕, puxando para
+baixo ou tocando fora, e **pergunta antes se algo foi digitado** (`window.Polaris.perguntar`, a mesma janela do
+`data-confirmar`); salvar e o Cancelar do próprio formulário fecham direto. Ao salvar, fecha e a pessoa continua na
+mesma tela, com o aviso e o Desfazer.
 
-Formulário longo (Novo paciente) e o tour abrem em **tela cheia**: × à esquerda, título, rodapé fixo, dock escondido.
+As seis folhas da ADR-167 sobem de baixo, **Novo paciente incluído** (cadastrar sessão prevista, remarcada e avulsa;
+corrigir sessão; novo paciente; registrar e editar pagamento; nova despesa; nova receita). Só o tour abre em
+**tela cheia**: × à esquerda, título, rodapé fixo, dock escondido.
 No Novo paciente, as seções além de Identificação e Horário ficam fechadas e abrem no toque.
 
 ### 14.3 Peças no celular
@@ -492,10 +557,12 @@ No Novo paciente, as seções além de Identificação e Horário ficam fechadas
   A ação que pede atenção aparece como botão dentro da linha (Cadastrar sessão, Registrar).
 - **Abas** sublinhadas. Quando não cabem, rolam na horizontal (Financeiro); na ficha, as quatro dividem a largura e
   perdem a contagem, que aparece dentro de cada aba.
-- **Toque:** alvo mínimo de 44px; 48px nos botões de rodapé. Nada depende de passar o mouse: o que no computador
-  é dica ao passar o mouse vira uma linha que abre no toque.
-- **Campos com letra de 16px.** Abaixo disso o iPhone aproxima a tela ao tocar no campo.
-- **Números grandes** de 23 a 38px; dois cartões de número lado a lado no máximo.
+- **Toque: todo alvo tem 44×44** (ADR-167), sem mudar o desenho: o link pequeno dentro de linha ganha a área por um
+  `::after` invisível; fora disso, `.alvo-de-toque`. Opção de marcar vira linha de 44px; campo pequeno sobe para 44px.
+  Nada depende de passar o mouse: o que no computador é dica ao passar o mouse vira uma linha que abre no toque.
+- **Campos com letra de 16px.** Abaixo disso o iPhone aproxima a tela ao tocar no campo. Dinheiro com a máscara de
+  centavos e `inputmode="numeric"`; telefone `type="tel"`; autocompletar só nos dados da própria pessoa (ADR-167).
+- **Números grandes** em 22px (`--t-destaque`, ADR-165); dois cartões de número lado a lado no máximo.
 - **Gráficos** simplificados: uma barra empilhada ou barras simples com o valor escrito.
 
 ### 14.4 Telas
@@ -503,16 +570,16 @@ No Novo paciente, as seções além de Identificação e Horário ficam fechadas
 | Tela | Imagens | O que é próprio do celular |
 |---|---|---|
 | Painel | `c01-painel*` | Hoje com a linha inteira tocável; "Cadastrar sessão" como botão dentro da linha da sessão que passou; as outras abrem a folha certa (Corrigir, Remarcar ou cancelar). Pendências abrem a pedido e terminam com "Abrir em ...". |
-| Agenda | `c02-agenda*` | Um dia por vez. Faixa da semana com dia e data, ponto embaixo do dia que tem sessão (laranja se há sessão a cadastrar), "Hoje" para voltar. Filtro compacto e "O que cada cor quer dizer" na mesma linha. As sessões do dia em cartões com os estados da seção 2.2. "+ Cadastrar consulta avulsa" no fim, e os números do mês em 2×2. |
+| Agenda | `c02-agenda*` | Um dia por vez. Faixa da semana com dia e data, ponto embaixo do dia que tem sessão (laranja se há sessão a cadastrar), "Hoje" para voltar. Filtro compacto e "O que cada cor quer dizer" na mesma linha. As sessões do dia em cartões com os estados da seção 2.2. "+ Cadastrar sessão avulsa" no fim, e os números do mês em 2×2. |
 | Pacientes | `c03-pacientes*` | Linhas com a inicial na cor da frequência, faixa fina da frequência, dia e hora, presença total em barra. Só aparece dinheiro quando pede atenção. Presença paciente a paciente em lista. |
-| Novo paciente | `c03-novo-paciente*` | Tela cheia; Salvar desligado até ter um nome; horários livres como chips. |
+| Novo paciente | `c03-novo-paciente*` | Folha que sobe (ADR-167; o desenho tinha tela cheia); Salvar desligado até ter um nome; horários livres como chips. |
 | Ficha | `c04-ficha*` | Voltar "‹ Pacientes". O que pede ação vem primeiro (situação financeira com Registrar pagamento), depois frequência e os dados. Anamnese em sanfona; documentos em lista. Registrar pagamento abre a folha com a pergunta do recibo. |
-| Prontuário | `c05-prontuarios*` | Na escrita, o dock some e uma barra fixa leva Salvar rascunho e Salvar prontuário. Botão de gravar redondo e grande no alto do bloco de escrita assistida; estados gravando (tempo, barras de nível, Pausar, Parar), transcrito (a barra troca para Gravar de novo e Gerar o registro) e gerado. O texto gerado é corrido, sem títulos (ADR-137). |
-| Financeiro | `c06-financeiro*` | Abas roláveis; os três números num cartão; chips de filtro; cobranças em lista com Registrar; vencidas de meses anteriores em bloco próprio; pagamento, despesa e ganho em folha; forma de pagamento em grade 2×2 de opções; fluxo de caixa com o gráfico do ano reduzido, e o toque num mês mostra os números dele. O menu "…" de cada linha do computador (dar o mês como quitado à mão, ADR-133; editar; excluir) não foi desenhado no celular: vai para um botão "…" de 44px na linha, que abre uma folha com essas ações. |
+| Prontuário | `c05-prontuarios*` | A sessão ainda sem registro, com a IA ligada, abre no botão redondo grande "Gravar o relato" e numa frase curta; embaixo, "Prefiro escrever", "Ver o último registro" e "Como escrever o registro"; com a IA desligada, o convite que já existe e "Prefiro escrever" (ADR-167). Na escrita, o dock some e uma barra fixa leva Salvar rascunho e Salvar prontuário. Botão de gravar redondo e grande no alto do bloco de escrita assistida; estados gravando (tempo, barras de nível, Pausar, Parar), transcrito (a barra troca para Gravar de novo e Gerar o registro) e gerado. O texto gerado é corrido, sem títulos (ADR-137). |
+| Financeiro | `c06-financeiro*` | Abas roláveis; os três números num cartão; chips de filtro; cobranças em lista com Registrar; atrasadas de meses anteriores em bloco próprio; pagamento, despesa e ganho em folha; no pagamento, Valor e Pago em lado a lado e a forma de pagamento em botões grandes (`.escolha-em-botoes`: duas colunas, uma só em 320px; ADR-167); fluxo de caixa com o gráfico do ano reduzido, e o toque num mês mostra os números dele. O menu "…" de cada linha do computador (dar o mês como quitado à mão, ADR-133; editar; excluir) não foi desenhado no celular: vai para um botão "…" de 44px na linha, que abre uma folha com essas ações. |
 | Tour de boas-vindas | `c07-boas-vindas*` | Tela cheia, progresso em segmentos no alto com Pular, rodapé fixo com Voltar e Avançar. |
 | Cadastro pelo link | `15-cadastro-pelo-link*` | Já era de celular. |
 
-Sem desenho próprio no celular, em uma coluna com as mesmas peças: Configurações, Meu perfil, Assinatura, Meus
+Sem desenho próprio no celular, em uma coluna com as mesmas peças: Configurações, Seu perfil, Assinatura, Seus
 horários, Documento (a folha A4 encolhe para a largura da tela, e a lista do que falta para emitir vem antes dela),
 Entrada, Esqueci a senha e Criar conta (o cartão ocupa a largura, com 16px de margem).
 
@@ -525,7 +592,7 @@ O tour já existe no sistema, no visual antigo. Imagens em `telas/16-boas-vindas
 
 **Computador.** Modal de cerca de 640px no centro, canto de 20px, sobre o Painel com o véu. No alto, o progresso em
 13 segmentos finos e "Pular" à direita. No meio, o palco: uma mini tela no visual novo (cartões brancos sobre um
-pedaço de céu, os dados fictícios das pranchetas), depois o título em Newsreader 27px e o texto em 15px. No rodapé,
+pedaço de céu, os dados fictícios das pranchetas), depois o título em Newsreader 22px (`--t-destaque`, ADR-165) e o texto em 15px. No rodapé,
 "3 de 13" à esquerda, Voltar (secundário) e Avançar (principal), que no último passo vira "Começar a usar".
 
 **Celular.** Tela cheia, dock escondido. Progresso em segmentos no alto com "Pular", a mini tela na largura, o texto,
@@ -533,7 +600,7 @@ e o rodapé fixo com "3 de 13" acima de Voltar e Avançar, a 48px; Avançar é o
 
 **Destaque.** Um anel índigo (2px #544CE8, com halo lavado até 5px) em volta do que está sendo mostrado, e uma nota
 lavada com seta índigo apontando para ele. **Não usar o círculo tracejado vermelho do código atual:** vermelho, aqui,
-quer dizer vencido e falta. As notas foram reescritas como frases curtas sobre o que está destacado, para não
+quer dizer atrasado e falta. As notas foram reescritas como frases curtas sobre o que está destacado, para não
 repetir o texto do passo.
 
 **Primeiro e último passo** usam a estrela do Polaris, dourada, com brilho suave e parada (sem animação; a única
@@ -541,7 +608,7 @@ celebração do sistema continua sendo a das pendências zeradas).
 
 **As mini telas precisam acompanhar o sistema.** No código atual, cada uma (`contas/tour/<chave>.html`) é desenhada
 à mão com cores próprias, e ficaria velha na primeira mudança de tela. No redesign, montar cada mini tela com as
-mesmas peças do `_tema.html` (as mesmas classes de linha, selo, cartão), dentro de um contêiner reduzido, e sem cor
+mesmas peças do `polaris.css` (as mesmas classes de linha, selo, cartão), dentro de um contêiner reduzido, e sem cor
 declarada. Quando uma tela mudar, a mini tela muda junto. Trocar por captura real, como a ADR-138 previa, continua
 possível pelo mesmo lugar no template.
 

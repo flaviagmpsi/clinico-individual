@@ -324,13 +324,13 @@ com o motivo escrito embaixo (ADR-048) — esconder o botão deixaria a pessoa p
         {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Retomar atendimento</button>
       </form>
     {% elif caso %}
-      <a href="{% url 'atendimentos:desfecho' caso.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive"></i> Arquivar</a>
+      <a href="{% url 'atendimentos:desfecho' caso.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-archive"></i> Arquivar cadastro</a>
     {% endif %}
     <form method="post" action="{% url 'pacientes:excluir' paciente.pk %}"
           data-confirmar="Excluir {{ paciente.nome }} de vez?" data-confirmar-texto="O cadastro é apagado. Não há como desfazer." data-confirmar-botao="Excluir paciente">
       {% csrf_token %}
       <button type="submit" class="btn btn-outline-danger btn-sm"{% if motivo_para_nao_excluir %} disabled aria-describedby="motivo-nao-excluir"{% endif %}>
-        <i class="bi bi-trash"></i> Excluir</button>
+        <i class="bi bi-trash"></i> Excluir cadastro</button>
     </form>
   </div>
   {% if motivo_para_nao_excluir %}

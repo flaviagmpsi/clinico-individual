@@ -23,6 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from core import auditoria
@@ -152,7 +153,8 @@ class NovoPaciente(LoginRequiredMixin, CreateView):
             tipo_vencimento_padrao=self.request.user.tipo_vencimento_mensalidade))
         # ADR-095: o que outros apps perguntam no cadastro — hoje, o horário de atendimento.
         contexto.setdefault("blocos", [bloco(self.request) for bloco in blocos_registrados()])
-        contexto.update(convite=self.convite())
+        contexto.update(convite=self.convite(),
+                        origem_url=self.request.POST.get("origem") or self.request.GET.get("origem") or "")
         return contexto
 
     def post(self, request, *args, **kwargs):
@@ -217,6 +219,11 @@ class NovoPaciente(LoginRequiredMixin, CreateView):
                                         "que a sessão aconteceu. Quem paga por mês tem a cobrança no dia 1º.")
 
     def get_success_url(self):
+        # ADR-140, item 8: cadastrar paciente é folha por cima da tela, e ao salvar a pessoa continua onde estava.
+        # Só um caminho local é aceito (sem redirecionamento aberto); sem origem, a ficha de quem foi cadastrado.
+        origem = self.request.POST.get("origem") or ""
+        if origem and url_has_allowed_host_and_scheme(origem, allowed_hosts=None):
+            return origem
         return reverse("pacientes:detalhe", args=[self.object.pk])
 
 

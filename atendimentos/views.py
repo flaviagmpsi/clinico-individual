@@ -11,6 +11,7 @@ faria o visitante anônimo receber um erro de escopo em vez de ser mandado ao lo
 """
 
 from datetime import date, time, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -226,7 +227,9 @@ class Agenda(LoginRequiredMixin, TemplateView):
         online = sum(1 for item in sessoes if item.modalidade == Paciente.Modalidade.ONLINE)
         contexto.update(
             visao=visao, de=de, ate=ate, hoje=hoje, situacao=situacao,
-            situacoes=[(servicos.PREVISTA, "Previstas")] + list(Consulta.Estado.choices),
+            # ADR-142: "Previstas" já traz a avulsa marcada antes da hora; o estado interno não aparece de novo.
+            situacoes=[(servicos.PREVISTA, "Previstas")] + [par for par in Consulta.Estado.choices
+                                                             if par[0] != Consulta.Estado.AGENDADA],
             colunas=colunas, semanas=semanas, fim_de_semana=fim_de_semana,
             rota_anterior=self._rota(visao_nav, anterior, situacao),
             rota_proxima=self._rota(visao_nav, proxima, situacao),
@@ -424,7 +427,9 @@ class CadastrarPrevista(LoginRequiredMixin, FormView):
         ja_cadastrada = prevista.regra.consultas.filter(data_prevista=prevista.data).first()
         if ja_cadastrada is not None:
             messages.info(request, "Esta sessão já foi cadastrada. Aqui você pode corrigir a situação.")
-            return redirect("atendimentos:editar", pk=ja_cadastrada.pk)
+            destino = reverse("atendimentos:editar", args=[ja_cadastrada.pk])
+            origem = _origem(request)  # ADR-140: a origem segue junto, para o salvar voltar para onde ela estava
+            return redirect(f"{destino}?{urlencode({'origem': origem})}" if origem else destino)
         return super().get(request, *args, **kwargs)
 
     def get_initial(self):
@@ -634,6 +639,7 @@ class RegistrarDesfecho(LoginRequiredMixin, _ComCaso, FormView):
         caso = self.caso()
         contexto.update(
             pendentes=len(servicos.sessoes_pendentes(caso=caso)),
+            marcadas=servicos.marcadas_depois_do_encerramento(caso, timezone.localdate()),
             sessoes=Desfecho(caso=caso, data=timezone.localdate()).sessoes_realizadas,
         )
         return contexto
@@ -641,13 +647,18 @@ class RegistrarDesfecho(LoginRequiredMixin, _ComCaso, FormView):
     def form_valid(self, form):
         dados = form.cleaned_data
         caso = self.caso()
+        tiradas = len(servicos.marcadas_depois_do_encerramento(caso, dados["data"]))
         try:
             desfecho = servicos.registrar_desfecho(
                 caso, tipo=dados["tipo"], iniciativa=dados["iniciativa"], motivo=dados["motivo"], data=dados["data"])
         except ValidationError as erro:
             form.add_error(None, erro.messages[0])
             return self.form_invalid(form)
-        messages.success(self.request, f"Atendimento encerrado: {desfecho.get_tipo_display().lower()}.")
+        texto = f"Atendimento encerrado: {desfecho.get_tipo_display().lower()}."
+        if tiradas:
+            texto += (f" {tiradas} sessão marcada saiu da agenda." if tiradas == 1
+                      else f" {tiradas} sessões marcadas saíram da agenda.")
+        messages.success(self.request, texto)
         return _ficha_do_caso(caso)
 
 
