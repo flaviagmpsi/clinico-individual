@@ -5772,9 +5772,12 @@ envio. Consertado e publicado à parte (`7370212`), a pedido dela.
     10,0 de outro compromisso, 12,6 entre as duas, texto a 5,4:1 e 6,0:1. O Noturno já passava (11,2, 17,3 e 12,8) e
     não mudou.
 
-**Em aberto, para a próxima rodada:** as telas de Agenda, Financeiro e Pacientes (`views*.py`) importam `indicadores`
-para mostrar os blocos de estatística ao lado de cada assunto (ADR-103); a regra do `claude.md` §4 diz "ninguém
-depende de `indicadores`" sem exceção. O teste do item 10 deixa as telas de fora até ela decidir. A quinta aba "Estudo de
+12. **As telas mostram blocos do `indicadores`** (ADR-103 × "ninguém depende de `indicadores`", `claude.md` §4): "faça o
+    recomendado". A regra passa a ser **nenhuma conta ou regra depende de `indicadores`**; as telas de Agenda,
+    Financeiro e Pacientes podem mostrar os blocos de estatística dele, porque tela só mostra e a mudança num bloco
+    aparece ali mesmo. O teste do item 10 já vale assim.
+
+**Em aberto:** a quinta aba "Estudo de
 caso" da branch `mapa-do-caso` (ADR-152) contra as quatro abas (ADR-102) se decide antes de unir aquela branch.
 
 ## Impeditivos

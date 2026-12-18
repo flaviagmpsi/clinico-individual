@@ -320,7 +320,9 @@ A fronteira é **quem é dono do dado**, nunca em que tela ele aparece. O `consu
 
 ### Regras de dependência
 1. `core` não depende de ninguém; todos dependem dele.
-2. `indicadores` depende de todos; **ninguém depende de `indicadores`**.
+2. `indicadores` depende de todos; **nenhuma conta ou regra depende de `indicadores`**. As telas (`views*.py`) podem
+   mostrar os blocos de estatística dele ao lado de cada assunto (ADR-103): tela só mostra. Decidido na ADR-168, item 12;
+   `core.tests.test_dependencias` falha se outro módulo o importar.
 3. `assinaturas` **não toca dado clínico** — sabe se a conta está ativa, não o que há dentro.
 4. `prontuarios` depende de `atendimentos`; nunca o contrário. `documentos` **lê** `prontuarios` para montar o
    prontuário geral (ADR-080); `prontuarios` nunca importa `documentos`.
