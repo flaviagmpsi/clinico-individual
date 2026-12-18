@@ -49,7 +49,7 @@ from pacientes.models import Caso, CondicaoCobranca, Paciente, ResponsavelLegal
 from pacientes.servicos import cadastrar_paciente, criar_caso_coletivo
 from financeiro import despesas as despesas_da_clinica
 from financeiro import servicos as financeiro
-from financeiro.models import BaixaDeDespesa, Despesa
+from financeiro.models import BaixaDeDespesa, Despesa, RecebimentoExterno
 from prontuarios import anamneses
 from prontuarios.models import Anamnese, RespostaDeAnamnese, TemaDeAnamnese
 
@@ -168,7 +168,9 @@ def _apagar_conta_de_demonstracao(psicologo) -> int:
     dono = {"psicologo": psicologo}
     total = 0
     # `Documento` primeiro: ele protege o paciente (ADR-076), e a cascata do psicólogo esbarraria nele.
+    # `RecebimentoExterno` protege a receita de fora da clínica (ADR-136), que a conta do tour tem.
     for modelo in (Assinatura, Documento, RespostaDeAnamnese, Anamnese, TemaDeAnamnese, FichaDoProntuario, VersaoProntuario, Prontuario, BaixaDeDespesa, Despesa,
+                   RecebimentoExterno,
                    Pagamento, Consulta, Desfecho,
                    Recorrencia, Caso):
         total += modelo.objetos_todos.filter(**dono).delete()[0]

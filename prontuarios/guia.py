@@ -14,7 +14,13 @@ De onde vem cada coisa, porque nem tudo aqui tem o mesmo peso:
 - **O que é apoio** — a lista de procedimentos por abordagem e o vocabulário para descrever como a pessoa
   estava — **não** vem do CFP: o Manual não traz lista de técnicas nem vocabulário de estado. Vem da literatura
   corrente de cada abordagem e da semiologia clínica, foi escolhido pelo que um leigo entende, e a tela diz que é
-  sugestão. ❓ Não foi conferido abordagem por abordagem em fonte primária; quem fizer isso, ajuste aqui.
+  sugestão. Conferido abordagem por abordagem em 2026-12-18, nos manuais e periódicos de cada uma (J. Beck e Knapp
+  & Beck na TCC; Nota Técnica do CFP sobre TEA, de 2025, na ABA; ACBS na ACT; Linehan na DBT; Young na terapia do
+  esquema; Laplanche e Pontalis e Etchegoyen na psicanálise; IAAP na analítica; Viktor Frankl Institut na
+  logoterapia; Sluzki e Selvini Palazzoli na sistêmica; Montero na social crítica) e, para o estado, na semiologia de
+  Dalgalarrondo. Os nomes seguem os usados na literatura brasileira. O exemplo da tela diz “questionamento
+  reflexivo”, e não “socrático”, de propósito: é o termo geral que o prompt pede quando o relato não descreve a
+  técnica de uma escola (`ia.py`).
 - **Os exemplos** são inventados, sem pessoa real por trás.
 """
 
@@ -86,8 +92,8 @@ PONTOS: tuple[Ponto, ...] = (
             "trabalho” diz mais e expõe menos do que “humor deprimido”.",
             "Diga de quem veio a informação: “relata” ou “refere” para o que a pessoa contou; “observou-se” "
             "ou “apresentou-se” para o que você notou.",
-            "Como participou: se trouxe o tema por conta própria, se aderiu ao que foi proposto, se resistiu a "
-            "algum assunto, se houve mudança em relação às sessões anteriores.",
+            "Como participou: se trouxe o tema por conta própria, se aderiu ao que foi proposto, se preferiu "
+            "não falar de algum assunto, se houve mudança em relação às sessões anteriores.",
         ),
         (
             Exemplo("Ela chorou bastante, mas no final disse que entendeu e saiu mais calma.",
@@ -130,12 +136,12 @@ VOCABULARIO_DO_ESTADO: tuple[tuple[str, tuple[str, ...]], ...] = (
       "evitou contato visual / manteve contato visual")),
     ("Emoção que mostrou e que relatou",
      ("mostrou-se chorosa ao falar de…", "sorriu e manteve tom leve", "mostrou-se irritado ao abordar…",
-      "relata sentir-se triste / ansiosa / sem ânimo na maior parte da semana", "oscilou entre… e…")),
+      "relata sentir-se triste / ansiosa / sem ânimo em vários dias da semana", "oscilou entre… e…")),
     ("Fala e pensamento",
      ("discurso claro e organizado", "fala acelerada / lentificada", "respostas breves",
       "dificuldade para concluir as ideias", "retomou várias vezes o mesmo assunto")),
     ("Participação na sessão",
-     ("trouxe o tema espontaneamente", "engajou-se na atividade proposta", "evitou falar sobre…",
+     ("trouxe o tema espontaneamente", "engajou-se na atividade proposta", "não quis falar sobre…", "mudou de assunto ao chegar em…",
       "longos períodos de silêncio", "relata ter realizado a tarefa combinada")),
     ("Corpo e rotina, conforme o relato",
      ("relata dificuldade para dormir", "relata alteração do apetite", "relata cansaço frequente")),
@@ -153,41 +159,43 @@ PROCEDIMENTOS_GERAIS: tuple[str, ...] = (
 PROCEDIMENTOS_POR_ABORDAGEM: dict[str, tuple[str, ...]] = {
     "TCC": ("identificação de pensamentos automáticos", "reestruturação cognitiva", "registro de pensamentos",
             "experimento comportamental", "ativação comportamental", "exposição gradual",
-            "treino de respiração ou relaxamento", "resolução de problemas", "tarefa entre sessões"),
+            "treino de respiração ou relaxamento", "resolução de problemas", "questionamento socrático",
+            "tarefa de casa"),
     "PSICOLOGIA_COGNITIVA": ("identificação de pensamentos automáticos", "reestruturação cognitiva",
                              "conceitualização cognitiva compartilhada", "registro de pensamentos"),
     "ANALISE_DO_COMPORTAMENTO": ("análise funcional", "automonitoramento", "modelagem",
-                                 "treino de habilidades sociais", "reforçamento diferencial"),
+                                 "treinamento de habilidades sociais", "reforçamento diferencial"),
     "ABA": ("análise funcional", "ensino por tentativas discretas", "ensino naturalístico", "modelagem",
-            "registro de dados de comportamento", "orientação parental"),
+            "registro de dados de comportamento", "treino parental (orientação aos pais)"),
     "ACT": ("desfusão cognitiva", "exercício de aceitação", "atenção ao momento presente",
-            "clarificação de valores", "ação de compromisso", "uso de metáfora ou exercício experiencial"),
+            "clarificação de valores", "ação comprometida", "uso de metáfora ou exercício experiencial"),
     "DBT": ("análise em cadeia", "treino de habilidades de regulação emocional",
             "treino de tolerância ao mal-estar", "treino de efetividade interpessoal", "mindfulness",
             "validação", "cartão diário"),
     "TERAPIA_DO_ESQUEMA": ("identificação de esquemas e modos", "reparentalização limitada",
-                           "trabalho com imagens mentais", "diálogo entre modos", "confrontação empática",
+                           "trabalho com imagens mentais", "trabalho com cadeiras (diálogo entre modos)", "confrontação empática",
                            "cartão-lembrete"),
-    "PSICANALISE": ("escuta em associação livre", "assinalamento", "interpretação", "manejo da transferência",
+    "PSICANALISE": ("associação livre", "atenção flutuante", "assinalamento", "interpretação", "manejo da transferência",
                     "construção"),
     "PSICOLOGIA_ANALITICA": ("análise de sonhos", "amplificação", "imaginação ativa",
-                             "trabalho com expressão simbólica (desenho, caixa de areia)"),
+                             "recursos expressivos (desenho, pintura, caixa de areia)"),
     "PSICODRAMA": ("aquecimento", "dramatização", "inversão de papéis", "duplo", "espelho", "solilóquio",
                    "compartilhamento"),
     "GESTALT": ("ampliação da awareness", "experimento", "cadeira vazia", "foco no aqui e agora",
-                "trabalho com o corpo e a respiração", "diálogo entre polaridades"),
-    "CENTRADA_NA_PESSOA": ("escuta empática", "reflexo de sentimentos", "clarificação", "reformulação"),
+                "trabalho com o corpo e a respiração", "trabalho com polaridades"),
+    "CENTRADA_NA_PESSOA": ("compreensão empática", "reflexo de sentimentos", "clarificação", "reformulação"),
     "HUMANISTA_EXISTENCIAL": ("escuta fenomenológica", "descrição da experiência vivida",
                               "clarificação de sentidos", "diálogo sobre escolhas e responsabilidade"),
     "FENOMENOLOGIA_EXISTENCIAL": ("escuta fenomenológica", "descrição da experiência vivida",
                                   "suspensão de pressupostos", "clarificação de sentidos"),
     "DASEINSANALISE": ("escuta fenomenológica", "descrição da experiência vivida",
                        "explicitação dos modos de ser no mundo"),
-    "LOGOTERAPIA": ("diálogo socrático", "derreflexão", "intenção paradoxal", "busca de sentido"),
+    "LOGOTERAPIA": ("diálogo socrático", "derreflexão", "intenção paradoxal", "modificação de atitudes"),
     "SISTEMICA": ("genograma", "perguntas circulares", "reenquadramento", "conotação positiva",
-                  "prescrição de tarefa", "mapeamento da rede"),
+                  "prescrição de tarefa", "mapa de rede"),
     "PSICOLOGIA_SOCIAL_CRITICA": ("problematização das condições de vida", "análise do contexto social",
-                                  "articulação com a rede comunitária", "fortalecimento de vínculos coletivos"),
+                                  "articulação com a rede comunitária", "fortalecimento comunitário",
+                                  "conscientização"),
 }
 
 

@@ -204,24 +204,27 @@ construída"). **Próximo do E10:** a fatia 3 (item 5.6). ✅ 2026-12-18: `pront
    - Tela 9: a nota nova deveria vir com algum modelo?
 3. Com as respostas aplicadas e os testes verdes, **unir `mapa-do-caso` à `main`** com o OK da Flávia.
 
-### 5.4 Polaris no celular (E3): confirmar os testes do commit `b1a775d`
-Rodar, no PostgreSQL local, os testes das telas alteradas (`indicadores` / painel, `atendimentos` / agenda e o que
-usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas antigas do item 5.1 não contam.
+### 5.4 Polaris no celular (E3): ✅ superado
+O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 2026-12-18.
 
 ### 5.5 Fatos que o Claude ainda precisa conferir
-- A LGPD compilada do Planalto traz o art. 5º, VIII e XIX na redação da **Lei 15.352/2026**. Conferir essa lei no DOU.
-- A **Res. CFP 09/2024** do acervo foi copiada à mão da página do DOU. Conferir palavra por palavra.
+- ✅ 2026-12-18: a **Lei 15.352/2026** existe (25/02/2026, conversão da MP 1.317/2025) e dá a redação do art. 5º,
+  VIII e XIX da LGPD; os dois incisos do acervo batem palavra por palavra com o Planalto (o DOU dá captcha: lido pelo
+  índice de busca). O resto do `lgpd-trechos.txt` não foi comparado.
+- ✅ 2026-12-18: a **Res. CFP 09/2024** do acervo bate palavra por palavra com o DOU de 30/07/2024 (Seção 1, p. 167),
+  inclusive nas falhas do próprio original; o AtosOficiais tem outra redação, e o acervo segue o DOU.
 - O curso de especialização no livro-caixa continua sem resposta oficial (trilha 01, lição 6).
-- **ADR-153:** a lista de procedimentos por abordagem e o vocabulário de estado em `prontuarios/guia.py` vêm da
-  literatura corrente, não do CFP (o Manual não traz lista). Conferir abordagem por abordagem em fonte primária.
+- ✅ 2026-12-18, **ADR-153:** a lista de procedimentos por abordagem e o vocabulário de estado em
+  `prontuarios/guia.py` foram conferidos abordagem por abordagem (fontes no cabeçalho do arquivo). Nenhum
+  procedimento estava na escola errada; 13 nomes passaram ao usado na literatura brasileira, "busca de sentido" (que é
+  conceito) virou "modificação de atitudes", e "evitou", "resistiu" e "na maior parte da semana" saíram do
+  vocabulário por já interpretarem. Só a tela de apoio muda: o prompt da IA não lê essas listas.
 
 ### 5.5b IA de prontuário (ADR-153): o que fica
 - Mudou o prompt ou o modelo (`OPENAI_MODELO`)? Rode `python manage.py avaliar_redacao --mostrar` (relatos
   fictícios, API de verdade, custa centavos) e compare com os 14/14 e 13/14 de 2026-12-02 (14 casos: 6 de hipótese disfarçada e 1 de relato longo que precisa
   virar síntese; o que escapa às vezes é circunstância curta, como "planos para o fim de semana").
-- A anonimização agora tem duas cópias: `prontuarios/ia.anonimizar` (a original, usada aqui) e
-  `core/anonimizacao.py` (criada pela conversa do Consultor). Unir as duas, com `prontuarios` importando do `core`,
-  quando nenhuma conversa estiver mexendo nesses arquivos.
+- ✅ 2026-12-18: a anonimização mora só em `core/anonimizacao.py`; `prontuarios/ia.py` importa de lá.
 - 2026-12-09: "texto esquisito e não gera" era áudio mudo que o Whisper transcreve como "Legendas pela comunidade
   Amara.org" (adendo 3 da ADR-153). Corrigido e no ar; falta só a Flávia gravar um relato de verdade na tela e
   confirmar. Se acontecer de novo, a tela agora diz "a gravação ficou muda": é o microfone (mudo ou o errado).
@@ -236,7 +239,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
 
 ### 5.6 Fatias seguintes do E10
 ~~(3) trilhas na tela~~ ✅ construída em 2026-12-02 (sem obrigações do mês no painel, revogado) · ~~(4) vigia de normas e do CNES~~ ✅ construída em 2026-12-02 (ADR-156) · ~~(5) rede RAPS, trabalho multiprofissional e fichas de leitura~~ ✅ construída em 2026-12-02 (ADR-155).
-- 2026-12-14: a busca da pergunta agora junta, por posição, a pergunta escrita, até 3 versões dela na língua das normas (`ia.consultas_de_busca`, `gpt-4o-mini`) e a pergunta somada à anterior, todas dentro do assunto que o roteamento da ADR-162 escolheu. Testes do app: 157/161 verdes; os 3 de `test_busca` que falham supõem máquina **sem** chave da OpenAI e falham em qualquer máquina com `.env` completo (consertar com `mock` de `ia.disponivel`). A Decisions API (`gpt-6-luna`) ainda não foi testada com a chave real.
+- 2026-12-14: a busca da pergunta agora junta, por posição, a pergunta escrita, até 3 versões dela na língua das normas (`ia.consultas_de_busca`, `gpt-4o-mini`) e a pergunta somada à anterior, todas dentro do assunto que o roteamento da ADR-162 escolheu. Os 17 de `test_busca` passam com e sem chave da OpenAI (conferido em 2026-12-18). A Decisions API (`gpt-6-luna`) ainda não foi testada com a chave real.
 - 2026-12-14, **ADR-164 construída:** campo `curadora_do_consultor` na conta (marcado no admin), marca de sessão `hamilton.curadora` que só a escrita das sete tabelas do acervo aceita, e o botão "Construir o Consultor" na página do Consultor, só para quem pode curar. No ar desde 2026-12-15, com a conta da Flávia marcada (item 6).
 
 ### 5.7 Google Agenda (E8): o que falta depois de ligado (ADR-159)
@@ -268,8 +271,8 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
   pendência e situação de cobrança (`montar_vitrine`). Ferramenta nova no Polaris = passo novo + entrada nova no
   comando; o teste `test_todo_passo_do_tour_tem_os_dois_prints` acusa o print que faltar.
 - O registro do passo "O registro na linguagem do prontuário" é exemplo escrito à mão: a captura não chama a OpenAI.
-- Achados ao fotografar: ~~o cadastro de paciente mostra "(ADR-065)"~~ (corrigido na rodada de UX/UI, ADR-163); ainda não corrigido: `semear_tour --apagar` quebra com `ProtectedError` (o `ReceitaExterna` protege
-  o psicólogo) — para refazer a conta do tour, recrie o banco local.
+- Achados ao fotografar: ~~o cadastro de paciente mostra "(ADR-065)"~~ (corrigido na rodada de UX/UI, ADR-163); ✅ 2026-12-18: `semear_tour --apagar` voltou a recriar a conta (o recebimento externo é apagado antes;
+  teste em `core/tests/test_semear_tour.py`).
 
 ### 5.9 Rodada de UX/UI (ADR-163): conferir no Render
 1. ✅ Unida à `main` em 2026-12-14, com o OK da Flávia. Na união, a `main` trouxe a ADR-162 da curadora do
@@ -295,8 +298,7 @@ usa `base.html`) e corrigir o que falhar por causa dessa mudança. As falhas ant
    Pacientes (com e sem acento); o registro de sessão e a anamnese (escrever, sair e voltar: "Recuperei…"); excluir
    um pagamento (a janela do Polaris); um endereço que não existe (a página 404); o Painel (deve estar igual, mais
    rápido).
-5. Fica da rodada: `semear_tour --apagar` continua quebrando (item 5.8) — para refazer os prints, crie um banco local
-   novo, rode `migrate` e `semear_tour`, suba o servidor com uma `OPENAI_API_KEY` falsa (a captura não chama a
+5. Para refazer os prints: `semear_tour --apagar` (consertado em 2026-12-18, item 5.8), suba o servidor com uma `OPENAI_API_KEY` falsa (a captura não chama a
    OpenAI) e rode `gerar_prints_tour --base-url …`.
 
 ### 5.11 Escrita de interface (ADR-166): publicada
