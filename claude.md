@@ -93,17 +93,20 @@ corre sob `hamilton_web` e só alcança a linha do próprio convite (`core.db.ap
 mostra dado de paciente nem toca tabela clínica; quem um dia escrever ali uma consulta a `Paciente` recebe
 `permission denied`, e é para ser assim.
 
-### 3.2b A aparência mora num lugar só (ADR-140, redesign; revoga a ADR-108)
-Direção **céu claro com luz índigo**: fundo em degradê lavanda com luz índigo no topo (`--ceu`), cartões brancos
-com sombra suave e grão por cima, acento **índigo `--tinta` #544CE8**, tipografia **Figtree** (interface) e
+### 3.2b A aparência mora num lugar só (ADR-140, redesign; revoga a ADR-108; paleta revista pela ADR-171)
+Direção **céu de fim de tarde** (ADR-171): fundo em degradê do violeta ao rosado e a um pêssego leve, com uma luz
+fraca no alto (`--ceu`), cartões brancos com sombra suave e grão por cima, acento **Jacarandá `--tinta` #8252C0**
+(o índigo #544CE8 saiu por ter cara de produto de IA; neutros levemente violeta, nunca cinza puro), tipografia **Figtree** (interface) e
 **Newsreader** (título de página/seção grande e a folha de papel; o campo onde a psicóloga escreve é Figtree, ADR-168). A Bitter saiu. A fonte da verdade do
 visual é `design/POLARIS_DESIGN.md` e os valores em `design/tokens.css`, mesclados no `:root` de
 `static/css/polaris.css` (carregado por `templates/components/_tema.html`, que também traz as fontes; o CSS saiu do
 template em 2026-12-14 para o navegador guardar em cache). **Durante a migração**, a referência de cada tela é a seção 10 do guia + o canvas;
 **depois dela**, a vitrine interna `/vitrine/` (seção 13 do guia).
-O **céu do Claro é cheio até o fim** (lavanda, não clareia para branco; ADR-143) e há uma **poeira de estrelas no
+O **céu do Claro é cheio até o fim** (não clareia para branco; ADR-143) e há uma **poeira de estrelas no
 alto de cada tela** (Claro e Noturno), atrás de tudo, que some ao descer e **nunca pisca nem se mexe** — mora no
-`base.html` (após o `<body>`) e no `polaris.css`. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
+`base.html` (um `<div class="poeira">` após o `<body>`) e no `polaris.css`. Desde a ADR-171 é uma carta celeste:
+duas máscaras SVG fixas (`static/img/poeira-miuda.svg` e `poeira-forte.svg`) pintadas por `--poeira-miuda` e
+`--poeira-forte`; **sem estrela de oito pontas no fundo** (lembrava o ✨ de IA) e sem padrão que se repita à vista. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
 conta do topo, apoio dos títulos de página) usa `--suave-fundo` para seguir legível no fundo mais forte; dentro de
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
@@ -157,11 +160,11 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
   sobe de baixo). Não use a classe `.paciente` fora do
   cartão de paciente: ela traz o layout dele junto.
   Comentário de template com mais de uma linha vai em `{% comment %}`: o `{# #}` só vale numa linha e vaza para a tela.
-- **Índigo é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
-  pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza azulado (`--suave`).
+- **O roxo Jacarandá é a marca.** Cor forte só em ação (botão principal, item ativo) ou significado (situação da sessão, do
+  pagamento, do prontuário; frequência do paciente). O resto é tinta (`--texto`) e cinza levemente violeta (`--suave`).
   **Situação sempre com ícone E palavra, nunca só cor.**
 - **Toda cor nova é medida antes de entrar**: 4,5:1 para texto, 3:1 para borda e elemento de interface (por isso a
-  borda de campo é `#8E8CA4`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
+  borda de campo é `#918C9B`, não `#D6D5E6`), e **ΔE ≥ 10 em Lab** entre estados que precisam se distinguir de
   relance — agenda, frequência (ADR-110 continua valendo; a barra lateral de 5px da cor do estado saiu).
 - **Quando algo falha** (Etapa 7 da rodada de UX de 2026-12-14). As páginas de erro (`400`, `403`, `404`, `500` e
   `403_csrf`, o formulário vencido via `CSRF_FAILURE_VIEW`) estendem `templates/_erro.html`, que **não toca o banco nem
@@ -232,7 +235,7 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Sem caixa alta na interface**: rótulo é frase normal em `--t-apoio` (14px). A classe `.rotulo` continua em uso,
   mas foi redefinida sem caixa alta e com 14px (`polaris.css`); não a use para outra coisa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
-- **Moldura:** dock flutuante que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
+- **Moldura:** dock flutuante de **vidro claro** com ícones roxos e o item ativo cheio no acento (ADR-171; no Noturno, vidro violeta e ativo lilás), que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
   **sem faixa fixa no topo**: o Consultor e a pílula da conta (iniciais e nome curto) ficam à direita do cabeçalho, e o
   menu da conta traz nome, **CRP sempre vindo da conta** (nunca fixo), Seu perfil, Tema (o mesmo campo de Aparência),
   Configurações e Sair da conta (`components/_conta.html`); ao rolar, a barra compacta mostra o título menor, o ícone do

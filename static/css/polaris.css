@@ -10,28 +10,28 @@
   --barra-aberta: 96px;          /* o dock não abre; mantido para quem lê a variável */
   --largura-max: 1240px;
 
-  /* ---------- céu ---------- */
+  /* ---------- céu de fim de tarde (ADR-171): violeta no alto, rosado no meio, pêssego leve embaixo ----------
+     Uma luz só, fraca, no alto. As manchas de brilho violeta da ADR-140 saíram: eram o que dava cara de produto de IA. */
   --ceu:
-    radial-gradient(ellipse 1100px 380px at 46% -150px, rgba(84,76,232,.24), rgba(84,76,232,0) 70%),
-    radial-gradient(ellipse 700px 300px at 88% -120px, rgba(150,110,235,.18), rgba(150,110,235,0) 70%),
-    linear-gradient(180deg, #D9DBFA 0%, #DFE0FA 38%, #E4E3F8 72%, #E7E6F7 100%);
+    radial-gradient(ellipse 1100px 380px at 46% -150px, rgba(130,82,192,.14), rgba(130,82,192,0) 70%),
+    linear-gradient(180deg, #D6BDEB 0%, #EECEE8 45%, #FDE1DA 100%);
   --grao-opacidade: .12;
-  --fundo: #E2E2F9; --superficie: #FFFFFF; --superficie-2: #F8F8FC;
-  --suave-fundo: #4F5269;   /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 na luz mais escura do topo */
-  --veu: rgba(21,18,63,.18);
+  --fundo: #EECEE8; --superficie: #FFFFFF; --superficie-2: #FBF9FF;
+  --suave-fundo: #4A4454;   /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 no ponto mais escuro do topo */
+  --veu: rgba(39,29,51,.18);
 
   /* ---------- texto ---------- */
-  --texto: #15123F; --texto-corrido: #2A2750; --suave: #5E617A; --placeholder: #6B6D85;
+  --texto: #271D33; --texto-corrido: #3D3346; --suave: #696374; --placeholder: #736D7C;
 
   /* ---------- linhas ---------- */
-  --linha: #E3E2EF; --linha-fina: #EEEDF6; --linha-forte: #C4C2D6;
-  --linha-campo: #8E8CA4;        /* ADR-140, decisão da usuária: 3:1, em vez do #D6D5E6 do tokens (1,45:1) */
-  --linha-livre: #CFCDE0;
+  --linha: #E6E2EE; --linha-fina: #F1EEF6; --linha-forte: #C9C4D2;
+  --linha-campo: #918C9B;        /* 3,3:1 sobre o cartão (ADR-140 pediu 3:1; ADR-171 manteve) */
+  --linha-livre: #CFCAD7;
 
-  /* ---------- acento (índigo) ---------- */
-  --tinta: #544CE8; --tinta-hover: #4A42DA; --tinta-escura: #3F37C4; --tinta-clara: #6C65EC;
-  --tinta-fundo: #F0F0FF; --tinta-fundo-leve: color-mix(in srgb, var(--tinta) 6%, var(--superficie));
-  --tinta-brilho: rgba(84,76,232,.25); --link: #450CB0; --link-hover: #001191;
+  /* ---------- acento (Jacarandá, ADR-171; era o índigo #544CE8 da ADR-140) ---------- */
+  --tinta: #8252C0; --tinta-hover: #7446B2; --tinta-escura: #63399D; --tinta-clara: #996CD0;
+  --tinta-fundo: #F8F3FC; --tinta-fundo-leve: color-mix(in srgb, var(--tinta) 6%, var(--superficie));
+  --tinta-brilho: rgba(130,82,192,.25); --link: #61359F; --link-hover: #4B2581;
   --sobre-tinta: #FFFFFF;
 
   /* ---------- situação ---------- */
@@ -41,51 +41,54 @@
   --sobre-erro: #FFFFFF;   /* texto no selo vermelho cheio: 7,0:1 */
   --falta: #8A2D2D; --falta-fundo: #FAD9DA; --falta-borda: #F3CACA;
   --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;
-  --cancelada: #5A586E;          /* 5,4:1 sobre o lavanda (era #66647A, 4,49:1) — Etapa 3 da rodada de 2026-12-14 */
-  --compromisso: #4A4760; --compromisso-fundo: #E0DFE8;
-  --remarcada-borda: #DCDDF3;
+  --cancelada: #5C5764;          /* 5,2:1 sobre o céu (ADR-171) */
+  --compromisso: #4C4755; --compromisso-fundo: #D8D6DC;   /* cinza de verdade, para se separar da remarcada lilás */
+  --remarcada-borda: #DBCCE5;
   /* Agenda: cor própria por tipo de horário, para a diferença ser visual (pedido da usuária). Prevista = azul
      (vai acontecer); remarcada = violeta (foi para outro dia). Presente/faltou/pendente/cancelada usam ok/falta/
      atenção/cinza, já definidos. Os fundos foram reforçados em 2026-12-18 (ADR-168): os de antes, #E6F1FB e #F0E9FA,
      ficavam a menos de ΔE 10 de "outro compromisso" e um do outro (ADR-110). O Noturno já passava. */
   --prevista-texto: #1F5F96; --prevista-fundo: #D2EAFE; --prevista-linha: #BBD8F0;
-  --remarcada-texto: #6A3DA8; --remarcada-fundo: #EFE3FD; --remarcada-linha: #DDCBF0;
-  --desligado: #ECE9F2; --desligado-texto: #8E8BA3;
+  --remarcada-texto: #67418C; --remarcada-fundo: #F1E3FB; --remarcada-linha: #DBCCE5;
+  --desligado: #EDE9F3; --desligado-texto: #8E8A95;
   /* brilhos usados por telas antigas, nos tons novos */
   --ok-brilho: rgba(44,90,60,.30); --erro-brilho: rgba(168,40,30,.30);
 
   /* ---------- frequência (ADR-109) ---------- */
-  --f-semanal: #3F37C4; --f-semanal-fundo: #ECEBFD; --f-semanal-traco: #544CE8;
+  --f-semanal: #63399D; --f-semanal-fundo: #F1EAF7; --f-semanal-traco: #8252C0;
   /* Quinzenal em verde-azulado (Etapa 3 da rodada de 2026-12-14): no laranja, um quinzenal em dia parecia pedir
      atenção ao lado da escala de gravidade dos cartões. Texto 5,5:1; traço 3,4:1; ΔE 16 do verde de sucesso. */
   --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;
   --f-avulso: #1F5F96; --f-avulso-fundo: #E6F1FB; --f-avulso-traco: #3E8FD9;
 
   /* ---------- gráficos ---------- */
-  --g-1: #544CE8; --g-2: #C98A2B; --g-3: #3E8FD9;
-  --g-ok: #2B7A4B; --g-neutro: #9A948A; --g-erro: #DA4A3D; --g-trilho: #EEEDF6;
+  --g-1: #8252C0; --g-2: #C98A2B; --g-3: #3E8FD9;
+  --g-ok: #2B7A4B; --g-neutro: #9A948A; --g-erro: #DA4A3D; --g-trilho: #F1EEF6;
 
-  /* ---------- dock ---------- */
-  --dock: linear-gradient(180deg, #2C2386 0%, #231B71 55%, #1B1560 100%);
-  --dock-desfoque: none; --dock-ativo: #3A30A8; --dock-texto: #CFCBF5;
-  --dock-separador: rgba(207,203,245,.18); --dock-borda: rgba(255,255,255,.10);
-  --dock-sombra: 0 2px 6px rgba(35,27,113,.20), 0 18px 40px rgba(35,27,113,.30);
-  --dica-fundo: #15123F; --dica-texto: #FFFFFF;
-  --estrela-clara: #EEEBFF; --estrela-escura: #9C95FF; --ouro: #F2CB83; --ouro-escuro: #B07A20;
-  /* apelidos das variáveis do tema antigo (topo/quem atuais) nos tons novos, até a moldura trocar de vez */
-  --escuro: #231B71; --escuro-2: #2C2386; --escuro-3: #3A30A8; --escuro-linha: rgba(207,203,245,.18);
+  /* ---------- dock: barra clara de vidro, o roxo nos ícones e no item ativo (ADR-171) ---------- */
+  --dock: rgba(255,255,255,.58);
+  --dock-desfoque: blur(14px) saturate(140%); --dock-ativo: #8252C0; --dock-ativo-texto: #FFFFFF; --dock-texto: #63399D;
+  --dock-hover: rgba(130,82,192,.12); --dock-hover-texto: #4B2581;
+  --dock-separador: rgba(99,57,157,.16); --dock-borda: rgba(255,255,255,.85);
+  --dock-sombra: 0 2px 6px rgba(130,82,192,.10), 0 14px 30px rgba(130,82,192,.16);
+  --dica-fundo: #271D33; --dica-texto: #FFFFFF;
+  --estrela-clara: #F3ECFB; --estrela-escura: #B48FE0; --ouro: #F2CB83; --ouro-escuro: #B07A20;
+  /* poeira de estrelas (ADR-171): no Claro, pontos de tinta e as fortes brancas, como as primeiras do entardecer */
+  --poeira-miuda: rgba(99,57,157,.78); --poeira-forte: rgba(255,255,255,.95);
+  /* apelidos das variáveis do tema antigo, nos tons novos, até a moldura trocar de vez */
+  --escuro: #432C5E; --escuro-2: #4E3570; --escuro-3: #5D407E; --escuro-linha: rgba(215,206,222,.18);
 
   /* ---------- avisos ---------- */
-  --toast: #15123F; --toast-texto: #FFFFFF; --toast-link: #BAB9F9;
-  --aviso-fundo: #F0F0FF; --aviso-borda: #E1E0F5;
+  --toast: #271D33; --toast-texto: #FFFFFF; --toast-link: #D9C4EE;
+  --aviso-fundo: #F8F3FC; --aviso-borda: #E4DDEB;
 
   /* ---------- profundidade ---------- */
-  --sombra: 0 1px 2px rgba(40,30,120,.06), 0 6px 18px rgba(40,30,120,.06);
-  --sombra-hover: 0 2px 4px rgba(21,18,63,.07), 0 12px 28px rgba(21,18,63,.10);
-  --sombra-flutuante: 0 6px 14px rgba(21,18,63,.10), 0 28px 60px rgba(21,18,63,.22);
-  --sombra-botao: 0 1px 2px rgba(21,18,63,.14), 0 4px 10px rgba(84,76,232,.25);
-  --sombra-campo: inset 0 1px 2px rgba(21,18,63,.05);
-  --anel-foco: 0 0 0 4px rgba(84,76,232,.14);
+  --sombra: 0 1px 2px rgba(39,29,51,.05), 0 6px 18px rgba(39,29,51,.06);
+  --sombra-hover: 0 2px 4px rgba(39,29,51,.07), 0 12px 28px rgba(39,29,51,.10);
+  --sombra-flutuante: 0 6px 14px rgba(39,29,51,.10), 0 28px 60px rgba(39,29,51,.22);
+  --sombra-botao: 0 1px 2px rgba(39,29,51,.16), 0 2px 6px rgba(39,29,51,.10);   /* sem brilho roxo (ADR-171) */
+  --sombra-campo: inset 0 1px 2px rgba(39,29,51,.05);
+  --anel-foco: 0 0 0 4px rgba(130,82,192,.18);
   --painel: #FFFFFF; --painel-desfoque: none;
 
   /* ---------- cantos (ADR-097, revista) ---------- */
@@ -117,71 +120,72 @@
   /* ---------- o Bootstrap lê daqui ---------- */
   --bs-body-font-family: var(--f-texto); --bs-body-font-size: var(--t-texto); --bs-body-line-height: 1.5;
   --bs-body-color: var(--texto); --bs-body-bg: var(--fundo);
-  --bs-secondary-color: var(--suave); --bs-tertiary-color: #8E8BA3; --bs-emphasis-color: var(--texto);
+  --bs-secondary-color: var(--suave); --bs-tertiary-color: #8E8A95; --bs-emphasis-color: var(--texto);
   --bs-border-color: var(--linha);
   --bs-border-radius: var(--raio-controle); --bs-border-radius-sm: var(--raio-pequeno);
   --bs-border-radius-lg: var(--raio); --bs-border-radius-xl: var(--raio-grande); --bs-border-radius-pill: 999px;
-  --bs-primary: #544CE8; --bs-primary-rgb: 84, 76, 232;
-  --bs-link-color: #450CB0; --bs-link-color-rgb: 69, 12, 176;
-  --bs-link-hover-color: #001191; --bs-link-hover-color-rgb: 0, 17, 145;
+  --bs-primary: #8252C0; --bs-primary-rgb: 130, 82, 192;
+  --bs-link-color: #61359F; --bs-link-color-rgb: 97, 53, 159;
+  --bs-link-hover-color: #4B2581; --bs-link-hover-color-rgb: 75, 37, 129;
   --bs-success: #2C5A3C; --bs-success-rgb: 44, 90, 60;
   --bs-danger: #A8281E; --bs-danger-rgb: 168, 40, 30;
   --bs-warning: #7A3A0C; --bs-warning-rgb: 122, 58, 12;
-  --bs-focus-ring-color: rgba(84,76,232,.35);
+  --bs-focus-ring-color: rgba(130,82,192,.35);
 }
 
 /* ---------- Noturno (data-bs-theme do Bootstrap 5.3) ---------- */
 :root[data-bs-theme="dark"] {
-  --ceu:
-    radial-gradient(ellipse 1100px 360px at 46% -150px, rgba(120,110,245,.22), rgba(120,110,245,0) 70%),
-    radial-gradient(1100px 520px at 62% 118%, rgba(122,98,214,.30), rgba(122,98,214,0) 70%),
-    radial-gradient(800px 420px at 12% 108%, rgba(70,104,206,.18), rgba(70,104,206,0) 70%),
-    linear-gradient(180deg, #06070D 0%, #0A0C18 52%, #15122A 100%);
-  --grao-opacidade: 0; --fundo: #0A0C18;   /* sem grão no Noturno: a textura virava estática em tela de alta densidade (decisão da usuária) */
-  --superficie: rgba(18,21,31,.74); --superficie-2: rgba(255,255,255,.025); --veu: rgba(0,0,0,.35);
-  --texto: #E8EBF2; --texto-corrido: #D5D8E4; --suave: #ABB1C2; --placeholder: #8A90A3;
-  --suave-fundo: #ABB1C2;   /* no Noturno o céu já é escuro: texto sobre ele segue igual ao --suave */
+  --ceu:   /* noite violeta (ADR-171): uma luz fraca no alto; as manchas de aurora embaixo saíram */
+    radial-gradient(ellipse 1100px 360px at 46% -150px, rgba(199,160,241,.10), rgba(199,160,241,0) 70%),
+    linear-gradient(180deg, #131122 0%, #1C162A 52%, #2C1B32 100%);
+  --grao-opacidade: 0; --fundo: #1C162A;   /* sem grão no Noturno: a textura virava estática em tela de alta densidade (decisão da usuária) */
+  --superficie: rgba(36,31,45,.78); --superficie-2: rgba(255,255,255,.025); --veu: rgba(0,0,0,.35);
+  --texto: #ECEAF0; --texto-corrido: #DCD9E0; --suave: #B6B1BE; --placeholder: #938F99;
+  --suave-fundo: #B6B1BE;   /* no Noturno o céu já é escuro: texto sobre ele segue igual ao --suave */
   --linha: rgba(255,255,255,.07); --linha-fina: rgba(255,255,255,.05); --linha-forte: rgba(255,255,255,.22);
   --linha-campo: rgba(255,255,255,.42); --linha-livre: rgba(255,255,255,.22);   /* campo e botão de contorno: 4,1:1 (era 2:1) */
-  --tinta: #929BF5; --tinta-hover: #A3AAF7; --tinta-escura: #BAB9F9; --tinta-clara: #A3AAF7;
-  --tinta-fundo: rgba(146,155,245,.09); --tinta-brilho: rgba(146,155,245,.22);
-  --link: #BAB9F9; --link-hover: #D6D5FC; --sobre-tinta: #0E1024;
+  --tinta: #C7A0F1; --tinta-hover: #D3AFF9; --tinta-escura: #E2C7FF; --tinta-clara: #D3AFF9;
+  --tinta-fundo: rgba(199,160,241,.10); --tinta-brilho: rgba(199,160,241,.22);
+  --link: #DBC2F4; --link-hover: #EAD9FA; --sobre-tinta: #1B1620;
   --ok: #A1E3B7; --ok-fundo: rgba(80,170,110,.16); --ok-forte: #3D9C5E;
   --atencao: #FFC9A0; --atencao-fundo: rgba(240,140,70,.16); --atencao-borda: rgba(240,140,70,.45); --atencao-icone: #F29A5E;
   --erro: #F5B1B1; --erro-fundo: rgba(230,100,100,.14); --erro-texto: #F5B1B1;
-  --sobre-erro: #0E1024;   /* no Noturno o vermelho é claro: texto escuro, 10,6:1 */
+  --sobre-erro: #1B1620;   /* no Noturno o vermelho é claro: texto escuro */
   --falta: #F5B1B1; --falta-fundo: rgba(230,90,120,.20); --falta-borda: rgba(230,100,100,.40);
   --nao-escrito: #F2CB83; --nao-escrito-fundo: rgba(242,203,131,.14); --nao-escrito-borda: rgba(242,203,131,.40);
   --cancelada: #9EA3B5; --compromisso: #C9CDDA; --compromisso-fundo: rgba(255,255,255,.14);
-  --remarcada-borda: rgba(146,155,245,.35);
+  --remarcada-borda: rgba(199,160,241,.35);
   --prevista-texto: #8CC8EE; --prevista-fundo: rgba(36,143,204,.18); --prevista-linha: rgba(36,143,204,.42);
   --remarcada-texto: #C9B3EC; --remarcada-fundo: rgba(150,110,230,.18); --remarcada-linha: rgba(150,110,230,.42);
-  --desligado: rgba(255,255,255,.08); --desligado-texto: #7D8296;
+  --desligado: rgba(255,255,255,.08); --desligado-texto: #8A8592;
   --ok-brilho: rgba(60,160,95,.35); --erro-brilho: rgba(230,100,100,.35);
-  --f-semanal: #BAB9F9; --f-semanal-fundo: rgba(116,122,237,.18); --f-semanal-traco: #747AED;
+  --f-semanal: #E2C7FF; --f-semanal-fundo: rgba(199,160,241,.18); --f-semanal-traco: #A57CD6;
   --f-quinzenal: #9FE1CB; --f-quinzenal-fundo: rgba(29,158,117,.16); --f-quinzenal-traco: #5DCAA5;
   --f-avulso: #8CC8EE; --f-avulso-fundo: rgba(36,143,204,.18); --f-avulso-traco: #248FCC;
-  --g-1: #747AED; --g-2: #C0851F; --g-3: #248FCC; --g-ok: #3D9C5E; --g-neutro: #67635C; --g-erro: #E06255; --g-trilho: rgba(255,255,255,.08);
-  --dock: rgba(35,27,113,.38); --dock-desfoque: blur(18px); --dock-ativo: rgba(146,155,245,.16); --dock-texto: #ABB1C2;
-  --dock-separador: rgba(255,255,255,.08); --dock-borda: rgba(255,255,255,.08);
+  --g-1: #A57CD6; --g-2: #C0851F; --g-3: #248FCC; --g-ok: #3D9C5E; --g-neutro: #67635C; --g-erro: #E06255; --g-trilho: rgba(255,255,255,.08);
+  --dock: rgba(199,160,241,.14); --dock-desfoque: blur(18px); --dock-ativo: #C7A0F1; --dock-ativo-texto: #1B1620;
+  --dock-texto: #E2C7FF; --dock-hover: rgba(199,160,241,.20); --dock-hover-texto: #FFFFFF;
+  --dock-separador: rgba(255,255,255,.08); --dock-borda: rgba(199,160,241,.28);
   --dock-sombra: 0 2px 6px rgba(0,0,0,.40), 0 18px 44px rgba(0,0,0,.45);
-  --dica-fundo: #E8EBF2; --dica-texto: #0E1024;
-  --escuro: rgba(35,27,113,.38); --escuro-2: rgba(35,27,113,.38); --escuro-3: rgba(146,155,245,.16); --escuro-linha: rgba(255,255,255,.08);
-  --toast: #E8EBF2; --toast-texto: #0E1024; --toast-link: #3F37C4;
-  --aviso-fundo: rgba(146,155,245,.10); --aviso-borda: rgba(146,155,245,.22);
+  --dica-fundo: #ECEAF0; --dica-texto: #1B1620;
+  --estrela-clara: #ECEAF0; --estrela-escura: #B79AD9;
+  --poeira-miuda: rgba(222,226,240,.92); --poeira-forte: #FFF5E6;   /* brancos frios e quentes, como estrelas de verdade */
+  --escuro: rgba(199,160,241,.14); --escuro-2: rgba(199,160,241,.14); --escuro-3: rgba(199,160,241,.20); --escuro-linha: rgba(255,255,255,.08);
+  --toast: #ECEAF0; --toast-texto: #1B1620; --toast-link: #63399D;
+  --aviso-fundo: rgba(199,160,241,.10); --aviso-borda: rgba(199,160,241,.22);
   --sombra: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.30);
   --sombra-hover: 0 2px 4px rgba(0,0,0,.40), 0 18px 40px rgba(0,0,0,.40);
   --sombra-flutuante: 0 4px 10px rgba(0,0,0,.45), 0 24px 52px rgba(0,0,0,.50);
-  --sombra-botao: 0 4px 14px rgba(146,155,245,.22); --sombra-campo: none; --anel-foco: 0 0 0 4px rgba(146,155,245,.22);
-  --painel: rgba(20,23,34,.94); --painel-desfoque: blur(20px);
-  --bs-tertiary-color: #7D8296;
-  --bs-primary: #929BF5; --bs-primary-rgb: 146, 155, 245;
-  --bs-link-color: #BAB9F9; --bs-link-color-rgb: 186, 185, 249;
-  --bs-link-hover-color: #D6D5FC; --bs-link-hover-color-rgb: 214, 213, 252;
+  --sombra-botao: 0 1px 2px rgba(0,0,0,.40); --sombra-campo: none; --anel-foco: 0 0 0 4px rgba(199,160,241,.22);
+  --painel: rgba(32,27,40,.94); --painel-desfoque: blur(20px);
+  --bs-tertiary-color: #8A8592;
+  --bs-primary: #C7A0F1; --bs-primary-rgb: 199, 160, 241;
+  --bs-link-color: #DBC2F4; --bs-link-color-rgb: 219, 194, 244;
+  --bs-link-hover-color: #EAD9FA; --bs-link-hover-color-rgb: 234, 217, 250;
   --bs-success: #A1E3B7; --bs-success-rgb: 161, 227, 183;
   --bs-danger: #F5B1B1; --bs-danger-rgb: 245, 177, 177;
   --bs-warning: #FFC9A0; --bs-warning-rgb: 255, 201, 160;
-  --bs-focus-ring-color: rgba(146,155,245,.35);
+  --bs-focus-ring-color: rgba(199,160,241,.35);
 }
 :root[data-densidade="compacta"] { font-size: 90%; }
 
@@ -193,57 +197,22 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 body > * { position: relative; z-index: 1; }
 
-/* Poeira de estrelas: só no alto da página, some ao descer; nada pisca. */
+/* Poeira de estrelas (ADR-171, revê a ADR-143): só no alto da página, some ao descer; nada pisca nem se mexe.
+   Duas máscaras fixas (static/img/poeira-*.svg, geradas com semente fixa): ~320 pontos miúdos de tamanhos e brilhos
+   variados, em grupinhos e numa faixa diagonal mais cheia, e 16 estrelas fortes com um halo mínimo. Sem ponta em
+   cruz, sem nebulosa, e o desenho não se repete na tela (1600px de largura). A cor vem do tema: no Claro, pontos de
+   tinta e as fortes brancas; no Noturno, brancos frios e quentes. */
 .poeira { position: absolute; top: 0; left: 0; right: 0; height: 720px; pointer-events: none; z-index: 0; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 32%, transparent 100%);
           mask-image: linear-gradient(to bottom, #000 0, #000 32%, transparent 100%); }
-.poeira::before, .poeira::after { content: ""; position: absolute; inset: 0; }
-.poeira::before { background-size: 360px 300px; background-image:
-    radial-gradient(2.1px 2.1px at 24px 38px, rgba(84,76,232,.70), transparent 72%),
-    radial-gradient(1.6px 1.6px at 132px 92px, rgba(84,76,232,.50), transparent 72%),
-    radial-gradient(2.6px 2.6px at 210px 22px, rgba(255,255,255,1), transparent 72%),
-    radial-gradient(1.6px 1.6px at 286px 150px, rgba(84,76,232,.50), transparent 72%),
-    radial-gradient(2.2px 2.2px at 76px 196px, rgba(255,255,255,1), transparent 72%),
-    radial-gradient(1.8px 1.8px at 330px 238px, rgba(84,76,232,.70), transparent 72%),
-    radial-gradient(1.9px 1.9px at 178px 262px, rgba(84,76,232,.50), transparent 72%),
-    radial-gradient(1.4px 1.4px at 250px 70px, rgba(84,76,232,.70), transparent 72%),
-    radial-gradient(1.4px 1.4px at 40px 130px, rgba(84,76,232,.50), transparent 72%); }
-.poeira::after { background-size: 530px 410px; background-image:
-    radial-gradient(1.8px 1.8px at 60px 40px, rgba(120,96,230,.60), transparent 72%),
-    radial-gradient(2.4px 2.4px at 380px 120px, rgba(255,255,255,1), transparent 72%),
-    radial-gradient(1.6px 1.6px at 210px 300px, rgba(120,96,230,.60), transparent 72%),
-    radial-gradient(1.9px 1.9px at 470px 330px, rgba(255,255,255,1), transparent 72%),
-    radial-gradient(1.4px 1.4px at 130px 210px, rgba(120,96,230,.60), transparent 72%),
-    radial-gradient(1.6px 1.6px at 300px 20px, rgba(255,255,255,1), transparent 72%); }
-:root[data-bs-theme="dark"] .poeira::before { background-image:
-    radial-gradient(2.1px 2.1px at 24px 38px, rgba(255,255,255,.75), transparent 72%),
-    radial-gradient(1.6px 1.6px at 132px 92px, rgba(200,196,255,.55), transparent 72%),
-    radial-gradient(2.6px 2.6px at 210px 22px, rgba(255,255,255,.95), transparent 72%),
-    radial-gradient(1.6px 1.6px at 286px 150px, rgba(200,196,255,.55), transparent 72%),
-    radial-gradient(2.2px 2.2px at 76px 196px, rgba(255,255,255,.95), transparent 72%),
-    radial-gradient(1.8px 1.8px at 330px 238px, rgba(255,255,255,.75), transparent 72%),
-    radial-gradient(1.9px 1.9px at 178px 262px, rgba(200,196,255,.55), transparent 72%),
-    radial-gradient(1.4px 1.4px at 250px 70px, rgba(255,255,255,.75), transparent 72%),
-    radial-gradient(1.4px 1.4px at 40px 130px, rgba(200,196,255,.55), transparent 72%); }
-:root[data-bs-theme="dark"] .poeira::after { background-image:
-    radial-gradient(1.8px 1.8px at 60px 40px, rgba(200,196,255,.5), transparent 72%),
-    radial-gradient(2.4px 2.4px at 380px 120px, rgba(255,255,255,.85), transparent 72%),
-    radial-gradient(1.6px 1.6px at 210px 300px, rgba(200,196,255,.5), transparent 72%),
-    radial-gradient(1.9px 1.9px at 470px 330px, rgba(255,255,255,.85), transparent 72%),
-    radial-gradient(1.4px 1.4px at 130px 210px, rgba(200,196,255,.5), transparent 72%),
-    radial-gradient(1.6px 1.6px at 300px 20px, rgba(255,255,255,.85), transparent 72%); }
-.poeira .estrela { position: absolute; z-index: 1; color: var(--tinta); }
-:root[data-bs-theme="dark"] .poeira .estrela { color: #E8EBF2; }
-.poeira .e1 { left: 39%; top: 60px; width: 15px; height: 15px; opacity: 0.85; }
-.poeira .e2 { left: 68%; top: 128px; width: 10px; height: 10px; opacity: 0.7; }
-.poeira .e3 { left: 90%; top: 54px; width: 17px; height: 17px; opacity: 0.8; }
-.poeira .e4 { left: 28%; top: 164px; width: 9px; height: 9px; opacity: 0.65; }
-.poeira .e5 { left: 82%; top: 232px; width: 11px; height: 11px; opacity: 0.6; }
-.poeira .e6 { left: 53%; top: 200px; width: 8px; height: 8px; opacity: 0.55; }
-@media (max-width: 767.98px) {
-  .poeira { height: 480px; }
-  .poeira .estrela.so-largo { display: none; }
-}
+.poeira::before, .poeira::after { content: ""; position: absolute; inset: 0;
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; -webkit-mask-position: center top; mask-position: center top;
+  -webkit-mask-size: 1600px 720px; mask-size: 1600px 720px; }
+.poeira::before { background: var(--poeira-miuda);
+  -webkit-mask-image: url("../img/poeira-miuda.svg"); mask-image: url("../img/poeira-miuda.svg"); }
+.poeira::after { background: var(--poeira-forte);
+  -webkit-mask-image: url("../img/poeira-forte.svg"); mask-image: url("../img/poeira-forte.svg"); }
+@media (max-width: 767.98px) { .poeira { height: 480px; } }
 
 /* ---------- E1: transição entre telas + tela de abertura (ADR nova) ---------- */
 /* View Transitions API (cross-document): a troca de página inteira ganha um fade suave; sem suporte, troca
@@ -257,7 +226,7 @@ body > * { position: relative; z-index: 1; }
   background: var(--ceu); background-color: var(--fundo); animation: abertura-fim 1.9s var(--curva) forwards; }
 .abertura .marca-loader { width: 92px; height: 92px; color: var(--tinta);
   animation: abertura-brilho 1.6s var(--curva) infinite; }
-:root[data-bs-theme="dark"] .abertura .marca-loader { color: #E8EBF2; }
+:root[data-bs-theme="dark"] .abertura .marca-loader { color: var(--texto); }
 @keyframes abertura-fim { 0%, 65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes abertura-brilho { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) {
@@ -398,8 +367,8 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
              color: var(--dock-texto); display: flex; align-items: center; justify-content: center; text-decoration: none;
              transition: background-color var(--rapido), color var(--rapido); }
 .dock-item .icone, .dock-item svg { width: 22px; height: 22px; }
-.dock-item:hover, .dock-item:focus-visible { background: rgba(255,255,255,.10); color: #fff; }
-.dock-item.ativo { background: var(--dock-ativo); color: #fff; }
+.dock-item:hover, .dock-item:focus-visible { background: var(--dock-hover); color: var(--dock-hover-texto); }
+.dock-item.ativo { background: var(--dock-ativo); color: var(--dock-ativo-texto); }
 .dock-item .dock-nome { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-4px);
   white-space: nowrap; background: var(--dica-fundo); color: var(--dica-texto); font-weight: 600; font-size: var(--t-apoio);
   padding: .3rem .55rem; border-radius: 9px; opacity: 0; pointer-events: none;
@@ -481,7 +450,7 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .badge.text-bg-success { color: var(--ok) !important; background: var(--ok-fundo) !important; border-color: var(--ok-fundo) !important; }
 .badge.text-bg-warning { color: var(--atencao) !important; background: var(--atencao-fundo) !important; border-color: var(--atencao-borda) !important; }
 .badge.text-bg-danger { color: var(--erro-texto) !important; background: var(--erro-fundo) !important; border-color: var(--falta-borda) !important; }
-.badge.text-bg-info, .badge.text-bg-primary { color: var(--tinta-escura) !important; background: var(--tinta-fundo) !important; border-color: #C9CDF7 !important; }
+.badge.text-bg-info, .badge.text-bg-primary { color: var(--tinta-escura) !important; background: var(--tinta-fundo) !important; border-color: var(--aviso-borda) !important; }
 .badge.text-bg-light, .badge.text-bg-secondary { color: var(--suave) !important; border-color: var(--linha-campo) !important; background: var(--superficie) !important; }
 
 /* ---------- tabela e lista ---------- */
@@ -967,7 +936,7 @@ hr { border-color: var(--linha); opacity: 1; }
 /* Confirmação do Polaris (Etapa 6): flutua como painel, vermelho cheio só no botão de quem apaga. */
 .dialogo-confirmar { border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--painel); color: var(--texto);
   box-shadow: var(--sombra-flutuante); padding: 1.5rem; width: min(440px, calc(100vw - 2rem)); }
-.dialogo-confirmar::backdrop { background: rgba(21, 18, 63, .38); }
+.dialogo-confirmar::backdrop { background: rgba(39, 29, 51, .38); }
 .dialogo-confirmar[open] { animation: dialogo-abre 160ms var(--curva); }
 @keyframes dialogo-abre { from { opacity: 0; transform: translateY(6px) scale(.98); } }
 .dialogo-confirmar .titulo { font-family: var(--f-texto); font-size: var(--t-secao); font-weight: 600; margin: 0 0 .5rem; }

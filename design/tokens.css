@@ -1,5 +1,5 @@
 /*
-  Polaris · tokens do redesign (outubro de 2026)
+  Polaris · tokens do redesign (outubro de 2026; paleta Jacarandá e céu de fim de tarde pela ADR-171, dezembro de 2026)
 
   Proposta para substituir o bloco :root de templates/components/_tema.html (ADR-108, direção terrosa).
   Atualizado em 2026-12-18 com as ADR-142 a 167. O tema saiu do _tema.html para static/css/polaris.css (ADR-165), e o
@@ -25,41 +25,40 @@
   --barra-aberta: 96px;          /* o dock não abre mais; mantido só para não quebrar quem lê a variável */
   --largura-max: 1240px;         /* novo: largura máxima do conteúdo */
 
-  /* ---------- fundo: céu claro com luz índigo no topo ---------- */
-  --ceu:                         /* fundo de toda tela logada, rola junto; lavanda cheio até o fim (ADR-143) */
-    radial-gradient(ellipse 1100px 380px at 46% -150px, rgba(84,76,232,.24), rgba(84,76,232,0) 70%),
-    radial-gradient(ellipse 700px 300px at 88% -120px, rgba(150,110,235,.18), rgba(150,110,235,0) 70%),
-    linear-gradient(180deg, #D9DBFA 0%, #DFE0FA 38%, #E4E3F8 72%, #E7E6F7 100%);
+  /* ---------- fundo: céu de fim de tarde (ADR-171; revê o céu lavanda da ADR-143, cheio até o fim do mesmo jeito) ---------- */
+  --ceu:                         /* violeta no alto, rosado no meio, pêssego leve embaixo; uma luz só, fraca, no alto */
+    radial-gradient(ellipse 1100px 380px at 46% -150px, rgba(130,82,192,.14), rgba(130,82,192,0) 70%),
+    linear-gradient(180deg, #D6BDEB 0%, #EECEE8 45%, #FDE1DA 100%);
   --grao-opacidade: .12;         /* textura de grão por cima do céu, só no Claro */
-  --fundo: #E2E2F9;              /* cor sólida de reserva, para quem não pinta o céu (ADR-143) */
+  --fundo: #EECEE8;              /* cor sólida de reserva, para quem não pinta o céu (ADR-143) */
   --superficie: #FFFFFF;         /* cartão */
-  --superficie-2: #F8F8FC;       /* cabeçalho de tabela, faixa de rodapé do cartão */
-  --veu: rgba(21,18,63,.18);     /* novo: o véu atrás do painel lateral e do modal */
+  --superficie-2: #FBF9FF;       /* cabeçalho de tabela, faixa de rodapé do cartão */
+  --veu: rgba(39,29,51,.18);     /* novo: o véu atrás do painel lateral e do modal */
 
   /* ---------- texto ---------- */
-  --texto: #15123F;              /* nomes, títulos, valores (17,6:1 sobre o cartão) */
-  --texto-corrido: #2A2750;      /* novo: parágrafo longo, texto clínico (14,0:1) */
-  --suave: #5E617A;              /* meta, legenda, rótulo, dentro de cartão (6,1:1 sobre o cartão) */
-  --suave-fundo: #4F5269;        /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 na luz do topo (ADR-143) */
-  --placeholder: #6B6D85;        /* novo (5,1:1) */
+  --texto: #271D33;              /* nomes, títulos, valores (17,6:1 sobre o cartão) */
+  --texto-corrido: #3D3346;      /* novo: parágrafo longo, texto clínico (14,0:1) */
+  --suave: #696374;              /* meta, legenda, rótulo, dentro de cartão (6,1:1 sobre o cartão) */
+  --suave-fundo: #4A4454;        /* texto secundário direto sobre o céu, fora de cartão: 4,6:1 na luz do topo (ADR-143) */
+  --placeholder: #736D7C;        /* novo (5,1:1) */
 
   /* ---------- linhas ---------- */
-  --linha: #E3E2EF;              /* borda de cartão */
-  --linha-fina: #EEEDF6;         /* divisória entre linhas de lista */
-  --linha-forte: #C4C2D6;        /* novo: borda de botão secundário em foco, pontilhado */
-  --linha-campo: #8E8CA4;        /* borda de campo, de botão secundário e de selo neutro: 3:1 (ADR-140; era #D6D5E6, 1,45:1) */
-  --linha-livre: #CFCDE0;        /* novo: tracejado do horário livre */
+  --linha: #E6E2EE;              /* borda de cartão */
+  --linha-fina: #F1EEF6;         /* divisória entre linhas de lista */
+  --linha-forte: #C9C4D2;        /* novo: borda de botão secundário em foco, pontilhado */
+  --linha-campo: #918C9B;        /* borda de campo, de botão secundário e de selo neutro: 3:1 (ADR-140; era #D6D5E6, 1,45:1) */
+  --linha-livre: #CFCAD7;        /* novo: tracejado do horário livre */
 
-  /* ---------- acento (índigo) ---------- */
-  --tinta: #544CE8;              /* ação principal, item ativo, foco (texto branco sobre ele: 5,9:1) */
-  --tinta-hover: #4A42DA;        /* novo */
-  --tinta-escura: #3F37C4;       /* pressionado; texto índigo sobre fundo claro */
-  --tinta-clara: #6C65EC;        /* carregando */
-  --tinta-fundo: #F0F0FF;        /* lavado: seleção, linha em foco, aviso informativo */
+  /* ---------- acento (Jacarandá, ADR-171; era o índigo #544CE8) ---------- */
+  --tinta: #8252C0;              /* ação principal, item ativo, foco (texto branco sobre ele: 5,9:1) */
+  --tinta-hover: #7446B2;        /* novo */
+  --tinta-escura: #63399D;       /* pressionado; texto índigo sobre fundo claro */
+  --tinta-clara: #996CD0;        /* carregando */
+  --tinta-fundo: #F8F3FC;        /* lavado: seleção, linha em foco, aviso informativo */
   --tinta-fundo-leve: color-mix(in srgb, var(--tinta) 6%, var(--superficie));  /* hover de linha */
-  --tinta-brilho: rgba(84,76,232,.25);
-  --link: #450CB0;               /* novo: link de texto (10,9:1) */
-  --link-hover: #001191;
+  --tinta-brilho: rgba(130,82,192,.25);
+  --link: #61359F;               /* novo: link de texto (10,9:1) */
+  --link-hover: #4B2581;
 
   /* ---------- situação (só onde há significado) ---------- */
   --ok: #2C5A3C;          --ok-fundo: #DDEFE2;                          /* presente, pago, ativa (6,7:1) */
@@ -69,45 +68,47 @@
   --sobre-erro: #FFFFFF;                                                /* texto no selo vermelho cheio: 7,0:1 (ADR-163) */
   --falta: #8A2D2D;       --falta-fundo: #FAD9DA;    --falta-borda: #F3CACA;    /* novo: faltou (6,4:1) */
   --nao-escrito: #5C4209; --nao-escrito-fundo: #FBEFC9; --nao-escrito-borda: #EBCF86;  /* novo: prontuário não escrito (8,2:1) */
-  --cancelada: #5A586E;                                                 /* texto riscado: 5,4:1 no lavanda (2026-12-14) */
-  --compromisso: #4A4760; --compromisso-fundo: #E0DFE8;                 /* novo: outro compromisso na agenda (6,7:1) */
-  --remarcada-borda: #DCDDF3;                                           /* novo */
-  --desligado: #ECE9F2;   --desligado-texto: #8E8BA3;                   /* novo: botão desativado */
+  --cancelada: #5C5764;                                                 /* texto riscado: 5,4:1 no lavanda (2026-12-14) */
+  --compromisso: #4C4755; --compromisso-fundo: #D8D6DC;                 /* novo: outro compromisso na agenda (6,7:1) */
+  --remarcada-borda: #DBCCE5;                                           /* novo */
+  --desligado: #EDE9F3;   --desligado-texto: #8E8A95;                   /* novo: botão desativado */
 
   /* ---------- frequência do paciente (ADR-109) ---------- */
-  --f-semanal: #3F37C4;   --f-semanal-fundo: #ECEBFD;   --f-semanal-traco: #544CE8;
+  --f-semanal: #63399D;   --f-semanal-fundo: #F1EAF7;   --f-semanal-traco: #8252C0;
   --f-quinzenal: #0F6E56; --f-quinzenal-fundo: #E1F5EE; --f-quinzenal-traco: #1D9E75;   /* verde-azulado (ADR-165) */
   --f-avulso: #1F5F96;    --f-avulso-fundo: #E6F1FB;    --f-avulso-traco: #3E8FD9;
 
   /* ---------- gráficos ---------- */
-  --g-1: #544CE8; --g-2: #C98A2B; --g-3: #3E8FD9;          /* categórico, nesta ordem */
+  --g-1: #8252C0; --g-2: #C98A2B; --g-3: #3E8FD9;          /* categórico, nesta ordem */
   --g-ok: #2B7A4B; --g-neutro: #9A948A; --g-erro: #DA4A3D; /* presente, cancelada, falta */
-  --g-trilho: #EEEDF6;                                      /* fundo da barra */
+  --g-trilho: #F1EEF6;                                      /* fundo da barra */
 
   /* ---------- dock (a barra lateral) ---------- */
-  --dock: linear-gradient(180deg, #2C2386 0%, #231B71 55%, #1B1560 100%);
-  --dock-desfoque: none;
-  --dock-ativo: #3A30A8;
-  --dock-texto: #CFCBF5;          /* ícone em repouso (9,2:1) */
-  --dock-separador: rgba(207,203,245,.18);
-  --dock-borda: rgba(255,255,255,.10);
-  --dock-sombra: 0 2px 6px rgba(35,27,113,.20), 0 18px 40px rgba(35,27,113,.30);
-  --dica-fundo: #15123F;          /* balão com o nome do ícone do dock */
+  --dock: rgba(255,255,255,.58);
+  --dock-desfoque: blur(14px) saturate(140%);
+  --dock-ativo: #8252C0;
+  --dock-texto: #63399D;          /* ícone em repouso (9,2:1) */
+  --dock-separador: rgba(99,57,157,.16);
+  --dock-borda: rgba(255,255,255,.85);
+  --dock-sombra: 0 2px 6px rgba(130,82,192,.10), 0 14px 30px rgba(130,82,192,.16);
+  --dock-ativo-texto: #FFFFFF; --dock-hover: rgba(130,82,192,.12); --dock-hover-texto: #4B2581;  /* ADR-171: barra clara de vidro */
+  --poeira-miuda: rgba(99,57,157,.78); --poeira-forte: rgba(255,255,255,.95);  /* ADR-171 */
+  --dica-fundo: #271D33;          /* balão com o nome do ícone do dock */
   --dica-texto: #FFFFFF;
-  --estrela-clara: #EEEBFF; --estrela-escura: #9C95FF;
+  --estrela-clara: #F3ECFB; --estrela-escura: #B48FE0;
   --ouro: #F2CB83; --ouro-escuro: #B07A20;  /* só a estrela e o brilho de "tudo em dia" */
 
   /* ---------- avisos flutuantes ---------- */
-  --toast: #15123F; --toast-texto: #FFFFFF; --toast-link: #BAB9F9;
-  --aviso-fundo: #F0F0FF; --aviso-borda: #E1E0F5;  /* faixa "Rodada aberta de testes" e avisos informativos */
+  --toast: #271D33; --toast-texto: #FFFFFF; --toast-link: #D9C4EE;
+  --aviso-fundo: #F8F3FC; --aviso-borda: #E4DDEB;  /* faixa "Rodada aberta de testes" e avisos informativos */
 
   /* ---------- profundidade ---------- */
-  --sombra: 0 1px 2px rgba(40,30,120,.06), 0 6px 18px rgba(40,30,120,.06);           /* cartão */
-  --sombra-hover: 0 2px 4px rgba(21,18,63,.07), 0 12px 28px rgba(21,18,63,.10);       /* cartão clicável sob o mouse */
-  --sombra-flutuante: 0 6px 14px rgba(21,18,63,.10), 0 28px 60px rgba(21,18,63,.22);  /* painel lateral, modal, menu */
-  --sombra-botao: 0 1px 2px rgba(21,18,63,.14), 0 4px 10px rgba(84,76,232,.25);       /* só o botão principal */
-  --sombra-campo: inset 0 1px 2px rgba(21,18,63,.05);
-  --anel-foco: 0 0 0 4px rgba(84,76,232,.14);
+  --sombra: 0 1px 2px rgba(39,29,51,.05), 0 6px 18px rgba(39,29,51,.06);           /* cartão */
+  --sombra-hover: 0 2px 4px rgba(39,29,51,.07), 0 12px 28px rgba(39,29,51,.10);       /* cartão clicável sob o mouse */
+  --sombra-flutuante: 0 6px 14px rgba(39,29,51,.10), 0 28px 60px rgba(39,29,51,.22);  /* painel lateral, modal, menu */
+  --sombra-botao: 0 1px 2px rgba(39,29,51,.16), 0 2px 6px rgba(39,29,51,.10);       /* só o botão principal */
+  --sombra-campo: inset 0 1px 2px rgba(39,29,51,.05);
+  --anel-foco: 0 0 0 4px rgba(130,82,192,.18);
 
   /* ---------- cantos (ADR-097, escala revista) ---------- */
   --raio-pequeno: 8px;     /* novo: chip de horário, botão dentro de aviso */
@@ -147,7 +148,7 @@
   --bs-body-color: var(--texto);
   --bs-body-bg: var(--fundo);
   --bs-secondary-color: var(--suave);
-  --bs-tertiary-color: #8E8BA3;
+  --bs-tertiary-color: #8E8A95;
   --bs-emphasis-color: var(--texto);
   --bs-border-color: var(--linha);
   --bs-border-radius: var(--raio-controle);
@@ -155,16 +156,16 @@
   --bs-border-radius-lg: var(--raio);
   --bs-border-radius-xl: var(--raio-grande);
   --bs-border-radius-pill: 999px;
-  --bs-primary: #544CE8;  --bs-primary-rgb: 84, 76, 232;
-  --bs-link-color: #450CB0; --bs-link-color-rgb: 69, 12, 176;
-  --bs-link-hover-color: #001191; --bs-link-hover-color-rgb: 0, 17, 145;
+  --bs-primary: #8252C0;  --bs-primary-rgb: 130, 82, 192;
+  --bs-link-color: #61359F; --bs-link-color-rgb: 97, 53, 159;
+  --bs-link-hover-color: #4B2581; --bs-link-hover-color-rgb: 75, 37, 129;
   --bs-success: #2C5A3C;  --bs-success-rgb: 44, 90, 60;
   --bs-danger: #A8281E;   --bs-danger-rgb: 168, 40, 30;
   --bs-warning: #7A3A0C;  --bs-warning-rgb: 122, 58, 12;
-  --bs-focus-ring-color: rgba(84,76,232,.35);
+  --bs-focus-ring-color: rgba(130,82,192,.35);
 
   /* variáveis antigas que o tema ainda usa (topo e barra atuais, brilho de botão), com os valores novos */
-  --escuro: #231B71; --escuro-2: #2C2386; --escuro-3: #3A30A8; --escuro-linha: rgba(207,203,245,.18);
+  --escuro: #432C5E; --escuro-2: #4E3570; --escuro-3: #5D407E; --escuro-linha: rgba(215,206,222,.18);
   --ok-brilho: rgba(44,90,60,.30); --erro-brilho: rgba(168,40,30,.30);
 }
 
@@ -172,72 +173,72 @@
    Ligado por Configurações > Aparência. "Seguir o computador" aplica o mesmo atributo a partir de
    prefers-color-scheme. Usar o atributo do próprio Bootstrap 5.3 faz os componentes dele virarem junto. */
 :root[data-bs-theme="dark"] {
-  --ceu:
-    radial-gradient(ellipse 1100px 360px at 46% -150px, rgba(120,110,245,.22), rgba(120,110,245,0) 70%),
-    radial-gradient(1100px 520px at 62% 118%, rgba(122,98,214,.30), rgba(122,98,214,0) 70%),
-    radial-gradient(800px 420px at 12% 108%, rgba(70,104,206,.18), rgba(70,104,206,0) 70%),
-    linear-gradient(180deg, #06070D 0%, #0A0C18 52%, #15122A 100%);   /* fixo: background-attachment: fixed */
+  --ceu:   /* noite violeta (ADR-171) */
+    radial-gradient(ellipse 1100px 360px at 46% -150px, rgba(199,160,241,.10), rgba(199,160,241,0) 70%),
+    linear-gradient(180deg, #131122 0%, #1C162A 52%, #2C1B32 100%);   /* fixo: background-attachment: fixed */
   --grao-opacidade: 0;           /* sem grão no Noturno: virava estática em tela de alta densidade (ADR-143) */
-  --fundo: #0A0C18;
-  --superficie: rgba(18,21,31,.74);          /* cartão fosco: usar com backdrop-filter: blur(16px) saturate(115%) */
+  --fundo: #1C162A;
+  --superficie: rgba(36,31,45,.78);          /* cartão fosco: usar com backdrop-filter: blur(16px) saturate(115%) */
   --superficie-2: rgba(255,255,255,.025);
   --veu: rgba(0,0,0,.35);
-  --texto: #E8EBF2;  --texto-corrido: #D5D8E4;  --suave: #ABB1C2;  --placeholder: #8A90A3;
-  --suave-fundo: #ABB1C2;   /* no Noturno o céu já é escuro: igual ao --suave (ADR-143) */
+  --texto: #ECEAF0;  --texto-corrido: #DCD9E0;  --suave: #B6B1BE;  --placeholder: #938F99;
+  --suave-fundo: #B6B1BE;   /* no Noturno o céu já é escuro: igual ao --suave (ADR-143) */
   --linha: rgba(255,255,255,.07);  --linha-fina: rgba(255,255,255,.05);  --linha-forte: rgba(255,255,255,.22);
   --linha-campo: rgba(255,255,255,.42);  --linha-livre: rgba(255,255,255,.22);   /* 4,1:1 (2026-12-14) */
-  --tinta: #929BF5;  --tinta-hover: #A3AAF7;  --tinta-escura: #BAB9F9;  --tinta-clara: #A3AAF7;
-  --tinta-fundo: rgba(146,155,245,.09);  --tinta-brilho: rgba(146,155,245,.22);
-  --link: #BAB9F9;  --link-hover: #D6D5FC;
+  --tinta: #C7A0F1;  --tinta-hover: #D3AFF9;  --tinta-escura: #E2C7FF;  --tinta-clara: #D3AFF9;
+  --tinta-fundo: rgba(199,160,241,.10);  --tinta-brilho: rgba(199,160,241,.22);
+  --link: #DBC2F4;  --link-hover: #EAD9FA;
   --ok: #A1E3B7;  --ok-fundo: rgba(80,170,110,.16);  --ok-forte: #3D9C5E;
   --atencao: #FFC9A0;  --atencao-fundo: rgba(240,140,70,.16);  --atencao-borda: rgba(240,140,70,.45);  --atencao-icone: #F29A5E;
   --erro: #F5B1B1;  --erro-fundo: rgba(230,100,100,.14);  --erro-texto: #F5B1B1;
-  --sobre-erro: #0E1024;   /* no Noturno o vermelho é claro: texto escuro, 10,6:1 (ADR-163) */
+  --sobre-erro: #1B1620;   /* no Noturno o vermelho é claro: texto escuro, 10,6:1 (ADR-163) */
   --falta: #F5B1B1;  --falta-fundo: rgba(230,90,120,.20);  --falta-borda: rgba(230,100,100,.40);
   --nao-escrito: #F2CB83;  --nao-escrito-fundo: rgba(242,203,131,.14);  --nao-escrito-borda: rgba(242,203,131,.40);
   --cancelada: #9EA3B5;
   --compromisso: #C9CDDA;  --compromisso-fundo: rgba(255,255,255,.14);
-  --remarcada-borda: rgba(146,155,245,.35);
-  --desligado: rgba(255,255,255,.08);  --desligado-texto: #7D8296;
-  --f-semanal: #BAB9F9;  --f-semanal-fundo: rgba(116,122,237,.18);  --f-semanal-traco: #747AED;
+  --remarcada-borda: rgba(199,160,241,.35);
+  --desligado: rgba(255,255,255,.08);  --desligado-texto: #8A8592;
+  --f-semanal: #E2C7FF;  --f-semanal-fundo: rgba(199,160,241,.18);  --f-semanal-traco: #A57CD6;
   --f-quinzenal: #9FE1CB; --f-quinzenal-fundo: rgba(29,158,117,.16); --f-quinzenal-traco: #5DCAA5;
   --f-avulso: #8CC8EE;   --f-avulso-fundo: rgba(36,143,204,.18);   --f-avulso-traco: #248FCC;
-  --g-1: #747AED; --g-2: #C0851F; --g-3: #248FCC;
+  --g-1: #A57CD6; --g-2: #C0851F; --g-3: #248FCC;
   --g-ok: #3D9C5E; --g-neutro: #67635C; --g-erro: #E06255;
   --g-trilho: rgba(255,255,255,.08);
-  --dock: rgba(35,27,113,.38);  --dock-desfoque: blur(18px);
-  --dock-ativo: rgba(146,155,245,.16);  --dock-texto: #ABB1C2;
-  --dock-separador: rgba(255,255,255,.08);  --dock-borda: rgba(255,255,255,.08);
+  --dock: rgba(199,160,241,.14);  --dock-desfoque: blur(18px);
+  --dock-ativo: #C7A0F1;  --dock-texto: #E2C7FF;
+  --dock-separador: rgba(255,255,255,.08);  --dock-borda: rgba(199,160,241,.28);
+  --dock-ativo-texto: #1B1620; --dock-hover: rgba(199,160,241,.20); --dock-hover-texto: #FFFFFF;
+  --poeira-miuda: rgba(222,226,240,.92); --poeira-forte: #FFF5E6;
   --dock-sombra: 0 2px 6px rgba(0,0,0,.40), 0 18px 44px rgba(0,0,0,.45);
-  --dica-fundo: #E8EBF2;  --dica-texto: #0E1024;
-  --estrela-clara: #E8EBF2; --estrela-escura: #8C9BD6;
-  --toast: #E8EBF2; --toast-texto: #0E1024; --toast-link: #3F37C4;
-  --aviso-fundo: rgba(146,155,245,.10); --aviso-borda: rgba(146,155,245,.22);
+  --dica-fundo: #ECEAF0;  --dica-texto: #1B1620;
+  --estrela-clara: #ECEAF0; --estrela-escura: #B79AD9;
+  --toast: #ECEAF0; --toast-texto: #1B1620; --toast-link: #63399D;
+  --aviso-fundo: rgba(199,160,241,.10); --aviso-borda: rgba(199,160,241,.22);
   --sombra: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.30);
   --sombra-hover: 0 2px 4px rgba(0,0,0,.40), 0 18px 40px rgba(0,0,0,.40);
   --sombra-flutuante: 0 4px 10px rgba(0,0,0,.45), 0 24px 52px rgba(0,0,0,.50);
-  --sombra-botao: 0 4px 14px rgba(146,155,245,.22);
+  --sombra-botao: 0 1px 2px rgba(0,0,0,.40);
   --sombra-campo: none;
-  --anel-foco: 0 0 0 4px rgba(146,155,245,.22);
+  --anel-foco: 0 0 0 4px rgba(199,160,241,.22);
 
   --bs-body-color: var(--texto);  --bs-body-bg: var(--fundo);
-  --bs-secondary-color: var(--suave);  --bs-tertiary-color: #7D8296;  --bs-emphasis-color: var(--texto);
+  --bs-secondary-color: var(--suave);  --bs-tertiary-color: #8A8592;  --bs-emphasis-color: var(--texto);
   --bs-border-color: rgba(255,255,255,.10);
-  --bs-primary: #929BF5;  --bs-primary-rgb: 146, 155, 245;
-  --bs-link-color: #BAB9F9; --bs-link-color-rgb: 186, 185, 249;
-  --bs-link-hover-color: #D6D5FC; --bs-link-hover-color-rgb: 214, 213, 252;
+  --bs-primary: #C7A0F1;  --bs-primary-rgb: 199, 160, 241;
+  --bs-link-color: #DBC2F4; --bs-link-color-rgb: 219, 194, 244;
+  --bs-link-hover-color: #EAD9FA; --bs-link-hover-color-rgb: 234, 217, 250;
   --bs-success: #A1E3B7;  --bs-success-rgb: 161, 227, 183;
   --bs-danger: #F5B1B1;   --bs-danger-rgb: 245, 177, 177;
   --bs-warning: #FFC9A0;  --bs-warning-rgb: 255, 201, 160;
-  --bs-focus-ring-color: rgba(146,155,245,.35);
+  --bs-focus-ring-color: rgba(199,160,241,.35);
 }
 /* No Noturno, o botão principal tem texto escuro: */
-:root[data-bs-theme="dark"] { --sobre-tinta: #0E1024; }
+:root[data-bs-theme="dark"] { --sobre-tinta: #1B1620; }
 :root { --sobre-tinta: #FFFFFF; }
 
 /* Painel lateral e modal no Noturno: fundo quase opaco, para o formulário não brigar com o que está atrás. */
 :root { --painel: #FFFFFF; --painel-desfoque: none; }
-:root[data-bs-theme="dark"] { --painel: rgba(20,23,34,.94); --painel-desfoque: blur(20px); }
+:root[data-bs-theme="dark"] { --painel: rgba(32,27,40,.94); --painel-desfoque: blur(20px); }
 
 /* ---------- Densidade (Configurações > Aparência) ----------
    Compacta reduz tudo em 10%. Funciona sozinha se o tema inteiro estiver em rem. */

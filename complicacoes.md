@@ -4244,6 +4244,7 @@ antes (ADR-131) e o adendo da ADR-135 não cobriam isso; o usuário tinha razão
 
 **Status:** ✅ Aceita — Rodada 92. Planejamento; implementação no ramo `redesign`, fora do ar até a usuária aprovar
 o conjunto. Fonte da verdade do visual: `design/POLARIS_DESIGN.md` e `design/tokens.css`.
+⚠️ **Revista pela ADR-171 (2026-12-20):** o acento índigo #544CE8 virou o Jacarandá #8252C0, com dock claro.
 ⚠️ **Revista em parte pela ADR-168, item 8 (2026-12-18):** o campo onde a psicóloga escreve é Figtree, não Newsreader;
 a Newsreader fica nos títulos e no papel.
 
@@ -4349,6 +4350,8 @@ como prevista."
 
 **Status:** ✅ Aceita — escolha da usuária no canvas de design ("Fundo 2 · lavanda com poeira de estrelas"),
 já medida e especificada. Mexe só no fundo; revisa a parte do céu da ADR-140, sem tocar no resto do redesign.
+⚠️ **Revista pela ADR-171 (2026-12-20):** o céu virou fim de tarde (ainda cheio até o fim) e a poeira virou carta
+celeste, sem as estrelas de oito pontas. Continuam: parada, no alto, atrás de tudo, sumindo ao descer.
 
 **Decisões:**
 - **Céu do Claro mais cheio:** o degradê vai até o fim da página em lavanda (`#D9DBFA → #E7E6F7`), em vez de
@@ -5886,6 +5889,56 @@ todos), e o item 3 os mantinha sem dar como desfazer de uma vez. Conflito mostra
 - Os ajustes "destas férias" são os de quem paga por mês, motivados por um período que cruza as datas delas
   (`financeiro.servicos.ajustes_das_ferias`), a mesma conta da linha. Desfazer passa por `desfazer_ajuste`, um a um.
   A ação mora no `financeiro` (`SemAjusteNasFerias`), porque apaga ajuste e o `atendimentos` não pode importá-lo.
+
+## ADR-171 — Paleta Jacarandá: roxo florido, céu de fim de tarde, barra clara e estrelas de carta celeste (revisa a ADR-140 e a ADR-143)
+
+**Status:** ✅ Aceita — 2026-12-20. Aplicada na branch `claude/paletas-roxo-7252f6`; **não publicada**.
+
+**Pedido da Flávia:** *"ando achando os tons de roxo do polaris muito com cara de IA"*, ainda em roxo; e mais estrelas
+no fundo, que *"nao podem parecer com desenho de ia"*.
+
+**O diagnóstico (medido):** o acento #544CE8 tem croma 92 em LCh, no matiz 302: o mesmo território do índigo e do
+violeta que as bibliotecas de interface trazem de fábrica. Tudo morava nesse matiz — texto (#15123F, croma 33), cinzas,
+céu e dock —, com manchas de brilho violeta no céu (no Noturno, uma "aurora" embaixo) e brilho roxo em volta do botão.
+As estrelas de oito pontas com miolo dourado lembravam o ícone ✨ de "IA", e os pontinhos se repetiam em blocos de
+360px, o que dava cara de desenho.
+
+**Como se chegou aqui (2026-12-20, numa página de comparação lado a lado):** primeiro Urze, Ameixa e Crepúsculo, de
+pouco croma — *"meio feias, a tela parece tao cinzenta, meio sem vida"*; depois Jacarandá, Ipê-roxo e Lavanda viva;
+o céu virou fim de tarde a pedido dela; a barra passou por "Entardecer" (do violeta ao rosa), recusada —
+*"o rosa nao deveria entrar como cor principal na barra de ferramentas, o roxo tem que ser a cor principal"* (outra
+plataforma usa degradê rosa) —, e por Violeta e Noite; ela escolheu a barra clara com os ícones em roxo e, entre as
+duas finalistas lado a lado, **Jacarandá**.
+
+**Decisões:**
+1. **Acento Jacarandá** (revisa a ADR-140): `--tinta` **#8252C0** (LCh 45 · 66 · 310: um violeta mais vermelho e menos
+   elétrico), hover #7446B2, escura #63399D, link #61359F. Os neutros ganham um fundo violeta leve (texto #271D33,
+   suave #696374), para a tela não ficar cinza. Noturno: acento #C7A0F1 com texto escuro #1B1620.
+2. **Céu de fim de tarde** (revisa o céu da ADR-143): violeta no alto (#D6BDEB), rosado no meio (#EECEE8) e pêssego
+   leve embaixo (#FDE1DA), cheio até o fim como a ADR-143 pedia, só que não mais lavanda. Uma luz só, fraca, no alto;
+   as manchas de brilho saíram. O Noturno vira uma **noite violeta** (#131122 → #2C1B32), sem a aurora embaixo.
+3. **Barra clara de vidro:** fundo branco translúcido com desfoque, ícones em #63399D, item ativo cheio no acento com
+   o ícone branco (no Noturno, vidro violeta com o ativo no lilás e ícone escuro). Variáveis novas: `--dock-ativo-texto`,
+   `--dock-hover`, `--dock-hover-texto`. A estrela ativa do Painel no dock passou a usar a cor do ícone (era azul fixo).
+4. **O botão principal perde o brilho roxo** (`--sombra-botao` neutra). A ADR-090 segue: brilho é resposta a gesto.
+5. **Poeira de estrelas como carta celeste** (revisa o desenho da ADR-143): saem as estrelas de oito pontas; entram
+   ~320 pontos de tamanhos e brilhos variados, em grupinhos e numa faixa diagonal mais cheia, e 16 estrelas mais
+   fortes com halo mínimo. Duas máscaras fixas (`static/img/poeira-miuda.svg` e `poeira-forte.svg`, semente fixa, sem
+   repetição visível em 1600px); a cor vem do tema (`--poeira-miuda`, `--poeira-forte`): no Claro, pontos de tinta e as
+   fortes brancas, como as primeiras do entardecer; no Noturno, brancos frios e quentes. **Continua o resto da
+   ADR-143:** não pisca, não se mexe, presa ao alto, atrás de tudo, some ao descer. A estrela da marca não mudou.
+6. As telas de entrada (`entrar.css`, `entrada.css`) trocam o degradê índigo pelo violeta do dock antigo da paleta
+   nova (#432C5E → #24163A), com um brilho menor na estrela.
+
+**Medido (no `polaris.css`, não na proposta):** texto 16,0:1; suave 5,8:1; suave sobre o ponto mais escuro do céu
+4,8:1; link 8,3:1; branco no botão 5,4:1 (6,4:1 sob o mouse); borda de campo 3,3:1 no cartão (2,3:1 direto no céu,
+como a ADR-165 já aceitava para o campo branco); ícone do dock 6,2:1, ativo 5,4:1, ativo contra a barra 4,1:1;
+"Desfazer" 10,0:1. Noturno: texto 13,7:1, suave 7,8:1, link 10,2:1, botão 8,2:1, borda de campo 4,0:1. ΔE entre os
+estados da agenda (ADR-110), menor distância: 11,7 no Claro (a cadastrar × faltou) e 11,0 no Noturno (presente × outro
+compromisso); "outro compromisso" virou cinza de verdade (#D8D6DC) para se separar da remarcada lilás (11,9). Traços
+de frequência: 45,1 no Claro e 41,7 no Noturno.
+
+**Fica para depois:** os prints do tutorial (`gerar_prints_tour`) ainda mostram a paleta antiga.
 
 ## Impeditivos
 

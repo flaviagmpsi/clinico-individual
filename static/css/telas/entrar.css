@@ -1,16 +1,16 @@
 /* A tela de entrada (antes num <style> do template). */
 
 /* ADR-140: fundo índigo inteiro com a estrela do Polaris (brilho dourado), cartão branco. É a primeira tela. */
-body { padding: 0; min-height: 100vh; color: #E8EBF2;
+body { padding: 0; min-height: 100vh; color: #ECEAF0;
   background:
-    radial-gradient(ellipse 900px 460px at 50% -8%, rgba(146,155,245,.35), rgba(146,155,245,0) 70%),
-    linear-gradient(180deg, #2C2386 0%, #1B1560 60%, #140F4C 100%);
+    radial-gradient(ellipse 900px 460px at 50% -8%, rgba(199,160,241,.26), rgba(199,160,241,0) 70%),
+    linear-gradient(180deg, #432C5E 0%, #321D4D 60%, #24163A 100%);
   background-attachment: fixed; }
 body::before { display: none; }
-.entrada-estrela { filter: drop-shadow(0 0 18px rgba(100,150,232,.55)); }
+.entrada-estrela { filter: drop-shadow(0 0 14px rgba(226,199,255,.40)); }
 .entrada-marca { color: #fff; font-family: var(--f-titulo); font-weight: 500; font-size: var(--t-pagina); letter-spacing: -.01em; }
-.entrada-sub, .entrada-pe { color: #BAB9F9; }
+.entrada-sub, .entrada-pe { color: #D9C4EE; }
 .entrada-pe a { color: #fff; }
-.entrada-card { background: #fff; color: #15123F; border: 0; border-radius: var(--raio-grande);
-  box-shadow: 0 10px 40px rgba(10,8,40,.45); }
-.entrada-card .form-control { background: #fff; color: #15123F; }
+.entrada-card { background: #fff; color: #271D33; border: 0; border-radius: var(--raio-grande);
+  box-shadow: 0 10px 40px rgba(20,10,32,.45); }
+.entrada-card .form-control { background: #fff; color: #271D33; }
