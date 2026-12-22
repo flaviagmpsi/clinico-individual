@@ -5957,7 +5957,10 @@ de frequência: 45,1 no Claro e 41,7 no Noturno.
   céu mais fundo; o texto secundário sobre o céu usa `--suave-fundo`, que passou de #4A4454 para #393343 (5,1:1). Medido na tela, contra o ponto mais forte do céu, em Painel, Agenda, Seus
   horários, Pacientes, Prontuários, Financeiro, Documentos e Consultor, nos dois temas: nada abaixo de 4,5:1.
 
-**Fica para depois:** os prints do tutorial (`gerar_prints_tour`) ainda mostram a paleta antiga.
+**Depois de publicar (2026-12-22):** os 58 prints do tutorial foram refeitos com a paleta nova. Refazendo, apareceu uma
+falha: o campo em foco e a opção não escolhida pegavam a cor da página (`--bs-body-bg` do Bootstrap; antes lilás, agora
+rosa). Passam a usar `--superficie`, como o campo parado. **Barra curta:** *"a barra de ferramentas ta muito longa, queria
+que voltasse a ser curta"*: ela termina logo depois do último ícone, em vez de esticar até o pé da tela.
 
 ## Impeditivos
 

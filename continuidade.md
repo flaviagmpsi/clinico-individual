@@ -323,7 +323,9 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
 1. Branch `claude/paletas-roxo-7252f6`, publicada em 2026-12-22 a pedido dela. Só visual: nada muda no banco. Comparação
    que ela viu ao escolher: `design/paletas-roxo.html`.
 2. Ela viu rodando no local e fechou as estrelas: oito pontas, bem pequenas, brancas (adendo da ADR-171).
-3. Falta refazer os prints do tutorial (`gerar_prints_tour`), que ainda mostram o índigo.
+3. Prints do tutorial refeitos em 2026-12-22, com a barra lateral curta e o conserto do fundo rosa no campo em foco e nas opções vazias (adendo da
+   ADR-171); **na branch, falta publicar**. Para refazer: `semear_tour` só deixa a sessão de hoje do Marcos pronta se já
+   passou das 14h e, **às terças**, nem assim (ele tem sessão fixa nesse dia): cadastre-a como presente antes.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
 - **Seus horários reorganizada (ADR-169, branch `meus-horarios`, 2026-12-18):** ✅ publicada em 2026-12-18 (`9a38545`), com

@@ -367,6 +367,7 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .dock { position: fixed; top: 0; left: 0; width: var(--barra); height: 100vh; z-index: 1020;
         display: flex; justify-content: center; padding-top: var(--barra-margem); pointer-events: none; }
 .dock-barra { pointer-events: auto; position: sticky; top: var(--barra-margem); width: var(--dock-largura);
+              align-self: flex-start;   /* do tamanho dos ícones: sem isto ela estica até o pé da tela */
               background: var(--dock); -webkit-backdrop-filter: var(--dock-desfoque); backdrop-filter: var(--dock-desfoque);
               border: 1px solid var(--dock-borda); border-radius: var(--raio-dock); box-shadow: var(--dock-sombra);
               display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; }
@@ -582,10 +583,11 @@ input[type="date"].form-control { min-width: 10.5rem; font-variant-numeric: tabu
    baixo dela ("situações⌄"). Devolve o espaço. */
 .form-select { padding-right: 2.25rem; } .form-select-sm { padding-right: 2rem; }
 .form-control:hover, .form-select:hover { border-color: var(--linha-forte); }
-.form-control:focus, .form-select:focus { border-color: var(--tinta); box-shadow: var(--anel-foco); }
+/* O Bootstrap pinta o campo em foco e a opção vazia com a cor da página: ficavam rosados. */
+.form-control:focus, .form-select:focus { background-color: var(--superficie); border-color: var(--tinta); box-shadow: var(--anel-foco); }
 .form-control::placeholder { color: var(--placeholder); }
 .form-text { font-size: var(--t-apoio); color: var(--suave); }
-.form-check-input { border: 1px solid var(--linha-campo); width: 1.1rem; height: 1.1rem; }
+.form-check-input { --bs-form-check-bg: var(--superficie); border: 1px solid var(--linha-campo); width: 1.1rem; height: 1.1rem; }
 .form-check-input:checked { background-color: var(--tinta); border-color: var(--tinta); }
 .form-check-input:focus { border-color: var(--tinta); box-shadow: var(--anel-foco); }
 .form-switch .form-check-input { width: 2.6rem; height: 1.5rem; }

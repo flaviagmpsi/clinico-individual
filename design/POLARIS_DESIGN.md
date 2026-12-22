@@ -208,7 +208,8 @@ com a `.rotulo` que já existe.
 Vale para todas as telas logadas. Ver `telas/01-painel.jpg`.
 
 **Dock (a barra lateral).** Coluna de 96px; dentro dela, uma barra flutuante de 64px de largura, a 16px da borda,
-que acompanha a rolagem (`position: sticky; top: 16px`). Fundo de vidro claro (branco a 58% com desfoque; ADR-171), cantos de 22px, sombra própria.
+que acompanha a rolagem (`position: sticky; top: 16px`) e **termina logo depois do último ícone**, sem esticar até o pé
+da tela (Flávia, 2026-12-22). Fundo de vidro claro (branco a 58% com desfoque; ADR-171), cantos de 22px, sombra própria.
 De cima para baixo: a estrela do Polaris (leva ao Painel), separador, Painel e Pacientes, separador, Agenda,
 Prontuários e Financeiro. Cinco entradas, como na ADR-105.
 
