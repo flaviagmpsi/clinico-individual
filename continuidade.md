@@ -324,9 +324,9 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
    que ela viu ao escolher: `design/paletas-roxo.html`.
 2. Ela viu rodando no local e fechou as estrelas: oito pontas, bem pequenas, brancas (adendo da ADR-171).
 3. Prints do tutorial refeitos em 2026-12-22, com a barra lateral curta e o conserto do fundo rosa no campo em foco e nas opções vazias (adendo da
-   ADR-171); **na branch, falta publicar**. Para refazer: `semear_tour` só deixa a sessão de hoje do Marcos pronta se já
+   ADR-171); publicados no mesmo dia. Para refazer: `semear_tour` só deixa a sessão de hoje do Marcos pronta se já
    passou das 14h e, **às terças**, nem assim (ele tem sessão fixa nesse dia): cadastre-a como presente antes.
-4. Na mesma branch, três falhas antigas de tela: no mês da Agenda toda coluna tem o nome do dia (e o mês que começa no
+4. Publicadas junto, três falhas antigas de tela consertadas: no mês da Agenda toda coluna tem o nome do dia (e o mês que começa no
    sábado não abre com uma linha vazia), a casinha fora do mês não fica branca no Noturno e some no celular; em Links de
    cadastro, no celular, a data da situação desce de linha em vez de ser cortada.
 
