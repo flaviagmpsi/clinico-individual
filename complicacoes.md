@@ -5938,6 +5938,15 @@ estados da agenda (ADR-110), menor distância: 11,7 no Claro (a cadastrar × fal
 compromisso); "outro compromisso" virou cinza de verdade (#D8D6DC) para se separar da remarcada lilás (11,9). Traços
 de frequência: 45,1 no Claro e 41,7 no Noturno.
 
+**Adendo (2026-12-22), depois de ela ver rodando:**
+- *"gostei mas me mostre uma versao um pouco mais estrelado no fundo, mas sem exagero"*: a poeira passou de ~320 para
+  ~500 pontos miúdos e de 16 para 26 estrelas fortes. As que já existiam ficaram onde estavam. **Em avaliação por ela.**
+- **Falha corrigida:** a medição acima tinha olhado o acento e o `--suave` só sobre cartão. Direto sobre o céu, a aba
+  ativa dava 2,7:1, as outras abas, o "Consultor" e o resumo da agenda 2,9:1 e a marca do Painel 4,1:1 (no índigo já
+  era 3,2:1 na aba). Nasce `--tinta-ceu` (#4B2581; Noturno #E2C7FF), o roxo de texto sobre o céu, 5,7:1; o texto
+  secundário sobre o céu usa `--suave-fundo`. Medido na tela, contra o ponto mais forte do céu, em Painel, Agenda, Seus
+  horários, Pacientes, Prontuários, Financeiro, Documentos e Consultor, nos dois temas: nada abaixo de 4,5:1.
+
 **Fica para depois:** os prints do tutorial (`gerar_prints_tour`) ainda mostram a paleta antiga.
 
 ## Impeditivos

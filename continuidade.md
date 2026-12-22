@@ -325,6 +325,7 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
 2. Conferido local (banco `paletas_dev`, conta `ana@exemplo.com` do `semear`): Painel e Agenda no Claro e no Noturno,
    no computador e em 375px. As máscaras de estrela carregam, sem erro no console. Contraste e ΔE medidos no
    `polaris.css` (ADR-171).
+   Em 2026-12-22 ela viu rodando, gostou e pediu um pouco mais de estrelas: feito (adendo da ADR-171), à espera dela.
 3. Ela respondeu só "Jacarandá" à rodada que também perguntava (2) tirar as estrelas de oito pontas e (3) registrar a
    ADR e aplicar na branch sem publicar. Os dois seguiram a recomendação; confirmar com ela antes de publicar.
 4. Antes de unir: conferir contra a `main` o que mexeu em `polaris.css`, `base.html` e `_barra.html` desde que a branch

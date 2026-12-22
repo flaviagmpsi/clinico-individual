@@ -107,7 +107,7 @@ alto de cada tela** (Claro e Noturno), atrás de tudo, que some ao descer e **nu
 `base.html` (um `<div class="poeira">` após o `<body>`) e no `polaris.css`. Desde a ADR-171 é uma carta celeste:
 duas máscaras SVG fixas (`static/img/poeira-miuda.svg` e `poeira-forte.svg`) pintadas por `--poeira-miuda` e
 `--poeira-forte`; **sem estrela de oito pontas no fundo** (lembrava o ✨ de IA) e sem padrão que se repita à vista. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
-conta do topo, apoio dos títulos de página) usa `--suave-fundo` para seguir legível no fundo mais forte; dentro de
+conta do topo, apoio dos títulos de página, abas) usa `--suave-fundo`, e o roxo de texto sobre o céu (aba ativa, marca, link solto) é `--tinta-ceu`, nunca `--tinta` (2,7:1 ali), para seguir legível no fundo mais forte; dentro de
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
 **Variável primeiro, componente depois, tela nunca:** tela nova monta os componentes do `polaris.css` (botão, campo,

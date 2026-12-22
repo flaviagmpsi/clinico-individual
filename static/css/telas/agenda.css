@@ -20,6 +20,7 @@
 .agenda-tela > * { min-width: 0; }
 .agenda-controles { grid-area: controles; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .agenda-resumo { grid-area: resumo; }
+.agenda-resumo > span, .agenda-legenda .cartao.livre { color: var(--suave-fundo); }   /* direto sobre o céu */
 .agenda-legenda { grid-area: legenda; justify-content: flex-end; }
 .agenda-calendario { grid-area: cal; }
 /* Rodada de UX de 2026-12-14: a legenda mostra só o que está no período na tela. CSS puro: sem `:has`, mostra

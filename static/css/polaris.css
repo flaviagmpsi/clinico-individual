@@ -32,6 +32,7 @@
   --tinta: #8252C0; --tinta-hover: #7446B2; --tinta-escura: #63399D; --tinta-clara: #996CD0;
   --tinta-fundo: #F8F3FC; --tinta-fundo-leve: color-mix(in srgb, var(--tinta) 6%, var(--superficie));
   --tinta-brilho: rgba(130,82,192,.25); --link: #61359F; --link-hover: #4B2581;
+  --tinta-ceu: #4B2581;     /* roxo de texto direto sobre o céu (aba ativa, marca, link solto): 5,7:1 no ponto mais escuro; ali a --tinta dá 2,7 */
   --sobre-tinta: #FFFFFF;
 
   /* ---------- situação ---------- */
@@ -146,7 +147,7 @@
   --linha-campo: rgba(255,255,255,.42); --linha-livre: rgba(255,255,255,.22);   /* campo e botão de contorno: 4,1:1 (era 2:1) */
   --tinta: #C7A0F1; --tinta-hover: #D3AFF9; --tinta-escura: #E2C7FF; --tinta-clara: #D3AFF9;
   --tinta-fundo: rgba(199,160,241,.10); --tinta-brilho: rgba(199,160,241,.22);
-  --link: #DBC2F4; --link-hover: #EAD9FA; --sobre-tinta: #1B1620;
+  --link: #DBC2F4; --link-hover: #EAD9FA; --tinta-ceu: #E2C7FF; --sobre-tinta: #1B1620;
   --ok: #A1E3B7; --ok-fundo: rgba(80,170,110,.16); --ok-forte: #3D9C5E;
   --atencao: #FFC9A0; --atencao-fundo: rgba(240,140,70,.16); --atencao-borda: rgba(240,140,70,.45); --atencao-icone: #F29A5E;
   --erro: #F5B1B1; --erro-fundo: rgba(230,100,100,.14); --erro-texto: #F5B1B1;
@@ -198,8 +199,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 body > * { position: relative; z-index: 1; }
 
 /* Poeira de estrelas (ADR-171, revê a ADR-143): só no alto da página, some ao descer; nada pisca nem se mexe.
-   Duas máscaras fixas (static/img/poeira-*.svg, geradas com semente fixa): ~320 pontos miúdos de tamanhos e brilhos
-   variados, em grupinhos e numa faixa diagonal mais cheia, e 16 estrelas fortes com um halo mínimo. Sem ponta em
+   Duas máscaras fixas (static/img/poeira-*.svg, geradas com semente fixa): ~500 pontos miúdos de tamanhos e brilhos
+   variados, em grupinhos e numa faixa diagonal mais cheia, e 26 estrelas fortes com um halo mínimo. Sem ponta em
    cruz, sem nebulosa, e o desenho não se repete na tela (1600px de largura). A cor vem do tema: no Claro, pontos de
    tinta e as fortes brancas; no Noturno, brancos frios e quentes. */
 .poeira { position: absolute; top: 0; left: 0; right: 0; height: 720px; pointer-events: none; z-index: 0; overflow: hidden;
@@ -274,6 +275,8 @@ a.link-paciente:focus-visible { outline: 2px solid var(--tinta); outline-offset:
 h1 .text-muted, h1 .text-secondary,
 h1 + .text-muted, h1 + .text-secondary,
 .conteudo > .text-muted, .conteudo > .text-secondary { color: var(--suave-fundo) !important; }
+.conteudo > .rotulo { color: var(--suave-fundo); }
+.cabecalho-acoes a:not(.btn), .conteudo > p > a { color: var(--tinta-ceu); }
 
 /* ---------- títulos ---------- */
 h1, h2, h3, .h1, .h2, .h3 { font-family: var(--f-titulo); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; color: var(--texto); }
@@ -309,6 +312,7 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
   border: 1px solid var(--linha-campo); border-radius: var(--raio-pilula); color: var(--texto); background: transparent;
   font-size: var(--t-texto); font-weight: 500; text-decoration: none; transition: background-color var(--rapido); }
 .pilula-consultor:hover, .pilula-consultor:focus-visible, .pilula-consultor.ativo { background: var(--tinta-fundo); color: var(--texto); }
+.pilula-consultor .rotulo { color: inherit; }
 .pilula-consultor.so-icone { width: 36px; padding: 0; justify-content: center; }
 .pilula-conta { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 14px 3px 3px;
   border: 1px solid var(--linha); border-radius: var(--raio-pilula); background: var(--superficie); color: var(--texto);
@@ -338,14 +342,14 @@ h1, h1.h3, h1.h4, h1.h5, h1.h6 { font-size: var(--t-pagina); font-weight: 500; f
 .topo-pagina.topo-painel { display: block; }
 .topo-painel .linha-marca { display: flex; align-items: center; gap: 12px; }
 .marca-painel { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; text-decoration: none;
-  color: var(--tinta-escura); font-family: var(--f-titulo); font-size: var(--t-destaque); font-weight: 500; line-height: 28px; }
+  color: var(--tinta-ceu); font-family: var(--f-titulo); font-size: var(--t-destaque); font-weight: 500; line-height: 28px; }
 .marca-painel .marca-estrela { width: 16px; height: 16px; color: var(--tinta); flex: none; }
 .topo-painel .linha-saudacao { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .topo-painel .linha-saudacao > div:first-child { margin-right: auto; }
 .topo-painel .saudacao { margin: 0; line-height: 40px; }
 .topo-painel .data-de-hoje { margin-top: 4px; font-size: var(--t-texto); line-height: 22px; color: var(--suave-fundo); }
 /* Fora da conta (o link de cadastro) ou antes de ela estar pronta: a marca discreta. */
-.marca-solta { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--tinta-escura);
+.marca-solta { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--tinta-ceu);
   font-family: var(--f-titulo); font-size: var(--t-secao); font-weight: 500; }
 .marca-solta .marca-estrela { width: 16px; height: 16px; color: var(--tinta); flex: none; }
 /* Na folha lateral o cabeçalho da tela vira o título da folha: sem caminho, sem Consultor e sem conta. */
@@ -486,9 +490,9 @@ td > a.text-decoration-none:hover, .list-unstyled > li > a:hover { text-decorati
 .nav-pills .nav-link:hover { background: var(--tinta-fundo); color: var(--tinta-escura); }
 .nav-pills .nav-link.active { background: var(--tinta); color: var(--sobre-tinta); box-shadow: var(--sombra-botao); }
 .nav-tabs { border-bottom: 1px solid var(--linha); }
-.nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--suave); font-weight: 500; padding: .55rem .95rem; margin-bottom: -1px; }
-.nav-tabs .nav-link:hover { color: var(--tinta-escura); border-bottom-color: var(--remarcada-borda); }
-.nav-tabs .nav-link.active { color: var(--tinta); border-bottom-color: var(--tinta); background: transparent; font-weight: 600; }
+.nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--suave-fundo); font-weight: 500; padding: .55rem .95rem; margin-bottom: -1px; }
+.nav-tabs .nav-link:hover { color: var(--tinta-ceu); border-bottom-color: var(--remarcada-borda); }
+.nav-tabs .nav-link.active { color: var(--tinta-ceu); border-bottom-color: var(--tinta-ceu); background: transparent; font-weight: 600; }
 
 /* ---------- cabeçalho de página: título (com o apoio embaixo) e as ações ao lado ---------- */
 /* No celular as ações descem para uma linha própria, embaixo do título, em vez de se empilharem ao lado de um nome

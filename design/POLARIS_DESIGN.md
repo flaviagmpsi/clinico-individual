@@ -137,6 +137,7 @@ rótulo de valor direto na barra quando couber, dica ao passar o mouse.
 | Suave #696374 sobre cartão | 5,8:1 |
 | Suave sobre o céu: `--suave-fundo` #4A4454 no ponto mais escuro do céu de fim de tarde (ADR-171) | 4,8:1 |
 | Link #61359F sobre cartão | 8,3:1 |
+| Roxo de texto direto sobre o céu: `--tinta-ceu` #4B2581 (aba ativa, marca, link solto) | 5,7:1 |
 | Branco sobre botão #8252C0 (sob o mouse, #7446B2) | 5,4:1 (6,4:1) |
 | Ícone do dock #63399D sobre a barra de vidro / item ativo contra a barra | 6,2:1 / 4,1:1 |
 | Placeholder #736D7C sobre campo | 5,0:1 |
