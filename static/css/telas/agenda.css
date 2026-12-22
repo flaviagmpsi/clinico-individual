@@ -10,6 +10,7 @@
 .coluna .corpo { border: 1px solid var(--linha); border-top: 0; min-height: 120px; padding: 8px;
                  display: flex; flex-direction: column; gap: 6px; border-radius: 0 0 var(--raio) var(--raio); background: var(--superficie); }
 .mes .coluna .corpo { min-height: 96px; padding: 5px; gap: 4px; }
+.mes .fora-do-mes .corpo { background: var(--superficie-2); }
 .mes .cartao { font-size: var(--t-apoio); padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mes .cartao small { display: none; }
 .mes .numero { font-variant-numeric: tabular-nums; font-size: var(--t-apoio); font-weight: 600; color: var(--suave); }
@@ -37,6 +38,7 @@
 @media (max-width: 767.98px) {
   .calendario, .calendario.mes { grid-template-columns: 1fr !important; }
   .coluna .corpo { min-height: 0; }
+  .coluna.fora-do-mes { display: none; }   /* um dia por linha: o dia que não é do mês seria um cartão vazio */
   .agenda-tela { grid-template-columns: 1fr; row-gap: 12px;
                  grid-template-areas: "resumo" "cal" "controles" "legenda"; }
   /* Os controles, depois do calendário: a visão de ponta a ponta em quatro partes iguais; embaixo, a navegação

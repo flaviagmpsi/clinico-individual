@@ -62,14 +62,14 @@ revisão — só vira paciente quando o psicólogo abre, confere, completa e sal
             {% if c.rotulo and c.nome_informado %}<span class="text-muted fw-normal">· {{ c.rotulo }}</span>{% endif %}
           </td>
           <td class="text-nowrap text-muted" data-rotulo="Gerado em">{{ c.criado_em|date:"d/m/Y H:i" }}</td>
-          <td data-rotulo="Situação">
+          <td data-rotulo="Situação"><div>
             {% if c.situacao == "respondido" %}<span class="badge text-bg-warning">Respondido — revisar</span>
               <span class="text-muted">{{ c.respondido_em|date:"d/m H:i" }}</span>
             {% elif c.situacao == "aguardando" %}<span class="badge text-bg-light border">Aguardando resposta</span>
               <span class="text-muted">até {{ c.expira_em|date:"d/m" }}</span>
             {% elif c.situacao == "expirado" %}<span class="badge text-bg-secondary">Venceu sem resposta</span>
             {% else %}<span class="badge text-bg-success">Cadastrado</span> <span class="text-muted">{{ c.aceito_em|date:"d/m/Y" }}</span>{% endif %}
-          </td>
+          </div></td>
           <td class="text-end text-nowrap">
             {% if c.situacao == "respondido" %}
               <a href="{% url 'pacientes:novo' %}?convite={{ c.pk }}&origem={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary py-0">Revisar e cadastrar</a>

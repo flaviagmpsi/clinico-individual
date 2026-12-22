@@ -108,11 +108,13 @@ calendário, como cartão "pendente"; repetir em cima seria a mesma informação
   <div class="calendario mes" style="grid-template-columns: repeat({% if fim_de_semana %}7{% else %}5{% endif %}, minmax(0, 1fr))">
     {% for semana in semanas %}
       {% for dia in semana %}
-        <div class="coluna">
+        <div class="coluna{% if not dia %} fora-do-mes{% endif %}">
+          {% comment %}O nome vem da posição da coluna, não da data: na primeira semana, os dias antes do dia 1 não
+          têm data, e a coluna deles ficava sem título.{% endcomment %}
           {% if forloop.parentloop.first %}
-            <div class="cabecalho">{% if dia %}{{ dia.dia|date:"l"|capfirst }}{% endif %}</div>
+            <div class="cabecalho">{% cycle "Segunda-feira" "Terça-feira" "Quarta-feira" "Quinta-feira" "Sexta-feira" "Sábado" "Domingo" %}</div>
           {% endif %}
-          <div class="corpo{% if not dia %} bg-light{% endif %}">
+          <div class="corpo">
             {% if dia %}
               <div class="numero{% if dia.dia == hoje %} hoje{% endif %}">{{ dia.dia|date:"j" }}</div>
               {% if dia.pausa %}<a href="{% url 'atendimentos:ferias' %}" class="badge text-bg-light border text-decoration-none text-truncate"><i class="bi bi-sun"></i> {{ dia.pausa.descricao }}</a>{% endif %}

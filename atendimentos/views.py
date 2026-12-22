@@ -230,7 +230,9 @@ class Agenda(LoginRequiredMixin, TemplateView):
             cursor = _segunda(de)
             while cursor <= ate:
                 linha = [por_data.get(cursor + timedelta(days=n)) for n in range(7)]
-                semanas.append(linha if fim_de_semana else linha[:5])
+                linha = linha if fim_de_semana else linha[:5]
+                if any(linha):  # mês que começa no sábado, sem fim de semana na tela: a primeira linha não tem dia
+                    semanas.append(linha)
                 cursor += timedelta(days=7)
 
         if visao == "mes":

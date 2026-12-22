@@ -9,7 +9,7 @@ que se prende à transação.
 """
 
 import re
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.db import connection, transaction
 from django.db.utils import ProgrammingError
@@ -664,6 +664,22 @@ class CalendarioPelaTela(BaseTelasAgenda):
         mes = self.client.get(self.rota("mes", self.terca))
         self.assertContains(mes, f"{self.terca:%Y}")
         self.assertContains(mes, "Maria Agenda · 14h")
+
+    def test_no_mes_toda_coluna_tem_o_nome_do_dia(self):
+        """Dezembro de 2026 começa na terça: a coluna de segunda ficava sem título."""
+        self.entrar(self.ana)
+        resposta = self.client.get(self.rota("mes", date(2026, 12, 22)))
+        for nome in ("Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira"):
+            self.assertContains(resposta, f'<div class="cabecalho">{nome}</div>', count=1, html=True)
+
+    def test_mes_que_comeca_no_sabado_nao_abre_com_uma_semana_vazia(self):
+        """Agosto de 2026, sem nada no fim de semana: a primeira linha era só de células vazias."""
+        with contexto.como(self.ana.pk):
+            servicos.definir_frequencia(self.caso_joao, frequencia=servicos.AVULSO)
+        self.entrar(self.ana)
+        resposta = self.client.get(self.rota("mes", date(2026, 8, 10)))
+        self.assertEqual([dia.dia.day for dia in resposta.context["semanas"][0]], [3, 4, 5, 6, 7])
+        self.assertContains(resposta, '<div class="cabecalho">Segunda-feira</div>', count=1, html=True)
 
     def test_filtro_de_situacao_esconde_livres_e_previstas(self):
         self.grade(TERCA, 13, 16)
