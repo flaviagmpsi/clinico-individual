@@ -1,6 +1,6 @@
 # Continuidade — onde o Polaris está e como seguir em outra conversa
 
-> **Atualizado em 2026-12-18**, com a conferência de conflitos entre as rodadas (ADR-168, branch `coerencia`): a regra
+> **Atualizado em 2026-12-22**, com a paleta Jacarandá publicada (ADR-171, item 5.13). **Antes**, em 2026-12-18, a conferência de conflitos entre as rodadas (ADR-168, branch `coerencia`): a regra
 > de conferir antes de construir, a lista de rodadas em andamento (seção 3c) e as falhas da sessão marcada antes da hora
 > consertadas. **Antes**, em 2026-12-17, o Polaris no celular (ADR-167, branch `celular`) e a escrita de interface
 > (ADR-166, branch `escrita`), as duas unidas à `main` e publicadas a pedido da Flávia, e com o conserto da sessão prevista
@@ -81,7 +81,6 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
-| Paleta Jacarandá (2026-12-20, ADR-171) — escolhida pela Flávia, aplicada só na branch, **não publicada** | `claude/paletas-roxo-7252f6` | Só visual: tokens do Claro e do Noturno (`static/css/polaris.css`, `design/tokens.css`), céu de fim de tarde, barra clara com ícones roxos, poeira de estrelas nova (máscaras em `static/img/`), estrela ativa do Painel no dock | Cria a ADR-171; revê a ADR-140 (acento #544CE8) e a ADR-143 (céu lavanda e estrelas de oito pontas). ADR-110 e ADR-165 continuam: tudo medido | Conferir contra a `main` antes de unir: qualquer rodada que tenha mexido em `polaris.css` ou no `base.html` |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
@@ -320,19 +319,13 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
    autocompletar no cadastro de paciente (deve oferecer nada).
 4. Ficaram de fora de propósito: links no meio de frase (no balão de ajuda, nos aniversariantes) continuam pequenos.
 
-### 5.13 Paleta Jacarandá (ADR-171): na branch, esperando o "publica"
-1. Branch `claude/paletas-roxo-7252f6`, com commit e sem push. Comparação que ela viu: `design/paletas-roxo.html`.
-2. Conferido local (banco `paletas_dev`, conta `ana@exemplo.com` do `semear`): Painel e Agenda no Claro e no Noturno,
-   no computador e em 375px. As máscaras de estrela carregam, sem erro no console. Contraste e ΔE medidos no
-   `polaris.css` (ADR-171).
-   Em 2026-12-22 ela viu rodando, gostou e pediu um pouco mais de estrelas: feito (adendo da ADR-171), à espera dela.
-3. Ela respondeu só "Jacarandá" à rodada que também perguntava (2) tirar as estrelas de oito pontas e (3) registrar a
-   ADR e aplicar na branch sem publicar. Os dois seguiram a recomendação; confirmar com ela antes de publicar.
-4. Antes de unir: conferir contra a `main` o que mexeu em `polaris.css`, `base.html` e `_barra.html` desde que a branch
-   nasceu (de `67de477`). Depois de publicar, refazer os prints do tutorial (`gerar_prints_tour`), que mostram o índigo.
+### 5.13 Paleta Jacarandá (ADR-171): publicada
+1. Branch `claude/paletas-roxo-7252f6`, publicada em 2026-12-22 a pedido dela. Só visual: nada muda no banco. Comparação
+   que ela viu ao escolher: `design/paletas-roxo.html`.
+2. Ela viu rodando no local e fechou as estrelas: oito pontas, bem pequenas, brancas (adendo da ADR-171).
+3. Falta refazer os prints do tutorial (`gerar_prints_tour`), que ainda mostram o índigo.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
-- **Paleta Jacarandá (ADR-171, 2026-12-20):** escolhida; falta ela dizer se publica (seção 5.13).
 - **Seus horários reorganizada (ADR-169, branch `meus-horarios`, 2026-12-18):** ✅ publicada em 2026-12-18 (`9a38545`), com
   a migração do Google como trabalho (`0017`/`0018`, só o código do evento, com RLS). Observação, sem decisão pedida: o compromisso pessoal que se repete fora do horário
   livre (pilates às 12h) estica a semana do mapa como o de trabalho já esticava (ADR-124) e entra no total da ocupação.

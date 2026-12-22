@@ -5892,7 +5892,8 @@ todos), e o item 3 os mantinha sem dar como desfazer de uma vez. Conflito mostra
 
 ## ADR-171 — Paleta Jacarandá: roxo florido, céu de fim de tarde, barra clara e estrelas de carta celeste (revisa a ADR-140 e a ADR-143)
 
-**Status:** ✅ Aceita — 2026-12-20. Aplicada na branch `claude/paletas-roxo-7252f6`; **não publicada**.
+**Status:** ✅ Aceita — 2026-12-20. Publicada em 2026-12-22, a pedido da Flávia (*"pode subir esse design na atualização"*), com o adendo
+abaixo, que **revê os itens 2 e 5** (céu e estrelas).
 
 **Pedido da Flávia:** *"ando achando os tons de roxo do polaris muito com cara de IA"*, ainda em roxo; e mais estrelas
 no fundo, que *"nao podem parecer com desenho de ia"*.
@@ -5940,11 +5941,20 @@ de frequência: 45,1 no Claro e 41,7 no Noturno.
 
 **Adendo (2026-12-22), depois de ela ver rodando:**
 - *"gostei mas me mostre uma versao um pouco mais estrelado no fundo, mas sem exagero"*: a poeira passou de ~320 para
-  ~500 pontos miúdos e de 16 para 26 estrelas fortes. As que já existiam ficaram onde estavam. **Em avaliação por ela.**
+  ~500 pontos miúdos e de 16 para 26 estrelas fortes. Ela recusou:
+  *"parece sujeira na tela [...] estrelas roxas talvez nao sejam uma boa [...] voce so colocou pontos, talvez deve ser
+  estrelas de oito pontas tambem, mas tem que ser bem pequenininha"*.
+- **Estrelas, versão que vale** (revê o item 5): nenhum ponto escuro; tudo branco no Claro. Voltam as de **oito pontas**,
+  agora 172, bem pequenas (7 a 23px de ponta a ponta, 110 delas com até 10px), espalhadas sem grade, as maiores com halo
+  leve, sobre os ~500 pontinhos. Continuam paradas, no alto, sumindo ao descer.
+- **Noturno mais limpo:** *"a versao noturna ficou com estrela até demais, ta meio bagunçado"*. Máscara própria
+  (`poeira-noturna.svg`): 58 estrelinhas em vez de 172, de 5 a 14px, quase sem halo, e os pontinhos a 50%.
+- **Céu mais fundo no alto** (revê o item 2): #C9A8E6 no lugar de #D6BDEB, para o branco das estrelas aparecer; o rosado
+  e o pêssego embaixo não mudam. *"ok, ficou melhor mesmo"*.
 - **Falha corrigida:** a medição acima tinha olhado o acento e o `--suave` só sobre cartão. Direto sobre o céu, a aba
   ativa dava 2,7:1, as outras abas, o "Consultor" e o resumo da agenda 2,9:1 e a marca do Painel 4,1:1 (no índigo já
-  era 3,2:1 na aba). Nasce `--tinta-ceu` (#4B2581; Noturno #E2C7FF), o roxo de texto sobre o céu, 5,7:1; o texto
-  secundário sobre o céu usa `--suave-fundo`. Medido na tela, contra o ponto mais forte do céu, em Painel, Agenda, Seus
+  era 3,2:1 na aba). Nasce `--tinta-ceu` (#431F76; Noturno #E2C7FF), o roxo de texto sobre o céu, 5,2:1 já no
+  céu mais fundo; o texto secundário sobre o céu usa `--suave-fundo`, que passou de #4A4454 para #393343 (5,1:1). Medido na tela, contra o ponto mais forte do céu, em Painel, Agenda, Seus
   horários, Pacientes, Prontuários, Financeiro, Documentos e Consultor, nos dois temas: nada abaixo de 4,5:1.
 
 **Fica para depois:** os prints do tutorial (`gerar_prints_tour`) ainda mostram a paleta antiga.

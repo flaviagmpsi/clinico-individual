@@ -22,7 +22,7 @@ https://claude.ai/code/artifact/5ff57f4c-12ea-4e83-a3f8-c94626b69446
 
 1. **Céu de fim de tarde** (ADR-171). Toda tela logada tem o mesmo fundo: degradê do violeta ao rosado e a um
    pêssego leve, **cheio até o fim** (não clareia para branco; ADR-143), com uma luz fraca vinda de cima e uma
-   **poeira de estrelas no alto** (Claro e Noturno), como numa carta celeste, atrás de tudo, que some ao descer e
+   **poeira de estrelas no alto** (Claro e Noturno): estrelinhas de oito pontas bem pequenas e pontinhos, sempre claros, atrás de tudo, que some ao descer e
    nunca pisca nem se mexe. O fundo rola com a página (no Noturno, fica
    fixo).
 2. **Cartões brancos com sombra suave**, sobre o céu. No Claro, textura de grão por cima de tudo, quase invisível; o
@@ -39,7 +39,7 @@ https://claude.ai/code/artifact/5ff57f4c-12ea-4e83-a3f8-c94626b69446
 8. **Movimento curto e sem quique.** Uma celebração só: a estrela brilha quando as pendências chegam a zero.
 9. **O CRP nunca é fixo.** Região e número saem sempre da conta de cada psicóloga. Nas imagens aparece
    "CRP 00/00000" como marcador; no código, é o CRP da conta (e, na criação de conta, a região escolhida).
-10. **Nada de identidade Allos.** O Polaris tem marca própria: a estrela de oito pontas e o roxo Jacarandá (ADR-171; as de oito pontas saíram só da poeira do fundo).
+10. **Nada de identidade Allos.** O Polaris tem marca própria: a estrela de oito pontas e o roxo Jacarandá (ADR-171).
 
 ---
 
@@ -53,13 +53,13 @@ um não mudou (`--tinta` continua sendo o acento, e a cor do texto continua send
 
 | Papel | Variável | Valor |
 |---|---|---|
-| Fundo de toda tela | `--ceu` | fim de tarde: #D6BDEB → #EECEE8 → #FDE1DA, com luz fraca no alto (ADR-171) |
+| Fundo de toda tela | `--ceu` | fim de tarde: #C9A8E6 → #EECEE8 → #FDE1DA, com luz fraca no alto (ADR-171) |
 | Cartão | `--superficie` | #FFFFFF |
 | Cabeçalho de tabela, rodapé de cartão | `--superficie-2` | #FBF9FF |
 | Texto principal (nomes, títulos, valores) | `--texto` | #271D33 |
 | Texto corrido e clínico | `--texto-corrido` | #3D3346 |
 | Texto secundário | `--suave` | #696374 |
-| Texto secundário direto sobre o céu, fora de cartão (caminho, apoio do título; ADR-143) | `--suave-fundo` | #4A4454 |
+| Texto secundário direto sobre o céu, fora de cartão (caminho, apoio do título; ADR-143) | `--suave-fundo` | #393343 |
 | Borda de cartão | `--linha` | #E6E2EE |
 | Divisória | `--linha-fina` | #F1EEF6 |
 | Borda de campo e botão secundário (3:1; ADR-140) | `--linha-campo` | #918C9B |
@@ -67,7 +67,7 @@ um não mudou (`--tinta` continua sendo o acento, e a cor do texto continua send
 | Link | `--link` | #61359F |
 | Lavado de seleção | `--tinta-fundo` | #F8F3FC |
 | Dock | `--dock` | vidro claro `rgba(255,255,255,.58)`; ícone `--dock-texto` #63399D; ativo `--dock-ativo` #8252C0 com ícone branco (ADR-171) |
-| Poeira de estrelas | `--poeira-miuda`, `--poeira-forte` | rgba(99,57,157,.78) e branco a 95% (Noturno: brancos frios e #FFF5E6) |
+| Poeira de estrelas | `--poeira-miuda`, `--poeira-forte` | branco a 75% e branco (Noturno: branco frio a 50% e #FFF5E6, com menos estrelas e menores); nunca ponto escuro no Claro |
 
 ### 2.2 Situação
 
@@ -135,9 +135,9 @@ rótulo de valor direto na barra quando couber, dica ao passar o mouse.
 | Texto #271D33 sobre cartão | 16,0:1 |
 | Texto corrido #3D3346 sobre cartão | 11,9:1 |
 | Suave #696374 sobre cartão | 5,8:1 |
-| Suave sobre o céu: `--suave-fundo` #4A4454 no ponto mais escuro do céu de fim de tarde (ADR-171) | 4,8:1 |
+| Suave sobre o céu: `--suave-fundo` #393343 no ponto mais escuro do céu de fim de tarde (ADR-171) | 5,1:1 |
 | Link #61359F sobre cartão | 8,3:1 |
-| Roxo de texto direto sobre o céu: `--tinta-ceu` #4B2581 (aba ativa, marca, link solto) | 5,7:1 |
+| Roxo de texto direto sobre o céu: `--tinta-ceu` #431F76 (aba ativa, marca, link solto) | 5,2:1 |
 | Branco sobre botão #8252C0 (sob o mouse, #7446B2) | 5,4:1 (6,4:1) |
 | Ícone do dock #63399D sobre a barra de vidro / item ativo contra a barra | 6,2:1 / 4,1:1 |
 | Placeholder #736D7C sobre campo | 5,0:1 |

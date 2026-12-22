@@ -104,9 +104,9 @@ template em 2026-12-14 para o navegador guardar em cache). **Durante a migraçã
 **depois dela**, a vitrine interna `/vitrine/` (seção 13 do guia).
 O **céu do Claro é cheio até o fim** (não clareia para branco; ADR-143) e há uma **poeira de estrelas no
 alto de cada tela** (Claro e Noturno), atrás de tudo, que some ao descer e **nunca pisca nem se mexe** — mora no
-`base.html` (um `<div class="poeira">` após o `<body>`) e no `polaris.css`. Desde a ADR-171 é uma carta celeste:
+`base.html` (um `<div class="poeira">` após o `<body>`) e no `polaris.css`. Desde a ADR-171 são
 duas máscaras SVG fixas (`static/img/poeira-miuda.svg` e `poeira-forte.svg`) pintadas por `--poeira-miuda` e
-`--poeira-forte`; **sem estrela de oito pontas no fundo** (lembrava o ✨ de IA) e sem padrão que se repita à vista. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
+`--poeira-forte`: pontinhos e **estrelinhas de oito pontas bem pequenas, sempre claras** (ponto escuro no céu claro "parece sujeira na tela", Flávia, 2026-12-22), sem padrão que se repita à vista. O Noturno tem máscara própria (`poeira-noturna.svg`), com menos estrelas e menores: no escuro elas saltam mais. Texto secundário **direto sobre o céu, fora de cartão** (caminho e
 conta do topo, apoio dos títulos de página, abas) usa `--suave-fundo`, e o roxo de texto sobre o céu (aba ativa, marca, link solto) é `--tinta-ceu`, nunca `--tinta` (2,7:1 ali), para seguir legível no fundo mais forte; dentro de
 cartão é `--suave`. O Noturno não muda de cor, mas perde o grão (a textura virava estática em tela de alta
 densidade; `--grao-opacidade: 0` no escuro, `.12` no Claro).
