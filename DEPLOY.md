@@ -50,7 +50,7 @@ Se você já criou como Web Service, apague o serviço e recrie como Blueprint, 
 | Region | Ohio |
 
 ...e aí **todas** as variáveis abaixo precisam ser digitadas, inclusive as que o Blueprint preencheria sozinho
-(`PYTHON_VERSION=3.12.4`, `DEBUG=False`, `ACESSO_LIBERADO=True`, `IA_SINTESES_POR_MES=40`, `SECRET_KEY` e
+(`PYTHON_VERSION=3.12.4`, `DEBUG=False`, `ACESSO_LIBERADO=True`, `IA_SINTESES_POR_MES=100`, `SECRET_KEY` e
 `ALLOWED_HOSTS`).
 
 1. Em [dashboard.render.com](https://dashboard.render.com), **New → Blueprint**.

@@ -1143,7 +1143,7 @@ Flávia vai **discutir o modelo de negócio com os sócios/parceiros** antes de 
 - **App hoje:** teste grátis 7 dias sem cartão ou assinar; meios cartão/PIX Automático (sem boleto, ADR-036); `ASSINATURA_VALOR_MENSAL` **vazio** (tela "não inventa preço"); **Asaas NÃO integrado** (S-01 pendente: checkout hospedado + webhook de confirmação); pagamento simulado fora de produção.
 - **Referência de mercado (BR, nov/2026):** GestorPsi ~R$ 34,50/mês · PsiNota AI ~R$ 49/mês · iClinic R$ 99–299 **por profissional**. Faixa p/ autônomo ~R$ 35–100.
 - **Pré-requisitos da integração Asaas (S-01):** quem é o **emissor legal** da cobrança ao psicólogo; se sai **nota fiscal** da mensalidade.
-- **Piso de custo:** o prontuário por IA (OpenAI) gasta por conta (teto `IA_SINTESES_POR_MES=40`) — o preço tem que cobrir com folga.
+- **Piso de custo:** o prontuário por IA (OpenAI) gasta por conta (teto `IA_SINTESES_POR_MES=100`) — o preço tem que cobrir com folga.
 - **Dependência:** trava a **seção de preço do E5** (landing).
 
 ### 🔧 Melhorias pontuais (do uso real — 2026-11-25)

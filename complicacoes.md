@@ -3625,6 +3625,11 @@ atualizando o sistema de acordo com o feedback".
   prontuário nascidas de IA** no mês, e não um contador próprio: contador é estado a mais para manter em
   sincronia, e esta é a mesma informação. A recusa chega na síntese, não na transcrição — é a síntese que custa,
   e recusar depois de a pessoa já ter gravado seria a pior hora de avisar.
+  *Emenda (2026-12-24, pedido da Flávia):* **criar, salvar e editar prontuário não tem limite, para conta nenhuma**; o
+  teto é só do "Gerar o registro" da IA. Já era assim no código, mas o aviso fazia parecer que tudo tinha parado: ele
+  agora diz que só a IA parou e onde escrever. `prontuarios/tests/test_sem_limite.py` passa de 40 no mês e protege isso.
+  **O teto da IA sobe de 40 para 100 por conta e por mês** (decisão dela no mesmo dia, vendo o custo: cerca de US$ 5
+  por conta em 100 registros com áudio de 5 minutos no `gpt-4o`). A transcrição continua fora da contagem.
 - **Implantação no Render, plano grátis.** Com o Whisper por API (ADR-111), não há modelo carregado na memória, e
   a razão de pagar mais deixou de existir. O grátis hiberna após quinze minutos parado e a primeira visita
   seguinte demora meio minuto; trocar para pago é uma linha no `render.yaml`. **O banco continua no Neon**: as

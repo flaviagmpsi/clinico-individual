@@ -179,8 +179,9 @@ class RedigirRegistro(_ComIA):
         # e porque recusar depois de a pessoa já ter gravado seria a pior hora de avisar.
         if redacao.passou_do_teto():
             return self.recusar(
-                f"Você chegou ao limite de {redacao.teto_do_mes()} registros com IA neste mês. "
-                "O registro escrito à mão continua funcionando, e o limite volta no dia 1º.", status=429)
+                f"Só a escrita pela IA parou: ela já fez {redacao.teto_do_mes()} registros neste mês e volta no "
+                "dia 1º. Você continua registrando sem limite: escreva no campo “Registro da sessão” e salve.",
+                status=429)
         consulta, paciente = self.alvo()
         resultado = redacao.redigir(relato, consulta, paciente, request.user)
         servicos.salvar_rascunho(consulta, paciente, texto=resultado.texto,

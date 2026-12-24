@@ -331,6 +331,9 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
    cadastro, no celular, a data da situação desce de linha em vez de ser cortada.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **Teto mensal da IA de prontuário (ADR-114, 2026-12-24):** ela bateu nos 40 textos da IA no mês. Salvar prontuário não
+  tem limite (aviso corrigido e teste novo). ✅ Ela decidiu subir o teto da IA para 100 por conta. Falta conferir no
+  painel do Render se `IA_SINTESES_POR_MES` está em 100: só muda sozinho se o serviço segue o `render.yaml`.
 - **Seus horários reorganizada (ADR-169, branch `meus-horarios`, 2026-12-18):** ✅ publicada em 2026-12-18 (`9a38545`), com
   a migração do Google como trabalho (`0017`/`0018`, só o código do evento, com RLS). Observação, sem decisão pedida: o compromisso pessoal que se repete fora do horário
   livre (pilates às 12h) estica a semana do mapa como o de trabalho já esticava (ADR-124) e entra no total da ocupação.
