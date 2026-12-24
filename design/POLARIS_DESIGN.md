@@ -211,7 +211,8 @@ Vale para todas as telas logadas. Ver `telas/01-painel.jpg`.
 que acompanha a rolagem (`position: sticky; top: 16px`) e **termina logo depois do último ícone**, sem esticar até o pé
 da tela (Flávia, 2026-12-22). Fundo de vidro claro (branco a 58% com desfoque; ADR-171), cantos de 22px, sombra própria.
 De cima para baixo: a estrela do Polaris (leva ao Painel), separador, Painel e Pacientes, separador, Agenda,
-Prontuários e Financeiro. Cinco entradas, como na ADR-105.
+Prontuários e Financeiro. Cinco entradas, como na ADR-105. Só no computador, depois de outro separador, o **ALL-OS**
+(ADR-172): é outro site, e o clique abre a janela de apresentação (`.dialogo-confirmar.apresenta`).
 
 - Cada item é um quadrado de 48px com canto de 14px. Os ícones são **Material Symbols Rounded** (`.simbolo`), cheios
   na tela em que se está e vazados e finos nas outras; a fonte carrega só os ícones listados em `icon_names` no

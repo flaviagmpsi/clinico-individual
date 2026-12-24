@@ -944,13 +944,23 @@ hr { border-color: var(--linha); opacity: 1; }
 .rascunho-estado { font-size: var(--t-apoio); color: var(--suave); font-variant-numeric: tabular-nums; }
 /* Confirmação do Polaris (Etapa 6): flutua como painel, vermelho cheio só no botão de quem apaga. */
 .dialogo-confirmar { border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--painel); color: var(--texto);
-  box-shadow: var(--sombra-flutuante); padding: 1.5rem; width: min(440px, calc(100vw - 2rem)); }
+  box-shadow: var(--sombra-flutuante); padding: 1.5rem; width: min(440px, calc(100vw - 2rem));
+  -webkit-backdrop-filter: var(--painel-desfoque); backdrop-filter: var(--painel-desfoque); }   /* no Noturno o painel é translúcido */
 .dialogo-confirmar::backdrop { background: rgba(39, 29, 51, .38); }
 .dialogo-confirmar[open] { animation: dialogo-abre 160ms var(--curva); }
 @keyframes dialogo-abre { from { opacity: 0; transform: translateY(6px) scale(.98); } }
 .dialogo-confirmar .titulo { font-family: var(--f-texto); font-size: var(--t-secao); font-weight: 600; margin: 0 0 .5rem; }
 .dialogo-confirmar .texto { font-size: var(--t-texto); color: var(--suave); margin: 0 0 1.25rem; }
 .dialogo-confirmar .acoes { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+/* A mesma janela, para apresentar algo (ADR-172): mais larga, com título de seção grande e três respostas curtas. */
+.dialogo-confirmar.apresenta { max-height: 92vh; overflow-y: auto; }
+@media (min-width: 768px) { .dialogo-confirmar.apresenta { width: 520px; } }
+.dialogo-confirmar.apresenta .titulo { font-family: var(--f-titulo); font-size: var(--t-destaque); font-weight: 500; }
+.dialogo-confirmar.apresenta .marca { display: flex; align-items: center; gap: 8px; margin-bottom: .5rem; color: var(--tinta-escura);
+  font-size: var(--t-apoio); font-weight: 600; }
+.dialogo-confirmar.apresenta dt { font-weight: 600; }
+.dialogo-confirmar.apresenta dd { margin: 0 0 .75rem; }
+.dialogo-confirmar.apresenta .nota { font-size: var(--t-apoio); color: var(--suave); margin: 0 0 1.25rem; }
 @media (max-width: 767.98px) {
   .dialogo-confirmar { margin: auto auto 0; width: 100%; max-width: none; border-radius: var(--raio-grande) var(--raio-grande) 0 0; }
   .dialogo-confirmar .acoes { flex-direction: column-reverse; } .dialogo-confirmar .acoes .btn { width: 100%; }

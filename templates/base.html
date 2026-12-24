@@ -127,6 +127,7 @@ Cancelar, Esc fecha e o foco volta para quem abriu. Sem JavaScript, o formulári
     </div>
   </form>
 </dialog>
+{% if user.is_authenticated and not esconder_barra %}{% include "components/_all_os.html" %}{% endif %}
 {% comment %}ADR-140: aviso flutuante com Desfazer. Nasce de uma ação de cadastro (guardada na sessão) e aparece na
 tela de origem. O Desfazer é um POST real (funciona sem JavaScript); o aviso some sozinho em alguns segundos.{% endcomment %}
 {% if desfazer %}

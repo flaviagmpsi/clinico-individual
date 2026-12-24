@@ -81,6 +81,7 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
+| ALL-OS na barra (2026-12-24) — construída, espera a Flávia ver | `all-os` | Ícone na barra do computador, pop-up de apresentação, botão do Painel só no celular | ADR-172; revisa ADR-105 e ADR-167 | Nenhum. Depois de publicar: os prints do tutorial ainda mostram o botão antigo no Painel; a conta incluída na assinatura depende dos criadores do ALL-OS |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou

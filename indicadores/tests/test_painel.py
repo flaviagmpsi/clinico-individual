@@ -270,11 +270,24 @@ class PainelPelaTela(TransactionTestCase):
         self.assertEqual(resposta.status_code, 302)
         self.assertIn(reverse("contas:entrar"), resposta["Location"])
 
-    def test_botao_all_os_abre_o_treinamento_da_allos_em_outra_aba(self):
+    def test_all_os_na_barra_do_computador_e_no_painel_do_celular(self):
+        """ADR-172: barra só no computador, botão do Painel só no celular, e os dois abrem o pop-up."""
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
-        resposta = self.client.get(reverse("painel"))
-        self.assertContains(resposta, 'href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener"')
-        self.assertContains(resposta, "</i> All_os</a>")
+        painel = self.client.get(reverse("painel")).content.decode()
+        site = 'href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener"'
+        self.assertEqual(painel.count(site), 3)   # barra, Painel e o botão do pop-up
+        self.assertEqual(painel.count("data-abre-all-os aria-haspopup") + painel.count("data-abre-all-os\n"), 2)
+        self.assertIn('class="dock-item d-none d-md-flex" aria-label="ALL-OS', painel)
+        self.assertIn('btn-outline-secondary d-md-none"><i class="bi bi-mortarboard"></i> ALL-OS</a>', painel)
+        self.assertEqual(painel.count('id="dialogoAllOs"'), 1)
+
+    def test_all_os_acompanha_a_barra_nas_outras_telas(self):
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        lista = self.client.get(reverse("pacientes:lista"))
+        self.assertContains(lista, 'aria-label="ALL-OS')
+        self.assertContains(lista, 'id="dialogoAllOs"')
+        self.client.logout()
+        self.assertNotContains(self.client.get(reverse("contas:entrar")), "dialogoAllOs")
 
     def test_sessao_marcada_antes_da_hora_mostra_cadastrar_e_nao_corrigir(self):
         with contexto.como(self.ana.pk):

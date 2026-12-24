@@ -1,0 +1,39 @@
+{% comment %}
+ADR-172: o pop-up que apresenta o ALL-OS antes de levar ao site dele. Abre por qualquer `[data-abre-all-os]`: o ícone da
+barra no computador e o botão do Painel no celular. O ALL-OS não roda dentro do Polaris e nada passa de um para o outro.
+O texto só diz o que o site deles diz de si: não promete resultado com paciente nem conta incluída.
+{% endcomment %}
+<dialog class="dialogo-confirmar apresenta" id="dialogoAllOs" aria-labelledby="dialogoAllOsTitulo">
+  <div class="marca"><i class="bi bi-mortarboard" aria-hidden="true"></i> ALL-OS, da Associação Allos</div>
+  <h2 class="titulo" id="dialogoAllOsTitulo">Treine sua prática clínica</h2>
+  <p class="texto">O Polaris cuida da gestão da sua clínica. O <span class="text-nowrap">ALL-OS</span> ajuda você a desenvolver suas habilidades clínicas.</p>
+  <dl class="mb-0">
+    <dt>O que é</dt>
+    <dd>Uma plataforma de formação em psicologia, com simulações clínicas e inteligência artificial.</dd>
+    <dt>Para que serve</dt>
+    <dd>Para praticar situações clínicas fora da sessão, onde dá para errar, repetir e tentar de outro jeito.</dd>
+    <dt>Por que vale a pena</dt>
+    <dd>Ele usa a prática deliberada: treinar uma habilidade de cada vez, com repetição, como fazem músicos e atletas.</dd>
+  </dl>
+  <p class="nota">Abre em outro site, com conta própria. Nenhum dado dos seus pacientes sai do Polaris.</p>
+  <div class="acoes">
+    <button type="button" class="btn btn-grande btn-outline-secondary" data-fecha-all-os>Agora não</button>
+    <a href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener" class="btn btn-grande btn-primary" data-fecha-all-os autofocus>
+      Ir para o ALL-OS <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+  </div>
+</dialog>
+<script>
+(function () {
+  var janela = document.getElementById("dialogoAllOs");
+  if (!janela || typeof janela.showModal !== "function") return;   // sem suporte, o link leva direto ao site
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest("[data-abre-all-os]");
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    janela.showModal();
+  });
+  janela.addEventListener("click", function (e) {
+    if (e.target === janela || e.target.closest("[data-fecha-all-os]")) janela.close();
+  });
+})();
+</script>

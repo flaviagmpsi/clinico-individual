@@ -132,7 +132,7 @@ class Navegacao(TransactionTestCase):
         for nome in ["Painel", "Pacientes", "Agenda", "Prontuários", "Financeiro"]:
             with self.subTest(nome=nome):
                 self.assertContains(resposta, f'aria-label="{nome}"')
-        self.assertContains(resposta, "icon_names=calendar_month,clinical_notes,group,payments")
+        self.assertContains(resposta, "icon_names=calendar_month,clinical_notes,group,payments,school")
         self.assertIn('.dock-item.ativo .simbolo { font-variation-settings: "FILL" 1', tema())
 
     def test_agenda_e_horarios_sao_uma_secao_so(self):

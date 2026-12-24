@@ -235,7 +235,7 @@ calendário, o do painel) vai em `static/css/telas/<tela>.css`, carregado pelo `
 - **Sem caixa alta na interface**: rótulo é frase normal em `--t-apoio` (14px). A classe `.rotulo` continua em uso,
   mas foi redefinida sem caixa alta e com 14px (`polaris.css`); não a use para outra coisa.
   **Cuidado:** o balão com o nome do ícone do dock usa `.dock-nome`, não `.rotulo`.
-- **Moldura:** dock flutuante de **vidro claro** com ícones roxos e o item ativo cheio no acento (ADR-171; no Noturno, vidro violeta e ativo lilás), que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105);
+- **Moldura:** dock flutuante de **vidro claro** com ícones roxos e o item ativo cheio no acento (ADR-171; no Noturno, vidro violeta e ativo lilás), que **não expande** (nome num balão ao passar o mouse/focar), 5 entradas (ADR-105) e, só no computador, o ALL-OS (ADR-172: outro site; o clique abre a janela `.dialogo-confirmar.apresenta`; no celular ele é o botão do topo do Painel);
   **sem faixa fixa no topo**: o Consultor e a pílula da conta (iniciais e nome curto) ficam à direita do cabeçalho, e o
   menu da conta traz nome, **CRP sempre vindo da conta** (nunca fixo), Seu perfil, Tema (o mesmo campo de Aparência),
   Configurações e Sair da conta (`components/_conta.html`); ao rolar, a barra compacta mostra o título menor, o ícone do

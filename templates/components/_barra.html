@@ -1,12 +1,13 @@
 {% comment %}
 Navegação (ADR-140): dock flutuante que **não expande**. O nome de cada seção aparece num balão ao passar o mouse
 ou receber foco pelo teclado (`.dock-nome`), nunca alargando a barra; o `aria-label` dá o mesmo nome ao leitor de
-tela. No celular o dock deita embaixo da tela, com o nome sempre visível (ADR-140 §14). Cinco entradas (ADR-105);
+tela. No celular o dock deita embaixo da tela, com o nome sempre visível (ADR-140 §14). Cinco entradas (ADR-105) e, só no
+computador, o ALL-OS (ADR-172);
 Documentos mora na ficha do paciente (ADR-102).
 
 Ícones (rodada de UX de 2026-12-13): Material Symbols Rounded, **cheios na tela em que se está** e vazados e finos nas
 outras — a diferença de desenho diz onde se está sem depender só da cor. O Painel segue com a estrela da marca: cheia
-quando ativo, só o contorno nos demais. A fonte carrega só os quatro ícones usados (`icon_names` em `_tema.html`).
+quando ativo, só o contorno nos demais. A fonte carrega só os ícones usados (`icon_names` em `_tema.html`).
 As abas da ficha (Anamnese, Prontuário, Documentos) acendem Pacientes: `core.templatetags.navegacao.secao_do_dock`.
 {% endcomment %}
 {% load navegacao %}{% secao_do_dock request as secao %}
@@ -41,5 +42,12 @@ As abas da ficha (Anamnese, Prontuário, Documentos) acendem Pacientes: `core.te
     <a href="{% url 'financeiro:mes' %}" class="dock-item{% if secao == 'financeiro' %} ativo{% endif %}" aria-label="Financeiro"
        {% if secao == 'financeiro' %}aria-current="page"{% endif %}>
       <span class="simbolo" aria-hidden="true">payments</span><span class="dock-nome">Financeiro</span></a>
+
+    {% comment %}ADR-172: o ALL-OS é outro site. Fica separado das telas do Polaris, só no computador; no celular ele
+    mora no topo do Painel. O clique abre o pop-up de `_all_os.html`; sem JavaScript, o link leva direto.{% endcomment %}
+    <div class="dock-separador"></div>
+    <a href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener" data-abre-all-os
+       class="dock-item d-none d-md-flex" aria-label="ALL-OS, treino clínico" aria-haspopup="dialog">
+      <span class="simbolo" aria-hidden="true">school</span><span class="dock-nome">ALL-OS · treino clínico</span></a>
   </div>
 </nav>

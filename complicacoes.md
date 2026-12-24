@@ -3316,7 +3316,7 @@ dentro dela tem a sub-aba sair. Assim a aba de configurações e sair somem da b
   a máquina que achou; uma pessoa teria sentido o mesmo e culpado a si mesma.
 - **A engrenagem ao lado leva a Configurações, e é de lá que se sai.** Sair é assunto de conta, não uma seção de
   trabalho; a tela de Configurações ganha o cartão "Sair", que diz o que acontece ("nada é apagado").
-- **A barra fica com cinco entradas** — Painel, Pacientes, Agenda, Prontuários, Financeiro. Com a ADR-102 e a
+- **A barra fica com cinco entradas** *(no computador, mais o ALL-OS: ADR-172)* — Painel, Pacientes, Agenda, Prontuários, Financeiro. Com a ADR-102 e a
   ADR-103, foram nove para cinco, e a faixa do celular cabe com folga.
 - Enquanto não há barra nem configurações (cadastro, escolha do plano, teste encerrado), a saída continua à mão no
   topo: a conta a meio caminho não pode ficar presa.
@@ -5695,7 +5695,8 @@ o dock e o "ver a agenda" do bloco Hoje.
   e a forma de pagamento em botões grandes (uma coluna em 320px, onde "Transferência" não cabe pela metade).
 - **Dinheiro com a máscara de centavos em todo lugar**, também no valor do pagamento (era o campo numérico do
   navegador): teclado só de números, `inputmode="numeric"`, não `decimal`.
-- **Painel sem o botão "Agenda"** no topo, no celular e no computador. "Financeiro" e "All_os" ficam.
+- **Painel sem o botão "Agenda"** no topo, no celular e no computador. "Financeiro" e "All_os" ficam. *(No computador, o
+  ALL-OS foi para a barra: ADR-172.)*
 
 **Decisões de arquitetura:**
 - **A folha se arruma sozinha, sem mexer nas telas.** O script da folha (`base.html`) monta a cabeça com o título e o
@@ -5966,6 +5967,28 @@ de frequência: 45,1 no Claro e 41,7 no Noturno.
 falha: o campo em foco e a opção não escolhida pegavam a cor da página (`--bs-body-bg` do Bootstrap; antes lilás, agora
 rosa). Passam a usar `--superficie`, como o campo parado. **Barra curta:** *"a barra de ferramentas ta muito longa, queria
 que voltasse a ser curta"*: ela termina logo depois do último ícone, em vez de esticar até o pé da tela.
+
+## ADR-172 — ALL-OS na barra do computador, com pop-up de apresentação (revisa a ADR-105 e a ADR-167)
+
+**Status:** 🟡 Construída em 2026-12-24 na branch `all-os`; espera a Flávia ver antes de publicar.
+
+**Pedido da Flávia:** dar destaque ao ALL-OS, *"um atrativo dentro do Polaris"*: *"na versão para computador, ela aparece
+na barra de ferramentas"*; *"no celular ele vai aparecer no topo do painel"*; e *"quando você clica no ícone aparece um
+pop-up. Esse pop-up ele explica para a pessoa o que é o OS, para que ele serve, por que ele é benéfico [...] E aí,
+dentro desse pop-up, vai ter o link"*.
+
+**Decisões:**
+1. **Sexto item da barra, só no computador** (revisa a ADR-105, "cinco entradas, só do trabalho"): depois de um
+   separador, porque leva a outro site e não a uma tela do Polaris. No celular a barra segue com cinco.
+2. **O botão do topo do Painel fica só no celular** (revisa a ADR-167, que o mantinha nos dois).
+3. **O clique sempre abre o pop-up** (`components/_all_os.html`), e só o botão de dentro leva ao site, em outra aba. Sem
+   JavaScript, o link vai direto.
+4. **O ALL-OS é um site à parte**, da Associação Allos, com conta própria. Nada passa do Polaris para lá.
+5. **O texto não promete** melhora de paciente (a evidência sobre prática deliberada ainda é preliminar) nem conta incluída.
+
+**Em aberto:** quem assina o Polaris ganhar conta no ALL-OS. É vontade dela e depende dos criadores do ALL-OS (criar a
+conta a pedido, custo por conta, o que acontece no cancelamento). Se dados da psicóloga passarem para lá, a política de
+privacidade muda na mesma entrega (ADR-159).
 
 ## Impeditivos
 
