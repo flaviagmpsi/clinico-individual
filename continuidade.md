@@ -81,7 +81,6 @@ de construir (ADR-168). A conferência de coerência foi publicada em 2026-12-18
 
 | Rodada | Branch | O que muda | ADRs que cria ou revisa | Conflitos a decidir antes de unir |
 |---|---|---|---|---|
-| ALL-OS na barra (2026-12-24) — construída, espera a Flávia ver | `all-os` | Ícone na barra do computador, pop-up de apresentação, botão do Painel só no celular | ADR-172; revisa ADR-105 e ADR-167 | Nenhum. Depois de publicar: os prints do tutorial ainda mostram o botão antigo no Painel; a conta incluída na assinatura depende dos criadores do ALL-OS |
 | Mapa do caso v2 (2026-12-02) — **parado, sem prioridade** (Flávia, 2026-12-18: "isso eu só vou mexer depois"; não puxar o assunto) | `mapa-do-caso` | App `estudos`: quadro, rede e texto do caso | ADR-148, ADR-152 | Nasceu antes das ADR-163 a 168: a quinta aba "Estudo de caso" contra as quatro abas da ficha (ADR-102); as telas precisam seguir o `claude.md` 3.2b a 3.2d; o app `estudos` entra na tabela de apps |
 
 ## 3b. As três conversas de 2026-12-01 e onde cada uma parou
@@ -332,6 +331,10 @@ O celular foi refeito pela ADR-167 (item 5.12), e a suíte inteira passou em 202
    cadastro, no celular, a data da situação desce de linha em vez de ser cortada.
 
 ## 6. Decisões que esperam a Flávia (fora do dia a dia)
+- **ALL-OS (ADR-172, publicado em 2026-12-24):** o texto do pop-up é **provisório**; ela manda o definitivo depois de
+  conversar com o pessoal da Allos, e troca-se só em `templates/components/_all_os.html`. Na mesma conversa: conta no ALL-OS
+  incluída para quem assina o Polaris. Faltam também refazer os prints do tutorial (mostram o botão antigo no Painel) e
+  consertar o `semear_tour`, que à tarde marca dois pacientes no mesmo horário (falha `core.tests.test_semear_tour`).
 - **Teto mensal da IA de prontuário (ADR-114, 2026-12-24):** ela bateu nos 40 textos da IA no mês. Salvar prontuário não
   tem limite (aviso corrigido e teste novo). ✅ Ela decidiu subir o teto da IA para 100 por conta. Trocado
   à mão no painel do Render em 2026-12-24. ⚠️ O serviço que vale é o **Polaris** (`hamilton-zdsf.onrender.com`), e ele

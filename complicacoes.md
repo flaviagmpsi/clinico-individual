@@ -5970,7 +5970,8 @@ que voltasse a ser curta"*: ela termina logo depois do último ícone, em vez de
 
 ## ADR-172 — ALL-OS na barra do computador, com pop-up de apresentação (revisa a ADR-105 e a ADR-167)
 
-**Status:** 🟡 Construída em 2026-12-24 na branch `all-os`; espera a Flávia ver antes de publicar.
+**Status:** ✅ Aceita e publicada em 2026-12-24. **O texto do pop-up é provisório** (*"esse é só o texto inicial"*): ela troca
+depois de conversar com o pessoal da Allos. Mora só em `templates/components/_all_os.html`.
 
 **Pedido da Flávia:** dar destaque ao ALL-OS, *"um atrativo dentro do Polaris"*: *"na versão para computador, ela aparece
 na barra de ferramentas"*; *"no celular ele vai aparecer no topo do painel"*; e *"quando você clica no ícone aparece um
