@@ -281,6 +281,12 @@ class PainelPelaTela(TransactionTestCase):
         self.assertIn('btn-outline-secondary d-md-none"><i class="bi bi-mortarboard"></i> ALL-OS</a>', painel)
         self.assertEqual(painel.count('id="dialogoAllOs"'), 1)
 
+    def test_o_topo_nao_repete_o_financeiro_da_barra(self):
+        self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
+        painel = self.client.get(reverse("painel")).content.decode()
+        self.assertNotIn("bi-cash-stack", painel.split("</header>")[0])
+        self.assertIn(f'href="{reverse("financeiro:mes")}" class="dock-item"', painel)
+
     def test_all_os_acompanha_a_barra_nas_outras_telas(self):
         self.assertTrue(self.client.login(username=self.ana.email, password=SENHA))
         lista = self.client.get(reverse("pacientes:lista"))

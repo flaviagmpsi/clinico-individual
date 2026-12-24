@@ -5696,7 +5696,8 @@ o dock e o "ver a agenda" do bloco Hoje.
 - **Dinheiro com a máscara de centavos em todo lugar**, também no valor do pagamento (era o campo numérico do
   navegador): teclado só de números, `inputmode="numeric"`, não `decimal`.
 - **Painel sem o botão "Agenda"** no topo, no celular e no computador. "Financeiro" e "All_os" ficam. *(No computador, o
-  ALL-OS foi para a barra: ADR-172.)*
+  ALL-OS foi para a barra: ADR-172. O "Financeiro" saiu do topo nos dois em 2026-12-24, a pedido dela:
+  *"só ta repetindo o que ja tem na barra de ferramentas"*.)*
 
 **Decisões de arquitetura:**
 - **A folha se arruma sozinha, sem mexer nas telas.** O script da folha (`base.html`) monta a cabeça com o título e o

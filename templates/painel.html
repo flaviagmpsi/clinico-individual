@@ -22,10 +22,9 @@ saudação, à direita. Ao rolar, a barra compacta diz "Painel".
       <h1 class="saudacao">Olá, {{ user.nome_completo.split.0 }}</h1>
       <div class="data-de-hoje">{{ hoje|date:"l, d \d\e F \d\e Y"|lower|capfirst }}</div>
     </div>
-    {% comment %}Sem botão Agenda aqui (pedido de 2026-12-17): ela já está no dock e no "ver a agenda" do bloco Hoje, que
-    aparece sempre, com ou sem sessão no dia.{% endcomment %}
-    <div class="cabecalho-acoes">
-      <a href="{% url 'financeiro:mes' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-cash-stack"></i> Financeiro</a>
+    {% comment %}Sem botão Financeiro (2026-12-24) nem Agenda (2026-12-17) aqui: os dois já estão no dock, e a Agenda
+    também no "ver a agenda" do bloco Hoje, que aparece sempre, com ou sem sessão no dia.{% endcomment %}
+    <div class="cabecalho-acoes d-md-none">
       <a href="https://treinamento.allos.org.br/login" target="_blank" rel="noopener" data-abre-all-os aria-haspopup="dialog" class="btn btn-sm btn-outline-secondary d-md-none"><i class="bi bi-mortarboard"></i> ALL-OS</a>
     </div>
   </div>
